@@ -1,0 +1,31 @@
+services:
+  replace-me:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "00000:3000"
+    volumes:
+      - replace-me-db:/app/db-data  # データベース用の名前付きボリューム
+      - ./logs:/app/logs  # ログディレクトリをホスト側にマウント
+    working_dir: /app
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/db-data/prod.db
+      - TZ=Asia/Tokyo
+    restart: unless-stopped
+    command: >
+      sh -c "
+        pnpm db:init:prod && 
+        pnpm start
+      "
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/settings', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  replace-me-db:

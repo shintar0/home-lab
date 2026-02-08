@@ -1,0 +1,46 @@
+import express, { Request, Response } from "express";
+import morgan from "morgan";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import apiRoutes from "./routes/index.js";
+import logger from "./logger.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const isProduction = process.env.NODE_ENV === "production";
+
+app.use(express.json());
+
+// HTTPリクエストログ（Morgan）
+app.use(
+	morgan("combined", {
+		stream: {
+			write: (message: string) => logger.info(message.trim()),
+		},
+	}),
+);
+
+// 本番環境では静的ファイルを配信
+if (isProduction) {
+	const distPath = join(__dirname, "..", "..", "dist-client");
+	app.use(express.static(distPath));
+}
+
+// API Routes
+app.use("/api", apiRoutes);
+
+// 本番環境ではSPAのフォールバック
+if (isProduction) {
+	app.get("*", (_: Request, res: Response) => {
+		const distPath = join(__dirname, "..", "..", "dist-client", "index.html");
+		res.sendFile(distPath);
+	});
+}
+
+app.listen(PORT, () => {
+	logger.info(`Backend server running on http://localhost:${PORT}`);
+	logger.info(`Environment: ${isProduction ? "production" : "development"}`);
+});

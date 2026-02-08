@@ -1,0 +1,29 @@
+# 依存関係
+node_modules
+.pnpm-store
+
+# ビルド成果物
+dist
+dist-client
+
+# Git関連
+.git
+.gitignore
+
+# 開発環境
+.devcontainer
+.vscode
+
+# 一時ファイル
+*.log
+*.sqlite
+*.sqlite-*
+.DS_Store
+
+# テスト
+coverage
+.nyc_output
+
+# ドキュメント
+docs.md
+README.md

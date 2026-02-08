@@ -1,0 +1,44 @@
+{
+	"name": "ReplaceME",
+	"image": "mcr.microsoft.com/devcontainers/typescript-node:20",
+	"features": {
+		"ghcr.io/devcontainers-extra/features/pnpm:2": {
+			"version": "latest"
+		}
+	},
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"bierner.markdown-checkbox",
+				"bierner.markdown-preview-github-styles",
+				"biomejs.biome",
+				"bradlc.vscode-tailwindcss",
+				"dbaeumer.vscode-eslint",
+				"esbenp.prettier-vscode",
+				"janisdd.vscode-edit-csv",
+				"mads-hartmann.bash-ide-vscode",
+				"mechatroner.rainbow-csv",
+				"ms-vscode.vscode-typescript-next",
+				"nuxtr.nuxtr-vscode",
+				"prisma.prisma",
+				"qwtel.sqlite-viewer",
+				"seatonjiang.gitmoji-vscode",
+				"vue.volar",
+				"vscode-icons-team.vscode-icons"
+			]
+		}
+	},
+	"postCreateCommand": "pnpm install && pnpm run setup",
+	"forwardPorts": [3000, 5173],
+	"portsAttributes": {
+		"3000": {
+			"label": "Backend API",
+			"onAutoForward": "notify"
+		},
+		"5173": {
+			"label": "Frontend Dev Server",
+			"onAutoForward": "notify"
+		}
+	},
+	"remoteUser": "node"
+}
