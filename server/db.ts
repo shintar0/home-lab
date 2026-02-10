@@ -1,15 +1,12 @@
-import Database from "better-sqlite3";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const pool = new Pool({
+	host: process.env.DB_HOST ?? "postgres",
+	port: Number(process.env.DB_PORT ?? 5432),
+	user: process.env.DB_USER ?? "postgres",
+	password: process.env.DB_PASSWORD ?? "postgres",
+	database: process.env.DB_NAME ?? "postgres",
+});
 
-const env = process.env.NODE_ENV || "development";
-const dbName = env === "production" ? "prod.db" : "dev.db";
-const dbPath = process.env.DB_PATH || join(__dirname, "..", dbName);
-
-export const db = new Database(dbPath);
-
-// WALモードを有効にして並行アクセスを改善
-db.pragma("journal_mode = WAL");
+export const db = drizzle(pool);

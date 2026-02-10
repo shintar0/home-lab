@@ -1,7 +1,7 @@
 {
-	"name": "ReplaceME",
-	"short_name": "ReplaceME",
-	"description": "ReplaceME",
+	"name": "homelab",
+	"short_name": "homelab",
+	"description": "homelab",
 	"start_url": "/",
 	"display": "standalone",
 	"background_color": "#ffffff",

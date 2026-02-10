@@ -1,27 +1,30 @@
+// server/services/settings.service.ts
 import { db } from "../db.js";
+import { settings } from "../../db/schema/common.js";
 
 /**
  * 全設定を取得
  */
-export const getSettings = (): Record<string, string> => {
-	const stmt = db.prepare("SELECT key, value FROM settings");
-	const rows = stmt.all() as { key: string; value: string }[];
-	const settings: Record<string, string> = {};
+export const getSettings = async (): Promise<Record<string, string>> => {
+	const rows = await db.select().from(settings);
+
+	const result: Record<string, string> = {};
 	for (const row of rows) {
-		settings[row.key] = row.value;
+		result[row.key] = row.value ?? "";
 	}
-	return settings;
+	return result;
 };
 
 /**
  * 設定を更新
  */
-export const updateSettings = (settings: Record<string, string>): void => {
-	const stmt = db.prepare(
-		"INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)",
-	);
-
-	for (const [key, value] of Object.entries(settings)) {
-		stmt.run(key, value);
+export const updateSettings = async (
+	newSettings: Record<string, string>,
+): Promise<void> => {
+	for (const [key, value] of Object.entries(newSettings)) {
+		await db.insert(settings).values({ key, value }).onConflictDoUpdate({
+			target: settings.key,
+			set: { value },
+		});
 	}
 };

@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-base-200">
     <div class="navbar bg-base-100 shadow-lg">
       <div class="flex-1">
-        <router-link to="/" class="btn btn-ghost text-xl">ReplaceME</router-link>
+        <router-link to="/" class="btn btn-ghost text-xl">homelab</router-link>
       </div>
     </div>
     

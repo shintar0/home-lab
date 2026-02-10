@@ -8,7 +8,7 @@
  *
  * 注意:
  * - UI状態の永続化には storage.ts を使用してください
- * - プレフィックス: "ReplaceME:cache:" を使用
+ * - プレフィックス: "homelab:cache:" を使用
  */
 
 interface CacheItem<T> {
@@ -17,7 +17,7 @@ interface CacheItem<T> {
 	expiresIn: number; // ミリ秒
 }
 
-const CACHE_PREFIX = "ReplaceME:cache:";
+const CACHE_PREFIX = "homelab:cache:";
 
 /**
  * キャッシュにデータを保存

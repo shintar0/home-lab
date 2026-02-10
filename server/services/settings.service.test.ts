@@ -1,108 +1,143 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import type Database from "better-sqlite3";
-import { createTestDb, cleanupTestDb } from "../test-utils/db.js";
-import * as settingsService from "./settings.service.js";
+import { describe, it, expect, vi, beforeEach, Mock } from "vitest";
+import { getSettings, updateSettings } from "./settings.service.js";
+import { db } from "../db.js";
 
-// db.tsのモック
 vi.mock("../db.js", () => ({
-	db: null as Database.Database | null,
+	db: {
+		select: vi.fn(),
+		insert: vi.fn(),
+		delete: vi.fn(),
+	},
 }));
 
 describe("settings.service", () => {
-	let testDb: Database.Database;
-
-	beforeEach(async () => {
-		testDb = createTestDb();
-		const dbModule = await import("../db.js");
-		(dbModule as { db: Database.Database }).db = testDb;
-	});
-
-	afterEach(() => {
-		cleanupTestDb(testDb);
+	beforeEach(() => {
+		vi.clearAllMocks();
 	});
 
 	describe("getSettings", () => {
-		it("すべての設定を取得できる", () => {
-			testDb
-				.prepare("INSERT INTO settings (key, value) VALUES (?, ?)")
-				.run("initial_balance", "10000");
-			testDb
-				.prepare("INSERT INTO settings (key, value) VALUES (?, ?)")
-				.run("theme", "dark");
+		it("空のテーブルから空のオブジェクトを取得できる", async () => {
+			// Arrange
+			const mockFrom = vi.fn().mockResolvedValue([]);
+			(db.select as Mock).mockReturnValue({ from: mockFrom });
 
-			const settings = settingsService.getSettings();
+			// Act
+			const result = await getSettings();
 
-			expect(settings).toEqual({
-				initial_balance: "10000",
+			// Assert
+			expect(result).toEqual({});
+			expect(db.select).toHaveBeenCalled();
+			expect(mockFrom).toHaveBeenCalled();
+		});
+
+		it("複数の設定を正しく取得できる", async () => {
+			// Arrange
+			const mockData = [
+				{
+					id: 1,
+					key: "app_name",
+					value: "My App",
+					created_at: new Date(),
+					updated_at: new Date(),
+				},
+				{
+					id: 2,
+					key: "theme",
+					value: "dark",
+					created_at: new Date(),
+					updated_at: new Date(),
+				},
+			];
+			const mockFrom = vi.fn().mockResolvedValue(mockData);
+			(db.select as Mock).mockReturnValue({ from: mockFrom });
+
+			// Act
+			const result = await getSettings();
+
+			// Assert
+			expect(result).toEqual({
+				app_name: "My App",
 				theme: "dark",
 			});
 		});
 
-		it("設定がない場合は空オブジェクトを返す", () => {
-			const settings = settingsService.getSettings();
-			expect(settings).toEqual({});
+		it("valueがnullの場合、空文字列として取得できる", async () => {
+			// Arrange
+			const mockData = [
+				{
+					id: 1,
+					key: "empty_setting",
+					value: null,
+					created_at: new Date(),
+					updated_at: new Date(),
+				},
+			];
+			const mockFrom = vi.fn().mockResolvedValue(mockData);
+			(db.select as Mock).mockReturnValue({ from: mockFrom });
+
+			// Act
+			const result = await getSettings();
+
+			// Assert
+			expect(result).toEqual({
+				empty_setting: "",
+			});
 		});
 	});
 
 	describe("updateSettings", () => {
-		it("設定を更新できる", () => {
-			testDb
-				.prepare("INSERT INTO settings (key, value) VALUES (?, ?)")
-				.run("initial_balance", "10000");
-
-			settingsService.updateSettings({
-				initial_balance: "20000",
+		it("新しい設定を挿入できる", async () => {
+			// Arrange
+			const mockOnConflictDoUpdate = vi.fn().mockResolvedValue(undefined);
+			const mockValues = vi.fn().mockReturnValue({
+				onConflictDoUpdate: mockOnConflictDoUpdate,
 			});
+			(db.insert as Mock).mockReturnValue({ values: mockValues });
 
-			const result = testDb
-				.prepare("SELECT value FROM settings WHERE key = ?")
-				.get("initial_balance") as { value: string };
-			expect(result.value).toBe("20000");
+			// Act
+			await updateSettings({ app_name: "My App" });
+
+			// Assert
+			expect(db.insert).toHaveBeenCalled();
+			expect(mockValues).toHaveBeenCalledWith({
+				key: "app_name",
+				value: "My App",
+			});
+			expect(mockOnConflictDoUpdate).toHaveBeenCalled();
 		});
 
-		it("新しい設定を追加できる", () => {
-			settingsService.updateSettings({
-				theme: "light",
-				currency: "JPY",
+		it("複数の設定を更新できる", async () => {
+			// Arrange
+			const mockOnConflictDoUpdate = vi.fn().mockResolvedValue(undefined);
+			const mockValues = vi.fn().mockReturnValue({
+				onConflictDoUpdate: mockOnConflictDoUpdate,
 			});
+			(db.insert as Mock).mockReturnValue({ values: mockValues });
 
-			const theme = testDb
-				.prepare("SELECT value FROM settings WHERE key = ?")
-				.get("theme") as { value: string };
-			const currency = testDb
-				.prepare("SELECT value FROM settings WHERE key = ?")
-				.get("currency") as { value: string };
-
-			expect(theme.value).toBe("light");
-			expect(currency.value).toBe("JPY");
-		});
-
-		it("複数の設定を一度に更新できる", () => {
-			settingsService.updateSettings({
-				initial_balance: "5000",
+			// Act
+			await updateSettings({
+				app_name: "My App",
 				theme: "dark",
-				language: "ja",
 			});
 
-			const settings = settingsService.getSettings();
-			expect(settings).toEqual({
-				initial_balance: "5000",
-				theme: "dark",
-				language: "ja",
+			// Assert
+			expect(db.insert).toHaveBeenCalledTimes(2);
+			expect(mockValues).toHaveBeenCalledWith({
+				key: "app_name",
+				value: "My App",
+			});
+			expect(mockValues).toHaveBeenCalledWith({
+				key: "theme",
+				value: "dark",
 			});
 		});
 
-		it("既存の設定を上書きできる", () => {
-			testDb
-				.prepare("INSERT INTO settings (key, value) VALUES (?, ?)")
-				.run("initial_balance", "10000");
+		it("空のオブジェクトを渡しても何も起こらない", async () => {
+			// Act
+			await updateSettings({});
 
-			settingsService.updateSettings({
-				initial_balance: "15000",
-			});
-
-			const settings = settingsService.getSettings();
-			expect(settings.initial_balance).toBe("15000");
+			// Assert
+			expect(db.insert).not.toHaveBeenCalled();
 		});
 	});
 });
