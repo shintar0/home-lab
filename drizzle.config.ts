@@ -5,11 +5,11 @@ export default defineConfig({
 	out: "./db/migrations",
 	dialect: "postgresql",
 	dbCredentials: {
-		host: "postgres",
-		port: 5432,
-		user: "postgres",
-		password: "postgres",
-		database: "postgres",
+		host: process.env.POSTGRES_HOST || "localhost",
+		port: Number(process.env.POSTGRES_PORT) || 5555,
+		user: process.env.POSTGRES_USER || "user",
+		password: process.env.POSTGRES_PASSWORD || "password",
+		database: process.env.POSTGRES_DB || "database",
 		ssl: false,
 	},
 });

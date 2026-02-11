@@ -18,7 +18,7 @@
 			]
 		}
 	},
-	"postCreateCommand": "pnpm install && pnpm db:push",
+	"postCreateCommand": "pnpm install && pnpm db:migrate:dev",
 	"forwardPorts": [10111, 10110],
 	"portsAttributes": {
 		"10111": {

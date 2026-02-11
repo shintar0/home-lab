@@ -15,9 +15,7 @@ coverage/
 !schema.sql
 
 # Environment files
-.env
-.env.local
-.env.*.local
+# 個人開発なので.envはgit管理対象とする
 
 # Logs
 logs/
