@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import apiRoutes from "./routes/index.js";
 import logger from "./logger.js";
+import { errorHandler } from "./middlewares/errorHandler.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -31,6 +32,9 @@ if (isProduction) {
 
 // API Routes
 app.use("/api", apiRoutes);
+
+// エラーハンドリングミドルウェア
+app.use(errorHandler);
 
 // 本番環境ではSPAのフォールバック
 if (isProduction) {
