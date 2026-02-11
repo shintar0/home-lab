@@ -1,7 +1,7 @@
 // server/controllers/settings.controller.ts
 import type { Request, Response } from "express";
-import * as settingsService from "../services/settings.service.js";
 import logger from "../logger.js";
+import * as settingsService from "../services/settings.service.js";
 
 /**
  * GET /api/settings - 設定を取得

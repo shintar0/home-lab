@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, Mock } from "vitest";
-import { getSettings, updateSettings } from "./settings.service.js";
+import { beforeEach, describe, expect, it, Mock, vi } from "vitest";
 import { db } from "../db.js";
+import { getSettings, updateSettings } from "./settings.service.js";
 
 vi.mock("../db.js", () => ({
 	db: {

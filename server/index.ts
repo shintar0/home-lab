@@ -1,10 +1,10 @@
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import express, { Request, Response } from "express";
 import morgan from "morgan";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
-import apiRoutes from "./routes/index.js";
 import logger from "./logger.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
+import apiRoutes from "./routes/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

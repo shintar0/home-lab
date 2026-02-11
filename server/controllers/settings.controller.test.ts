@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import type { Request, Response } from "express";
+import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 import { get, update } from "./settings.controller.js";
 
 vi.mock("../services/settings.service.js", () => ({
@@ -16,8 +16,8 @@ vi.mock("../logger.js", () => ({
 	},
 }));
 
-import * as settingsService from "../services/settings.service.js";
 import logger from "../logger.js";
+import * as settingsService from "../services/settings.service.js";
 
 describe("settings.controller", () => {
 	let mockRequest: Partial<Request>;

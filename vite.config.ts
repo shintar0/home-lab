@@ -1,7 +1,7 @@
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import Markdown from "vite-plugin-md";
 import { fileURLToPath, URL } from "node:url";
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
+import Markdown from "vite-plugin-md";
 
 export default defineConfig({
 	plugins: [

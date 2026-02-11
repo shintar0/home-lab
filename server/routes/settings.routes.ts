@@ -1,6 +1,6 @@
 import { Router } from "express";
-import * as settingsController from "../controllers/settings.controller.js";
 import asyncHandler from "express-async-handler";
+import * as settingsController from "../controllers/settings.controller.js";
 
 const router = Router();
 

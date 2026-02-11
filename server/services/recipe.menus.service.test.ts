@@ -1,14 +1,14 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import {
-	getRecipeMenus,
-	getRecipeMenuById,
-	createRecipeMenu,
-	updateRecipeMenu,
-	deleteRecipeMenu,
-} from "./recipe.menus.service.js";
-import { db } from "../db.js";
-import { menus } from "../../db/schema/recipe.js";
 import { sql } from "drizzle-orm";
+import { beforeEach, describe, expect, it } from "vitest";
+import { menus } from "../../db/schema/recipe.js";
+import { db } from "../db.js";
+import {
+	createRecipeMenu,
+	deleteRecipeMenu,
+	getRecipeMenuById,
+	getRecipeMenus,
+	updateRecipeMenu,
+} from "./recipe.menus.service.js";
 
 describe("recipe.menus.service", () => {
 	beforeEach(async () => {

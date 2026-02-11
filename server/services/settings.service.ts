@@ -1,6 +1,7 @@
 // server/services/settings.service.ts
-import { db } from "../db.js";
+
 import { settings } from "../../db/schema/common.js";
+import { db } from "../db.js";
 
 /**
  * 全設定を取得
