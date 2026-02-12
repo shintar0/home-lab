@@ -104,8 +104,7 @@ describe("recipe.menus.service", () => {
 				.values([{ name: "Menu to Delete" }])
 				.returning();
 
-			const rowCount = await deleteRecipeMenu(rows[0].id, db);
-			expect(rowCount).toBe(1);
+			await deleteRecipeMenu(rows[0].id, db);
 			const result = await db
 				.select()
 				.from(menus)

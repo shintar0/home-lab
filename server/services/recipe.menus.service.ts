@@ -81,10 +81,9 @@ export const updateRecipeMenu = async (
 export const deleteRecipeMenu = async (
 	id: number,
 	db: typeof import("../db").db,
-): Promise<number> => {
-	const result = await db.delete(menus).where(eq(menus.id, id));
-	if (!result.rowCount || result.rowCount === 0) {
+): Promise<void> => {
+	const result = await db.delete(menus).where(eq(menus.id, id)).returning();
+	if (!result || result.length === 0) {
 		throw new NotFoundError(`Recipe menu with ID ${id} not found.`);
 	}
-	return result.rowCount;
 };
