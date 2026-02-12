@@ -32,5 +32,6 @@ export default defineConfig({
 			},
 		},
 		include: ["server/**/*.test.ts"],
+		fileParallelism: false,
 	},
 });
