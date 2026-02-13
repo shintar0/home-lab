@@ -23,6 +23,7 @@
 		"format": "biome format --write .",
 		"precommit": "pnpm format && pnpm lint:fix && pnpm typecheck",
 		"test": "vitest run",
+		"test:project": "vitest run --project",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
 		"typecheck": "vue-tsc --noEmit && tsc -p tsconfig.backend.json --noEmit",

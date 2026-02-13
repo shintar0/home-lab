@@ -31,7 +31,32 @@ export default defineConfig({
 				statements: 90,
 			},
 		},
-		include: ["server/**/*.test.ts"],
-		fileParallelism: false,
+		// common, money, recipeを並列で実行（各プロジェクト内は直列）
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: "common",
+					include: ["server/**/common/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
+			{
+				extends: true,
+				test: {
+					name: "money",
+					include: ["server/**/money/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
+			{
+				extends: true,
+				test: {
+					name: "recipe",
+					include: ["server/**/recipe/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
+		],
 	},
 });
