@@ -4,10 +4,13 @@ import * as recipeMenusController from "../controllers/recipe.menus.controller.j
 
 const router = Router();
 
-router.get("/", asyncHandler(recipeMenusController.getAllRecipeMenus));
-router.get("/:id", asyncHandler(recipeMenusController.getRecipeMenuById));
-router.post("/", asyncHandler(recipeMenusController.createRecipeMenu));
-router.put("/:id", asyncHandler(recipeMenusController.updateRecipeMenu));
-router.delete("/:id", asyncHandler(recipeMenusController.deleteRecipeMenu));
+router.get("/menus", asyncHandler(recipeMenusController.getAllRecipeMenus));
+router.get("/menus/:id", asyncHandler(recipeMenusController.getRecipeMenuById));
+router.post("/menus", asyncHandler(recipeMenusController.createRecipeMenu));
+router.put("/menus/:id", asyncHandler(recipeMenusController.updateRecipeMenu));
+router.delete(
+	"/menus/:id",
+	asyncHandler(recipeMenusController.deleteRecipeMenu),
+);
 
 export default router;

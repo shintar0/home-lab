@@ -1,10 +1,10 @@
 import { Router } from "express";
-import recipeMenusRoutes from "./recipe.menus.routes.js";
+import recipeRoutes from "./recipe.routes.js";
 import settingsRoutes from "./settings.routes.js";
 
 const router = Router();
 
 router.use("/common/settings", settingsRoutes);
-router.use("/recipe/menus", recipeMenusRoutes);
+router.use("/recipe", recipeRoutes);
 
 export default router;
