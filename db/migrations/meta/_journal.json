@@ -36,6 +36,13 @@
 			"when": 1770983160650,
 			"tag": "0004_change_settings_primary_key_to_key",
 			"breakpoints": true
+		},
+		{
+			"idx": 5,
+			"version": "7",
+			"when": 1770989300356,
+			"tag": "0005_feature_money",
+			"breakpoints": true
 		}
 	]
 }
