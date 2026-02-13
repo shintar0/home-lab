@@ -63,6 +63,7 @@ export const updateRecipeMenu = async (
 		.update(menus)
 		.set({
 			name: newMenu.name,
+			updated_at: new Date(),
 		})
 		.where(eq(menus.id, id))
 		.returning();

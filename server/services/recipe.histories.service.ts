@@ -70,7 +70,10 @@ export const updateRecipeHistory = async (
 ): Promise<Histories> => {
 	const result = await db
 		.update(histories)
-		.set(newHistory)
+		.set({
+			...newHistory,
+			updated_at: new Date(),
+		})
 		.where(eq(histories.id, id))
 		.returning();
 	if (!result || result.length === 0) {
