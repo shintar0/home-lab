@@ -1,10 +1,10 @@
 import { Router } from "express";
 import asyncHandler from "express-async-handler";
-import * as assetsController from "../controllers/money.assets.controller.js";
-import * as categoriesController from "../controllers/money.categories.controller.js";
-import * as categoryGroupsController from "../controllers/money.category-groups.controller.js";
-import * as monthlyMemosController from "../controllers/money.monthly-memos.controller.js";
-import * as recordsController from "../controllers/money.records.controller.js";
+import * as assetsController from "../controllers/money/assets.controller.js";
+import * as categoriesController from "../controllers/money/categories.controller.js";
+import * as categoryGroupsController from "../controllers/money/category-groups.controller.js";
+import * as monthlyMemosController from "../controllers/money/monthly-memos.controller.js";
+import * as recordsController from "../controllers/money/records.controller.js";
 
 const router = Router();
 

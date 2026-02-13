@@ -1,0 +1,118 @@
+import type { Request, Response } from "express";
+import {
+	dateFilterParamsSchema,
+	idParamSchema,
+} from "../../../validations/common.js";
+import { historyContentSchema } from "../../../validations/recipe.histories.js";
+import { db } from "../../db.js";
+import { BadRequestError } from "../../errors/BadRequestError.js";
+import * as historiesService from "../../services/recipe/histories.service.js";
+
+/**
+ * GET /api/recipe/histories - 全レシピ履歴を取得（期間絞り込み可能）
+ * @returns 全レシピ履歴の配列
+ */
+export const getAllRecipeHistories = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const params = dateFilterParamsSchema.safeParse(req.params);
+	if (!params.success) {
+		throw new BadRequestError("Invalid date filter parameters");
+	}
+	const histories = await historiesService.getRecipeHistories(
+		params.data.start_date,
+		params.data.end_date,
+		db,
+	);
+	res.json(histories);
+};
+
+/**
+ * GET /api/recipe/histories/:id - 指定IDのレシピ履歴を取得
+ * @throws {BadRequestError} 無効なIDパラメータの場合
+ * @throws {NotFoundError} レシピ履歴が見つからない場合
+ * @returns 指定IDのレシピ履歴
+ */
+export const getRecipeHistoryById = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const params = idParamSchema.safeParse(req.params);
+	if (!params.success) {
+		throw new BadRequestError("Invalid ID parameter");
+	}
+	const history = await historiesService.getRecipeHistoryById(
+		params.data.id,
+		db,
+	);
+	res.json(history);
+};
+
+/**
+ * POST /api/recipe/histories - 新しいレシピ履歴を作成
+ * @throws {BadRequestError} 無効な履歴データの場合
+ * @returns 作成されたレシピ履歴
+ */
+export const createRecipeHistory = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const body = historyContentSchema.safeParse(req.body);
+
+	if (!body.success) {
+		throw new BadRequestError("Invalid history data");
+	}
+
+	const createdHistory = await historiesService.createRecipeHistory(
+		body.data,
+		db,
+	);
+	res.status(201).json(createdHistory);
+};
+
+/**
+ * PUT /api/recipe/histories/:id - 指定IDのレシピ履歴を更新
+ * @throws {BadRequestError} 無効なIDパラメータまたは履歴データの場合
+ * @throws {NotFoundError} レシピ履歴が見つからない場合
+ * @returns 更新されたレシピ履歴
+ */
+export const updateRecipeHistory = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const params = idParamSchema.safeParse(req.params);
+	if (!params.success) {
+		throw new BadRequestError("Invalid ID parameter");
+	}
+
+	const body = historyContentSchema.safeParse(req.body);
+	if (!body.success) {
+		throw new BadRequestError("Invalid history data");
+	}
+
+	const updatedHistory = await historiesService.updateRecipeHistory(
+		params.data.id,
+		body.data,
+		db,
+	);
+	res.json(updatedHistory);
+};
+
+/**
+ * DELETE /api/recipe/histories/:id - 指定IDのレシピ履歴を削除
+ * @throws {BadRequestError} 無効なIDパラメータの場合
+ * @throws {NotFoundError} レシピ履歴が見つからない場合
+ */
+export const deleteRecipeHistory = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const params = idParamSchema.safeParse(req.params);
+	if (!params.success) {
+		throw new BadRequestError("Invalid ID parameter");
+	}
+
+	await historiesService.deleteRecipeHistory(params.data.id, db);
+	res.status(204).send();
+};

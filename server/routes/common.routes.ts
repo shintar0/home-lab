@@ -1,16 +1,10 @@
 import { Router } from "express";
 import asyncHandler from "express-async-handler";
-import * as commonSettingsController from "../controllers/common.settings.controller.js";
+import * as settingsController from "../controllers/common/settings.controller.js";
 
 const router = Router();
 
-router.get(
-	"/settings",
-	asyncHandler(commonSettingsController.getCommonSettings),
-);
-router.put(
-	"/settings",
-	asyncHandler(commonSettingsController.upsertCommonSetting),
-);
+router.get("/settings", asyncHandler(settingsController.getCommonSettings));
+router.put("/settings", asyncHandler(settingsController.upsertCommonSetting));
 
 export default router;
