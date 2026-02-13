@@ -27,6 +27,7 @@ app.use(errorHandler);
 
 describe("recipe.histories.controller", () => {
 	let testMenuId: number;
+	let testStoreId: number;
 
 	beforeEach(async () => {
 		await db.delete(histories);
@@ -34,11 +35,18 @@ describe("recipe.histories.controller", () => {
 		await db.delete(menus);
 
 		// テスト用のメニューを作成
-		const rows = await db
+		const menuRows = await db
 			.insert(menus)
 			.values({ name: "Test Menu" })
 			.returning();
-		testMenuId = rows[0].id;
+		testMenuId = menuRows[0].id;
+
+		// テスト用の店舗を作成
+		const storeRows = await db
+			.insert(stores)
+			.values({ name: "Test Store" })
+			.returning();
+		testStoreId = storeRows[0].id;
 	});
 
 	describe("GET /api/recipe/histories", () => {
@@ -58,7 +66,6 @@ describe("recipe.histories.controller", () => {
 				{
 					menu_id: testMenuId,
 					ate_at: new Date("2024-01-02"),
-					note: "History 2",
 				},
 			]);
 			const res = await request(app).get("/api/recipe/histories");
@@ -96,12 +103,12 @@ describe("recipe.histories.controller", () => {
 	});
 
 	describe("POST /api/recipe/histories", () => {
-		it("新規作成できる", async () => {
+		it("新規作成できる（全フィールド）", async () => {
 			const res = await request(app)
 				.post("/api/recipe/histories")
 				.send({
 					ate_at: new Date("2024-01-01T12:00:00Z"),
-					store_id: null,
+					store_id: testStoreId,
 					menu_id: testMenuId,
 					note: "New History",
 				});
@@ -109,6 +116,21 @@ describe("recipe.histories.controller", () => {
 			expect(res.status).toBe(201);
 			expect(res.body.note).toBe("New History");
 			expect(res.body.menu_id).toBe(testMenuId);
+			expect(res.body.store_id).toBe(testStoreId);
+		});
+
+		it("新規作成できる（最低限のフィールド）", async () => {
+			const res = await request(app)
+				.post("/api/recipe/histories")
+				.send({
+					ate_at: new Date("2024-01-01T12:00:00Z"),
+					menu_id: testMenuId,
+				});
+
+			expect(res.status).toBe(201);
+			expect(res.body.menu_id).toBe(testMenuId);
+			expect(res.body.store_id).toBeNull();
+			expect(res.body.note).toBeNull();
 		});
 
 		it("不正なデータ → 400", async () => {
@@ -121,7 +143,7 @@ describe("recipe.histories.controller", () => {
 	});
 
 	describe("PUT /api/recipe/histories/:id", () => {
-		it("更新できる", async () => {
+		it("更新できる（全フィールド）", async () => {
 			const rows = await db
 				.insert(histories)
 				.values({
@@ -134,13 +156,36 @@ describe("recipe.histories.controller", () => {
 
 			const res = await request(app).put(`/api/recipe/histories/${id}`).send({
 				menu_id: testMenuId,
-				store_id: null,
+				store_id: testStoreId,
 				ate_at: "2024-01-02T12:00:00Z",
 				note: "Updated",
 			});
 
 			expect(res.status).toBe(200);
 			expect(res.body.note).toBe("Updated");
+			expect(res.body.store_id).toBe(testStoreId);
+		});
+
+		it("更新できる（最低限のフィールド）", async () => {
+			const rows = await db
+				.insert(histories)
+				.values({
+					menu_id: testMenuId,
+					store_id: testStoreId,
+					ate_at: new Date("2024-01-01"),
+					note: "Old",
+				})
+				.returning();
+			const id = rows[0].id;
+
+			const res = await request(app).put(`/api/recipe/histories/${id}`).send({
+				menu_id: testMenuId,
+				ate_at: "2024-01-02T12:00:00Z",
+			});
+
+			expect(res.status).toBe(200);
+			expect(res.body.store_id).toBeNull();
+			expect(res.body.note).toBeNull();
 		});
 
 		it("存在しないID → 404", async () => {

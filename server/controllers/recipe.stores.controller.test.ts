@@ -112,17 +112,38 @@ describe("recipe.stores.controller", () => {
 	});
 
 	describe("PUT /api/recipe/stores/:id", () => {
-		it("更新できる", async () => {
+		it("更新できる（全フィールド）", async () => {
 			const rows = await db.insert(stores).values({ name: "Old" }).returning();
 			const id = rows[0].id;
 
-			const res = await request(app)
-				.put(`/api/recipe/stores/${id}`)
-				.send({ name: "Updated", address: "Kyoto" });
+			const res = await request(app).put(`/api/recipe/stores/${id}`).send({
+				name: "Updated",
+				address: "Kyoto",
+				latitude: 35.0116,
+				longitude: 135.7681,
+			});
 
 			expect(res.status).toBe(200);
 			expect(res.body.name).toBe("Updated");
 			expect(res.body.address).toBe("Kyoto");
+			expect(res.body.latitude).toBe(35.0116);
+			expect(res.body.longitude).toBe(135.7681);
+		});
+
+		it("更新できる（最低限のフィールド）", async () => {
+			const rows = await db
+				.insert(stores)
+				.values({ name: "Old", address: "Tokyo" })
+				.returning();
+			const id = rows[0].id;
+
+			const res = await request(app)
+				.put(`/api/recipe/stores/${id}`)
+				.send({ name: "Updated" });
+
+			expect(res.status).toBe(200);
+			expect(res.body.name).toBe("Updated");
+			expect(res.body.address).toBeNull();
 		});
 
 		it("存在しないID → 404", async () => {

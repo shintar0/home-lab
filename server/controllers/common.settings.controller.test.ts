@@ -76,6 +76,16 @@ describe("common.settings.controller", () => {
 			expect(res.body.value).toBeNull();
 		});
 
+		it("value を省略して設定を作成できる", async () => {
+			const res = await request(app)
+				.put("/api/common/settings")
+				.send({ key: "minimal_key" });
+
+			expect(res.status).toBe(200);
+			expect(res.body.key).toBe("minimal_key");
+			expect(res.body.value).toBeNull();
+		});
+
 		it("不正なデータ → 400", async () => {
 			const res = await request(app)
 				.put("/api/common/settings")

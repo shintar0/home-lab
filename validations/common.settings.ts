@@ -9,5 +9,8 @@ export const settingContentSchema = createInsertSchema(settings)
 	})
 	.extend({
 		key: z.string(),
-		value: z.string().nullable(),
+		value: z
+			.string()
+			.nullish()
+			.transform((v) => v ?? null),
 	});

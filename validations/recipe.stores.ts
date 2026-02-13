@@ -9,7 +9,16 @@ export const storeContentSchema = createInsertSchema(stores)
 		updated_at: true,
 	})
 	.extend({
-		address: z.string().nullable(),
-		latitude: z.number().nullable(),
-		longitude: z.number().nullable(),
+		address: z
+			.string()
+			.nullish()
+			.transform((v) => v ?? null),
+		latitude: z
+			.number()
+			.nullish()
+			.transform((v) => v ?? null),
+		longitude: z
+			.number()
+			.nullish()
+			.transform((v) => v ?? null),
 	});
