@@ -1,5 +1,6 @@
 import {
 	doublePrecision,
+	integer,
 	pgSchema,
 	serial,
 	text,
@@ -31,7 +32,9 @@ export type Menus = typeof menus.$inferSelect;
 // updated_atはトリガーで自動更新する想定
 export const histories = recipeSchema.table("histories", {
 	id: serial("id").primaryKey(),
-	menu_id: serial("menu_id").notNull(),
+	menu_id: integer("menu_id")
+		.references(() => menus.id)
+		.notNull(),
 	ate_at: timestamp("ate_at").notNull(),
 	note: text("note"),
 	created_at: timestamp("created_at").notNull().defaultNow(),
