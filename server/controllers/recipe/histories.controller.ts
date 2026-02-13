@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
+import { historyContentSchema } from "../../../validations/recipe/histories.js";
 import {
 	dateFilterParamsSchema,
 	idParamSchema,
-} from "../../../validations/common.js";
-import { historyContentSchema } from "../../../validations/recipe.histories.js";
+} from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as historiesService from "../../services/recipe/histories.service.js";

@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { settingContentSchema } from "../../../validations/common.settings.js";
+import { settingContentSchema } from "../../../validations/common/settings.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as settingsService from "../../services/common/settings.service.js";

@@ -1,24 +1,22 @@
 import { createInsertSchema } from "drizzle-zod";
 import z from "zod";
-import { stores } from "../db/schema/recipe.js";
+import { histories } from "../../db/schema/recipe.js";
 
-export const storeContentSchema = createInsertSchema(stores)
+export const historyContentSchema = createInsertSchema(histories)
 	.omit({
 		id: true,
 		created_at: true,
 		updated_at: true,
 	})
 	.extend({
-		address: z
+		menu_id: z.number(),
+		store_id: z
+			.number()
+			.nullish()
+			.transform((v) => v ?? null),
+		ate_at: z.coerce.date(),
+		note: z
 			.string()
-			.nullish()
-			.transform((v) => v ?? null),
-		latitude: z
-			.number()
-			.nullish()
-			.transform((v) => v ?? null),
-		longitude: z
-			.number()
 			.nullish()
 			.transform((v) => v ?? null),
 	});

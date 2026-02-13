@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { idParamSchema } from "../../../validations/common.js";
-import { courseContentSchema } from "../../../validations/golf.courses.js";
+import { courseContentSchema } from "../../../validations/golf/courses.js";
+import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as coursesService from "../../services/golf/courses.service.js";

@@ -1,5 +1,5 @@
 import { createInsertSchema } from "drizzle-zod";
-import { menus } from "../db/schema/recipe.js";
+import { menus } from "../../db/schema/recipe.js";
 
 export const menuContentSchema = createInsertSchema(menus).omit({
 	id: true,

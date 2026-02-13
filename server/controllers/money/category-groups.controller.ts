@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { idParamSchema } from "../../../validations/common.js";
-import { categoryGroupContentSchema } from "../../../validations/money.category-groups.js";
+import { categoryGroupContentSchema } from "../../../validations/money/category-groups.js";
+import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as categoryGroupsService from "../../services/money/category-groups.service.js";

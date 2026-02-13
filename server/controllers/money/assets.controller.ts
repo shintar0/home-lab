@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { idParamSchema } from "../../../validations/common.js";
-import { assetContentSchema } from "../../../validations/money.assets.js";
+import { assetContentSchema } from "../../../validations/money/assets.js";
+import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as assetsService from "../../services/money/assets.service.js";

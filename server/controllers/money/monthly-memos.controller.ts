@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { idParamSchema } from "../../../validations/common.js";
-import { monthlyMemoContentSchema } from "../../../validations/money.monthly-memos.js";
+import { monthlyMemoContentSchema } from "../../../validations/money/monthly-memos.js";
+import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as monthlyMemosService from "../../services/money/monthly-memos.service.js";

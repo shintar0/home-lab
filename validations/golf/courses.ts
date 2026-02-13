@@ -1,6 +1,6 @@
 import { createInsertSchema } from "drizzle-zod";
 import z from "zod";
-import { courses } from "../db/schema/golf.js";
+import { courses } from "../../db/schema/golf.js";
 
 export const courseContentSchema = createInsertSchema(courses)
 	.omit({

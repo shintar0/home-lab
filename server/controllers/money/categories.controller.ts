@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { idParamSchema } from "../../../validations/common.js";
-import { categoryContentSchema } from "../../../validations/money.categories.js";
+import { categoryContentSchema } from "../../../validations/money/categories.js";
+import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as categoriesService from "../../services/money/categories.service.js";

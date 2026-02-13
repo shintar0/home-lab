@@ -1,6 +1,6 @@
 import { createInsertSchema } from "drizzle-zod";
 import z from "zod";
-import { categoryGroups } from "../db/schema/money.js";
+import { categoryGroups } from "../../db/schema/money.js";
 
 export const categoryGroupContentSchema = createInsertSchema(categoryGroups)
 	.omit({

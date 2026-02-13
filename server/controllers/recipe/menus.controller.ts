@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { idParamSchema } from "../../../validations/common.js";
-import { menuContentSchema } from "../../../validations/recipe.menus.js";
+import { menuContentSchema } from "../../../validations/recipe/menus.js";
+import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as menusService from "../../services/recipe/menus.service.js";

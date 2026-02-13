@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { idParamSchema } from "../../../validations/common.js";
-import { roundContentSchema } from "../../../validations/golf.rounds.js";
+import { roundContentSchema } from "../../../validations/golf/rounds.js";
+import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as roundsService from "../../services/golf/rounds.service.js";
