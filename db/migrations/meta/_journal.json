@@ -50,6 +50,13 @@
 			"when": 1770992223808,
 			"tag": "0006_feature_golf",
 			"breakpoints": true
+		},
+		{
+			"idx": 7,
+			"version": "7",
+			"when": 1770994525054,
+			"tag": "0007_feature_growth",
+			"breakpoints": true
 		}
 	]
 }

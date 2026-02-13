@@ -65,6 +65,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "growth",
+					include: ["server/**/growth/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });
