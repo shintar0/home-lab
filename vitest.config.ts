@@ -31,12 +31,11 @@ export default defineConfig({
 				statements: 90,
 			},
 		},
-		// common, money, recipeを並列で実行（各プロジェクト内は直列）
 		projects: [
 			{
 				extends: true,
 				test: {
-					name: "common",
+					name: "🧩 common",
 					include: ["server/**/common/**/*.test.ts"],
 					fileParallelism: false,
 				},
@@ -44,7 +43,7 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "money",
+					name: "💰 money",
 					include: ["server/**/money/**/*.test.ts"],
 					fileParallelism: false,
 				},
@@ -52,7 +51,7 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "recipe",
+					name: "🍳 recipe",
 					include: ["server/**/recipe/**/*.test.ts"],
 					fileParallelism: false,
 				},
@@ -60,7 +59,7 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "golf",
+					name: "⛳ golf",
 					include: ["server/**/golf/**/*.test.ts"],
 					fileParallelism: false,
 				},
@@ -68,7 +67,7 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "growth",
+					name: "🌱 growth",
 					include: ["server/**/growth/**/*.test.ts"],
 					fileParallelism: false,
 				},
