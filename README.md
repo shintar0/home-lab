@@ -20,13 +20,22 @@
 ### PSQLコマンドによるコマンドラインからの操作
 
 ```bash
+## DEV
 psql -U postgres -d postgres -h postgres
+## TEST
+psql -U test_user -d test_db -h test-postgres
 ```
 
 ```psql
 -- テーブル一覧表示
 \dt
 ```
+
+### DB初期化
+
+```bash
+dropdb -U test_user -h test-postgres test_db
+createdb -U test_user -h test-postgres test_db
 
 ### Drizzleによるマイグレーションのやり直しについて
 
