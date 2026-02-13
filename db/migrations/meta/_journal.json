@@ -22,6 +22,13 @@
 			"when": 1770969193389,
 			"tag": "0002_add_menu_id_fk_and_change_type_to_integer_in_histories",
 			"breakpoints": true
+		},
+		{
+			"idx": 3,
+			"version": "7",
+			"when": 1770970513329,
+			"tag": "0003_add_store_id_fk_to_histories",
+			"breakpoints": true
 		}
 	]
 }

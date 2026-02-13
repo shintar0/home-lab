@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import { menus } from "../../db/schema/recipe.js";
+import { histories, menus, stores } from "../../db/schema/recipe.js";
 import { db } from "../db.js";
 import {
 	createRecipeMenu,
@@ -12,7 +12,9 @@ import {
 
 describe("recipe.menus.service", () => {
 	beforeEach(async () => {
-		// 各テスト前にテーブルをクリアする
+		// 各テスト前にテーブルをクリアする（外部キー制約の順序に注意）
+		await db.delete(histories);
+		await db.delete(stores);
 		await db.delete(menus);
 	});
 

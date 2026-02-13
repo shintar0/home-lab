@@ -35,6 +35,7 @@ export const histories = recipeSchema.table("histories", {
 	menu_id: integer("menu_id")
 		.references(() => menus.id)
 		.notNull(),
+	store_id: integer("store_id").references(() => stores.id),
 	ate_at: timestamp("ate_at").notNull(),
 	note: text("note"),
 	created_at: timestamp("created_at").notNull().defaultNow(),

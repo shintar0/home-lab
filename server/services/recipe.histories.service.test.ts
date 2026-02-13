@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import { histories, menus } from "../../db/schema/recipe.js";
+import { histories, menus, stores } from "../../db/schema/recipe.js";
 import { db } from "../db.js";
 import {
 	createRecipeHistory,
@@ -12,12 +12,15 @@ import {
 
 describe("recipe.histories.service", () => {
 	beforeEach(async () => {
-		// 各テスト前にテーブルをクリアする
-		await db.delete(menus);
+		// 各テスト前にテーブルをクリアする（外部キー制約の順序に注意）
 		await db.delete(histories);
+		await db.delete(stores);
+		await db.delete(menus);
 	});
 	describe("getRecipeHistories", () => {
 		it("空のテーブルから空の配列を取得できる", async () => {
+			console.log("DB URL:", process.env.POSTGRES_DB);
+
 			const result = await getRecipeHistories(
 				new Date("2024-01-01"),
 				new Date("2024-12-31"),
@@ -29,9 +32,17 @@ describe("recipe.histories.service", () => {
 		it("複数のレシピ履歴を正しく取得できる", async () => {
 			const menuData = { name: "Menu 1" };
 			const menuRows = await db.insert(menus).values([menuData]).returning();
+			const storeData = { name: "Store 1" };
+			const storeRows = await db.insert(stores).values([storeData]).returning();
+			// 最低限（NotNull）のデータと、Fullのデータの2件
 			const historiesData = [
 				{ menu_id: menuRows[0].id, ate_at: new Date("2024-06-01") },
-				{ menu_id: menuRows[0].id, ate_at: new Date("2024-06-15") },
+				{
+					menu_id: menuRows[0].id,
+					store_id: storeRows[0].id,
+					ate_at: new Date("2024-06-15"),
+					note: "Had a great meal",
+				},
 			];
 			await db.insert(histories).values(historiesData).returning();
 			const result = await getRecipeHistories(
@@ -90,6 +101,7 @@ describe("recipe.histories.service", () => {
 				.returning();
 			const newData = {
 				menu_id: menuRows[0].id,
+				store_id: null,
 				note: "Updated History",
 				ate_at: new Date("2024-06-02"),
 			};
@@ -100,6 +112,7 @@ describe("recipe.histories.service", () => {
 		it("存在しないIDを指定した場合、NotFoundErrorをスローする", async () => {
 			const newData = {
 				menu_id: 999,
+				store_id: null,
 				note: "Updated History",
 				ate_at: new Date("2024-06-02"),
 			};
@@ -117,11 +130,13 @@ describe("recipe.histories.service", () => {
 			const rows = await db.insert(menus).values([newMenu]).returning();
 			const newHistory = {
 				menu_id: rows[0].id,
+				store_id: null,
 				note: "New History",
 				ate_at: new Date("2024-06-10"),
 			};
 			const result = await createRecipeHistory(newHistory, db);
 			expect(result.menu_id).toEqual(newHistory.menu_id);
+			expect(result.store_id).toEqual(newHistory.store_id);
 			expect(result.note).toEqual(newHistory.note);
 			expect(result.ate_at.toISOString()).toEqual(
 				newHistory.ate_at.toISOString(),
@@ -140,6 +155,7 @@ describe("recipe.histories.service", () => {
 				.values([
 					{
 						menu_id: menuRows[0].id,
+						store_id: null,
 						note: "History to delete",
 						ate_at: new Date("2024-06-01"),
 					},

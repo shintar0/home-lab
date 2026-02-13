@@ -1,0 +1,2 @@
+ALTER TABLE "recipe"."histories" ADD COLUMN "store_id" integer;--> statement-breakpoint
+ALTER TABLE "recipe"."histories" ADD CONSTRAINT "histories_store_id_stores_id_fk" FOREIGN KEY ("store_id") REFERENCES "recipe"."stores"("id") ON DELETE no action ON UPDATE no action;

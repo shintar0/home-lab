@@ -3,7 +3,7 @@ import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { histories, menus } from "../../db/schema/recipe.js";
+import { histories, menus, stores } from "../../db/schema/recipe.js";
 import {
 	createRecipeHistory,
 	deleteRecipeHistory,
@@ -30,6 +30,7 @@ describe("recipe.histories.controller", () => {
 
 	beforeEach(async () => {
 		await db.delete(histories);
+		await db.delete(stores);
 		await db.delete(menus);
 
 		// テスト用のメニューを作成
@@ -100,6 +101,7 @@ describe("recipe.histories.controller", () => {
 				.post("/api/recipe/histories")
 				.send({
 					ate_at: new Date("2024-01-01T12:00:00Z"),
+					store_id: null,
 					menu_id: testMenuId,
 					note: "New History",
 				});
@@ -132,6 +134,7 @@ describe("recipe.histories.controller", () => {
 
 			const res = await request(app).put(`/api/recipe/histories/${id}`).send({
 				menu_id: testMenuId,
+				store_id: null,
 				ate_at: "2024-01-02T12:00:00Z",
 				note: "Updated",
 			});
@@ -143,6 +146,7 @@ describe("recipe.histories.controller", () => {
 		it("存在しないID → 404", async () => {
 			const res = await request(app).put("/api/recipe/histories/999").send({
 				menu_id: testMenuId,
+				store_id: null,
 				ate_at: "2024-01-01T12:00:00Z",
 				note: "Updated",
 			});
@@ -153,6 +157,7 @@ describe("recipe.histories.controller", () => {
 		it("不正なID → 400", async () => {
 			const res = await request(app).put("/api/recipe/histories/abc").send({
 				menu_id: testMenuId,
+				store_id: null,
 				ate_at: "2024-01-01T12:00:00Z",
 				note: "Updated",
 			});

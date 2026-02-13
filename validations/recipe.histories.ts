@@ -10,6 +10,7 @@ export const historyContentSchema = createInsertSchema(histories)
 	})
 	.extend({
 		menu_id: z.number(),
+		store_id: z.number().nullable(),
 		ate_at: z.coerce.date(),
 		note: z.string().nullable(),
 	});
