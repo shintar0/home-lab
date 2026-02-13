@@ -29,6 +29,13 @@
 			"when": 1770970513329,
 			"tag": "0003_add_store_id_fk_to_histories",
 			"breakpoints": true
+		},
+		{
+			"idx": 4,
+			"version": "7",
+			"when": 1770983160650,
+			"tag": "0004_change_settings_primary_key_to_key",
+			"breakpoints": true
 		}
 	]
 }

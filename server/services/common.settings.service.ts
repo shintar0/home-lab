@@ -1,0 +1,34 @@
+import { Settings, settings } from "../../db/schema/common.js";
+
+/**
+ * [一覧取得]　全設定の取得
+ * @return 設定のキーと値のオブジェクト
+ */
+export const getSettings = async (
+	db: typeof import("../db").db,
+): Promise<Settings[]> => {
+	return await db.select().from(settings);
+};
+
+/**
+ * [作成・更新] 設定の更新
+ * @param newSetting 更新する設定
+ * @return 更新された設定
+ */
+export const upsertSettings = async (
+	db: typeof import("../db").db,
+	newSetting: Omit<Settings, "created_at" | "updated_at">,
+): Promise<Settings> => {
+	const result = await db
+		.insert(settings)
+		.values(newSetting)
+		.onConflictDoUpdate({
+			target: settings.key,
+			set: {
+				value: newSetting.value,
+				updated_at: new Date(),
+			},
+		})
+		.returning();
+	return result[0];
+};
