@@ -43,6 +43,13 @@
 			"when": 1770989300356,
 			"tag": "0005_feature_money",
 			"breakpoints": true
+		},
+		{
+			"idx": 6,
+			"version": "7",
+			"when": 1770992223808,
+			"tag": "0006_feature_golf",
+			"breakpoints": true
 		}
 	]
 }

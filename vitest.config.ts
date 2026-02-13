@@ -57,6 +57,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "golf",
+					include: ["server/**/golf/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });
