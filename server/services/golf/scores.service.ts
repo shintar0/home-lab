@@ -69,6 +69,7 @@ export const updateScore = async (
 			round_id: newScore.round_id,
 			hole_id: newScore.hole_id,
 			strokes: newScore.strokes,
+			putters: newScore.putters,
 			updated_at: new Date(),
 		})
 		.where(eq(scores.id, id))

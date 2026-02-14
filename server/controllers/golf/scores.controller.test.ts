@@ -63,8 +63,8 @@ describe("golf.scores.controller", () => {
 
 		it("スコア一覧を返す", async () => {
 			await db.insert(scores).values([
-				{ round_id: testRoundId, hole_id: testHoleId, strokes: 4 },
-				{ round_id: testRoundId, hole_id: testHoleId, strokes: 5 },
+				{ round_id: testRoundId, hole_id: testHoleId, strokes: 4, putters: 2 },
+				{ round_id: testRoundId, hole_id: testHoleId, strokes: 5, putters: 2 },
 			]);
 			const res = await request(app).get("/api/golf/scores");
 			expect(res.status).toBe(200);
@@ -76,7 +76,12 @@ describe("golf.scores.controller", () => {
 		it("指定IDのスコアを返す", async () => {
 			const rows = await db
 				.insert(scores)
-				.values({ round_id: testRoundId, hole_id: testHoleId, strokes: 4 })
+				.values({
+					round_id: testRoundId,
+					hole_id: testHoleId,
+					strokes: 4,
+					putters: 2,
+				})
 				.returning();
 			const res = await request(app).get(`/api/golf/scores/${rows[0].id}`);
 			expect(res.status).toBe(200);
@@ -100,9 +105,11 @@ describe("golf.scores.controller", () => {
 				round_id: testRoundId,
 				hole_id: testHoleId,
 				strokes: 5,
+				putters: 2,
 			});
 			expect(res.status).toBe(201);
 			expect(res.body.strokes).toBe(5);
+			expect(res.body.putters).toBe(2);
 		});
 
 		it("不正なデータ → 400", async () => {
@@ -117,26 +124,43 @@ describe("golf.scores.controller", () => {
 		it("更新できる", async () => {
 			const rows = await db
 				.insert(scores)
-				.values({ round_id: testRoundId, hole_id: testHoleId, strokes: 4 })
+				.values({
+					round_id: testRoundId,
+					hole_id: testHoleId,
+					strokes: 4,
+					putters: 2,
+				})
 				.returning();
 			const res = await request(app)
 				.put(`/api/golf/scores/${rows[0].id}`)
-				.send({ round_id: testRoundId, hole_id: testHoleId, strokes: 3 });
+				.send({
+					round_id: testRoundId,
+					hole_id: testHoleId,
+					strokes: 3,
+					putters: 1,
+				});
 			expect(res.status).toBe(200);
 			expect(res.body.strokes).toBe(3);
+			expect(res.body.putters).toBe(1);
 		});
 
 		it("存在しないID → 404", async () => {
-			const res = await request(app)
-				.put("/api/golf/scores/999")
-				.send({ round_id: testRoundId, hole_id: testHoleId, strokes: 4 });
+			const res = await request(app).put("/api/golf/scores/999").send({
+				round_id: testRoundId,
+				hole_id: testHoleId,
+				strokes: 4,
+				putters: 2,
+			});
 			expect(res.status).toBe(404);
 		});
 
 		it("不正なID → 400", async () => {
-			const res = await request(app)
-				.put("/api/golf/scores/abc")
-				.send({ round_id: testRoundId, hole_id: testHoleId, strokes: 4 });
+			const res = await request(app).put("/api/golf/scores/abc").send({
+				round_id: testRoundId,
+				hole_id: testHoleId,
+				strokes: 4,
+				putters: 2,
+			});
 			expect(res.status).toBe(400);
 		});
 
@@ -152,7 +176,12 @@ describe("golf.scores.controller", () => {
 		it("削除できる", async () => {
 			const rows = await db
 				.insert(scores)
-				.values({ round_id: testRoundId, hole_id: testHoleId, strokes: 4 })
+				.values({
+					round_id: testRoundId,
+					hole_id: testHoleId,
+					strokes: 4,
+					putters: 2,
+				})
 				.returning();
 			const res = await request(app).delete(`/api/golf/scores/${rows[0].id}`);
 			expect(res.status).toBe(204);

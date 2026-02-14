@@ -1,0 +1,1 @@
+ALTER TABLE "golf"."scores" ADD COLUMN "putters" integer NOT NULL;

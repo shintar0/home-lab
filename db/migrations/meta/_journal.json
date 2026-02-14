@@ -57,6 +57,13 @@
 			"when": 1770994525054,
 			"tag": "0007_feature_growth",
 			"breakpoints": true
+		},
+		{
+			"idx": 8,
+			"version": "7",
+			"when": 1771065798540,
+			"tag": "0008_add_golf_scores_putters",
+			"breakpoints": true
 		}
 	]
 }

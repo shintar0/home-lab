@@ -87,6 +87,7 @@ export const scores = golfSchema.table("scores", {
 		.references(() => holes.id)
 		.notNull(),
 	strokes: integer("strokes").notNull(),
+	putters: integer("putters").notNull(),
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -97,6 +98,7 @@ export const scores = golfSchema.table("scores", {
  * @property round_id - ラウンドID（Not Null）
  * @property hole_id - ホールID（Not Null）
  * @property strokes - 打数（Not Null）
+ * @property putters - パター数（Not Null）
  * @property created_at - 作成日時
  * @property updated_at - 更新日時
  */
