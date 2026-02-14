@@ -1,6 +1,9 @@
 import type { Request, Response } from "express";
 import { monthlyMemoContentSchema } from "../../../validations/money/monthly-memos.js";
-import { idParamSchema } from "../../../validations/util.js";
+import {
+	idParamSchema,
+	yearMonthFilterParamsSchema,
+} from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as monthlyMemosService from "../../services/money/monthly-memos.service.js";
@@ -9,10 +12,20 @@ import * as monthlyMemosService from "../../services/money/monthly-memos.service
  * GET /api/money/monthly-memos - 全月間メモを取得
  */
 export const getAllMonthlyMemos = async (
-	_: Request,
+	req: Request,
 	res: Response,
 ): Promise<void> => {
-	const memos = await monthlyMemosService.getMonthlyMemos(db);
+	const params = yearMonthFilterParamsSchema.safeParse(req.query);
+	if (!params.success) {
+		throw new BadRequestError("Invalid query parameters");
+	}
+	const memos = await monthlyMemosService.getMonthlyMemos(
+		params.data.start_year,
+		params.data.start_month,
+		params.data.end_year,
+		params.data.end_month,
+		db,
+	);
 	res.json(memos);
 };
 

@@ -13,3 +13,26 @@ export const dateFilterParamsSchema = z.object({
 	start_date: z.coerce.date().default(new Date(0)),
 	end_date: z.coerce.date().default(new Date()),
 });
+
+/**
+ * 期間絞り込み用パラメータスキーマ（年・月）
+ * @default start_year: 1970
+ * @default start_month: 1
+ * @default end_year: 現在の年
+ * @default end_month: 現在の月
+ */
+export const yearMonthFilterParamsSchema = z.object({
+	start_year: z.coerce
+		.number()
+		.int()
+		.min(1970)
+		.default(new Date(0).getFullYear()),
+	start_month: z.coerce.number().int().min(1).max(12).default(1),
+	end_year: z.coerce.number().int().min(1970).default(new Date().getFullYear()),
+	end_month: z.coerce
+		.number()
+		.int()
+		.min(1)
+		.max(12)
+		.default(new Date().getMonth() + 1),
+});

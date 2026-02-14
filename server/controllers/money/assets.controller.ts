@@ -1,6 +1,9 @@
 import type { Request, Response } from "express";
 import { assetContentSchema } from "../../../validations/money/assets.js";
-import { idParamSchema } from "../../../validations/util.js";
+import {
+	idParamSchema,
+	yearMonthFilterParamsSchema,
+} from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as assetsService from "../../services/money/assets.service.js";
@@ -9,10 +12,20 @@ import * as assetsService from "../../services/money/assets.service.js";
  * GET /api/money/assets - 全資産を取得
  */
 export const getAllAssets = async (
-	_: Request,
+	req: Request,
 	res: Response,
 ): Promise<void> => {
-	const assets = await assetsService.getAssets(db);
+	const params = yearMonthFilterParamsSchema.safeParse(req.query);
+	if (!params.success) {
+		throw new BadRequestError("Invalid query parameters");
+	}
+	const assets = await assetsService.getAssets(
+		params.data.start_year,
+		params.data.start_month,
+		params.data.end_year,
+		params.data.end_month,
+		db,
+	);
 	res.json(assets);
 };
 

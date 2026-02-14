@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, between, eq, sql } from "drizzle-orm";
 import { assets } from "../../../db/schema/money.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
@@ -6,11 +6,26 @@ type Assets = typeof assets.$inferSelect;
 
 /**
  * [一覧取得] 全資産を取得
+ * @param startYear 取得開始年
+ * @param startMonth 取得開始月
+ * @param endYear 取得終了年
+ * @param endMonth 取得終了月
+ * @param db Drizzle ORMのDBインスタンス
  */
 export const getAssets = async (
+	startYear: number,
+	startMonth: number,
+	endYear: number,
+	endMonth: number,
 	db: typeof import("../../db").db,
 ): Promise<Assets[]> => {
-	return await db.select().from(assets);
+	// assetsのyear+monthでbetween検索
+	const start = startYear * 100 + startMonth;
+	const end = endYear * 100 + endMonth;
+	return await db
+		.select()
+		.from(assets)
+		.where(between(sql`${assets.year} * 100 + ${assets.month}`, start, end));
 };
 
 /**

@@ -25,7 +25,7 @@ describe("money.assets.service", () => {
 
 	describe("getAssets", () => {
 		it("空のテーブルから空の配列を取得できる", async () => {
-			const result = await getAssets(db);
+			const result = await getAssets(2024, 1, 2024, 2, db);
 			expect(result).toEqual([]);
 		});
 
@@ -34,8 +34,20 @@ describe("money.assets.service", () => {
 				{ year: 2024, month: 1, cash: 100000, investment: 50000, points: 1000 },
 				{ year: 2024, month: 2, cash: 110000, investment: 55000, points: 1200 },
 			]);
-			const result = await getAssets(db);
+			const result = await getAssets(2024, 1, 2024, 2, db);
 			expect(result.length).toBe(2);
+		});
+
+		it("指定した期間の資産を正しく取得できる", async () => {
+			await db.insert(assets).values([
+				{ year: 2024, month: 1, cash: 100000, investment: 50000, points: 1000 },
+				{ year: 2024, month: 2, cash: 110000, investment: 55000, points: 1200 },
+				{ year: 2024, month: 3, cash: 120000, investment: 60000, points: 1500 },
+			]);
+			const result = await getAssets(2024, 1, 2024, 2, db);
+			expect(result.length).toBe(2);
+			expect(result[0].month).toBe(1);
+			expect(result[1].month).toBe(2);
 		});
 	});
 
@@ -104,7 +116,7 @@ describe("money.assets.service", () => {
 			expect(result.cash).toEqual(200000);
 
 			// 1件のみ存在することを確認
-			const all = await getAssets(db);
+			const all = await getAssets(2024, 1, 2024, 1, db);
 			expect(all.length).toBe(1);
 		});
 	});
@@ -122,7 +134,7 @@ describe("money.assets.service", () => {
 				})
 				.returning();
 			await deleteAsset(rows[0].id, db);
-			const result = await getAssets(db);
+			const result = await getAssets(2024, 1, 2024, 1, db);
 			expect(result.length).toBe(0);
 		});
 

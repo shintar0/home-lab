@@ -25,7 +25,7 @@ describe("money.monthly-memos.service", () => {
 
 	describe("getMonthlyMemos", () => {
 		it("空のテーブルから空の配列を取得できる", async () => {
-			const result = await getMonthlyMemos(db);
+			const result = await getMonthlyMemos(2024, 1, 2024, 12, db);
 			expect(result).toEqual([]);
 		});
 
@@ -34,8 +34,20 @@ describe("money.monthly-memos.service", () => {
 				{ year: 2024, month: 1, memo: "January memo" },
 				{ year: 2024, month: 2, memo: "February memo" },
 			]);
-			const result = await getMonthlyMemos(db);
+			const result = await getMonthlyMemos(2024, 1, 2024, 12, db);
 			expect(result.length).toBe(2);
+		});
+
+		it("指定した期間の月間メモを正しく取得できる", async () => {
+			await db.insert(monthlyMemos).values([
+				{ year: 2024, month: 1, memo: "January memo" },
+				{ year: 2024, month: 2, memo: "February memo" },
+				{ year: 2024, month: 3, memo: "March memo" },
+			]);
+			const result = await getMonthlyMemos(2024, 1, 2024, 2, db);
+			expect(result.length).toBe(2);
+			expect(result[0].month).toBe(1);
+			expect(result[1].month).toBe(2);
 		});
 	});
 
@@ -80,7 +92,7 @@ describe("money.monthly-memos.service", () => {
 			expect(result.memo).toEqual("Updated memo");
 
 			// 1件のみ存在することを確認
-			const all = await getMonthlyMemos(db);
+			const all = await getMonthlyMemos(2024, 1, 2024, 12, db);
 			expect(all.length).toBe(1);
 		});
 	});
@@ -92,7 +104,7 @@ describe("money.monthly-memos.service", () => {
 				.values({ year: 2024, month: 1, memo: "January memo" })
 				.returning();
 			await deleteMonthlyMemo(rows[0].id, db);
-			const result = await getMonthlyMemos(db);
+			const result = await getMonthlyMemos(2024, 1, 2024, 12, db);
 			expect(result.length).toBe(0);
 		});
 

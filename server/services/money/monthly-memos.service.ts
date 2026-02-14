@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, between, eq, sql } from "drizzle-orm";
 import { monthlyMemos } from "../../../db/schema/money.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
@@ -6,11 +6,32 @@ type MonthlyMemos = typeof monthlyMemos.$inferSelect;
 
 /**
  * [一覧取得] 全月間メモを取得
+ * @param startYear 取得開始年
+ * @param startMonth 取得開始月
+ * @param endYear 取得終了年
+ * @param endMonth 取得終了月
+ * @param db Drizzle ORMのDBインスタンス
  */
 export const getMonthlyMemos = async (
+	startYear: number,
+	startMonth: number,
+	endYear: number,
+	endMonth: number,
 	db: typeof import("../../db").db,
 ): Promise<MonthlyMemos[]> => {
-	return await db.select().from(monthlyMemos);
+	// monthlyMemosのyear+monthでbetween検索
+	const start = startYear * 100 + startMonth;
+	const end = endYear * 100 + endMonth;
+	return await db
+		.select()
+		.from(monthlyMemos)
+		.where(
+			between(
+				sql`${monthlyMemos.year} * 100 + ${monthlyMemos.month}`,
+				start,
+				end,
+			),
+		);
 };
 
 /**

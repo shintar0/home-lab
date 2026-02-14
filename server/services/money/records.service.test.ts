@@ -43,7 +43,7 @@ describe("money.records.service", () => {
 
 	describe("getRecords", () => {
 		it("空のテーブルから空の配列を取得できる", async () => {
-			const result = await getRecords(db);
+			const result = await getRecords(2024, 1, 2024, 12, db);
 			expect(result).toEqual([]);
 		});
 
@@ -62,8 +62,35 @@ describe("money.records.service", () => {
 					month: 1,
 				},
 			]);
-			const result = await getRecords(db);
+			const result = await getRecords(2024, 1, 2024, 12, db);
 			expect(result.length).toBe(2);
+		});
+
+		it("指定した期間のレコードを正しく取得できる", async () => {
+			await db.insert(records).values([
+				{
+					category_id: testCategoryId,
+					amount: 1000,
+					year: 2024,
+					month: 1,
+				},
+				{
+					category_id: testCategoryId,
+					amount: 2000,
+					year: 2024,
+					month: 2,
+				},
+				{
+					category_id: testCategoryId,
+					amount: 3000,
+					year: 2024,
+					month: 3,
+				},
+			]);
+			const result = await getRecords(2024, 1, 2024, 2, db);
+			expect(result.length).toBe(2);
+			expect(result[0].month).toBe(1);
+			expect(result[1].month).toBe(2);
 		});
 	});
 
@@ -128,7 +155,7 @@ describe("money.records.service", () => {
 			expect(result.amount).toEqual(2000);
 
 			// 1件のみ存在することを確認
-			const all = await getRecords(db);
+			const all = await getRecords(2024, 1, 2024, 12, db);
 			expect(all.length).toBe(1);
 		});
 	});
@@ -145,7 +172,7 @@ describe("money.records.service", () => {
 				})
 				.returning();
 			await deleteRecord(rows[0].id, db);
-			const result = await getRecords(db);
+			const result = await getRecords(2024, 1, 2024, 12, db);
 			expect(result.length).toBe(0);
 		});
 

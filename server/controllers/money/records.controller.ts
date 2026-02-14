@@ -1,6 +1,9 @@
 import type { Request, Response } from "express";
 import { recordContentSchema } from "../../../validations/money/records.js";
-import { idParamSchema } from "../../../validations/util.js";
+import {
+	idParamSchema,
+	yearMonthFilterParamsSchema,
+} from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as recordsService from "../../services/money/records.service.js";
@@ -9,10 +12,20 @@ import * as recordsService from "../../services/money/records.service.js";
  * GET /api/money/records - 全レコードを取得
  */
 export const getAllRecords = async (
-	_: Request,
+	req: Request,
 	res: Response,
 ): Promise<void> => {
-	const records = await recordsService.getRecords(db);
+	const params = yearMonthFilterParamsSchema.safeParse(req.query);
+	if (!params.success) {
+		throw new BadRequestError("Invalid query parameters");
+	}
+	const records = await recordsService.getRecords(
+		params.data.start_year,
+		params.data.start_month,
+		params.data.end_year,
+		params.data.end_month,
+		db,
+	);
 	res.json(records);
 };
 

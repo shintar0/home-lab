@@ -53,6 +53,21 @@ describe("money.assets.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
 		});
+
+		it("期間フィルタで絞り込む", async () => {
+			await db.insert(assets).values([
+				{ year: 2024, month: 1, cash: 100000, investment: 50000, points: 1000 },
+				{ year: 2024, month: 2, cash: 110000, investment: 55000, points: 1200 },
+				{ year: 2024, month: 3, cash: 120000, investment: 60000, points: 1500 },
+			]);
+			const res = await request(app).get(
+				"/api/money/assets?start_year=2024&start_month=1&end_year=2024&end_month=2",
+			);
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(2);
+			expect(res.body[0].month).toBe(1);
+			expect(res.body[1].month).toBe(2);
+		});
 	});
 
 	describe("GET /api/money/assets/:id", () => {

@@ -81,6 +81,36 @@ describe("money.records.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
 		});
+
+		it("期間フィルタで絞り込む", async () => {
+			await db.insert(records).values([
+				{
+					category_id: testCategoryId,
+					amount: 1000,
+					year: 2024,
+					month: 1,
+				},
+				{
+					category_id: testCategoryId,
+					amount: 2000,
+					year: 2024,
+					month: 2,
+				},
+				{
+					category_id: testCategoryId,
+					amount: 3000,
+					year: 2024,
+					month: 3,
+				},
+			]);
+			const res = await request(app).get(
+				"/api/money/records?start_year=2024&start_month=2&end_year=2024&end_month=3",
+			);
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(2);
+			expect(res.body[0].amount).toBe(2000);
+			expect(res.body[1].amount).toBe(3000);
+		});
 	});
 
 	describe("GET /api/money/records/:id", () => {

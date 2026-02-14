@@ -53,6 +53,21 @@ describe("money.monthly-memos.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
 		});
+
+		it("期間フィルタで絞り込む", async () => {
+			await db.insert(monthlyMemos).values([
+				{ year: 2024, month: 1, memo: "January memo" },
+				{ year: 2024, month: 2, memo: "February memo" },
+				{ year: 2024, month: 3, memo: "March memo" },
+			]);
+			const res = await request(app).get(
+				"/api/money/monthly-memos?start_year=2024&start_month=2&end_year=2024&end_month=3",
+			);
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(2);
+			expect(res.body[0].memo).toBe("February memo");
+			expect(res.body[1].memo).toBe("March memo");
+		});
 	});
 
 	describe("GET /api/money/monthly-memos/:id", () => {
