@@ -40,7 +40,8 @@ export const records = moneySchema.table("records", {
 		.references(() => categories.id)
 		.notNull(),
 	amount: integer("amount").notNull(),
-	evented_at: timestamp("evented_at").notNull(),
+	year: integer("year").notNull(),
+	month: integer("month").notNull(),
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });

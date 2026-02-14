@@ -53,12 +53,14 @@ describe("money.records.service", () => {
 				{
 					category_id: testCategoryId,
 					amount: 1000,
-					evented_at: new Date("2024-01-01"),
+					year: 2024,
+					month: 1,
 				},
 				{
 					category_id: testCategoryId,
 					amount: 2000,
-					evented_at: new Date("2024-01-02"),
+					year: 2024,
+					month: 1,
 				},
 			]);
 			const result = await getRecords(db);
@@ -73,7 +75,8 @@ describe("money.records.service", () => {
 				.values({
 					category_id: testCategoryId,
 					amount: 1000,
-					evented_at: new Date("2024-01-01"),
+					year: 2024,
+					month: 1,
 				})
 				.returning();
 			const result = await getRecordById(rows[0].id, db);
@@ -93,7 +96,8 @@ describe("money.records.service", () => {
 				{
 					category_id: testCategoryId,
 					amount: 1000,
-					evented_at: new Date("2024-01-01"),
+					year: 2024,
+					month: 1,
 				},
 				db,
 			);
@@ -108,7 +112,8 @@ describe("money.records.service", () => {
 				.values({
 					category_id: testCategoryId,
 					amount: 1000,
-					evented_at: new Date("2024-01-01"),
+					year: 2024,
+					month: 1,
 				})
 				.returning();
 			const result = await updateRecord(
@@ -116,7 +121,8 @@ describe("money.records.service", () => {
 				{
 					category_id: testCategoryId,
 					amount: 2000,
-					evented_at: new Date("2024-01-02"),
+					year: 2024,
+					month: 1,
 				},
 				db,
 			);
@@ -130,7 +136,8 @@ describe("money.records.service", () => {
 					{
 						category_id: testCategoryId,
 						amount: 1000,
-						evented_at: new Date("2024-01-01"),
+						year: 2024,
+						month: 1,
 					},
 					db,
 				),
@@ -145,7 +152,8 @@ describe("money.records.service", () => {
 				.values({
 					category_id: testCategoryId,
 					amount: 1000,
-					evented_at: new Date("2024-01-01"),
+					year: 2024,
+					month: 1,
 				})
 				.returning();
 			await deleteRecord(rows[0].id, db);

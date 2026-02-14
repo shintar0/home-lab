@@ -64,6 +64,13 @@
 			"when": 1771065798540,
 			"tag": "0008_add_golf_scores_putters",
 			"breakpoints": true
+		},
+		{
+			"idx": 9,
+			"version": "7",
+			"when": 1771067534036,
+			"tag": "0009_fix_money_records_to_change_year_month",
+			"breakpoints": true
 		}
 	]
 }

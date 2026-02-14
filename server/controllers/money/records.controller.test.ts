@@ -69,12 +69,14 @@ describe("money.records.controller", () => {
 				{
 					category_id: testCategoryId,
 					amount: 1000,
-					evented_at: new Date("2024-01-01"),
+					year: 2024,
+					month: 1,
 				},
 				{
 					category_id: testCategoryId,
 					amount: 2000,
-					evented_at: new Date("2024-01-02"),
+					year: 2024,
+					month: 1,
 				},
 			]);
 			const res = await request(app).get("/api/money/records");
@@ -90,7 +92,8 @@ describe("money.records.controller", () => {
 				.values({
 					category_id: testCategoryId,
 					amount: 1000,
-					evented_at: new Date("2024-01-01"),
+					year: 2024,
+					month: 1,
 				})
 				.returning();
 			const id = rows[0].id;
@@ -116,7 +119,8 @@ describe("money.records.controller", () => {
 			const res = await request(app).post("/api/money/records").send({
 				category_id: testCategoryId,
 				amount: 1000,
-				evented_at: "2024-01-01T12:00:00Z",
+				year: 2024,
+				month: 1,
 			});
 
 			expect(res.status).toBe(201);
@@ -139,7 +143,8 @@ describe("money.records.controller", () => {
 				.values({
 					category_id: testCategoryId,
 					amount: 1000,
-					evented_at: new Date("2024-01-01"),
+					year: 2024,
+					month: 1,
 				})
 				.returning();
 			const id = rows[0].id;
@@ -147,7 +152,8 @@ describe("money.records.controller", () => {
 			const res = await request(app).put(`/api/money/records/${id}`).send({
 				category_id: testCategoryId,
 				amount: 2000,
-				evented_at: "2024-01-02T12:00:00Z",
+				year: 2024,
+				month: 1,
 			});
 
 			expect(res.status).toBe(200);
@@ -158,7 +164,8 @@ describe("money.records.controller", () => {
 			const res = await request(app).put("/api/money/records/999").send({
 				category_id: testCategoryId,
 				amount: 1000,
-				evented_at: "2024-01-01T12:00:00Z",
+				year: 2024,
+				month: 1,
 			});
 
 			expect(res.status).toBe(404);
@@ -168,7 +175,8 @@ describe("money.records.controller", () => {
 			const res = await request(app).put("/api/money/records/abc").send({
 				category_id: testCategoryId,
 				amount: 1000,
-				evented_at: "2024-01-01T12:00:00Z",
+				year: 2024,
+				month: 1,
 			});
 
 			expect(res.status).toBe(400);
@@ -190,7 +198,8 @@ describe("money.records.controller", () => {
 				.values({
 					category_id: testCategoryId,
 					amount: 1000,
-					evented_at: new Date("2024-01-01"),
+					year: 2024,
+					month: 1,
 				})
 				.returning();
 			const id = rows[0].id;
