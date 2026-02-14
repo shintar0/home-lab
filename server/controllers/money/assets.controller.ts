@@ -32,9 +32,9 @@ export const getAssetById = async (
 };
 
 /**
- * POST /api/money/assets - 新しい資産を作成
+ * PUT /api/money/assets - UPSERT（更新または作成）
  */
-export const createAsset = async (
+export const upsertAsset = async (
 	req: Request,
 	res: Response,
 ): Promise<void> => {
@@ -42,31 +42,8 @@ export const createAsset = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid asset data");
 	}
-	const createdAsset = await assetsService.createAsset(body.data, db);
-	res.status(201).json(createdAsset);
-};
-
-/**
- * PUT /api/money/assets/:id - 指定IDの資産を更新
- */
-export const updateAsset = async (
-	req: Request,
-	res: Response,
-): Promise<void> => {
-	const params = idParamSchema.safeParse(req.params);
-	if (!params.success) {
-		throw new BadRequestError("Invalid ID parameter");
-	}
-	const body = assetContentSchema.safeParse(req.body);
-	if (!body.success) {
-		throw new BadRequestError("Invalid asset data");
-	}
-	const updatedAsset = await assetsService.updateAsset(
-		params.data.id,
-		body.data,
-		db,
-	);
-	res.json(updatedAsset);
+	const asset = await assetsService.upsertAsset(body.data, db);
+	res.json(asset);
 };
 
 /**

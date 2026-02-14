@@ -8,11 +8,10 @@ import {
 } from "../../../db/schema/money.js";
 import { db } from "../../db.js";
 import {
-	createMonthlyMemo,
 	deleteMonthlyMemo,
 	getMonthlyMemoById,
 	getMonthlyMemos,
-	updateMonthlyMemo,
+	upsertMonthlyMemo,
 } from "./monthly-memos.service.js";
 
 describe("money.monthly-memos.service", () => {
@@ -57,34 +56,32 @@ describe("money.monthly-memos.service", () => {
 		});
 	});
 
-	describe("createMonthlyMemo", () => {
+	describe("upsertMonthlyMemo", () => {
 		it("新しい月間メモを正しく作成できる", async () => {
-			const result = await createMonthlyMemo(
+			const result = await upsertMonthlyMemo(
 				{ year: 2024, month: 1, memo: "January memo" },
 				db,
 			);
 			expect(result.memo).toEqual("January memo");
 		});
-	});
 
-	describe("updateMonthlyMemo", () => {
-		it("既存の月間メモを正しく更新できる", async () => {
-			const rows = await db
-				.insert(monthlyMemos)
-				.values({ year: 2024, month: 1, memo: "January memo" })
-				.returning();
-			const result = await updateMonthlyMemo(
-				rows[0].id,
+		it("同じyear+monthの月間メモを更新できる", async () => {
+			// 最初に作成
+			await upsertMonthlyMemo(
+				{ year: 2024, month: 1, memo: "January memo" },
+				db,
+			);
+
+			// 同じyear+monthで更新
+			const result = await upsertMonthlyMemo(
 				{ year: 2024, month: 1, memo: "Updated memo" },
 				db,
 			);
 			expect(result.memo).toEqual("Updated memo");
-		});
 
-		it("存在しないIDを指定した場合、NotFoundErrorをスローする", async () => {
-			await expect(
-				updateMonthlyMemo(999, { year: 2024, month: 1, memo: "memo" }, db),
-			).rejects.toThrow("Monthly memo with ID 999 not found.");
+			// 1件のみ存在することを確認
+			const all = await getMonthlyMemos(db);
+			expect(all.length).toBe(1);
 		});
 	});
 

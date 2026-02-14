@@ -49,8 +49,7 @@ router.delete(
 // Records
 router.get("/records", asyncHandler(recordsController.getAllRecords));
 router.get("/records/:id", asyncHandler(recordsController.getRecordById));
-router.post("/records", asyncHandler(recordsController.createRecord));
-router.put("/records/:id", asyncHandler(recordsController.updateRecord));
+router.put("/records", asyncHandler(recordsController.upsertRecord));
 router.delete("/records/:id", asyncHandler(recordsController.deleteRecord));
 
 // Monthly Memos
@@ -62,13 +61,9 @@ router.get(
 	"/monthly-memos/:id",
 	asyncHandler(monthlyMemosController.getMonthlyMemoById),
 );
-router.post(
-	"/monthly-memos",
-	asyncHandler(monthlyMemosController.createMonthlyMemo),
-);
 router.put(
-	"/monthly-memos/:id",
-	asyncHandler(monthlyMemosController.updateMonthlyMemo),
+	"/monthly-memos",
+	asyncHandler(monthlyMemosController.upsertMonthlyMemo),
 );
 router.delete(
 	"/monthly-memos/:id",
@@ -78,8 +73,7 @@ router.delete(
 // Assets
 router.get("/assets", asyncHandler(assetsController.getAllAssets));
 router.get("/assets/:id", asyncHandler(assetsController.getAssetById));
-router.post("/assets", asyncHandler(assetsController.createAsset));
-router.put("/assets/:id", asyncHandler(assetsController.updateAsset));
+router.put("/assets", asyncHandler(assetsController.upsertAsset));
 router.delete("/assets/:id", asyncHandler(assetsController.deleteAsset));
 
 export default router;

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { monthlyMemos } from "../../../db/schema/money.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
@@ -33,35 +33,39 @@ export const getMonthlyMemoById = async (
 };
 
 /**
- * [新規作成] 月間メモを新規作成
+ * [作成・更新] 月間メモをupsert（year+monthで判定）
  */
-export const createMonthlyMemo = async (
+export const upsertMonthlyMemo = async (
 	newMemo: Omit<MonthlyMemos, "id" | "created_at" | "updated_at">,
 	db: typeof import("../../db").db,
 ): Promise<MonthlyMemos> => {
-	const result = await db.insert(monthlyMemos).values(newMemo).returning();
-	return result[0];
-};
+	// 既存レコードをyear+monthで検索
+	const existing = await db
+		.select()
+		.from(monthlyMemos)
+		.where(
+			and(
+				eq(monthlyMemos.year, newMemo.year),
+				eq(monthlyMemos.month, newMemo.month),
+			),
+		)
+		.limit(1);
 
-/**
- * [更新] 月間メモを更新
- */
-export const updateMonthlyMemo = async (
-	id: number,
-	newMemo: Omit<MonthlyMemos, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
-): Promise<MonthlyMemos> => {
-	const result = await db
-		.update(monthlyMemos)
-		.set({
-			...newMemo,
-			updated_at: new Date(),
-		})
-		.where(eq(monthlyMemos.id, id))
-		.returning();
-	if (!result || result.length === 0) {
-		throw new NotFoundError(`Monthly memo with ID ${id} not found.`);
+	if (existing.length > 0) {
+		// 更新
+		const result = await db
+			.update(monthlyMemos)
+			.set({
+				...newMemo,
+				updated_at: new Date(),
+			})
+			.where(eq(monthlyMemos.id, existing[0].id))
+			.returning();
+		return result[0];
 	}
+
+	// 新規作成
+	const result = await db.insert(monthlyMemos).values(newMemo).returning();
 	return result[0];
 };
 

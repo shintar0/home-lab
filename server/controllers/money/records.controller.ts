@@ -32,9 +32,9 @@ export const getRecordById = async (
 };
 
 /**
- * POST /api/money/records - 新しいレコードを作成
+ * PUT /api/money/records - UPSERT（更新または作成）
  */
-export const createRecord = async (
+export const upsertRecord = async (
 	req: Request,
 	res: Response,
 ): Promise<void> => {
@@ -42,31 +42,8 @@ export const createRecord = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid record data");
 	}
-	const createdRecord = await recordsService.createRecord(body.data, db);
-	res.status(201).json(createdRecord);
-};
-
-/**
- * PUT /api/money/records/:id - 指定IDのレコードを更新
- */
-export const updateRecord = async (
-	req: Request,
-	res: Response,
-): Promise<void> => {
-	const params = idParamSchema.safeParse(req.params);
-	if (!params.success) {
-		throw new BadRequestError("Invalid ID parameter");
-	}
-	const body = recordContentSchema.safeParse(req.body);
-	if (!body.success) {
-		throw new BadRequestError("Invalid record data");
-	}
-	const updatedRecord = await recordsService.updateRecord(
-		params.data.id,
-		body.data,
-		db,
-	);
-	res.json(updatedRecord);
+	const record = await recordsService.upsertRecord(body.data, db);
+	res.json(record);
 };
 
 /**

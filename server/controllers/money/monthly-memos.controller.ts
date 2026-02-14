@@ -32,9 +32,9 @@ export const getMonthlyMemoById = async (
 };
 
 /**
- * POST /api/money/monthly-memos - 新しい月間メモを作成
+ * PUT /api/money/monthly-memos - UPSERT（更新または作成）
  */
-export const createMonthlyMemo = async (
+export const upsertMonthlyMemo = async (
 	req: Request,
 	res: Response,
 ): Promise<void> => {
@@ -42,34 +42,8 @@ export const createMonthlyMemo = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid monthly memo data");
 	}
-	const createdMemo = await monthlyMemosService.createMonthlyMemo(
-		body.data,
-		db,
-	);
-	res.status(201).json(createdMemo);
-};
-
-/**
- * PUT /api/money/monthly-memos/:id - 指定IDの月間メモを更新
- */
-export const updateMonthlyMemo = async (
-	req: Request,
-	res: Response,
-): Promise<void> => {
-	const params = idParamSchema.safeParse(req.params);
-	if (!params.success) {
-		throw new BadRequestError("Invalid ID parameter");
-	}
-	const body = monthlyMemoContentSchema.safeParse(req.body);
-	if (!body.success) {
-		throw new BadRequestError("Invalid monthly memo data");
-	}
-	const updatedMemo = await monthlyMemosService.updateMonthlyMemo(
-		params.data.id,
-		body.data,
-		db,
-	);
-	res.json(updatedMemo);
+	const memo = await monthlyMemosService.upsertMonthlyMemo(body.data, db);
+	res.json(memo);
 };
 
 /**

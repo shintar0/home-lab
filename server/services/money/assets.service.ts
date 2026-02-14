@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { assets } from "../../../db/schema/money.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
@@ -33,35 +33,36 @@ export const getAssetById = async (
 };
 
 /**
- * [新規作成] 資産を新規作成
+ * [作成・更新] 資産をupsert（year+monthで判定）
  */
-export const createAsset = async (
+export const upsertAsset = async (
 	newAsset: Omit<Assets, "id" | "created_at" | "updated_at">,
 	db: typeof import("../../db").db,
 ): Promise<Assets> => {
-	const result = await db.insert(assets).values(newAsset).returning();
-	return result[0];
-};
+	// 既存レコードをyear+monthで検索
+	const existing = await db
+		.select()
+		.from(assets)
+		.where(
+			and(eq(assets.year, newAsset.year), eq(assets.month, newAsset.month)),
+		)
+		.limit(1);
 
-/**
- * [更新] 資産を更新
- */
-export const updateAsset = async (
-	id: number,
-	newAsset: Omit<Assets, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
-): Promise<Assets> => {
-	const result = await db
-		.update(assets)
-		.set({
-			...newAsset,
-			updated_at: new Date(),
-		})
-		.where(eq(assets.id, id))
-		.returning();
-	if (!result || result.length === 0) {
-		throw new NotFoundError(`Asset with ID ${id} not found.`);
+	if (existing.length > 0) {
+		// 更新
+		const result = await db
+			.update(assets)
+			.set({
+				...newAsset,
+				updated_at: new Date(),
+			})
+			.where(eq(assets.id, existing[0].id))
+			.returning();
+		return result[0];
 	}
+
+	// 新規作成
+	const result = await db.insert(assets).values(newAsset).returning();
 	return result[0];
 };
 

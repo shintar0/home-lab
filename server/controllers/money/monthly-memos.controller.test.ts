@@ -13,11 +13,10 @@ import {
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import {
-	createMonthlyMemo,
 	deleteMonthlyMemo,
 	getAllMonthlyMemos,
 	getMonthlyMemoById,
-	updateMonthlyMemo,
+	upsertMonthlyMemo,
 } from "./monthly-memos.controller.js";
 
 const app = express();
@@ -25,8 +24,7 @@ app.use(express.json());
 
 app.get("/api/money/monthly-memos", asyncHandler(getAllMonthlyMemos));
 app.get("/api/money/monthly-memos/:id", asyncHandler(getMonthlyMemoById));
-app.post("/api/money/monthly-memos", asyncHandler(createMonthlyMemo));
-app.put("/api/money/monthly-memos/:id", asyncHandler(updateMonthlyMemo));
+app.put("/api/money/monthly-memos", asyncHandler(upsertMonthlyMemo));
 app.delete("/api/money/monthly-memos/:id", asyncHandler(deleteMonthlyMemo));
 app.use(errorHandler);
 
@@ -81,70 +79,44 @@ describe("money.monthly-memos.controller", () => {
 		});
 	});
 
-	describe("POST /api/money/monthly-memos", () => {
+	describe("PUT /api/money/monthly-memos (upsert)", () => {
 		it("新規作成できる", async () => {
-			const res = await request(app).post("/api/money/monthly-memos").send({
+			const res = await request(app).put("/api/money/monthly-memos").send({
 				year: 2024,
 				month: 1,
 				memo: "January memo",
 			});
 
-			expect(res.status).toBe(201);
+			expect(res.status).toBe(200);
 			expect(res.body.memo).toBe("January memo");
+		});
+
+		it("同じyear+monthに対して更新できる", async () => {
+			// 最初に作成
+			await request(app).put("/api/money/monthly-memos").send({
+				year: 2024,
+				month: 1,
+				memo: "January memo",
+			});
+
+			// 同じyear+monthで更新
+			const res = await request(app).put("/api/money/monthly-memos").send({
+				year: 2024,
+				month: 1,
+				memo: "Updated memo",
+			});
+
+			expect(res.status).toBe(200);
+			expect(res.body.memo).toBe("Updated memo");
+
+			// 1件のみ存在することを確認
+			const all = await request(app).get("/api/money/monthly-memos");
+			expect(all.body.length).toBe(1);
 		});
 
 		it("不正なデータ → 400", async () => {
 			const res = await request(app)
-				.post("/api/money/monthly-memos")
-				.send({ invalid: true });
-
-			expect(res.status).toBe(400);
-		});
-	});
-
-	describe("PUT /api/money/monthly-memos/:id", () => {
-		it("更新できる", async () => {
-			const rows = await db
-				.insert(monthlyMemos)
-				.values({ year: 2024, month: 1, memo: "January memo" })
-				.returning();
-			const id = rows[0].id;
-
-			const res = await request(app)
-				.put(`/api/money/monthly-memos/${id}`)
-				.send({
-					year: 2024,
-					month: 1,
-					memo: "Updated memo",
-				});
-
-			expect(res.status).toBe(200);
-			expect(res.body.memo).toBe("Updated memo");
-		});
-
-		it("存在しないID → 404", async () => {
-			const res = await request(app).put("/api/money/monthly-memos/999").send({
-				year: 2024,
-				month: 1,
-				memo: "memo",
-			});
-
-			expect(res.status).toBe(404);
-		});
-
-		it("不正なID → 400", async () => {
-			const res = await request(app).put("/api/money/monthly-memos/abc").send({
-				year: 2024,
-				month: 1,
-				memo: "memo",
-			});
-
-			expect(res.status).toBe(400);
-		});
-
-		it("不正なBody → 400", async () => {
-			const res = await request(app)
-				.put("/api/money/monthly-memos/1")
+				.put("/api/money/monthly-memos")
 				.send({ invalid: true });
 
 			expect(res.status).toBe(400);

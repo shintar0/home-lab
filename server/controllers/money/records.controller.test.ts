@@ -13,11 +13,10 @@ import {
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import {
-	createRecord,
 	deleteRecord,
 	getAllRecords,
 	getRecordById,
-	updateRecord,
+	upsertRecord,
 } from "./records.controller.js";
 
 const app = express();
@@ -25,8 +24,7 @@ app.use(express.json());
 
 app.get("/api/money/records", asyncHandler(getAllRecords));
 app.get("/api/money/records/:id", asyncHandler(getRecordById));
-app.post("/api/money/records", asyncHandler(createRecord));
-app.put("/api/money/records/:id", asyncHandler(updateRecord));
+app.put("/api/money/records", asyncHandler(upsertRecord));
 app.delete("/api/money/records/:id", asyncHandler(deleteRecord));
 app.use(errorHandler);
 
@@ -114,42 +112,30 @@ describe("money.records.controller", () => {
 		});
 	});
 
-	describe("POST /api/money/records", () => {
+	describe("PUT /api/money/records (upsert)", () => {
 		it("新規作成できる", async () => {
-			const res = await request(app).post("/api/money/records").send({
+			const res = await request(app).put("/api/money/records").send({
 				category_id: testCategoryId,
 				amount: 1000,
 				year: 2024,
 				month: 1,
 			});
 
-			expect(res.status).toBe(201);
+			expect(res.status).toBe(200);
 			expect(res.body.amount).toBe(1000);
 		});
 
-		it("不正なデータ → 400", async () => {
-			const res = await request(app)
-				.post("/api/money/records")
-				.send({ invalid: true });
+		it("同じyear+monthに対して更新できる", async () => {
+			// 最初に作成
+			await request(app).put("/api/money/records").send({
+				category_id: testCategoryId,
+				amount: 1000,
+				year: 2024,
+				month: 1,
+			});
 
-			expect(res.status).toBe(400);
-		});
-	});
-
-	describe("PUT /api/money/records/:id", () => {
-		it("更新できる", async () => {
-			const rows = await db
-				.insert(records)
-				.values({
-					category_id: testCategoryId,
-					amount: 1000,
-					year: 2024,
-					month: 1,
-				})
-				.returning();
-			const id = rows[0].id;
-
-			const res = await request(app).put(`/api/money/records/${id}`).send({
+			// 同じyear+monthで更新
+			const res = await request(app).put("/api/money/records").send({
 				category_id: testCategoryId,
 				amount: 2000,
 				year: 2024,
@@ -158,33 +144,15 @@ describe("money.records.controller", () => {
 
 			expect(res.status).toBe(200);
 			expect(res.body.amount).toBe(2000);
+
+			// 1件のみ存在することを確認
+			const all = await request(app).get("/api/money/records");
+			expect(all.body.length).toBe(1);
 		});
 
-		it("存在しないID → 404", async () => {
-			const res = await request(app).put("/api/money/records/999").send({
-				category_id: testCategoryId,
-				amount: 1000,
-				year: 2024,
-				month: 1,
-			});
-
-			expect(res.status).toBe(404);
-		});
-
-		it("不正なID → 400", async () => {
-			const res = await request(app).put("/api/money/records/abc").send({
-				category_id: testCategoryId,
-				amount: 1000,
-				year: 2024,
-				month: 1,
-			});
-
-			expect(res.status).toBe(400);
-		});
-
-		it("不正なBody → 400", async () => {
+		it("不正なデータ → 400", async () => {
 			const res = await request(app)
-				.put("/api/money/records/1")
+				.put("/api/money/records")
 				.send({ invalid: true });
 
 			expect(res.status).toBe(400);

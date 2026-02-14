@@ -8,11 +8,10 @@ import {
 } from "../../../db/schema/money.js";
 import { db } from "../../db.js";
 import {
-	createAsset,
 	deleteAsset,
 	getAssetById,
 	getAssets,
-	updateAsset,
+	upsertAsset,
 } from "./assets.service.js";
 
 describe("money.assets.service", () => {
@@ -63,9 +62,9 @@ describe("money.assets.service", () => {
 		});
 	});
 
-	describe("createAsset", () => {
+	describe("upsertAsset", () => {
 		it("新しい資産を正しく作成できる", async () => {
-			const result = await createAsset(
+			const result = await upsertAsset(
 				{
 					year: 2024,
 					month: 1,
@@ -77,22 +76,22 @@ describe("money.assets.service", () => {
 			);
 			expect(result.cash).toEqual(100000);
 		});
-	});
 
-	describe("updateAsset", () => {
-		it("既存の資産を正しく更新できる", async () => {
-			const rows = await db
-				.insert(assets)
-				.values({
+		it("同じyear+monthの資産を更新できる", async () => {
+			// 最初に作成
+			await upsertAsset(
+				{
 					year: 2024,
 					month: 1,
 					cash: 100000,
 					investment: 50000,
 					points: 1000,
-				})
-				.returning();
-			const result = await updateAsset(
-				rows[0].id,
+				},
+				db,
+			);
+
+			// 同じyear+monthで更新
+			const result = await upsertAsset(
 				{
 					year: 2024,
 					month: 1,
@@ -103,22 +102,10 @@ describe("money.assets.service", () => {
 				db,
 			);
 			expect(result.cash).toEqual(200000);
-		});
 
-		it("存在しないIDを指定した場合、NotFoundErrorをスローする", async () => {
-			await expect(
-				updateAsset(
-					999,
-					{
-						year: 2024,
-						month: 1,
-						cash: 100000,
-						investment: 50000,
-						points: 1000,
-					},
-					db,
-				),
-			).rejects.toThrow("Asset with ID 999 not found.");
+			// 1件のみ存在することを確認
+			const all = await getAssets(db);
+			expect(all.length).toBe(1);
 		});
 	});
 

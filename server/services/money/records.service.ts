@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { records } from "../../../db/schema/money.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
@@ -33,35 +33,36 @@ export const getRecordById = async (
 };
 
 /**
- * [新規作成] レコードを新規作成
+ * [作成・更新] レコードをupsert（year+monthで判定）
  */
-export const createRecord = async (
+export const upsertRecord = async (
 	newRecord: Omit<Records, "id" | "created_at" | "updated_at">,
 	db: typeof import("../../db").db,
 ): Promise<Records> => {
-	const result = await db.insert(records).values(newRecord).returning();
-	return result[0];
-};
+	// 既存レコードをyear+monthで検索
+	const existing = await db
+		.select()
+		.from(records)
+		.where(
+			and(eq(records.year, newRecord.year), eq(records.month, newRecord.month)),
+		)
+		.limit(1);
 
-/**
- * [更新] レコードを更新
- */
-export const updateRecord = async (
-	id: number,
-	newRecord: Omit<Records, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
-): Promise<Records> => {
-	const result = await db
-		.update(records)
-		.set({
-			...newRecord,
-			updated_at: new Date(),
-		})
-		.where(eq(records.id, id))
-		.returning();
-	if (!result || result.length === 0) {
-		throw new NotFoundError(`Record with ID ${id} not found.`);
+	if (existing.length > 0) {
+		// 更新
+		const result = await db
+			.update(records)
+			.set({
+				...newRecord,
+				updated_at: new Date(),
+			})
+			.where(eq(records.id, existing[0].id))
+			.returning();
+		return result[0];
 	}
+
+	// 新規作成
+	const result = await db.insert(records).values(newRecord).returning();
 	return result[0];
 };
 

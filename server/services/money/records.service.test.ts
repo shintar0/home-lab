@@ -8,11 +8,10 @@ import {
 } from "../../../db/schema/money.js";
 import { db } from "../../db.js";
 import {
-	createRecord,
 	deleteRecord,
 	getRecordById,
 	getRecords,
-	updateRecord,
+	upsertRecord,
 } from "./records.service.js";
 
 describe("money.records.service", () => {
@@ -90,9 +89,9 @@ describe("money.records.service", () => {
 		});
 	});
 
-	describe("createRecord", () => {
+	describe("upsertRecord", () => {
 		it("新しいレコードを正しく作成できる", async () => {
-			const result = await createRecord(
+			const result = await upsertRecord(
 				{
 					category_id: testCategoryId,
 					amount: 1000,
@@ -103,21 +102,21 @@ describe("money.records.service", () => {
 			);
 			expect(result.amount).toEqual(1000);
 		});
-	});
 
-	describe("updateRecord", () => {
-		it("既存のレコードを正しく更新できる", async () => {
-			const rows = await db
-				.insert(records)
-				.values({
+		it("同じyear+monthのレコードを更新できる", async () => {
+			// 最初に作成
+			await upsertRecord(
+				{
 					category_id: testCategoryId,
 					amount: 1000,
 					year: 2024,
 					month: 1,
-				})
-				.returning();
-			const result = await updateRecord(
-				rows[0].id,
+				},
+				db,
+			);
+
+			// 同じyear+monthで更新
+			const result = await upsertRecord(
 				{
 					category_id: testCategoryId,
 					amount: 2000,
@@ -127,21 +126,10 @@ describe("money.records.service", () => {
 				db,
 			);
 			expect(result.amount).toEqual(2000);
-		});
 
-		it("存在しないIDを指定した場合、NotFoundErrorをスローする", async () => {
-			await expect(
-				updateRecord(
-					999,
-					{
-						category_id: testCategoryId,
-						amount: 1000,
-						year: 2024,
-						month: 1,
-					},
-					db,
-				),
-			).rejects.toThrow("Record with ID 999 not found.");
+			// 1件のみ存在することを確認
+			const all = await getRecords(db);
+			expect(all.length).toBe(1);
 		});
 	});
 
