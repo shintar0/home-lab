@@ -1,0 +1,283 @@
+<template>
+  <div class="space-y-6 pb-20">
+    <!-- Header / Summary -->
+    <div class="flex justify-between items-center">
+      <h1 class="text-2xl font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined">payments</span> Money
+      </h1>
+      <router-link to="/money/edit" class="btn btn-primary btn-sm">
+        <span class="material-symbols-outlined text-sm">edit</span> Input / Edit
+      </router-link>
+    </div>
+
+    <!-- Month Navigation -->
+    <div class="flex justify-center items-center gap-4">
+      <button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(-1)">
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
+      <div class="text-xl font-bold">{{ currentYear }} / {{ currentMonth }}</div>
+      <button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(1)">
+        <span class="material-symbols-outlined">chevron_right</span>
+      </button>
+    </div>
+
+    <div v-if="loading" class="flex justify-center p-8">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+
+    <div v-else>
+      <!-- Assets Summary -->
+      <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 mb-6">
+        <div class="card-body">
+          <h2 class="card-title text-base">Assets Summary</h2>
+          
+          <div v-if="assetsData">
+            <div class="stat px-0">
+              <div class="stat-value text-primary text-3xl">{{ formatCurrency(assetsData.total) }}<span class="text-sm">円</span></div>
+              <div class="grid grid-cols-3 gap-2 mt-4 text-center text-xs sm:text-sm">
+                <div class="bg-blue-50 dark:bg-blue-900/20 p-2 rounded">
+                  <div class="font-bold text-blue-600">Cash</div>
+                  <div>{{ formatCurrency(assetsData.cash) }}</div>
+                </div>
+                <div class="bg-amber-50 dark:bg-amber-900/20 p-2 rounded">
+                  <div class="font-bold text-amber-600">Invest</div>
+                  <div>{{ formatCurrency(assetsData.investment) }}</div>
+                </div>
+                <div class="bg-purple-50 dark:bg-purple-900/20 p-2 rounded">
+                  <div class="font-bold text-purple-600">Points</div>
+                  <div>{{ formatCurrency(assetsData.points) }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-else class="alert alert-warning text-sm">
+            <span class="material-symbols-outlined">warning</span>
+            <span>No asset data for this month.</span>
+            <router-link to="/money/edit" class="link">Input now</router-link>
+          </div>
+        </div>
+      </div>
+
+      <!-- Income / Expense Summary -->
+      <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 mb-6">
+        <div class="card-body">
+          <h2 class="card-title text-base">Income / Expense</h2>
+          
+          <div class="grid grid-cols-2 gap-4">
+             <div class="stat bg-base-200 rounded-lg p-4">
+               <div class="stat-title text-success">Income</div>
+               <div class="stat-value text-success text-2xl">+{{ formatCurrency(summary.income) }}</div>
+             </div>
+             <div class="stat bg-base-200 rounded-lg p-4">
+               <div class="stat-title text-error">Expense</div>
+               <div class="stat-value text-error text-2xl">-{{ formatCurrency(summary.expense) }}</div>
+             </div>
+          </div>
+          <div class="stat px-0 py-2 text-center">
+            <div class="stat-title">Balance</div>
+            <div class="stat-value text-3xl" :class="summary.balance >= 0 ? 'text-primary' : 'text-error'">
+              {{ summary.balance >= 0 ? '+' : '' }}{{ formatCurrency(summary.balance) }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Chart -->
+      <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+        <div class="card-body">
+          <h2 class="card-title text-base mb-4">Categories Breakdown</h2>
+          <div class="h-96 relative">
+            <Bar v-if="chartData.labels && chartData.labels.length > 0" :data="chartData" :options="chartOptions" />
+            <div v-else class="flex h-full items-center justify-center text-gray-500">
+              No category records.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted, computed } from "vue";
+import {
+	Chart as ChartJS,
+	Title,
+	Tooltip,
+	Legend,
+	BarElement,
+	CategoryScale,
+	LinearScale,
+} from "chart.js";
+import { Bar } from "vue-chartjs";
+import * as moneyApi from "../../api/money";
+import type {
+	Assets,
+	MoneyRecords,
+	Categories,
+	CategoryGroups,
+} from "../../../types/money";
+
+// Register ChartJS
+ChartJS.register(
+	CategoryScale,
+	LinearScale,
+	BarElement,
+	Title,
+	Tooltip,
+	Legend,
+);
+
+const loading = ref(true);
+const currentYear = ref(new Date().getFullYear());
+const currentMonth = ref(new Date().getMonth() + 1);
+
+const assetsData = ref<(Assets & { total: number }) | null>(null);
+const summary = ref({ income: 0, expense: 0, balance: 0 });
+const records = ref<MoneyRecords[]>([]);
+const categories = ref<Categories[]>([]);
+const groups = ref<CategoryGroups[]>([]);
+
+// Chart Data
+const chartData = computed(() => {
+	// Merge records with categories
+	// const dataMap = new Map<string, number>();
+	// const bgColors: string[] = [];
+
+	// Sort: Income first, then Expense
+	// Group by category name
+	const merged = records.value.map((r) => {
+		const cat = categories.value.find((c) => c.id === r.category_id);
+		const grp = cat ? groups.value.find((g) => g.id === cat.group_id) : null;
+		return {
+			...r,
+			categoryName: cat?.name || "Unknown",
+			groupName: grp?.name || "Unknown",
+			type: grp?.type || "expense", // default expense
+		};
+	});
+
+	// Sort by amount desc
+	merged.sort((a, b) => b.amount - a.amount);
+
+	const labels: string[] = [];
+	const data: number[] = [];
+	const colors: string[] = [];
+
+	merged.forEach((item) => {
+		labels.push(item.categoryName);
+		data.push(item.amount);
+		colors.push(item.type === "income" ? "#36D399" : "#F87272"); // success : error
+	});
+
+	return {
+		labels,
+		datasets: [
+			{
+				label: "Amount",
+				data,
+				backgroundColor: colors,
+				borderRadius: 4,
+			},
+		],
+	};
+});
+
+const chartOptions = {
+	indexAxis: "y" as const,
+	responsive: true,
+	maintainAspectRatio: false,
+	plugins: {
+		legend: {
+			display: false,
+		},
+	},
+};
+
+const formatCurrency = (val: number | undefined) => {
+	if (val === undefined) return "0";
+	return val.toLocaleString();
+};
+
+const changeMonth = (diff: number) => {
+	let y = currentYear.value;
+	let m = currentMonth.value + diff;
+	if (m > 12) {
+		y++;
+		m = 1;
+	} else if (m < 1) {
+		y--;
+		m = 12;
+	}
+	currentYear.value = y;
+	currentMonth.value = m;
+	fetchData();
+};
+
+const fetchData = async () => {
+	loading.value = true;
+	try {
+		const [assetsRes, recordsRes, catsRes, groupsRes] = await Promise.all([
+			moneyApi.getAssets({
+				start_year: currentYear.value,
+				start_month: currentMonth.value,
+				end_year: currentYear.value,
+				end_month: currentMonth.value,
+			}),
+			moneyApi.getRecords({
+				start_year: currentYear.value,
+				start_month: currentMonth.value,
+				end_year: currentYear.value,
+				end_month: currentMonth.value,
+			}),
+			moneyApi.getCategories(),
+			moneyApi.getCategoryGroups(),
+		]);
+
+		categories.value = catsRes;
+		groups.value = groupsRes;
+		records.value = recordsRes;
+
+		// Process Assets
+		if (assetsRes.length > 0) {
+			const a = assetsRes[0];
+			assetsData.value = {
+				...a,
+				total:
+					(Number(a.cash) || 0) +
+					(Number(a.investment) || 0) +
+					(Number(a.points) || 0),
+			};
+		} else {
+			assetsData.value = null;
+		}
+
+		// Process Summary
+		let income = 0;
+		let expense = 0;
+		recordsRes.forEach((r) => {
+			const cat = catsRes.find((c) => c.id === r.category_id);
+			const grp = cat ? groupsRes.find((g) => g.id === cat.group_id) : null;
+			if (grp?.type === "income") {
+				income += r.amount;
+			} else {
+				expense += r.amount;
+			}
+		});
+
+		summary.value = {
+			income,
+			expense,
+			balance: income - expense,
+		};
+	} catch (e) {
+		console.error(e);
+	} finally {
+		loading.value = false;
+	}
+};
+
+onMounted(() => {
+	fetchData();
+});
+</script>

@@ -1,0 +1,47 @@
+// src/api/client.ts
+
+type RequestOptions = RequestInit & {
+	params?: Record<string, string | number | undefined>;
+};
+
+const BASE_URL = "/api";
+
+export async function request<T>(
+	path: string,
+	options: RequestOptions = {},
+): Promise<T> {
+	const { params, ...init } = options;
+
+	const url = new URL(path, window.location.origin + BASE_URL);
+
+	if (params) {
+		Object.entries(params).forEach(([key, value]) => {
+			if (value !== undefined) {
+				url.searchParams.append(key, String(value));
+			}
+		});
+	}
+
+	const response = await fetch(url.toString(), {
+		headers: {
+			"Content-Type": "application/json",
+			...init.headers,
+		},
+		...init,
+	});
+
+	if (!response.ok) {
+		// エラーハンドリングは適宜拡張する
+		const errorBody = await response.text();
+		throw new Error(
+			`API Error: ${response.status} ${response.statusText} - ${errorBody}`,
+		);
+	}
+
+	// 204 No Contentの場合はnullを返すなど調整可能だが、今回はjsonを基本とする
+	if (response.status === 204) {
+		return {} as T;
+	}
+
+	return response.json();
+}

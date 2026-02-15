@@ -1,36 +1,46 @@
 <template>
-  <div class="min-h-screen bg-base-200">
-    <div class="navbar bg-base-100 shadow-lg">
-      <div class="flex-1">
-        <router-link to="/" class="btn btn-ghost text-xl">homelab</router-link>
+  <div class="drawer lg:drawer-open">
+    <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+    <div class="drawer-content flex flex-col min-h-screen bg-base-200">
+      <!-- Navbar (Mobile only) -->
+      <div class="w-full navbar bg-base-100 shadow-sm lg:hidden">
+        <div class="flex-none">
+          <label for="my-drawer" aria-label="open sidebar" class="btn btn-square btn-ghost">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          </label>
+        </div> 
+        <div class="flex-1 px-2 mx-2 text-xl font-bold">Homelab</div>
       </div>
-    </div>
-    
-    <!-- スマホ/タブレット: 最大幅672px, PC（lg以上）: 最大幅1024px, 大画面（xl以上）: 最大幅1280px-->
-    <div class="container mx-auto p-4 max-w-2xl lg:max-w-5xl xl:max-w-7xl">
-      <router-view />
-    </div>
-
-    <div class="btm-nav btm-nav-lg">
-      <router-link to="/" class="text-info" active-class="active">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-        </svg>
-        <span class="btm-nav-label">HOME</span>
-      </router-link>
       
-      <router-link to="/settings" class="text-info" active-class="active">
-        <span class="material-symbols-outlined">
-          settings
-        </span>
-        <span class="btm-nav-label">設定</span>
-      </router-link>
+      <!-- Page content -->
+      <main class="flex-1 p-4">
+        <div class="container mx-auto max-w-7xl">
+           <router-view />
+        </div>
+      </main>
+    </div> 
+    
+    <div class="drawer-side z-20">
+      <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"></label> 
+      <ul class="menu p-4 w-80 min-h-full bg-base-100 text-base-content">
+        <!-- Sidebar content -->
+        <li class="mb-4 text-2xl font-bold px-4 hidden lg:block">Homelab</li>
+        
+        <li><router-link to="/" active-class="active">Home</router-link></li>
+        <li><router-link to="/money" active-class="active">Money</router-link></li>
+        <li><router-link to="/golf" active-class="active">Golf</router-link></li>
+        <li><router-link to="/growth" active-class="active">Growth</router-link></li>
+        <li><router-link to="/recipe" active-class="active">Recipe</router-link></li>
+        
+        <div class="divider"></div>
+        
+        <li><router-link to="/settings" active-class="active">Settings</router-link></li>
+        <li><router-link to="/documentation" active-class="active">Documentation</router-link></li>
+      </ul>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from "vue";
-
-onMounted(async () => {});
+// No script needed for layout logic
 </script>

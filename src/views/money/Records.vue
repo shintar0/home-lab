@@ -1,0 +1,340 @@
+<template>
+  <div class="space-y-6 pb-20">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+      <h1 class="text-2xl font-bold flex items-center gap-2">
+        <router-link to="/money" class="btn btn-ghost btn-circle btn-sm">
+          <span class="material-symbols-outlined">arrow_back</span>
+        </router-link>
+        <span class="material-symbols-outlined">edit_note</span> Input / Edit
+      </h1>
+      <button class="btn btn-primary" :disabled="saving" @click="saveAll">
+        <span class="loading loading-spinner" v-if="saving"></span>
+        Save All
+      </button>
+    </div>
+
+    <!-- Month Navigation -->
+    <div class="flex justify-center items-center gap-4">
+      <button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(-1)">
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
+      <div class="text-xl font-bold">{{ currentYear }} / {{ currentMonth }}</div>
+      <button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(1)">
+        <span class="material-symbols-outlined">chevron_right</span>
+      </button>
+    </div>
+
+    <div v-if="loading" class="flex justify-center p-8">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+
+    <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Left Column: Assets & Memo -->
+      <div class="lg:col-span-1 space-y-6">
+        <!-- Assets Input -->
+        <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+          <div class="card-body">
+            <h2 class="card-title text-base flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">account_balance</span> Assets
+            </h2>
+            
+            <div class="form-control w-full">
+              <label class="label">
+                <span class="label-text">Cash</span>
+              </label>
+              <input type="number" v-model.number="assetsInput.cash" class="input input-bordered w-full" placeholder="0" />
+            </div>
+
+            <div class="form-control w-full">
+              <label class="label">
+                <span class="label-text">Investment</span>
+              </label>
+              <input type="number" v-model.number="assetsInput.investment" class="input input-bordered w-full" placeholder="0" />
+            </div>
+
+            <div class="form-control w-full">
+              <label class="label">
+                <span class="label-text">Points</span>
+              </label>
+              <input type="number" v-model.number="assetsInput.points" class="input input-bordered w-full" placeholder="0" />
+            </div>
+            
+            <div class="stat px-0 py-2">
+              <div class="stat-title">Total Estimate</div>
+              <div class="stat-value text-2xl">{{ (assetsInput.cash || 0) + (assetsInput.investment || 0) + (assetsInput.points || 0) }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Memo Input -->
+        <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+          <div class="card-body">
+            <h2 class="card-title text-base flex items-center gap-2">
+              <span class="material-symbols-outlined text-secondary">description</span> Monthly Memo
+            </h2>
+            <textarea v-model="memoInput" class="textarea textarea-bordered h-32" placeholder="Memo for this month..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Records (Categories) -->
+      <div class="lg:col-span-2">
+        <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+          <div class="card-body">
+             <h2 class="card-title text-base flex items-center gap-2 mb-4">
+              <span class="material-symbols-outlined text-accent">category</span> Income / Expense Records
+            </h2>
+
+            <!-- Group by Category Group -->
+            <div v-for="group in sortedGroups" :key="group.id" class="collapse collapse-arrow bg-base-200 mb-2">
+              <input type="checkbox" :checked="true" /> 
+              <div class="collapse-title text-lg font-medium flex items-center gap-2">
+                <span :style="{ color: group.color }">{{ group.name }}</span>
+                <span class="badge badge-sm" :class="group.type === 'income' ? 'badge-success' : 'badge-error'">{{ group.type }}</span>
+              </div>
+              <div class="collapse-content bg-base-100 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                <div v-for="cat in getCategoriesByGroup(group.id)" :key="cat.id" class="form-control w-full">
+                  <label class="label py-1">
+                    <span class="label-text font-medium">{{ cat.name }}</span>
+                  </label>
+                  <div class="relative">
+                    <input 
+                      type="number" 
+                      v-model.number="recordsInput[cat.id]" 
+                      class="input input-bordered input-sm w-full pr-8"
+                      placeholder="0" 
+                    />
+                    <span class="absolute right-3 top-1 text-xs text-gray-400">¥</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted, computed } from "vue";
+import { request } from "../../api/client"; // Need raw request for PUT
+import * as moneyApi from "../../api/money";
+import type {
+	Categories,
+	CategoryGroups,
+	MoneyRecords,
+} from "../../../types/money";
+
+const loading = ref(true);
+const saving = ref(false);
+const currentYear = ref(new Date().getFullYear());
+const currentMonth = ref(new Date().getMonth() + 1);
+
+const categories = ref<Categories[]>([]);
+const groups = ref<CategoryGroups[]>([]);
+
+// Inputs
+const assetsInput = ref({
+	id: undefined as number | undefined,
+	cash: 0,
+	investment: 0,
+	points: 0,
+});
+const memoInput = ref("");
+const memoId = ref<number | undefined>(undefined);
+// Key: category_id, Value: amount
+const recordsInput = ref<Record<number, number>>({});
+const originalRecordsInput = ref<Record<number, number>>({});
+
+const sortedGroups = computed(() => {
+	// sort by type (income first), then id
+	return [...groups.value].sort((a, b) => {
+		if (a.type !== b.type) return a.type === "income" ? -1 : 1;
+		return a.id - b.id;
+	});
+});
+
+const getCategoriesByGroup = (groupId: number) => {
+	return categories.value.filter((c) => c.group_id === groupId);
+};
+
+const changeMonth = (diff: number) => {
+	let y = currentYear.value;
+	let m = currentMonth.value + diff;
+	if (m > 12) {
+		y++;
+		m = 1;
+	} else if (m < 1) {
+		y--;
+		m = 12;
+	}
+	currentYear.value = y;
+	currentMonth.value = m;
+	fetchData();
+};
+
+const fetchData = async () => {
+	loading.value = true;
+	// Reset inputs
+	assetsInput.value = { id: undefined, cash: 0, investment: 0, points: 0 };
+	memoInput.value = "";
+	memoId.value = undefined;
+	recordsInput.value = {};
+	originalRecordsInput.value = {};
+
+	try {
+		const [assetsRes, recordsRes, catsRes, groupsRes, memoRes] =
+			await Promise.all([
+				moneyApi.getAssets({
+					start_year: currentYear.value,
+					start_month: currentMonth.value,
+					end_year: currentYear.value,
+					end_month: currentMonth.value,
+				}),
+				moneyApi.getRecords({
+					start_year: currentYear.value,
+					start_month: currentMonth.value,
+					end_year: currentYear.value,
+					end_month: currentMonth.value,
+				}),
+				moneyApi.getCategories(),
+				moneyApi.getCategoryGroups(),
+				moneyApi.getMonthlyMemos({
+					start_year: currentYear.value,
+					start_month: currentMonth.value,
+					end_year: currentYear.value,
+					end_month: currentMonth.value,
+				}),
+			]);
+
+		categories.value = catsRes;
+		groups.value = groupsRes;
+
+		// Assets
+		if (assetsRes.length > 0) {
+			const a = assetsRes[0];
+			assetsInput.value = {
+				id: a.id,
+				cash: Number(a.cash) || 0,
+				investment: Number(a.investment) || 0,
+				points: Number(a.points) || 0,
+			};
+		}
+
+		// Memo
+		if (memoRes.length > 0) {
+			memoInput.value = memoRes[0].memo || "";
+			memoId.value = memoRes[0].id;
+		}
+
+		// Records
+		recordsRes.forEach((r) => {
+			recordsInput.value[r.category_id] = r.amount;
+			originalRecordsInput.value[r.category_id] = r.amount;
+		});
+	} catch (e) {
+		console.error(e);
+	} finally {
+		loading.value = false;
+	}
+};
+
+const saveAll = async () => {
+	if (saving.value) return;
+	saving.value = true;
+	try {
+		const promises = [];
+
+		// 1. Assets
+		// Always upsert assets if there are values, or if we need to update existing
+		// Check if changed
+		// Actually simplicity is better: just put it
+		promises.push(
+			request("/money/assets", {
+				method: "PUT",
+				body: JSON.stringify({
+					year: currentYear.value,
+					month: currentMonth.value,
+					cash: assetsInput.value.cash,
+					investment: assetsInput.value.investment,
+					points: assetsInput.value.points,
+				}),
+			}),
+		);
+
+		// 2. Memo
+		// Only if content exists or we are clearing existing
+		if (memoInput.value || memoId.value) {
+			promises.push(
+				request("/money/monthly-memos", {
+					method: "PUT",
+					body: JSON.stringify({
+						year: currentYear.value,
+						month: currentMonth.value,
+						memo: memoInput.value,
+					}),
+				}),
+			);
+		}
+
+		// 3. Records
+		// Iterate all category inputs
+		// If value exists, upsert.
+		// OPTIMIZATION: Check if value changed from original?
+		// Let's implement diff logic to reduce requests
+		const recordPromises: Promise<MoneyRecords>[] = [];
+
+		// Check for changed or new non-zero values
+		for (const catIdStr in recordsInput.value) {
+			const catId = Number(catIdStr);
+			const val = recordsInput.value[catId];
+			const orig = originalRecordsInput.value[catId];
+
+			if (val !== orig) {
+				// Value changed
+				// If val is 0 or null, maybe we should not delete but update to 0?
+				// Specification says "records is category*year*month combination 1 row". Upsert will handle create/update.
+				recordPromises.push(
+					request("/money/records", {
+						method: "PUT",
+						body: JSON.stringify({
+							year: currentYear.value,
+							month: currentMonth.value,
+							category_id: catId,
+							amount: val,
+						}),
+					}),
+				);
+			}
+		}
+
+		// Also check for deleted values (exists in original but not in current input)
+		// But v-model keeps keys even if value is empty/null/0 if initialized
+		// Since we initialize recordsInput from fetch, keys exist.
+		// If user adds new input for a category not in original, key is added to recordsInput.
+
+		if (recordPromises.length > 0) {
+			promises.push(...recordPromises);
+		}
+
+		await Promise.all(promises);
+
+		// Refresh to get new IDs etc
+		await fetchData();
+		alert("Saved successfully!");
+	} catch (e) {
+		console.error(e);
+		alert("Failed to save.");
+	} finally {
+		saving.value = false;
+	}
+};
+
+onMounted(() => {
+	fetchData();
+});
+</script>
