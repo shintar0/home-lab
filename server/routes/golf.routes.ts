@@ -1,11 +1,19 @@
 import { Router } from "express";
 import asyncHandler from "express-async-handler";
+import * as clubsController from "../controllers/golf/clubs.controller.js";
 import * as coursesController from "../controllers/golf/courses.controller.js";
 import * as holesController from "../controllers/golf/holes.controller.js";
 import * as roundsController from "../controllers/golf/rounds.controller.js";
 import * as scoresController from "../controllers/golf/scores.controller.js";
 
 const router = Router();
+
+// Clubs
+router.get("/clubs", asyncHandler(clubsController.getAllClubs));
+router.get("/clubs/:id", asyncHandler(clubsController.getClubById));
+router.post("/clubs", asyncHandler(clubsController.createClub));
+router.put("/clubs/:id", asyncHandler(clubsController.updateClub));
+router.delete("/clubs/:id", asyncHandler(clubsController.deleteClub));
 
 // Courses
 router.get("/courses", asyncHandler(coursesController.getAllCourses));

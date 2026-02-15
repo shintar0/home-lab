@@ -3,7 +3,14 @@ import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { courses, holes, rounds, scores } from "../../../db/schema/golf.js";
+import {
+	clubs,
+	courses,
+	holes,
+	roundCourses,
+	rounds,
+	scores,
+} from "../../../db/schema/golf.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import {
@@ -25,11 +32,22 @@ app.delete("/api/golf/courses/:id", asyncHandler(deleteCourse));
 app.use(errorHandler);
 
 describe("golf.courses.controller", () => {
+	let testClubId: number;
+
 	beforeEach(async () => {
 		await db.delete(scores);
+		await db.delete(roundCourses);
 		await db.delete(rounds);
 		await db.delete(holes);
 		await db.delete(courses);
+		await db.delete(clubs);
+
+		// テスト用のゴルフ場を作成
+		const clubRows = await db
+			.insert(clubs)
+			.values([{ name: "Test Club" }])
+			.returning();
+		testClubId = clubRows[0].id;
 	});
 
 	describe("GET /api/golf/courses", () => {
@@ -40,9 +58,10 @@ describe("golf.courses.controller", () => {
 		});
 
 		it("コース一覧を返す", async () => {
-			await db
-				.insert(courses)
-				.values([{ name: "Course 1" }, { name: "Course 2" }]);
+			await db.insert(courses).values([
+				{ club_id: testClubId, name: "Course 1" },
+				{ club_id: testClubId, name: "Course 2" },
+			]);
 			const res = await request(app).get("/api/golf/courses");
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
@@ -53,11 +72,12 @@ describe("golf.courses.controller", () => {
 		it("指定IDのコースを返す", async () => {
 			const rows = await db
 				.insert(courses)
-				.values({ name: "Test Course", address: "Tokyo" })
+				.values({ club_id: testClubId, name: "Test Course", hole_count: 18 })
 				.returning();
 			const res = await request(app).get(`/api/golf/courses/${rows[0].id}`);
 			expect(res.status).toBe(200);
 			expect(res.body.name).toBe("Test Course");
+			expect(res.body.hole_count).toBe(18);
 		});
 
 		it("存在しないID → 404", async () => {
@@ -74,22 +94,22 @@ describe("golf.courses.controller", () => {
 	describe("POST /api/golf/courses", () => {
 		it("新規作成できる（全フィールド）", async () => {
 			const res = await request(app).post("/api/golf/courses").send({
+				club_id: testClubId,
 				name: "New Course",
-				address: "Osaka",
-				latitude: 34.6937,
-				longitude: 135.5023,
+				hole_count: 18,
 			});
 			expect(res.status).toBe(201);
 			expect(res.body.name).toBe("New Course");
+			expect(res.body.hole_count).toBe(18);
 		});
 
 		it("新規作成できる（最低限のフィールド）", async () => {
 			const res = await request(app)
 				.post("/api/golf/courses")
-				.send({ name: "Minimal Course" });
+				.send({ club_id: testClubId, name: "Minimal Course" });
 			expect(res.status).toBe(201);
 			expect(res.body.name).toBe("Minimal Course");
-			expect(res.body.address).toBeNull();
+			expect(res.body.hole_count).toBe(9);
 		});
 
 		it("不正なデータ → 400", async () => {
@@ -102,25 +122,29 @@ describe("golf.courses.controller", () => {
 
 	describe("PUT /api/golf/courses/:id", () => {
 		it("更新できる", async () => {
-			const rows = await db.insert(courses).values({ name: "Old" }).returning();
+			const rows = await db
+				.insert(courses)
+				.values({ club_id: testClubId, name: "Old" })
+				.returning();
 			const res = await request(app)
 				.put(`/api/golf/courses/${rows[0].id}`)
-				.send({ name: "Updated", address: "Kyoto" });
+				.send({ club_id: testClubId, name: "Updated", hole_count: 18 });
 			expect(res.status).toBe(200);
 			expect(res.body.name).toBe("Updated");
+			expect(res.body.hole_count).toBe(18);
 		});
 
 		it("存在しないID → 404", async () => {
 			const res = await request(app)
 				.put("/api/golf/courses/999")
-				.send({ name: "Updated" });
+				.send({ club_id: testClubId, name: "Updated" });
 			expect(res.status).toBe(404);
 		});
 
 		it("不正なID → 400", async () => {
 			const res = await request(app)
 				.put("/api/golf/courses/abc")
-				.send({ name: "Updated" });
+				.send({ club_id: testClubId, name: "Updated" });
 			expect(res.status).toBe(400);
 		});
 
@@ -136,7 +160,7 @@ describe("golf.courses.controller", () => {
 		it("削除できる", async () => {
 			const rows = await db
 				.insert(courses)
-				.values({ name: "Delete Me" })
+				.values({ club_id: testClubId, name: "Delete Me" })
 				.returning();
 			const res = await request(app).delete(`/api/golf/courses/${rows[0].id}`);
 			expect(res.status).toBe(204);

@@ -10,4 +10,5 @@ export const roundContentSchema = createInsertSchema(rounds)
 	})
 	.extend({
 		played_at: z.coerce.date(),
+		course_ids: z.array(z.number().int().positive()).min(1).max(2),
 	});

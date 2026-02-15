@@ -3,7 +3,14 @@ import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { courses, holes, rounds, scores } from "../../../db/schema/golf.js";
+import {
+	clubs,
+	courses,
+	holes,
+	roundCourses,
+	rounds,
+	scores,
+} from "../../../db/schema/golf.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import {
@@ -25,19 +32,29 @@ app.delete("/api/golf/scores/:id", asyncHandler(deleteScore));
 app.use(errorHandler);
 
 describe("golf.scores.controller", () => {
+	let testClubId: number;
 	let testCourseId: number;
 	let testHoleId: number;
 	let testRoundId: number;
 
 	beforeEach(async () => {
 		await db.delete(scores);
+		await db.delete(roundCourses);
 		await db.delete(rounds);
 		await db.delete(holes);
 		await db.delete(courses);
+		await db.delete(clubs);
+
+		// テスト用のゴルフ場を作成
+		const clubRows = await db
+			.insert(clubs)
+			.values([{ name: "Test Club" }])
+			.returning();
+		testClubId = clubRows[0].id;
 
 		const courseRows = await db
 			.insert(courses)
-			.values([{ name: "Test Course" }])
+			.values([{ club_id: testClubId, name: "Test Course" }])
 			.returning();
 		testCourseId = courseRows[0].id;
 
@@ -49,7 +66,7 @@ describe("golf.scores.controller", () => {
 
 		const roundRows = await db
 			.insert(rounds)
-			.values([{ course_id: testCourseId, played_at: new Date() }])
+			.values([{ played_at: new Date() }])
 			.returning();
 		testRoundId = roundRows[0].id;
 	});

@@ -9,16 +9,5 @@ export const courseContentSchema = createInsertSchema(courses)
 		updated_at: true,
 	})
 	.extend({
-		address: z
-			.string()
-			.nullish()
-			.transform((v) => v ?? null),
-		latitude: z
-			.number()
-			.nullish()
-			.transform((v) => v ?? null),
-		longitude: z
-			.number()
-			.nullish()
-			.transform((v) => v ?? null),
+		hole_count: z.number().int().min(1).optional().default(9),
 	});

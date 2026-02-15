@@ -66,10 +66,9 @@ export const updateCourse = async (
 	const result = await db
 		.update(courses)
 		.set({
+			club_id: newCourse.club_id,
 			name: newCourse.name,
-			address: newCourse.address,
-			latitude: newCourse.latitude,
-			longitude: newCourse.longitude,
+			hole_count: newCourse.hole_count,
 			updated_at: new Date(),
 		})
 		.where(eq(courses.id, id))

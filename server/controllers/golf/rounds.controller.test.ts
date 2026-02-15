@@ -3,7 +3,14 @@ import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { courses, holes, rounds, scores } from "../../../db/schema/golf.js";
+import {
+	clubs,
+	courses,
+	holes,
+	roundCourses,
+	rounds,
+	scores,
+} from "../../../db/schema/golf.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import {
@@ -25,19 +32,34 @@ app.delete("/api/golf/rounds/:id", asyncHandler(deleteRound));
 app.use(errorHandler);
 
 describe("golf.rounds.controller", () => {
-	let testCourseId: number;
+	let testClubId: number;
+	let testCourseId1: number;
+	let testCourseId2: number;
 
 	beforeEach(async () => {
 		await db.delete(scores);
+		await db.delete(roundCourses);
 		await db.delete(rounds);
 		await db.delete(holes);
 		await db.delete(courses);
+		await db.delete(clubs);
+
+		// テスト用のゴルフ場とコースを作成
+		const clubRows = await db
+			.insert(clubs)
+			.values([{ name: "Test Club" }])
+			.returning();
+		testClubId = clubRows[0].id;
 
 		const courseRows = await db
 			.insert(courses)
-			.values([{ name: "Test Course" }])
+			.values([
+				{ club_id: testClubId, name: "Course 1" },
+				{ club_id: testClubId, name: "Course 2" },
+			])
 			.returning();
-		testCourseId = courseRows[0].id;
+		testCourseId1 = courseRows[0].id;
+		testCourseId2 = courseRows[1].id;
 	});
 
 	describe("GET /api/golf/rounds", () => {
@@ -47,27 +69,44 @@ describe("golf.rounds.controller", () => {
 			expect(res.body).toEqual([]);
 		});
 
-		it("ラウンド一覧を返す", async () => {
+		it("ラウンド一覧を返す（コース情報含む）", async () => {
 			const playedAt = new Date().toISOString();
-			await db.insert(rounds).values([
-				{ course_id: testCourseId, played_at: new Date(playedAt) },
-				{ course_id: testCourseId, played_at: new Date(playedAt) },
-			]);
+			// サービス経由で作成
+			await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: playedAt,
+					course_ids: [testCourseId1],
+				});
+			await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: playedAt,
+					course_ids: [testCourseId1, testCourseId2],
+				});
 			const res = await request(app).get("/api/golf/rounds");
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
+			expect(res.body[0].course_ids).toBeDefined();
+			expect(res.body[1].course_ids).toBeDefined();
 		});
 	});
 
 	describe("GET /api/golf/rounds/:id", () => {
-		it("指定IDのラウンドを返す", async () => {
-			const rows = await db
-				.insert(rounds)
-				.values({ course_id: testCourseId, played_at: new Date() })
-				.returning();
-			const res = await request(app).get(`/api/golf/rounds/${rows[0].id}`);
+		it("指定IDのラウンドを返す（コース情報含む）", async () => {
+			const playedAt = new Date().toISOString();
+			const createRes = await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: playedAt,
+					course_ids: [testCourseId1, testCourseId2],
+				});
+			const res = await request(app).get(
+				`/api/golf/rounds/${createRes.body.id}`,
+			);
 			expect(res.status).toBe(200);
-			expect(res.body.course_id).toBe(testCourseId);
+			expect(res.body.id).toBe(createRes.body.id);
+			expect(res.body.course_ids).toEqual([testCourseId1, testCourseId2]);
 		});
 
 		it("存在しないID → 404", async () => {
@@ -82,48 +121,91 @@ describe("golf.rounds.controller", () => {
 	});
 
 	describe("POST /api/golf/rounds", () => {
-		it("新規作成できる", async () => {
+		it("新規作成できる（1コース）", async () => {
 			const playedAt = "2025-01-01T09:00:00.000Z";
-			const res = await request(app).post("/api/golf/rounds").send({
-				course_id: testCourseId,
-				played_at: playedAt,
-			});
-			expect(res.status).toBe(201);
-			expect(res.body.course_id).toBe(testCourseId);
-		});
-
-		it("不正なデータ → 400", async () => {
 			const res = await request(app)
 				.post("/api/golf/rounds")
-				.send({ invalid: true });
+				.send({
+					played_at: playedAt,
+					course_ids: [testCourseId1],
+				});
+			expect(res.status).toBe(201);
+			expect(res.body.played_at).toBe(playedAt);
+			expect(res.body.course_ids).toEqual([testCourseId1]);
+		});
+
+		it("新規作成できる（2コース）", async () => {
+			const playedAt = "2025-01-01T09:00:00.000Z";
+			const res = await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: playedAt,
+					course_ids: [testCourseId1, testCourseId2],
+				});
+			expect(res.status).toBe(201);
+			expect(res.body.course_ids).toEqual([testCourseId1, testCourseId2]);
+		});
+
+		it("不正なデータ（course_ids無し） → 400", async () => {
+			const res = await request(app).post("/api/golf/rounds").send({
+				played_at: "2025-01-01T09:00:00.000Z",
+			});
+			expect(res.status).toBe(400);
+		});
+
+		it("不正なデータ（空のcourse_ids） → 400", async () => {
+			const res = await request(app).post("/api/golf/rounds").send({
+				played_at: "2025-01-01T09:00:00.000Z",
+				course_ids: [],
+			});
+			expect(res.status).toBe(400);
+		});
+
+		it("不正なデータ（3つ以上のcourse_ids） → 400", async () => {
+			const res = await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: "2025-01-01T09:00:00.000Z",
+					course_ids: [1, 2, 3],
+				});
 			expect(res.status).toBe(400);
 		});
 	});
 
 	describe("PUT /api/golf/rounds/:id", () => {
 		it("更新できる", async () => {
-			const rows = await db
-				.insert(rounds)
-				.values({ course_id: testCourseId, played_at: new Date() })
-				.returning();
+			const createRes = await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: new Date().toISOString(),
+					course_ids: [testCourseId1],
+				});
 			const newPlayedAt = "2025-02-01T10:00:00.000Z";
 			const res = await request(app)
-				.put(`/api/golf/rounds/${rows[0].id}`)
-				.send({ course_id: testCourseId, played_at: newPlayedAt });
+				.put(`/api/golf/rounds/${createRes.body.id}`)
+				.send({ played_at: newPlayedAt, course_ids: [testCourseId2] });
 			expect(res.status).toBe(200);
+			expect(res.body.played_at).toBe(newPlayedAt);
+			expect(res.body.course_ids).toEqual([testCourseId2]);
 		});
 
 		it("存在しないID → 404", async () => {
 			const res = await request(app)
 				.put("/api/golf/rounds/999")
-				.send({ course_id: testCourseId, played_at: new Date().toISOString() });
+				.send({
+					played_at: new Date().toISOString(),
+					course_ids: [testCourseId1],
+				});
 			expect(res.status).toBe(404);
 		});
 
 		it("不正なID → 400", async () => {
 			const res = await request(app)
 				.put("/api/golf/rounds/abc")
-				.send({ course_id: testCourseId, played_at: new Date().toISOString() });
+				.send({
+					played_at: new Date().toISOString(),
+					course_ids: [testCourseId1],
+				});
 			expect(res.status).toBe(400);
 		});
 
@@ -136,19 +218,30 @@ describe("golf.rounds.controller", () => {
 	});
 
 	describe("DELETE /api/golf/rounds/:id", () => {
-		it("削除できる", async () => {
-			const rows = await db
-				.insert(rounds)
-				.values({ course_id: testCourseId, played_at: new Date() })
-				.returning();
-			const res = await request(app).delete(`/api/golf/rounds/${rows[0].id}`);
+		it("削除できる（関連roundCoursesも削除）", async () => {
+			const createRes = await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: new Date().toISOString(),
+					course_ids: [testCourseId1, testCourseId2],
+				});
+			const res = await request(app).delete(
+				`/api/golf/rounds/${createRes.body.id}`,
+			);
 			expect(res.status).toBe(204);
 
 			const check = await db
 				.select()
 				.from(rounds)
-				.where(sql`${rounds.id} = ${rows[0].id}`);
+				.where(sql`${rounds.id} = ${createRes.body.id}`);
 			expect(check.length).toBe(0);
+
+			// roundCoursesも削除されていることを確認
+			const rcCheck = await db
+				.select()
+				.from(roundCourses)
+				.where(sql`${roundCourses.round_id} = ${createRes.body.id}`);
+			expect(rcCheck.length).toBe(0);
 		});
 
 		it("存在しないID → 404", async () => {
