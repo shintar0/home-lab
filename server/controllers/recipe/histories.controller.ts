@@ -16,7 +16,7 @@ export const getAllRecipeHistories = async (
 	req: Request,
 	res: Response,
 ): Promise<void> => {
-	const params = dateFilterParamsSchema.safeParse(req.params);
+	const params = dateFilterParamsSchema.safeParse(req.query);
 	if (!params.success) {
 		throw new BadRequestError("Invalid date filter parameters");
 	}
