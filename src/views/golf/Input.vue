@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
-// import * as golfApi from '../../api/golf';
-import type { Clubs, Courses } from "../../../types/golf.js";
+import * as golfApi from "../../api/golf";
+import type { Clubs, Courses, Holes } from "../../../types/golf";
 
 const router = useRouter();
 const loading = ref(false);
@@ -15,6 +15,9 @@ const selectedClubId = ref<number | null>(null);
 const selectedCourseId1 = ref<number | null>(null);
 const selectedCourseId2 = ref<number | null>(null);
 
+const course1Holes = ref<Holes[]>([]);
+const course2Holes = ref<Holes[]>([]);
+
 // Scores Data
 const course1Pars = ref(new Array(9).fill(4));
 const course1Scores = ref(new Array(9).fill(undefined));
@@ -24,74 +27,155 @@ const course2Pars = ref(new Array(9).fill(4));
 const course2Scores = ref(new Array(9).fill(undefined));
 const course2Putts = ref(new Array(9).fill(undefined));
 
-// Mock fetch for now
 const fetchClubs = async () => {
-	// const res = await golfApi.getClubs();
-	// clubs.value = res;
-	// Mock
-	clubs.value = [
-		{
-			id: 1,
-			name: "Sapporo Golf Club",
-			address: "",
-			latitude: null,
-			longitude: null,
-			created_at: new Date(),
-			updated_at: new Date(),
-		},
-	];
+    try {
+        clubs.value = await golfApi.getClubs();
+    } catch (e) {
+        console.error(e);
+    }
 };
 
 const onClubChange = async () => {
-	if (!selectedClubId.value) {
-		courses.value = [];
-		return;
-	}
-	// const res = await golfApi.getCourses(selectedClubId.value);
-	// courses.value = res;
-	// Mock
-	courses.value = [
-		{
-			id: 1,
-			club_id: 1,
-			name: "Wattsu Course",
-			hole_count: 9,
-			created_at: new Date(),
-			updated_at: new Date(),
-		},
-		{
-			id: 2,
-			club_id: 1,
-			name: "Yuni Course",
-			hole_count: 9,
-			created_at: new Date(),
-			updated_at: new Date(),
-		},
-	];
+    selectedCourseId1.value = null;
+    selectedCourseId2.value = null;
+    if (!selectedClubId.value) {
+        courses.value = [];
+        return;
+    }
+    try {
+        courses.value = await golfApi.getCourses(selectedClubId.value);
+    } catch (e) {
+        console.error(e);
+    }
 };
 
+watch(selectedCourseId1, async (newId) => {
+    if (newId) {
+        try {
+            const holes = await golfApi.getHoles(newId);
+            // Sort by hole number just in case
+            holes.sort((a, b) => a.hole_number - b.hole_number);
+            course1Holes.value = holes;
+            // Set pars
+            holes.forEach((h, i) => {
+                if (i < 9) {
+                    course1Pars.value[i] = h.par;
+                }
+            });
+        } catch (e) {
+            console.error(e);
+        }
+    } else {
+        course1Holes.value = [];
+    }
+});
+
+watch(selectedCourseId2, async (newId) => {
+    if (newId) {
+        try {
+            const holes = await golfApi.getHoles(newId);
+            holes.sort((a, b) => a.hole_number - b.hole_number);
+            course2Holes.value = holes;
+            holes.forEach((h, i) => {
+                if (i < 9) {
+                    course2Pars.value[i] = h.par;
+                }
+            });
+        } catch (e) {
+            console.error(e);
+        }
+    } else {
+        course2Holes.value = [];
+    }
+});
+
 const openClubModal = () => {
-	(document.getElementById("club_modal") as HTMLDialogElement)?.showModal();
+    const modal = document.getElementById("club_modal") as HTMLDialogElement;
+    if (modal) modal.showModal();
 };
 
 const save = async () => {
-	loading.value = true;
-	try {
-		// Construct payload and call API
-		console.log("Saving...");
-		await new Promise((r) => setTimeout(r, 1000));
-		router.push("/golf");
-	} catch (e) {
-		console.error(e);
-	} finally {
-		loading.value = false;
-	}
+    if (!selectedClubId.value || !selectedCourseId1.value) return;
+
+    loading.value = true;
+    try {
+        const scoresInputs = [];
+
+        // Course 1 Scores
+        for (let i = 0; i < 9; i++) {
+            const strokes = course1Scores.value[i];
+            const putts = course1Putts.value[i];
+
+            if (strokes !== undefined && strokes !== null && strokes !== "") {
+                const hole = course1Holes.value[i];
+                if (hole) {
+                    scoresInputs.push({
+                        hole_id: hole.id,
+                        strokes: Number(strokes),
+                        putters: Number(putts || 0),
+                    });
+                }
+            }
+        }
+
+        // Course 2 Scores
+        if (selectedCourseId2.value) {
+            for (let i = 0; i < 9; i++) {
+                const strokes = course2Scores.value[i];
+                const putts = course2Putts.value[i];
+                if (strokes !== undefined && strokes !== null && strokes !== "") {
+                    const hole = course2Holes.value[i];
+                    if (hole) {
+                        scoresInputs.push({
+                            hole_id: hole.id,
+                            strokes: Number(strokes),
+                            putters: Number(putts || 0),
+                        });
+                    }
+                }
+            }
+        }
+
+        const coursesPayload = [
+            {
+                type: "existing" as const,
+                course_id: selectedCourseId1.value,
+            }
+        ];
+
+        if (selectedCourseId2.value) {
+            coursesPayload.push({
+                type: "existing" as const,
+                course_id: selectedCourseId2.value
+            });
+        }
+
+        const payload = {
+            played_at: new Date(roundDate.value),
+            club: {
+                type: "existing" as const,
+                club_id: selectedClubId.value,
+            },
+            courses: coursesPayload,
+            scores: scoresInputs
+        };
+
+        await golfApi.createRoundBulk(payload);
+        router.push("/golf");
+    } catch (e) {
+        console.error(e);
+        alert("Failed to save round.");
+    } finally {
+        loading.value = false;
+    }
 };
 
+
 onMounted(() => {
-	fetchClubs();
+    fetchClubs();
 });
 </script>
+
 
 <template>
     <div class="space-y-6 pb-20">

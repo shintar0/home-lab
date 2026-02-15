@@ -100,15 +100,15 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
-// import * as recipeApi from '../../api/recipe';
+import * as recipeApi from "../../api/recipe";
 import type { Menus, Stores } from "../../../types/recipe";
 
 const router = useRouter();
 const loading = ref(false);
 
 const form = ref({
-	date: new Date().toISOString().split("T")[0],
-	mealType: "breakfast",
+    date: new Date().toISOString().split("T")[0],
+    mealType: "breakfast",
 });
 
 // Determine default meal type
@@ -133,159 +133,162 @@ const storeOpen = ref(false);
 
 // Fetch data (Mock)
 const fetchData = async () => {
-	// menus.value = await recipeApi.getMenus();
-	// stores.value = await recipeApi.getStores();
-	menus.value = [
-		{
-			id: 1,
-			name: "Curry Rice",
-			created_at: new Date(),
-			updated_at: new Date(),
-		},
-		{ id: 2, name: "Ramen", created_at: new Date(), updated_at: new Date() },
-	];
-	stores.value = [
-		{
-			id: 1,
-			name: "Home",
-			created_at: new Date(),
-			updated_at: new Date(),
-			address: null,
-			latitude: null,
-			longitude: null,
-		},
-		{
-			id: 2,
-			name: "Coco Ichibanya",
-			created_at: new Date(),
-			updated_at: new Date(),
-			address: null,
-			latitude: null,
-			longitude: null,
-		},
-	];
+    try {
+        menus.value = await recipeApi.getMenus();
+        stores.value = await recipeApi.getStores();
+    } catch (e) {
+        console.error(e);
+    }
 };
+
 
 // Menu Logic
 const filteredMenus = computed(() => {
-	if (!menuInput.value) return [];
-	return menus.value.filter((m) =>
-		m.name.toLowerCase().includes(menuInput.value.toLowerCase()),
-	);
+    if (!menuInput.value) return [];
+    return menus.value.filter((m) =>
+        m.name.toLowerCase().includes(menuInput.value.toLowerCase()),
+    );
 });
 
 const selectMenu = (m: Menus) => {
-	selectedMenu.value = m;
-	menuInput.value = m.name;
-	menuOpen.value = false;
+    selectedMenu.value = m;
+    menuInput.value = m.name;
+    menuOpen.value = false;
 };
 
 const selectOrAddMenu = () => {
-	if (filteredMenus.value.length > 0) {
-		selectMenu(filteredMenus.value[0]);
-	} else if (menuInput.value.trim().length > 0) {
-		// Create temporary new menu object
-		selectedMenu.value = {
-			id: -1,
-			name: menuInput.value,
-			created_at: new Date(),
-			updated_at: new Date(),
-		}; // id -1 indicates new
-		menuOpen.value = false;
-	}
+    if (filteredMenus.value.length > 0) {
+        selectMenu(filteredMenus.value[0]);
+    } else if (menuInput.value.trim().length > 0) {
+        selectedMenu.value = {
+            id: -1,
+            name: menuInput.value,
+            created_at: new Date(),
+            updated_at: new Date(),
+        };
+        menuOpen.value = false;
+    }
 };
 
+
 const clearMenu = () => {
-	selectedMenu.value = null;
-	menuInput.value = "";
-	// menuOpen.value = true;
+    selectedMenu.value = null;
+    menuInput.value = "";
+    // menuOpen.value = true;
 };
 
 const closeMenuDropdown = () => {
-	// Delay to allow click
-	setTimeout(() => {
-		menuOpen.value = false;
-	}, 200);
+    // Delay to allow click
+    setTimeout(() => {
+        menuOpen.value = false;
+    }, 200);
 };
 
 // Store Logic
 const filteredStores = computed(() => {
-	if (!storeInput.value) return [];
-	return stores.value.filter((s) =>
-		s.name.toLowerCase().includes(storeInput.value.toLowerCase()),
-	);
+    if (!storeInput.value) return [];
+    return stores.value.filter((s) =>
+        s.name.toLowerCase().includes(storeInput.value.toLowerCase()),
+    );
 });
 
 const selectStore = (s: Stores) => {
-	selectedStore.value = s;
-	storeInput.value = s.name;
-	storeOpen.value = false;
+    selectedStore.value = s;
+    storeInput.value = s.name;
+    storeOpen.value = false;
 };
 
 const selectOrAddStore = () => {
-	if (filteredStores.value.length > 0) {
-		selectStore(filteredStores.value[0]);
-	} else if (storeInput.value.trim().length > 0) {
-		selectedStore.value = {
-			id: -1,
-			name: storeInput.value,
-			created_at: new Date(),
-			updated_at: new Date(),
-			address: null,
-			latitude: null,
-			longitude: null,
-		};
-		storeOpen.value = false;
-	}
+    if (filteredStores.value.length > 0) {
+        selectStore(filteredStores.value[0]);
+    } else if (storeInput.value.trim().length > 0) {
+        selectedStore.value = {
+            id: -1,
+            name: storeInput.value,
+            created_at: new Date(),
+            updated_at: new Date(),
+            address: null,
+            latitude: null,
+            longitude: null,
+        };
+        storeOpen.value = false;
+    }
 };
 
+
 const clearStore = () => {
-	selectedStore.value = null;
-	storeInput.value = "";
+    selectedStore.value = null;
+    storeInput.value = "";
 };
 
 const closeStoreDropdown = () => {
-	setTimeout(() => {
-		storeOpen.value = false;
-	}, 200);
+    setTimeout(() => {
+        storeOpen.value = false;
+    }, 200);
 };
 
-const canSave = computed(() => !!selectedMenu.value && !!selectedStore.value);
+const canSave = computed(() => !!selectedMenu.value);
 
 const save = async () => {
-	loading.value = true;
-	try {
-		console.log("Saving...", {
-			date: form.value.date,
-			mealType: form.value.mealType,
-			menu: selectedMenu.value,
-			store: selectedStore.value,
-		});
-		await new Promise((r) => setTimeout(r, 800));
-		(document.getElementById("save_dialog") as HTMLDialogElement)?.showModal();
-	} catch (e) {
-		console.error(e);
-	} finally {
-		loading.value = false;
-	}
+    if (!selectedMenu.value) return;
+    loading.value = true;
+    try {
+        let menuId = selectedMenu.value.id;
+        if (menuId === -1) {
+            const newMenu = await recipeApi.createMenu({ name: selectedMenu.value.name });
+            menuId = newMenu.id;
+            menus.value.push(newMenu);
+        }
+
+        let storeId: number | null = null;
+        if (selectedStore.value) {
+            storeId = selectedStore.value.id;
+            if (storeId === -1) {
+                const newStore = await recipeApi.createStore({
+                    name: selectedStore.value.name,
+                    address: null,
+                    latitude: null,
+                    longitude: null
+                });
+                storeId = newStore.id;
+                stores.value.push(newStore);
+            }
+        }
+
+        await recipeApi.createHistory({
+            ate_date: form.value.date,
+            meal_type: form.value.mealType,
+            menu_id: menuId,
+            store_id: storeId ?? null,
+            note: null,
+        });
+
+
+
+        (document.getElementById("save_dialog") as HTMLDialogElement)?.showModal();
+    } catch (e) {
+        console.error(e);
+        alert("Failed to save.");
+    } finally {
+        loading.value = false;
+    }
 };
 
 const goToTop = () => {
-	(document.getElementById("save_dialog") as HTMLDialogElement)?.close();
-	router.push("/recipe");
+    (document.getElementById("save_dialog") as HTMLDialogElement)?.close();
+    router.push("/recipe");
 };
 
 const continueInput = () => {
-	(document.getElementById("save_dialog") as HTMLDialogElement)?.close();
-	// Reset form but maybe keep date?
-	selectedMenu.value = null;
-	menuInput.value = "";
-	selectedStore.value = null;
-	storeInput.value = "";
-	form.value.mealType = "other"; // or cycle?
+    (document.getElementById("save_dialog") as HTMLDialogElement)?.close();
+    // Reset form
+    selectedMenu.value = null;
+    menuInput.value = "";
+    // Keep store
 };
 
+
 onMounted(() => {
-	fetchData();
+    fetchData();
 });
 </script>

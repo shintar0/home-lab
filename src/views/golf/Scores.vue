@@ -46,11 +46,11 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-//import { useRouter } from 'vue-router';
-// import * as golfApi from '../../api/golf';
+import { useRouter } from 'vue-router';
+import * as golfApi from "../../api/golf";
 import type { RoundWithCourses, Clubs, Courses } from "../../../types/golf";
 
-// const router = useRouter(); // Keeping router for goToDetail implementation later, or navigation.
+const router = useRouter(); // Keeping router for goToDetail implementation later, or navigation.
 // Actually linter said it is unused. But goToDetail uses window.alert for now.
 // I'll keep it but use it in goToDetail just to satisfy linter or remove it.
 // Wait, I can just use it to navigate!
@@ -63,90 +63,50 @@ const formatDate = (d: string | Date) => new Date(d).toLocaleDateString();
 
 // Helper to resolve names
 const getClubName = (round: RoundWithCourses) => {
-	if (!round.course_ids || round.course_ids.length === 0) return "Unknown Club";
-	// Assume courses belong to same club
-	const course = courses.value.find((c) => c.id === round.course_ids[0]);
-	if (!course) return "Unknown Club";
-	const club = clubs.value.find((c) => c.id === course.club_id);
-	return club ? club.name : "Unknown Club";
+    if (!round.course_ids || round.course_ids.length === 0) return "Unknown Club";
+    // Assume courses belong to same club
+    const course = courses.value.find((c) => c.id === round.course_ids[0]);
+    if (!course) return "Unknown Club";
+    const club = clubs.value.find((c) => c.id === course.club_id);
+    return club ? club.name : "Unknown Club";
 };
 
 const getCourseNames = (round: RoundWithCourses) => {
-	if (!round.course_ids) return "-";
-	return round.course_ids
-		.map((cid) => {
-			const c = courses.value.find((co) => co.id === cid);
-			return c ? c.name : "?";
-		})
-		.join(" / ");
+    if (!round.course_ids) return "-";
+    return round.course_ids
+        .map((cid) => {
+            const c = courses.value.find((co) => co.id === cid);
+            return c ? c.name : "?";
+        })
+        .join(" / ");
 };
 
 const fetchData = async () => {
-	loading.value = true;
-	try {
-		// Parallel fetch
-		// const [r, c, co] = await Promise.all([
-		//     golfApi.getRounds(),
-		//     golfApi.getClubs(),
-		//     golfApi.getCourses()
-		// ]);
-		// rounds.value = r;
-		// clubs.value = c;
-		// courses.value = co;
+    loading.value = true;
+    try {
+        const [r, c, co] = await Promise.all([
+            golfApi.getRounds(),
+            golfApi.getClubs(),
+            golfApi.getCourses()
+        ]);
+        rounds.value = r;
+        clubs.value = c;
+        courses.value = co;
 
-		// Mock
-		await new Promise((r) => setTimeout(r, 500));
-		rounds.value = [
-			{
-				id: 1,
-				played_at: new Date("2023-10-15"),
-				course_ids: [1, 2],
-				created_at: new Date(),
-				updated_at: new Date(),
-			},
-		];
-		clubs.value = [
-			{
-				id: 1,
-				name: "Sapporo Golf Club",
-				address: "",
-				latitude: null,
-				longitude: null,
-				created_at: new Date(),
-				updated_at: new Date(),
-			},
-		];
-		courses.value = [
-			{
-				id: 1,
-				club_id: 1,
-				name: "Wattsu OUT",
-				hole_count: 9,
-				created_at: new Date(),
-				updated_at: new Date(),
-			},
-			{
-				id: 2,
-				club_id: 1,
-				name: "Wattsu IN",
-				hole_count: 9,
-				created_at: new Date(),
-				updated_at: new Date(),
-			},
-		];
-	} catch (e) {
-		console.error(e);
-	} finally {
-		loading.value = false;
-	}
+
+    } catch (e) {
+        console.error(e);
+    } finally {
+        loading.value = false;
+    }
 };
 
 const goToDetail = (id: number) => {
-	// router.push(`/golf/scores/${id}`);
-	alert(`Show detail for round ${id} (Not implemented yet)`);
+    router.push(`/golf/scores/${id}`);
 };
 
+
 onMounted(() => {
-	fetchData();
+    fetchData();
 });
 </script>
