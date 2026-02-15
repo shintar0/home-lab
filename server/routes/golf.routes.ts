@@ -3,10 +3,15 @@ import asyncHandler from "express-async-handler";
 import * as clubsController from "../controllers/golf/clubs.controller.js";
 import * as coursesController from "../controllers/golf/courses.controller.js";
 import * as holesController from "../controllers/golf/holes.controller.js";
+import * as roundBulkController from "../controllers/golf/round-bulk.controller.js";
 import * as roundsController from "../controllers/golf/rounds.controller.js";
 import * as scoresController from "../controllers/golf/scores.controller.js";
+import * as summaryController from "../controllers/golf/summary.controller.js";
 
 const router = Router();
+
+// Summary
+router.get("/summary", asyncHandler(summaryController.getSummary));
 
 // Clubs
 router.get("/clubs", asyncHandler(clubsController.getAllClubs));
@@ -33,6 +38,7 @@ router.delete("/holes/:id", asyncHandler(holesController.deleteHole));
 router.get("/rounds", asyncHandler(roundsController.getAllRounds));
 router.get("/rounds/:id", asyncHandler(roundsController.getRoundById));
 router.post("/rounds", asyncHandler(roundsController.createRound));
+router.post("/rounds/bulk", asyncHandler(roundBulkController.createRound));
 router.put("/rounds/:id", asyncHandler(roundsController.updateRound));
 router.delete("/rounds/:id", asyncHandler(roundsController.deleteRound));
 
