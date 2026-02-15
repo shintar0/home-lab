@@ -10,4 +10,5 @@ export const childContentSchema = createInsertSchema(children)
 	})
 	.extend({
 		birth_date: z.coerce.date(),
+		sex: z.enum(["male", "female"]),
 	});

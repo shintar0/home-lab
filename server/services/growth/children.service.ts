@@ -66,8 +66,7 @@ export const updateChild = async (
 	const result = await db
 		.update(children)
 		.set({
-			name: newChild.name,
-			birth_date: newChild.birth_date,
+			...newChild,
 			updated_at: new Date(),
 		})
 		.where(eq(children.id, id))

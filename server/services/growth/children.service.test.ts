@@ -25,8 +25,8 @@ describe("growth.children.service", () => {
 
 		it("複数の子供を正しく取得できる", async () => {
 			await db.insert(children).values([
-				{ name: "Child 1", birth_date: new Date("2020-01-01") },
-				{ name: "Child 2", birth_date: new Date("2021-06-15") },
+				{ name: "Child 1", birth_date: new Date("2020-01-01"), sex: "male" },
+				{ name: "Child 2", birth_date: new Date("2021-06-15"), sex: "female" },
 			]);
 			const result = await getChildren(db);
 			expect(result.length).toBe(2);
@@ -38,7 +38,7 @@ describe("growth.children.service", () => {
 			const birthDate = new Date("2020-01-01");
 			const rows = await db
 				.insert(children)
-				.values([{ name: "Test Child", birth_date: birthDate }])
+				.values([{ name: "Test Child", birth_date: birthDate, sex: "male" }])
 				.returning();
 			const result = await getChildById(rows[0].id, db);
 			expect(result.name).toEqual("Test Child");
@@ -55,7 +55,7 @@ describe("growth.children.service", () => {
 		it("新しい子供を正しく作成できる", async () => {
 			const birthDate = new Date("2020-01-01");
 			const result = await createChild(
-				{ name: "New Child", birth_date: birthDate },
+				{ name: "New Child", birth_date: birthDate, sex: "male" },
 				db,
 			);
 			expect(result.name).toEqual("New Child");
@@ -66,12 +66,14 @@ describe("growth.children.service", () => {
 		it("既存の子供を正しく更新できる", async () => {
 			const rows = await db
 				.insert(children)
-				.values([{ name: "Old Name", birth_date: new Date("2020-01-01") }])
+				.values([
+					{ name: "Old Name", birth_date: new Date("2020-01-01"), sex: "male" },
+				])
 				.returning();
 			const newBirthDate = new Date("2021-06-15");
 			const result = await updateChild(
 				rows[0].id,
-				{ name: "Updated Name", birth_date: newBirthDate },
+				{ name: "Updated Name", birth_date: newBirthDate, sex: "male" },
 				db,
 			);
 			expect(result.name).toEqual("Updated Name");
@@ -79,7 +81,11 @@ describe("growth.children.service", () => {
 
 		it("存在しないIDを指定した場合、NotFoundErrorをスローする", async () => {
 			await expect(
-				updateChild(999, { name: "Test", birth_date: new Date() }, db),
+				updateChild(
+					999,
+					{ name: "Test", birth_date: new Date(), sex: "male" },
+					db,
+				),
 			).rejects.toThrow("Child with ID 999 not found.");
 		});
 	});
@@ -88,7 +94,13 @@ describe("growth.children.service", () => {
 		it("指定したIDの子供を正しく削除できる", async () => {
 			const rows = await db
 				.insert(children)
-				.values([{ name: "Delete Me", birth_date: new Date("2020-01-01") }])
+				.values([
+					{
+						name: "Delete Me",
+						birth_date: new Date("2020-01-01"),
+						sex: "male",
+					},
+				])
 				.returning();
 
 			await deleteChild(rows[0].id, db);

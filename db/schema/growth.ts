@@ -15,6 +15,7 @@ export const children = growthSchema.table("children", {
 	id: serial("id").primaryKey(),
 	name: text("name").notNull(),
 	birth_date: timestamp("birth_date").notNull(),
+	sex: text("sex").notNull(), // e. g., 'male', 'female'
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -24,6 +25,7 @@ export const children = growthSchema.table("children", {
  * @property id - 子供ID（主キー）
  * @property name - 名前（Not Null）
  * @property birth_date - 生年月日（Not Null）
+ * @property sex - 性別（Not Null）
  * @property created_at - 作成日時
  * @property updated_at - 更新日時
  */

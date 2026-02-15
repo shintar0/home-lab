@@ -39,8 +39,8 @@ describe("growth.children.controller", () => {
 
 		it("子供一覧を返す", async () => {
 			await db.insert(children).values([
-				{ name: "Child 1", birth_date: new Date("2020-01-01") },
-				{ name: "Child 2", birth_date: new Date("2021-06-15") },
+				{ name: "Child 1", birth_date: new Date("2020-01-01"), sex: "male" },
+				{ name: "Child 2", birth_date: new Date("2021-06-15"), sex: "female" },
 			]);
 			const res = await request(app).get("/api/growth/children");
 			expect(res.status).toBe(200);
@@ -52,7 +52,11 @@ describe("growth.children.controller", () => {
 		it("指定IDの子供を返す", async () => {
 			const rows = await db
 				.insert(children)
-				.values({ name: "Test Child", birth_date: new Date("2020-01-01") })
+				.values({
+					name: "Test Child",
+					birth_date: new Date("2020-01-01"),
+					sex: "male",
+				})
 				.returning();
 			const id = rows[0].id;
 
@@ -77,6 +81,7 @@ describe("growth.children.controller", () => {
 			const res = await request(app).post("/api/growth/children").send({
 				name: "New Child",
 				birth_date: "2020-01-01",
+				sex: "male",
 			});
 
 			expect(res.status).toBe(201);
@@ -90,19 +95,34 @@ describe("growth.children.controller", () => {
 
 			expect(res.status).toBe(400);
 		});
+
+		it("不正な性別 → 400", async () => {
+			const res = await request(app).post("/api/growth/children").send({
+				name: "Test Child",
+				birth_date: "2020-01-01",
+				sex: "unknown",
+			});
+
+			expect(res.status).toBe(400);
+		});
 	});
 
 	describe("PUT /api/growth/children/:id", () => {
 		it("更新できる", async () => {
 			const rows = await db
 				.insert(children)
-				.values({ name: "Old Name", birth_date: new Date("2020-01-01") })
+				.values({
+					name: "Old Name",
+					birth_date: new Date("2020-01-01"),
+					sex: "male",
+				})
 				.returning();
 			const id = rows[0].id;
 
 			const res = await request(app).put(`/api/growth/children/${id}`).send({
 				name: "Updated Name",
 				birth_date: "2021-06-15",
+				sex: "male",
 			});
 
 			expect(res.status).toBe(200);
@@ -113,6 +133,7 @@ describe("growth.children.controller", () => {
 			const res = await request(app).put("/api/growth/children/999").send({
 				name: "Test",
 				birth_date: "2020-01-01",
+				sex: "male",
 			});
 			expect(res.status).toBe(404);
 		});
@@ -121,6 +142,7 @@ describe("growth.children.controller", () => {
 			const res = await request(app).put("/api/growth/children/abc").send({
 				name: "Test",
 				birth_date: "2020-01-01",
+				sex: "male",
 			});
 			expect(res.status).toBe(400);
 		});
@@ -130,7 +152,11 @@ describe("growth.children.controller", () => {
 		it("削除できる", async () => {
 			const rows = await db
 				.insert(children)
-				.values({ name: "Delete Me", birth_date: new Date("2020-01-01") })
+				.values({
+					name: "Delete Me",
+					birth_date: new Date("2020-01-01"),
+					sex: "male",
+				})
 				.returning();
 			const id = rows[0].id;
 

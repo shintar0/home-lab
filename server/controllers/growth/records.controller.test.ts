@@ -34,7 +34,11 @@ describe("growth.records.controller", () => {
 		// テスト用の子供を作成
 		const childRows = await db
 			.insert(children)
-			.values({ name: "Test Child", birth_date: new Date("2020-01-01") })
+			.values({
+				name: "Test Child",
+				birth_date: new Date("2020-01-01"),
+				sex: "male",
+			})
 			.returning();
 		testChildId = childRows[0].id;
 	});

@@ -71,6 +71,13 @@
 			"when": 1771067534036,
 			"tag": "0009_fix_money_records_to_change_year_month",
 			"breakpoints": true
+		},
+		{
+			"idx": 10,
+			"version": "7",
+			"when": 1771131359688,
+			"tag": "0010_add_sex_to_growth",
+			"breakpoints": true
 		}
 	]
 }

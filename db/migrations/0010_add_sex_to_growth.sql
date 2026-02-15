@@ -1,0 +1,1 @@
+ALTER TABLE "growth"."children" ADD COLUMN "sex" text NOT NULL;
