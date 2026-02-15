@@ -1,4 +1,4 @@
-# template-ts-boilerplate
+# home-lab
 
 ![Node.js](https://img.shields.io/badge/Node.js-20-green?logo=node.js)
 ![pnpm](https://img.shields.io/badge/pnpm-10.26.0-F69220?logo=pnpm)
@@ -14,6 +14,15 @@
 ![Vite](https://img.shields.io/badge/Vite-5.0.11-646CFF?logo=vite)
 ![VSCode](https://img.shields.io/badge/VSCode-IDE-007ACC?logo=visualstudiocode)
 ![DevContainer](https://img.shields.io/badge/DevContainer-Node%2020-blue?logo=docker)
+
+<img src="assets/image/sample-top.png" />
+
+## Feature
+
+- Money: 家計簿管理
+- Golf: ゴルフスコア管理
+- Growth: 成長曲線
+- Recipe: レシピ管理
 
 ## DB
 
