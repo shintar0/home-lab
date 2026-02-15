@@ -69,6 +69,56 @@ describe("growth.records.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
 		});
+
+		it("child_idでフィルタリングできる", async () => {
+			// 別の子供を作成
+			const childRows2 = await db
+				.insert(children)
+				.values({
+					name: "Another Child",
+					birth_date: new Date("2021-01-01"),
+					sex: "female",
+				})
+				.returning();
+			const anotherChildId = childRows2[0].id;
+
+			// 2人の子供の記録を作成
+			await db.insert(records).values([
+				{
+					child_id: testChildId,
+					record_date: new Date(),
+					height: 100.5,
+					weight: 20.3,
+				},
+				{
+					child_id: anotherChildId,
+					record_date: new Date(),
+					height: 80.0,
+					weight: 12.0,
+				},
+			]);
+
+			// testChildIdでフィルタリング
+			const res1 = await request(app).get(
+				`/api/growth/records?child_id=${testChildId}`,
+			);
+			expect(res1.status).toBe(200);
+			expect(res1.body.length).toBe(1);
+			expect(res1.body[0].child_id).toBe(testChildId);
+
+			// anotherChildIdでフィルタリング
+			const res2 = await request(app).get(
+				`/api/growth/records?child_id=${anotherChildId}`,
+			);
+			expect(res2.status).toBe(200);
+			expect(res2.body.length).toBe(1);
+			expect(res2.body[0].child_id).toBe(anotherChildId);
+		});
+
+		it("不正なchild_id → 400", async () => {
+			const res = await request(app).get("/api/growth/records?child_id=abc");
+			expect(res.status).toBe(400);
+		});
 	});
 
 	describe("GET /api/growth/records/:id", () => {

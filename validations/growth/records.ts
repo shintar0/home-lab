@@ -11,3 +11,17 @@ export const recordContentSchema = createInsertSchema(records)
 	.extend({
 		record_date: z.coerce.date(),
 	});
+
+export const childIdParamSchema = z
+	.object({
+		child_id: z.coerce.number().int().positive(),
+	})
+	.extend({
+		child_id: z.coerce
+			.number()
+			.int()
+			.positive()
+			.nullable()
+			.optional()
+			.transform((v) => v ?? undefined),
+	});

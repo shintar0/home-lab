@@ -30,7 +30,7 @@ describe("growth.records.service", () => {
 
 	describe("getRecords", () => {
 		it("空のテーブルから空の配列を取得できる", async () => {
-			const result = await getRecords(db);
+			const result = await getRecords(undefined, db);
 			expect(result).toEqual([]);
 		});
 
@@ -49,8 +49,53 @@ describe("growth.records.service", () => {
 					weight: 22.1,
 				},
 			]);
-			const result = await getRecords(db);
+			const result = await getRecords(undefined, db);
 			expect(result.length).toBe(2);
+		});
+
+		it("child_idでフィルタリングできる", async () => {
+			// 別の子供を作成
+			const childRows2 = await db
+				.insert(children)
+				.values([
+					{
+						name: "Another Child",
+						birth_date: new Date("2021-01-01"),
+						sex: "female",
+					},
+				])
+				.returning();
+			const anotherChildId = childRows2[0].id;
+
+			// 2人の子供の記録を作成
+			await db.insert(records).values([
+				{
+					child_id: testChildId,
+					record_date: new Date(),
+					height: 100.5,
+					weight: 20.3,
+				},
+				{
+					child_id: anotherChildId,
+					record_date: new Date(),
+					height: 80.0,
+					weight: 12.0,
+				},
+			]);
+
+			// testChildIdでフィルタリング
+			const result1 = await getRecords(testChildId, db);
+			expect(result1.length).toBe(1);
+			expect(result1[0].child_id).toBe(testChildId);
+
+			// anotherChildIdでフィルタリング
+			const result2 = await getRecords(anotherChildId, db);
+			expect(result2.length).toBe(1);
+			expect(result2[0].child_id).toBe(anotherChildId);
+
+			// フィルタなしで全件取得
+			const resultAll = await getRecords(undefined, db);
+			expect(resultAll.length).toBe(2);
 		});
 	});
 

@@ -4,13 +4,18 @@ import { records } from "../../../db/schema/growth.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**
- * [一覧取得] 全記録を取得
+ * [一覧取得] 記録を取得（child_idでフィルタリング可能）
+ * @param childId 子供ID（オプション）
  * @param db Drizzle ORMのDBインスタンス
- * @return 全記録の配列
+ * @return 記録の配列
  */
 export const getRecords = async (
+	childId: number | undefined,
 	db: typeof import("../../db").db,
 ): Promise<Records[]> => {
+	if (childId !== undefined) {
+		return await db.select().from(records).where(eq(records.child_id, childId));
+	}
 	return await db.select().from(records);
 };
 

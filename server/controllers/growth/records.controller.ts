@@ -1,15 +1,27 @@
 import type { Request, Response } from "express";
-import { recordContentSchema } from "../../../validations/growth/records.js";
+import {
+	childIdParamSchema,
+	recordContentSchema,
+} from "../../../validations/growth/records.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import * as recordsService from "../../services/growth/records.service.js";
 
+/**
+ * [GET /api/growth/records] 記録の一覧を取得（child_idでフィルタリング可能）
+ * クエリパラメータ:
+ *   - child_id: 子供ID（オプション）
+ */
 export const getRecordsController = async (
-	_req: Request,
+	req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await recordsService.getRecords(db);
+	const params = childIdParamSchema.safeParse(req.query);
+	if (!params.success) {
+		throw new BadRequestError("Invalid ID parameter");
+	}
+	const result = await recordsService.getRecords(params.data.child_id, db);
 	res.status(200).json(result);
 };
 
