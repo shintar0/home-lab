@@ -19,8 +19,6 @@ describe("recipe.histories.service", () => {
 	});
 	describe("getRecipeHistories", () => {
 		it("空のテーブルから空の配列を取得できる", async () => {
-			console.log("DB URL:", process.env.POSTGRES_DB);
-
 			const result = await getRecipeHistories(
 				new Date("2024-01-01"),
 				new Date("2024-12-31"),
