@@ -9,6 +9,12 @@ import type {
 import type { RoundBulkCreateInput } from "../../validations/golf/round-bulk";
 import { request } from "./client";
 
+/**
+ * ゴルフサマリー情報の取得
+ *
+ * @param params 期間指定（開始日、終了日）
+ * @returns サマリー情報（ベストスコア、平均スコア、平均パット数）
+ */
 export const getSummary = async (params?: {
 	start_date?: string;
 	end_date?: string;
@@ -16,10 +22,22 @@ export const getSummary = async (params?: {
 	return request<GolfSummary>("/golf/summary", { params });
 };
 
+/**
+ * ゴルフ場一覧の取得
+ *
+ * @returns ゴルフ場情報の配列
+ */
 export const getClubs = async (): Promise<Clubs[]> => {
 	return request<Clubs[]>("/golf/clubs");
 };
 
+/**
+ * コース情報の取得
+ * クライアントサイドでのフィルタリングを含む
+ *
+ * @param clubId ゴルフ場ID（指定するとそのゴルフ場のコースのみ取得）
+ * @returns コース情報の配列
+ */
 export const getCourses = async (clubId?: number): Promise<Courses[]> => {
 	// バックエンドはフィルタリングに対応していないため全件取得
 	const courses = await request<Courses[]>("/golf/courses");
@@ -29,6 +47,13 @@ export const getCourses = async (clubId?: number): Promise<Courses[]> => {
 	return courses;
 };
 
+/**
+ * ホール情報の取得
+ * クライアントサイドでのフィルタリングを含む
+ *
+ * @param courseId コースID（指定するとそのコースのホールのみ取得）
+ * @returns ホール情報の配列
+ */
 export const getHoles = async (courseId?: number): Promise<Holes[]> => {
 	const holes = await request<Holes[]>("/golf/holes");
 	if (courseId) {
@@ -37,10 +62,21 @@ export const getHoles = async (courseId?: number): Promise<Holes[]> => {
 	return holes;
 };
 
+/**
+ * ラウンド履歴一覧の取得
+ *
+ * @returns ラウンド情報の配列（コース情報含む）
+ */
 export const getRounds = async (): Promise<RoundWithCourses[]> => {
 	return request<RoundWithCourses[]>("/golf/rounds");
 };
 
+/**
+ * ラウンド情報の一括登録
+ *
+ * @param data 一括登録するデータ（ゴルフ場、コース、スコアなど）
+ * @returns 登録結果
+ */
 export const createRoundBulk = async (
 	data: RoundBulkCreateInput,
 ): Promise<RoundBulkCreateResult> => {

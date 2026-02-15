@@ -59,9 +59,10 @@ const rounds = ref<RoundWithCourses[]>([]);
 const clubs = ref<Clubs[]>([]);
 const courses = ref<Courses[]>([]);
 
+// 日付フォーマット
 const formatDate = (d: string | Date) => new Date(d).toLocaleDateString();
 
-// Helper to resolve names
+// クラブ名取得ヘルパー
 const getClubName = (round: RoundWithCourses) => {
     if (!round.course_ids || round.course_ids.length === 0) return "Unknown Club";
     // Assume courses belong to same club
@@ -71,6 +72,7 @@ const getClubName = (round: RoundWithCourses) => {
     return club ? club.name : "Unknown Club";
 };
 
+// コース名取得ヘルパー
 const getCourseNames = (round: RoundWithCourses) => {
     if (!round.course_ids) return "-";
     return round.course_ids
@@ -81,6 +83,7 @@ const getCourseNames = (round: RoundWithCourses) => {
         .join(" / ");
 };
 
+// データ取得
 const fetchData = async () => {
     loading.value = true;
     try {

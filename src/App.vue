@@ -6,34 +6,37 @@
       <div class="w-full navbar bg-base-100 shadow-sm lg:hidden">
         <div class="flex-none">
           <label for="my-drawer" aria-label="open sidebar" class="btn btn-square btn-ghost">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+              class="inline-block w-6 h-6 stroke-current">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
           </label>
-        </div> 
+        </div>
         <div class="flex-1 px-2 mx-2 text-xl font-bold">Homelab</div>
       </div>
-      
+
       <!-- Page content -->
       <main class="flex-1 p-4">
         <div class="container mx-auto max-w-7xl">
-           <router-view />
+          <router-view />
         </div>
       </main>
-    </div> 
-    
+    </div>
+
     <div class="drawer-side z-20">
-      <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"></label> 
+      <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
       <ul class="menu p-4 w-80 min-h-full bg-base-100 text-base-content">
         <!-- Sidebar content -->
         <li class="mb-4 text-2xl font-bold px-4 hidden lg:block">Homelab</li>
-        
+
         <li><router-link to="/" active-class="active">Home</router-link></li>
         <li><router-link to="/money" active-class="active">Money</router-link></li>
         <li><router-link to="/golf" active-class="active">Golf</router-link></li>
         <li><router-link to="/growth" active-class="active">Growth</router-link></li>
         <li><router-link to="/recipe" active-class="active">Recipe</router-link></li>
-        
+
         <div class="divider"></div>
-        
+
         <li><router-link to="/settings" active-class="active">Settings</router-link></li>
         <li><router-link to="/documentation" active-class="active">Documentation</router-link></li>
       </ul>
@@ -42,5 +45,5 @@
 </template>
 
 <script setup lang="ts">
-// No script needed for layout logic
+// レイアウトロジックは不要
 </script>

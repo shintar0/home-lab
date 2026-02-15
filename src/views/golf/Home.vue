@@ -15,51 +15,51 @@
     </div>
 
     <div v-if="loading" class="flex justify-center p-8">
-       <span class="loading loading-spinner loading-lg text-primary"></span>
+      <span class="loading loading-spinner loading-lg text-primary"></span>
     </div>
 
     <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      
+
       <!-- Best Score -->
       <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
         <div class="card-body">
-           <h2 class="card-title text-success flex items-center gap-2">
-             <span class="material-symbols-outlined">emoji_events</span> Best Score
-           </h2>
-           <div v-if="summary && summary.best">
-             <div class="stat p-0">
-               <div class="stat-value text-4xl text-success">{{ summary.best.total_strokes }}</div>
-               <div class="stat-desc text-sm mt-1">
-                 Putts: {{ summary.best.total_putters }}<br/>
-                 {{ formatDate(summary.best.played_at) }}<br/>
-                 {{ summary.best.club_name }}
-               </div>
-             </div>
-           </div>
-           <div v-else class="text-gray-500 py-4">No rounds recorded yet.</div>
+          <h2 class="card-title text-success flex items-center gap-2">
+            <span class="material-symbols-outlined">emoji_events</span> Best Score
+          </h2>
+          <div v-if="summary && summary.best">
+            <div class="stat p-0">
+              <div class="stat-value text-4xl text-success">{{ summary.best.total_strokes }}</div>
+              <div class="stat-desc text-sm mt-1">
+                Putts: {{ summary.best.total_putters }}<br />
+                {{ formatDate(summary.best.played_at) }}<br />
+                {{ summary.best.club_name }}
+              </div>
+            </div>
+          </div>
+          <div v-else class="text-gray-500 py-4">No rounds recorded yet.</div>
         </div>
       </div>
 
       <!-- Averages -->
       <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
         <div class="card-body">
-           <h2 class="card-title text-base flex items-center gap-2">
-             <span class="material-symbols-outlined">analytics</span> Averages
-           </h2>
-           <div v-if="summary" class="stats stats-horizontal shadow w-full">
-             <div class="stat place-items-center">
-               <div class="stat-title text-xs uppercase">Score</div>
-               <div class="stat-value text-2xl">{{ formatNumber(summary.average_strokes) }}</div>
-             </div>
-             <div class="stat place-items-center">
-               <div class="stat-title text-xs uppercase">Putts</div>
-               <div class="stat-value text-2xl">{{ formatNumber(summary.average_putters) }}</div>
-             </div>
-             <div class="stat place-items-center">
-               <div class="stat-title text-xs uppercase">Rounds</div>
-               <div class="stat-value text-2xl">{{ summary.round_count || 0 }}</div>
-             </div>
-           </div>
+          <h2 class="card-title text-base flex items-center gap-2">
+            <span class="material-symbols-outlined">analytics</span> Averages
+          </h2>
+          <div v-if="summary" class="stats stats-horizontal shadow w-full">
+            <div class="stat place-items-center">
+              <div class="stat-title text-xs uppercase">Score</div>
+              <div class="stat-value text-2xl">{{ formatNumber(summary.average_strokes) }}</div>
+            </div>
+            <div class="stat place-items-center">
+              <div class="stat-title text-xs uppercase">Putts</div>
+              <div class="stat-value text-2xl">{{ formatNumber(summary.average_putters) }}</div>
+            </div>
+            <div class="stat place-items-center">
+              <div class="stat-title text-xs uppercase">Rounds</div>
+              <div class="stat-value text-2xl">{{ summary.round_count || 0 }}</div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -75,23 +75,26 @@ import type { GolfSummary } from "../../../types/golf";
 const loading = ref(true);
 const summary = ref<GolfSummary | null>(null);
 
+// 日付フォーマット
 const formatDate = (d: string | Date) => new Date(d).toLocaleDateString();
+// 数値フォーマット
 const formatNumber = (n: number | string | null | undefined) =>
-	n ? Number(n).toFixed(1) : "-";
+  n ? Number(n).toFixed(1) : "-";
 
+// データの取得
 const fetchData = async () => {
-	loading.value = true;
-	try {
-		const res = await golfApi.getSummary();
-		summary.value = res;
-	} catch (e) {
-		console.error(e);
-	} finally {
-		loading.value = false;
-	}
+  loading.value = true;
+  try {
+    const res = await golfApi.getSummary();
+    summary.value = res;
+  } catch (e) {
+    console.error(e);
+  } finally {
+    loading.value = false;
+  }
 };
 
 onMounted(() => {
-	fetchData();
+  fetchData();
 });
 </script>

@@ -1,11 +1,22 @@
-// src/api/client.ts
-
+/**
+ * APIリクエストのオプション型定義
+ * RequestInitを拡張し、クエリパラメータを指定可能にする
+ */
 type RequestOptions = RequestInit & {
 	params?: Record<string, string | number | undefined>;
 };
 
 const BASE_URL = "/api";
 
+/**
+ * 汎用APIリクエスト関数
+ *
+ * @template T レスポンスの型
+ * @param path APIのエンドポイント（例: "/users"）
+ * @param options リクエストオプション（クエリパラメータやヘッダーなど）
+ * @returns レスポンスデータ（JSONパース済み）
+ * @throws APIリクエストが失敗した場合にエラーをスロー
+ */
 export async function request<T>(
 	path: string,
 	options: RequestOptions = {},

@@ -175,6 +175,7 @@ import { Line } from 'vue-chartjs';
 import * as growthApi from '../../api/growth';
 import type { Children, Records } from '../../../types/growth';
 
+// チャートライブラリの登録
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -190,7 +191,7 @@ const childrenList = ref<Children[]>([]);
 const selectedChildId = ref<number | null>(null);
 const recordsList = ref<Records[]>([]);
 
-// Forms
+// フォーム状態
 const childSaving = ref(false);
 const childForm = ref({
   name: "",
@@ -205,22 +206,25 @@ const recordForm = ref({
   weight: undefined as number | undefined
 });
 
+// 選択中の子供データ
 const selectedChild = computed(() =>
   childrenList.value.find(c => c.id === selectedChildId.value)
 );
 
+// 日付順にソートされた記録
 const sortedRecords = computed(() => {
   return [...recordsList.value].sort((a, b) =>
     new Date(a.record_date).getTime() - new Date(b.record_date).getTime()
   );
 });
 
+// 最新の記録
 const lastRecord = computed(() => {
   const list = sortedRecords.value;
   return list.length > 0 ? list[list.length - 1] : null;
 });
 
-// Age Calculations
+// 年齢計算ロジック
 const calculateAge = (birth: string | Date, target: string | Date = new Date()) => {
   const b = new Date(birth);
   const t = new Date(target);
@@ -268,7 +272,7 @@ const formatDate = (date: string | Date) => {
   return new Date(date).toLocaleDateString();
 };
 
-// Chart Data
+// チャートデータ生成
 const chartData = computed<ChartData<'line'>>(() => {
   const labels = sortedRecords.value.map(r => formatDate(r.record_date));
   const heights = sortedRecords.value.map(r => r.height);
@@ -295,6 +299,7 @@ const chartData = computed<ChartData<'line'>>(() => {
   };
 });
 
+// チャートオプション
 const chartOptions = computed<ChartOptions<'line'>>(() => {
   return {
     responsive: true,
@@ -323,7 +328,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
   };
 });
 
-// Actions
+// 初期データ取得
 const fetchData = async () => {
   loading.value = true;
   try {
@@ -342,6 +347,7 @@ const fetchData = async () => {
   }
 };
 
+// 記録データの取得
 const fetchRecords = async () => {
   if (!selectedChildId.value) {
     recordsList.value = [];
@@ -356,16 +362,18 @@ const fetchRecords = async () => {
   }
 };
 
-// Watch for selection change
+// 子供選択の監視
 watch(selectedChildId, () => {
   fetchRecords();
 });
 
+// 子供登録モーダルの表示
 const openChildModal = () => {
   childForm.value = { name: "", birth_date: "", sex: "male" };
   (document.getElementById("child_modal") as HTMLDialogElement)?.showModal();
 };
 
+// 子供情報の保存
 const saveChild = async () => {
   if (!childForm.value.name || !childForm.value.birth_date) return;
   childSaving.value = true;
@@ -386,6 +394,7 @@ const saveChild = async () => {
   }
 };
 
+// 記録登録モーダルの表示
 const openRecordModal = () => {
   recordForm.value = {
     record_date: new Date().toISOString().split("T")[0],
@@ -395,6 +404,7 @@ const openRecordModal = () => {
   (document.getElementById("record_modal") as HTMLDialogElement)?.showModal();
 };
 
+// 成長記録の保存
 const saveRecord = async () => {
   if (!selectedChildId.value || !recordForm.value.height || !recordForm.value.weight) return;
   recordSaving.value = true;

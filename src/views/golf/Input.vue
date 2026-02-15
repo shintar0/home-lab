@@ -27,6 +27,7 @@ const course2Pars = ref(new Array(9).fill(4));
 const course2Scores = ref(new Array(9).fill(undefined));
 const course2Putts = ref(new Array(9).fill(undefined));
 
+// クラブ一覧の取得
 const fetchClubs = async () => {
     try {
         clubs.value = await golfApi.getClubs();
@@ -35,6 +36,7 @@ const fetchClubs = async () => {
     }
 };
 
+// クラブ変更時の処理（コース情報の取得）
 const onClubChange = async () => {
     selectedCourseId1.value = null;
     selectedCourseId2.value = null;
@@ -49,6 +51,7 @@ const onClubChange = async () => {
     }
 };
 
+// コース1選択時の処理（ホール情報の取得）
 watch(selectedCourseId1, async (newId) => {
     if (newId) {
         try {
@@ -70,6 +73,7 @@ watch(selectedCourseId1, async (newId) => {
     }
 });
 
+// コース2選択時の処理（ホール情報の取得）
 watch(selectedCourseId2, async (newId) => {
     if (newId) {
         try {
@@ -94,6 +98,7 @@ const openClubModal = () => {
     if (modal) modal.showModal();
 };
 
+// スコアの保存
 const save = async () => {
     if (!selectedClubId.value || !selectedCourseId1.value) return;
 

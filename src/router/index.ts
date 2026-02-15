@@ -18,11 +18,13 @@ import Settings from "../views/Settings.vue";
 const router = createRouter({
 	history: createWebHistory(),
 	routes: [
+		// ホーム
 		{
 			path: "/",
 			name: "home",
 			component: Home,
 		},
+		// 家計簿機能
 		{
 			path: "/money",
 			name: "money",
@@ -43,6 +45,7 @@ const router = createRouter({
 			name: "money-analysis",
 			component: MoneyAnalysis,
 		},
+		// ゴルフスコア管理機能
 		{
 			path: "/golf",
 			name: "golf",
@@ -63,11 +66,13 @@ const router = createRouter({
 			name: "golf-score-detail",
 			component: GolfScoreDetail,
 		},
+		// 子供の成長記録機能
 		{
 			path: "/growth",
 			name: "growth",
 			component: GrowthHome,
 		},
+		// レシピ・献立管理機能
 		{
 			path: "/recipe",
 			name: "recipe",
@@ -83,11 +88,13 @@ const router = createRouter({
 			name: "recipe-history",
 			component: RecipeHistory,
 		},
+		// ドキュメント
 		{
 			path: "/documentation",
 			name: "documentation",
 			component: Documentation,
 		},
+		// 設定
 		{
 			path: "/settings",
 			name: "settings",

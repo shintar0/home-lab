@@ -1,10 +1,21 @@
 import type { Children, Records } from "../../types/growth";
 import { request } from "./client";
 
+/**
+ * 子供一覧の取得
+ *
+ * @returns 登録されている子供情報の配列
+ */
 export const getChildren = async (): Promise<Children[]> => {
 	return request<Children[]>("/growth/children");
 };
 
+/**
+ * 子供の新規登録
+ *
+ * @param data 登録する子供の情報（名前、生年月日、性別）
+ * @returns 登録された子供の情報
+ */
 export const createChild = async (
 	data: Omit<Children, "id" | "created_at" | "updated_at">,
 ): Promise<Children> => {
@@ -14,12 +25,24 @@ export const createChild = async (
 	});
 };
 
+/**
+ * 成長記録の取得
+ *
+ * @param params フィルタリング条件（子供ID）
+ * @returns 成長記録の配列
+ */
 export const getRecords = async (params?: {
 	child_id?: number;
 }): Promise<Records[]> => {
 	return request<Records[]>("/growth/records", { params });
 };
 
+/**
+ * 成長記録の新規登録
+ *
+ * @param data 登録する記録データ（子供ID、日時、身長、体重）
+ * @returns 登録された記録データ
+ */
 export const createRecord = async (
 	data: Omit<Records, "id" | "created_at" | "updated_at">,
 ): Promise<Records> => {
