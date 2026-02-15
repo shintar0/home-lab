@@ -1,0 +1,291 @@
+<template>
+    <div class="space-y-6 pb-20">
+        <div class="flex justify-between items-center">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <router-link to="/recipe" class="btn btn-ghost btn-circle btn-sm">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </router-link>
+                <span class="material-symbols-outlined">restaurant_menu</span> Record Meal
+            </h1>
+        </div>
+
+        <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+            <div class="card-body space-y-4">
+
+                <!-- Date -->
+                <div class="form-control w-full">
+                    <label class="label"><span class="label-text">Date</span></label>
+                    <input type="date" v-model="form.date" class="input input-bordered w-full" />
+                </div>
+
+                <!-- Meal Type -->
+                <div class="form-control w-full">
+                    <label class="label"><span class="label-text">Meal Type</span></label>
+                    <div class="join w-full">
+                        <input class="join-item btn flex-1" type="radio" name="options" aria-label="Breakfast"
+                            value="breakfast" v-model="form.mealType" />
+                        <input class="join-item btn flex-1" type="radio" name="options" aria-label="Lunch" value="lunch"
+                            v-model="form.mealType" />
+                        <input class="join-item btn flex-1" type="radio" name="options" aria-label="Dinner"
+                            value="dinner" v-model="form.mealType" />
+                        <input class="join-item btn flex-1" type="radio" name="options" aria-label="Other" value="other"
+                            v-model="form.mealType" />
+                    </div>
+                </div>
+
+                <!-- Menu Input (Autocomplete) -->
+                <div class="form-control w-full relative">
+                    <label class="label"><span class="label-text">Menu</span></label>
+                    <div class="dropdown w-full" :class="{ 'dropdown-open': menuOpen && filteredMenus.length > 0 }">
+                        <input type="text" v-model="menuInput" class="input input-bordered w-full"
+                            placeholder="Search or enter new menu..." @focus="menuOpen = true" @blur="closeMenuDropdown"
+                            @keydown.enter.prevent="selectOrAddMenu" />
+                        <ul v-if="menuOpen && filteredMenus.length > 0"
+                            class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
+                            <li v-for="m in filteredMenus" :key="m.id">
+                                <a @mousedown="selectMenu(m)">{{ m.name }}</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="label" v-if="selectedMenu">
+                        <span class="label-text-alt text-success">Selected: {{ selectedMenu.name }}</span>
+                        <button class="btn btn-ghost btn-xs text-error" @click="clearMenu">Change</button>
+                    </div>
+                </div>
+
+                <!-- Store Input (Autocomplete) -->
+                <div class="form-control w-full relative">
+                    <label class="label"><span class="label-text">Store</span></label>
+                    <div class="dropdown w-full" :class="{ 'dropdown-open': storeOpen && filteredStores.length > 0 }">
+                        <input type="text" v-model="storeInput" class="input input-bordered w-full"
+                            placeholder="Search or enter new store..." @focus="storeOpen = true"
+                            @blur="closeStoreDropdown" @keydown.enter.prevent="selectOrAddStore" />
+                        <ul v-if="storeOpen && filteredStores.length > 0"
+                            class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
+                            <li v-for="s in filteredStores" :key="s.id">
+                                <a @mousedown="selectStore(s)">{{ s.name }}</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="label" v-if="selectedStore">
+                        <span class="label-text-alt text-success">Selected: {{ selectedStore.name }}</span>
+                        <button class="btn btn-ghost btn-xs text-error" @click="clearStore">Change</button>
+                    </div>
+                </div>
+
+                <div class="card-actions justify-end mt-4">
+                    <button class="btn btn-primary w-full" @click="save" :disabled="loading || !canSave">
+                        <span v-if="loading" class="loading loading-spinner"></span>
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirm Dialog -->
+        <dialog id="save_dialog" class="modal">
+            <div class="modal-box">
+                <h3 class="font-bold text-lg">Saved!</h3>
+                <p class="py-4">Would you like to return to TOP or continue adding records?</p>
+                <div class="modal-action">
+                    <button class="btn" @click="goToTop">Return to TOP</button>
+                    <button class="btn btn-primary" @click="continueInput">Continue</button>
+                </div>
+            </div>
+        </dialog>
+
+    </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted, computed } from "vue";
+import { useRouter } from "vue-router";
+// import * as recipeApi from '../../api/recipe';
+import type { Menus, Stores } from "../../../types/recipe";
+
+const router = useRouter();
+const loading = ref(false);
+
+const form = ref({
+	date: new Date().toISOString().split("T")[0],
+	mealType: "breakfast",
+});
+
+// Determine default meal type
+const now = new Date();
+const hour = now.getHours();
+if (hour >= 5 && hour < 11) form.value.mealType = "breakfast";
+else if (hour >= 11 && hour < 15) form.value.mealType = "lunch";
+else if (hour >= 18 && hour < 22) form.value.mealType = "dinner";
+else form.value.mealType = "other";
+
+// Menus
+const menus = ref<Menus[]>([]);
+const menuInput = ref("");
+const selectedMenu = ref<Menus | null>(null);
+const menuOpen = ref(false);
+
+// Stores
+const stores = ref<Stores[]>([]);
+const storeInput = ref("");
+const selectedStore = ref<Stores | null>(null);
+const storeOpen = ref(false);
+
+// Fetch data (Mock)
+const fetchData = async () => {
+	// menus.value = await recipeApi.getMenus();
+	// stores.value = await recipeApi.getStores();
+	menus.value = [
+		{
+			id: 1,
+			name: "Curry Rice",
+			created_at: new Date(),
+			updated_at: new Date(),
+		},
+		{ id: 2, name: "Ramen", created_at: new Date(), updated_at: new Date() },
+	];
+	stores.value = [
+		{
+			id: 1,
+			name: "Home",
+			created_at: new Date(),
+			updated_at: new Date(),
+			address: null,
+			latitude: null,
+			longitude: null,
+		},
+		{
+			id: 2,
+			name: "Coco Ichibanya",
+			created_at: new Date(),
+			updated_at: new Date(),
+			address: null,
+			latitude: null,
+			longitude: null,
+		},
+	];
+};
+
+// Menu Logic
+const filteredMenus = computed(() => {
+	if (!menuInput.value) return [];
+	return menus.value.filter((m) =>
+		m.name.toLowerCase().includes(menuInput.value.toLowerCase()),
+	);
+});
+
+const selectMenu = (m: Menus) => {
+	selectedMenu.value = m;
+	menuInput.value = m.name;
+	menuOpen.value = false;
+};
+
+const selectOrAddMenu = () => {
+	if (filteredMenus.value.length > 0) {
+		selectMenu(filteredMenus.value[0]);
+	} else if (menuInput.value.trim().length > 0) {
+		// Create temporary new menu object
+		selectedMenu.value = {
+			id: -1,
+			name: menuInput.value,
+			created_at: new Date(),
+			updated_at: new Date(),
+		}; // id -1 indicates new
+		menuOpen.value = false;
+	}
+};
+
+const clearMenu = () => {
+	selectedMenu.value = null;
+	menuInput.value = "";
+	// menuOpen.value = true;
+};
+
+const closeMenuDropdown = () => {
+	// Delay to allow click
+	setTimeout(() => {
+		menuOpen.value = false;
+	}, 200);
+};
+
+// Store Logic
+const filteredStores = computed(() => {
+	if (!storeInput.value) return [];
+	return stores.value.filter((s) =>
+		s.name.toLowerCase().includes(storeInput.value.toLowerCase()),
+	);
+});
+
+const selectStore = (s: Stores) => {
+	selectedStore.value = s;
+	storeInput.value = s.name;
+	storeOpen.value = false;
+};
+
+const selectOrAddStore = () => {
+	if (filteredStores.value.length > 0) {
+		selectStore(filteredStores.value[0]);
+	} else if (storeInput.value.trim().length > 0) {
+		selectedStore.value = {
+			id: -1,
+			name: storeInput.value,
+			created_at: new Date(),
+			updated_at: new Date(),
+			address: null,
+			latitude: null,
+			longitude: null,
+		};
+		storeOpen.value = false;
+	}
+};
+
+const clearStore = () => {
+	selectedStore.value = null;
+	storeInput.value = "";
+};
+
+const closeStoreDropdown = () => {
+	setTimeout(() => {
+		storeOpen.value = false;
+	}, 200);
+};
+
+const canSave = computed(() => !!selectedMenu.value && !!selectedStore.value);
+
+const save = async () => {
+	loading.value = true;
+	try {
+		console.log("Saving...", {
+			date: form.value.date,
+			mealType: form.value.mealType,
+			menu: selectedMenu.value,
+			store: selectedStore.value,
+		});
+		await new Promise((r) => setTimeout(r, 800));
+		(document.getElementById("save_dialog") as HTMLDialogElement)?.showModal();
+	} catch (e) {
+		console.error(e);
+	} finally {
+		loading.value = false;
+	}
+};
+
+const goToTop = () => {
+	(document.getElementById("save_dialog") as HTMLDialogElement)?.close();
+	router.push("/recipe");
+};
+
+const continueInput = () => {
+	(document.getElementById("save_dialog") as HTMLDialogElement)?.close();
+	// Reset form but maybe keep date?
+	selectedMenu.value = null;
+	menuInput.value = "";
+	selectedStore.value = null;
+	storeInput.value = "";
+	form.value.mealType = "other"; // or cycle?
+};
+
+onMounted(() => {
+	fetchData();
+});
+</script>

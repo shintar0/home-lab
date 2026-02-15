@@ -1,0 +1,167 @@
+<template>
+    <div class="space-y-6 pb-20">
+        <div class="flex justify-between items-center">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <router-link to="/recipe" class="btn btn-ghost btn-circle btn-sm">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </router-link>
+                <span class="material-symbols-outlined">history</span> Meal History
+            </h1>
+        </div>
+
+        <!-- Month Navigation -->
+        <div class="flex justify-center items-center gap-4">
+            <button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(-1)">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <div class="text-xl font-bold">{{ currentYear }} / {{ currentMonth }}</div>
+            <button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(1)">
+                <span class="material-symbols-outlined">chevron_right</span>
+            </button>
+        </div>
+
+        <div v-if="loading" class="flex justify-center p-8">
+            <span class="loading loading-spinner loading-lg text-primary"></span>
+        </div>
+
+        <div v-else>
+            <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
+                <table class="table md:table-sm">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Store</th>
+                            <th>Menu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="h in histories" :key="h.id" class="hover">
+                            <td>{{ formatDate(h.ate_date) }}</td>
+                            <td>
+                                <span class="badge badge-sm" :class="getBadgeClass(h.meal_type)">{{ h.meal_type
+                                    }}</span>
+                            </td>
+                            <td>
+                                <div class="font-bold">{{ getStoreName(h.store_id) }}</div>
+                            </td>
+                            <td>{{ getMenuName(h.menu_id) }}</td>
+                        </tr>
+                        <tr v-if="histories.length === 0">
+                            <td colspan="4" class="text-center text-gray-500 py-4">No history for this month.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from "vue";
+// import * as recipeApi from '../../api/recipe';
+import type { Histories, Menus, Stores } from "../../../types/recipe";
+
+const loading = ref(true);
+const currentYear = ref(new Date().getFullYear());
+const currentMonth = ref(new Date().getMonth() + 1);
+
+const histories = ref<(Histories & { store_id?: number })[]>([]);
+const menus = ref<Menus[]>([]);
+const stores = ref<Stores[]>([]);
+
+const formatDate = (d: string | Date | null) =>
+	d ? new Date(d).toLocaleDateString() : "";
+
+const changeMonth = (diff: number) => {
+	let y = currentYear.value;
+	let m = currentMonth.value + diff;
+	if (m > 12) {
+		y++;
+		m = 1;
+	} else if (m < 1) {
+		y--;
+		m = 12;
+	}
+	currentYear.value = y;
+	currentMonth.value = m;
+	fetchData();
+};
+
+const getBadgeClass = (type: string | null) => {
+	if (!type) return "badge-ghost";
+	switch (type) {
+		case "breakfast":
+			return "badge-info"; // blue
+		case "lunch":
+			return "badge-warning"; // yellow
+		case "dinner":
+			return "badge-primary"; // purple often primary in daisy? no, primary is purple usually? It depends.
+		// user said: Assets: Cash=Blue, Invest=Yellow, Points=Purple.
+		// This is meal type, not assets.
+		// Breakfast (5-11), Lunch (11-15), Dinner (18-22).
+		default:
+			return "badge-ghost";
+	}
+};
+
+const getMenuName = (id: number | null) => {
+	if (!id) return "-";
+	const m = menus.value.find((m) => m.id === id);
+	return m ? m.name : "?";
+};
+
+const getStoreName = (id: number | null | undefined) => {
+	if (!id) return "-";
+	const s = stores.value.find((s) => s.id === id);
+	return s ? s.name : "?";
+};
+
+const fetchData = async () => {
+	loading.value = true;
+	try {
+		// await recipeApi.getHistories({ ... })
+		// Mocks
+		await new Promise((r) => setTimeout(r, 500));
+		histories.value = [
+			{
+				id: 1,
+				menu_id: 1,
+				store_id: 2,
+				ate_date: new Date().toISOString().split("T")[0],
+				meal_type: "lunch",
+				note: "",
+				created_at: new Date(),
+				updated_at: new Date(),
+			},
+		];
+		menus.value = [
+			{
+				id: 1,
+				name: "Curry Rice",
+				created_at: new Date(),
+				updated_at: new Date(),
+			},
+		];
+		stores.value = [
+			{
+				id: 2,
+				name: "Coco Ichibanya",
+				created_at: new Date(),
+				updated_at: new Date(),
+				address: null,
+				latitude: null,
+				longitude: null,
+			},
+		];
+	} catch (e) {
+		console.error(e);
+	} finally {
+		loading.value = false;
+	}
+};
+
+onMounted(() => {
+	fetchData();
+});
+</script>

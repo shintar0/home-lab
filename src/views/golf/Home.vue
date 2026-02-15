@@ -1,15 +1,97 @@
 <template>
-  <div class="p-4">
-    <h1 class="text-2xl font-bold mb-4">Golf</h1>
-    <div class="card bg-base-100 shadow-xl">
-      <div class="card-body">
-        <h2 class="card-title">Golf Top</h2>
-        <p>Coming soon...</p>
+  <div class="space-y-6 pb-20">
+    <div class="flex justify-between items-center">
+      <h1 class="text-2xl font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined">sports_golf</span> Golf
+      </h1>
+      <div class="flex gap-2">
+        <router-link to="/golf/scores" class="btn btn-ghost btn-sm" title="History">
+          <span class="material-symbols-outlined">history</span>
+        </router-link>
+        <router-link to="/golf/input" class="btn btn-primary btn-sm">
+          <span class="material-symbols-outlined text-sm">add</span> New Round
+        </router-link>
       </div>
+    </div>
+
+    <div v-if="loading" class="flex justify-center p-8">
+       <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      
+      <!-- Best Score -->
+      <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+        <div class="card-body">
+           <h2 class="card-title text-success flex items-center gap-2">
+             <span class="material-symbols-outlined">emoji_events</span> Best Score
+           </h2>
+           <div v-if="summary && summary.best">
+             <div class="stat p-0">
+               <div class="stat-value text-4xl text-success">{{ summary.best.total_strokes }}</div>
+               <div class="stat-desc text-sm mt-1">
+                 Putts: {{ summary.best.total_putters }}<br/>
+                 {{ formatDate(summary.best.played_at) }}<br/>
+                 {{ summary.best.club_name }}
+               </div>
+             </div>
+           </div>
+           <div v-else class="text-gray-500 py-4">No rounds recorded yet.</div>
+        </div>
+      </div>
+
+      <!-- Averages -->
+      <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+        <div class="card-body">
+           <h2 class="card-title text-base flex items-center gap-2">
+             <span class="material-symbols-outlined">analytics</span> Averages
+           </h2>
+           <div v-if="summary" class="stats stats-horizontal shadow w-full">
+             <div class="stat place-items-center">
+               <div class="stat-title text-xs uppercase">Score</div>
+               <div class="stat-value text-2xl">{{ formatNumber(summary.average_strokes) }}</div>
+             </div>
+             <div class="stat place-items-center">
+               <div class="stat-title text-xs uppercase">Putts</div>
+               <div class="stat-value text-2xl">{{ formatNumber(summary.average_putters) }}</div>
+             </div>
+             <div class="stat place-items-center">
+               <div class="stat-title text-xs uppercase">Rounds</div>
+               <div class="stat-value text-2xl">{{ summary.round_count || 0 }}</div>
+             </div>
+           </div>
+        </div>
+      </div>
+
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// No script needed for static content
+import { ref, onMounted } from "vue";
+import * as golfApi from "../../api/golf";
+import type { GolfSummary } from "../../../types/golf";
+
+const loading = ref(true);
+const summary = ref<GolfSummary | null>(null);
+
+const formatDate = (d: string | Date) => new Date(d).toLocaleDateString();
+const formatNumber = (n: number | string | null | undefined) =>
+	n ? Number(n).toFixed(1) : "-";
+
+const fetchData = async () => {
+	loading.value = true;
+	try {
+		const res = await golfApi.getSummary();
+		summary.value = res;
+	} catch (e) {
+		console.error(e);
+	} finally {
+		loading.value = false;
+	}
+};
+
+onMounted(() => {
+	fetchData();
+});
 </script>

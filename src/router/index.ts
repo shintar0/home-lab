@@ -1,11 +1,18 @@
 import { createRouter, createWebHistory } from "vue-router";
 import Documentation from "../views/Documentation.vue";
 import GolfHome from "../views/golf/Home.vue";
+import GolfInput from "../views/golf/Input.vue";
+import GolfScoreDetail from "../views/golf/ScoreDetail.vue";
+import GolfScores from "../views/golf/Scores.vue";
 import GrowthHome from "../views/growth/Home.vue";
 import Home from "../views/Home.vue";
+import MoneyAnalysis from "../views/money/Analysis.vue";
+import MoneyAssets from "../views/money/Assets.vue";
 import MoneyHome from "../views/money/Home.vue";
 import MoneyRecords from "../views/money/Records.vue";
+import RecipeHistory from "../views/recipe/History.vue";
 import RecipeHome from "../views/recipe/Home.vue";
+import RecipeInput from "../views/recipe/Input.vue";
 import Settings from "../views/Settings.vue";
 
 const router = createRouter({
@@ -27,9 +34,34 @@ const router = createRouter({
 			component: MoneyRecords,
 		},
 		{
+			path: "/money/assets",
+			name: "money-assets",
+			component: MoneyAssets,
+		},
+		{
+			path: "/money/analysis",
+			name: "money-analysis",
+			component: MoneyAnalysis,
+		},
+		{
 			path: "/golf",
 			name: "golf",
 			component: GolfHome,
+		},
+		{
+			path: "/golf/input",
+			name: "golf-input",
+			component: GolfInput,
+		},
+		{
+			path: "/golf/scores",
+			name: "golf-scores",
+			component: GolfScores,
+		},
+		{
+			path: "/golf/scores/:id",
+			name: "golf-score-detail",
+			component: GolfScoreDetail,
 		},
 		{
 			path: "/growth",
@@ -40,6 +72,16 @@ const router = createRouter({
 			path: "/recipe",
 			name: "recipe",
 			component: RecipeHome,
+		},
+		{
+			path: "/recipe/input",
+			name: "recipe-input",
+			component: RecipeInput,
+		},
+		{
+			path: "/recipe/history",
+			name: "recipe-history",
+			component: RecipeHistory,
 		},
 		{
 			path: "/documentation",

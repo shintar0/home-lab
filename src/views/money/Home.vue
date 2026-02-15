@@ -5,9 +5,17 @@
       <h1 class="text-2xl font-bold flex items-center gap-2">
         <span class="material-symbols-outlined">payments</span> Money
       </h1>
-      <router-link to="/money/edit" class="btn btn-primary btn-sm">
-        <span class="material-symbols-outlined text-sm">edit</span> Input / Edit
-      </router-link>
+      <div class="flex gap-2">
+        <router-link to="/money/analysis" class="btn btn-ghost btn-sm" title="Analysis">
+          <span class="material-symbols-outlined">pie_chart</span>
+        </router-link>
+        <router-link to="/money/assets" class="btn btn-ghost btn-sm" title="Assets">
+          <span class="material-symbols-outlined">show_chart</span>
+        </router-link>
+        <router-link to="/money/edit" class="btn btn-primary btn-sm">
+          <span class="material-symbols-outlined text-sm">edit</span> Input / Edit
+        </router-link>
+      </div>
     </div>
 
     <!-- Month Navigation -->

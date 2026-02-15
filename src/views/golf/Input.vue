@@ -1,0 +1,228 @@
+<script setup lang="ts">
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+// import * as golfApi from '../../api/golf';
+import type { Clubs, Courses } from "../../../types/golf.js";
+
+const router = useRouter();
+const loading = ref(false);
+const roundDate = ref(new Date().toISOString().split("T")[0]);
+
+const clubs = ref<Clubs[]>([]);
+const courses = ref<Courses[]>([]);
+
+const selectedClubId = ref<number | null>(null);
+const selectedCourseId1 = ref<number | null>(null);
+const selectedCourseId2 = ref<number | null>(null);
+
+// Scores Data
+const course1Pars = ref(new Array(9).fill(4));
+const course1Scores = ref(new Array(9).fill(undefined));
+const course1Putts = ref(new Array(9).fill(undefined));
+
+const course2Pars = ref(new Array(9).fill(4));
+const course2Scores = ref(new Array(9).fill(undefined));
+const course2Putts = ref(new Array(9).fill(undefined));
+
+// Mock fetch for now
+const fetchClubs = async () => {
+	// const res = await golfApi.getClubs();
+	// clubs.value = res;
+	// Mock
+	clubs.value = [
+		{
+			id: 1,
+			name: "Sapporo Golf Club",
+			address: "",
+			latitude: null,
+			longitude: null,
+			created_at: new Date(),
+			updated_at: new Date(),
+		},
+	];
+};
+
+const onClubChange = async () => {
+	if (!selectedClubId.value) {
+		courses.value = [];
+		return;
+	}
+	// const res = await golfApi.getCourses(selectedClubId.value);
+	// courses.value = res;
+	// Mock
+	courses.value = [
+		{
+			id: 1,
+			club_id: 1,
+			name: "Wattsu Course",
+			hole_count: 9,
+			created_at: new Date(),
+			updated_at: new Date(),
+		},
+		{
+			id: 2,
+			club_id: 1,
+			name: "Yuni Course",
+			hole_count: 9,
+			created_at: new Date(),
+			updated_at: new Date(),
+		},
+	];
+};
+
+const openClubModal = () => {
+	(document.getElementById("club_modal") as HTMLDialogElement)?.showModal();
+};
+
+const save = async () => {
+	loading.value = true;
+	try {
+		// Construct payload and call API
+		console.log("Saving...");
+		await new Promise((r) => setTimeout(r, 1000));
+		router.push("/golf");
+	} catch (e) {
+		console.error(e);
+	} finally {
+		loading.value = false;
+	}
+};
+
+onMounted(() => {
+	fetchClubs();
+});
+</script>
+
+<template>
+    <div class="space-y-6 pb-20">
+        <!-- Header -->
+        <div class="flex justify-between items-center">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <router-link to="/golf" class="btn btn-ghost btn-circle btn-sm">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </router-link>
+                <span class="material-symbols-outlined">sports_golf</span> Input Score
+            </h1>
+            <button class="btn btn-primary" @click="save" :disabled="loading">
+                <span v-if="loading" class="loading loading-spinner"></span>
+                Save
+            </button>
+        </div>
+
+        <!-- Date -->
+        <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+            <div class="card-body">
+                <h2 class="card-title text-base">Round Info</h2>
+                <div class="form-control w-full">
+                    <label class="label"><span class="label-text">Date</span></label>
+                    <input type="date" v-model="roundDate" class="input input-bordered w-full" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Club & Course Selection -->
+        <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+            <div class="card-body">
+                <h2 class="card-title text-base">Club & Courses</h2>
+
+                <!-- Club -->
+                <div class="form-control w-full">
+                    <label class="label"><span class="label-text">Golf Club</span></label>
+                    <div class="join">
+                        <select class="select select-bordered join-item w-full" v-model="selectedClubId"
+                            @change="onClubChange">
+                            <option :value="null">Select Club...</option>
+                            <option v-for="club in clubs" :key="club.id" :value="club.id">{{ club.name }}</option>
+                        </select>
+                        <button class="btn btn-outline join-item" @click="openClubModal">+</button>
+                    </div>
+                </div>
+
+                <!-- Courses -->
+                <div v-if="selectedClubId" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <!-- Course 1 -->
+                    <div class="form-control w-full">
+                        <label class="label"><span class="label-text">Course 1 (OUT/IN)</span></label>
+                        <select class="select select-bordered w-full" v-model="selectedCourseId1">
+                            <option :value="null">Select Course...</option>
+                            <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.name }}</option>
+                        </select>
+                    </div>
+                    <!-- Course 2 -->
+                    <div class="form-control w-full">
+                        <label class="label"><span class="label-text">Course 2 (IN/OUT)</span></label>
+                        <select class="select select-bordered w-full" v-model="selectedCourseId2">
+                            <option :value="null">None</option>
+                            <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.name }}</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scores Input -->
+        <div v-if="selectedCourseId1"
+            class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
+            <div class="card-body">
+                <h2 class="card-title text-base">Scores</h2>
+
+                <table class="table table-xs sm:table-sm text-center">
+                    <thead>
+                        <tr>
+                            <th>Hole</th>
+                            <th>Par</th>
+                            <th>Score</th>
+                            <th>Putts</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Course 1 Holes -->
+                        <tr class="bg-base-200">
+                            <td colspan="4" class="font-bold text-left pl-4">Course 1</td>
+                        </tr>
+                        <tr v-for="i in 9" :key="'c1-h' + i">
+                            <td>{{ i }}</td>
+                            <td><input type="number" class="input input-xs input-bordered w-12 text-center"
+                                    placeholder="4" v-model.number="course1Pars[i - 1]" /></td>
+                            <td><input type="number" class="input input-xs input-bordered w-12 text-center"
+                                    v-model.number="course1Scores[i - 1]"></td>
+                            <td><input type="number" class="input input-xs input-bordered w-12 text-center"
+                                    v-model.number="course1Putts[i - 1]"></td>
+                        </tr>
+
+                        <!-- Course 2 Holes -->
+                        <template v-if="selectedCourseId2">
+                            <tr class="bg-base-200">
+                                <td colspan="4" class="font-bold text-left pl-4">Course 2</td>
+                            </tr>
+                            <tr v-for="i in 9" :key="'c2-h' + i">
+                                <td>{{ i + 9 }}</td>
+                                <td><input type="number" class="input input-xs input-bordered w-12 text-center"
+                                        placeholder="4" v-model.number="course2Pars[i - 1]" /></td>
+                                <td><input type="number" class="input input-xs input-bordered w-12 text-center"
+                                        v-model.number="course2Scores[i - 1]"></td>
+                                <td><input type="number" class="input input-xs input-bordered w-12 text-center"
+                                        v-model.number="course2Putts[i - 1]"></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+        <!-- Simple Modals (Placeholder for now) -->
+        <dialog id="club_modal" class="modal">
+            <div class="modal-box">
+                <h3 class="font-bold text-lg">Add New Club</h3>
+                <p class="py-4">Implementation pending (Use API).</p>
+                <div class="modal-action">
+                    <form method="dialog">
+                        <button class="btn">Close</button>
+                    </form>
+                </div>
+            </div>
+        </dialog>
+
+    </div>
+</template>
