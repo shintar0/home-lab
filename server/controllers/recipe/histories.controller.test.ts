@@ -60,12 +60,14 @@ describe("recipe.histories.controller", () => {
 			await db.insert(histories).values([
 				{
 					menu_id: testMenuId,
-					ate_at: new Date("2024-01-01"),
+					ate_date: "2024-01-01",
+					meal_type: "lunch",
 					note: "History 1",
 				},
 				{
 					menu_id: testMenuId,
-					ate_at: new Date("2024-01-02"),
+					ate_date: "2024-01-02",
+					meal_type: "dinner",
 				},
 			]);
 			const res = await request(app).get("/api/recipe/histories");
@@ -80,7 +82,8 @@ describe("recipe.histories.controller", () => {
 				.insert(histories)
 				.values({
 					menu_id: testMenuId,
-					ate_at: new Date("2024-01-01"),
+					ate_date: "2024-01-01",
+					meal_type: "lunch",
 					note: "History 1",
 				})
 				.returning();
@@ -104,14 +107,13 @@ describe("recipe.histories.controller", () => {
 
 	describe("POST /api/recipe/histories", () => {
 		it("新規作成できる（全フィールド）", async () => {
-			const res = await request(app)
-				.post("/api/recipe/histories")
-				.send({
-					ate_at: new Date("2024-01-01T12:00:00Z"),
-					store_id: testStoreId,
-					menu_id: testMenuId,
-					note: "New History",
-				});
+			const res = await request(app).post("/api/recipe/histories").send({
+				ate_date: "2024-01-01T12:00:00Z",
+				meal_type: "lunch",
+				store_id: testStoreId,
+				menu_id: testMenuId,
+				note: "New History",
+			});
 
 			expect(res.status).toBe(201);
 			expect(res.body.note).toBe("New History");
@@ -120,12 +122,11 @@ describe("recipe.histories.controller", () => {
 		});
 
 		it("新規作成できる（最低限のフィールド）", async () => {
-			const res = await request(app)
-				.post("/api/recipe/histories")
-				.send({
-					ate_at: new Date("2024-01-01T12:00:00Z"),
-					menu_id: testMenuId,
-				});
+			const res = await request(app).post("/api/recipe/histories").send({
+				ate_date: "2024-01-01T12:00:00Z",
+				meal_type: "lunch",
+				menu_id: testMenuId,
+			});
 
 			expect(res.status).toBe(201);
 			expect(res.body.menu_id).toBe(testMenuId);
@@ -148,7 +149,8 @@ describe("recipe.histories.controller", () => {
 				.insert(histories)
 				.values({
 					menu_id: testMenuId,
-					ate_at: new Date("2024-01-01"),
+					ate_date: "2024-01-01",
+					meal_type: "lunch",
 					note: "Old",
 				})
 				.returning();
@@ -157,7 +159,8 @@ describe("recipe.histories.controller", () => {
 			const res = await request(app).put(`/api/recipe/histories/${id}`).send({
 				menu_id: testMenuId,
 				store_id: testStoreId,
-				ate_at: "2024-01-02T12:00:00Z",
+				ate_date: "2024-01-02",
+				meal_type: "dinner",
 				note: "Updated",
 			});
 
@@ -172,7 +175,8 @@ describe("recipe.histories.controller", () => {
 				.values({
 					menu_id: testMenuId,
 					store_id: testStoreId,
-					ate_at: new Date("2024-01-01"),
+					ate_date: "2024-01-01",
+					meal_type: "lunch",
 					note: "Old",
 				})
 				.returning();
@@ -180,7 +184,8 @@ describe("recipe.histories.controller", () => {
 
 			const res = await request(app).put(`/api/recipe/histories/${id}`).send({
 				menu_id: testMenuId,
-				ate_at: "2024-01-02T12:00:00Z",
+				ate_date: "2024-01-02",
+				meal_type: "dinner",
 			});
 
 			expect(res.status).toBe(200);
@@ -192,7 +197,8 @@ describe("recipe.histories.controller", () => {
 			const res = await request(app).put("/api/recipe/histories/999").send({
 				menu_id: testMenuId,
 				store_id: null,
-				ate_at: "2024-01-01T12:00:00Z",
+				ate_date: "2024-01-01",
+				meal_type: "lunch",
 				note: "Updated",
 			});
 
@@ -203,7 +209,8 @@ describe("recipe.histories.controller", () => {
 			const res = await request(app).put("/api/recipe/histories/abc").send({
 				menu_id: testMenuId,
 				store_id: null,
-				ate_at: "2024-01-01T12:00:00Z",
+				ate_date: "2024-01-01",
+				meal_type: "lunch",
 				note: "Updated",
 			});
 
@@ -225,7 +232,8 @@ describe("recipe.histories.controller", () => {
 				.insert(histories)
 				.values({
 					menu_id: testMenuId,
-					ate_at: new Date("2024-01-01"),
+					ate_date: "2024-01-01",
+					meal_type: "lunch",
 					note: "Delete Me",
 				})
 				.returning();

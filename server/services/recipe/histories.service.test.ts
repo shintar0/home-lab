@@ -34,11 +34,16 @@ describe("recipe.histories.service", () => {
 			const storeRows = await db.insert(stores).values([storeData]).returning();
 			// 最低限（NotNull）のデータと、Fullのデータの2件
 			const historiesData = [
-				{ menu_id: menuRows[0].id, ate_at: new Date("2024-06-01") },
+				{
+					menu_id: menuRows[0].id,
+					ate_date: "2024-06-01",
+					meal_type: "lunch",
+				},
 				{
 					menu_id: menuRows[0].id,
 					store_id: storeRows[0].id,
-					ate_at: new Date("2024-06-15"),
+					ate_date: "2024-06-15",
+					meal_type: "dinner",
 					note: "Had a great meal",
 				},
 			];
@@ -63,7 +68,8 @@ describe("recipe.histories.service", () => {
 				.returning();
 			const mockHistoryData = {
 				menu_id: menuRows[0].id,
-				ate_at: new Date("2024-06-01"),
+				ate_date: "2024-06-01",
+				meal_type: "lunch",
 				note: "Test note",
 			};
 			const historyRows = await db
@@ -72,9 +78,8 @@ describe("recipe.histories.service", () => {
 				.returning();
 			const result = await getRecipeHistoryById(historyRows[0].id, db);
 			expect(result.menu_id).toEqual(menuRows[0].id);
-			expect(result.ate_at.toISOString()).toEqual(
-				mockHistoryData.ate_at.toISOString(),
-			);
+			expect(result.ate_date).toEqual(mockHistoryData.ate_date);
+			expect(result.meal_type).toEqual(mockHistoryData.meal_type);
 			expect(result.note).toEqual(mockHistoryData.note);
 		});
 	});
@@ -91,7 +96,8 @@ describe("recipe.histories.service", () => {
 			const oldHistoryData = {
 				menu_id: menuRows[0].id,
 				note: "Old History",
-				ate_at: new Date("2024-06-01"),
+				ate_date: "2024-06-01",
+				meal_type: "lunch",
 			};
 			const historyRows = await db
 				.insert(histories)
@@ -101,18 +107,21 @@ describe("recipe.histories.service", () => {
 				menu_id: menuRows[0].id,
 				store_id: null,
 				note: "Updated History",
-				ate_at: new Date("2024-06-02"),
+				ate_date: "2024-06-02",
+				meal_type: "dinner",
 			};
 			const result = await updateRecipeHistory(historyRows[0].id, newData, db);
 			expect(result.note).toEqual(newData.note);
-			expect(result.ate_at.toISOString()).toEqual(newData.ate_at.toISOString());
+			expect(result.ate_date).toEqual(newData.ate_date);
+			expect(result.meal_type).toEqual(newData.meal_type);
 		});
 		it("存在しないIDを指定した場合、NotFoundErrorをスローする", async () => {
 			const newData = {
 				menu_id: 999,
 				store_id: null,
 				note: "Updated History",
-				ate_at: new Date("2024-06-02"),
+				ate_date: "2024-06-02",
+				meal_type: "dinner",
 			};
 			await expect(updateRecipeHistory(999, newData, db)).rejects.toThrow(
 				"Recipe history with ID 999 not found.",
@@ -130,15 +139,15 @@ describe("recipe.histories.service", () => {
 				menu_id: rows[0].id,
 				store_id: null,
 				note: "New History",
-				ate_at: new Date("2024-06-10"),
+				ate_date: "2024-06-10",
+				meal_type: "lunch",
 			};
 			const result = await createRecipeHistory(newHistory, db);
 			expect(result.menu_id).toEqual(newHistory.menu_id);
 			expect(result.store_id).toEqual(newHistory.store_id);
 			expect(result.note).toEqual(newHistory.note);
-			expect(result.ate_at.toISOString()).toEqual(
-				newHistory.ate_at.toISOString(),
-			);
+			expect(result.ate_date).toEqual(newHistory.ate_date);
+			expect(result.meal_type).toEqual(newHistory.meal_type);
 		});
 	});
 
@@ -155,7 +164,8 @@ describe("recipe.histories.service", () => {
 						menu_id: menuRows[0].id,
 						store_id: null,
 						note: "History to delete",
-						ate_at: new Date("2024-06-01"),
+						ate_date: "2024-06-01",
+						meal_type: "lunch",
 					},
 				])
 				.returning();

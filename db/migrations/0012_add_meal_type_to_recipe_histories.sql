@@ -1,0 +1,1 @@
+ALTER TABLE "recipe"."histories" ADD COLUMN "meal_type" text NOT NULL;

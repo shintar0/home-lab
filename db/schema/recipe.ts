@@ -1,4 +1,5 @@
 import {
+	date,
 	doublePrecision,
 	integer,
 	pgSchema,
@@ -36,7 +37,8 @@ export const histories = recipeSchema.table("histories", {
 		.references(() => menus.id)
 		.notNull(),
 	store_id: integer("store_id").references(() => stores.id),
-	ate_at: timestamp("ate_at").notNull(),
+	ate_date: date("ate_date").notNull(),
+	meal_type: text("meal_type").notNull(),
 	note: text("note"),
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
@@ -46,7 +48,8 @@ export const histories = recipeSchema.table("histories", {
  * 履歴（schema: recipe, table: histories）
  * @property id - 履歴ID（主キー）
  * @property menu_id - メニューID（Not Null）
- * @property ate_at - 食事日時（Not Null）
+ * @property ate_date - 食事日（Not Null）
+ * @property meal_type - 食事タイプ（Not Null）
  * @property note - 備考
  * @property created_at - 作成日時
  * @property updated_at - 更新日時

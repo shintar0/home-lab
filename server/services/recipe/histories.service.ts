@@ -14,10 +14,13 @@ export const getRecipeHistories = async (
 	endDate: Date,
 	db: typeof import("../../db").db,
 ): Promise<Histories[]> => {
+	// startDate, endDate を日付だけの文字列（"YYYY-MM-DD"）に正規化
+	const start = startDate.toISOString().slice(0, 10);
+	const end = endDate.toISOString().slice(0, 10);
 	return await db
 		.select()
 		.from(histories)
-		.where(between(histories.ate_at, startDate, endDate));
+		.where(between(histories.ate_date, start, end));
 };
 
 /**

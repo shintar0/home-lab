@@ -14,7 +14,6 @@ export const historyContentSchema = createInsertSchema(histories)
 			.number()
 			.nullish()
 			.transform((v) => v ?? null),
-		ate_at: z.coerce.date(),
 		note: z
 			.string()
 			.nullish()
