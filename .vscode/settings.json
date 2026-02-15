@@ -21,10 +21,10 @@
 		}
 	},
 	"[vue]": {
-		"editor.defaultFormatter": "biomejs.biome",
+		"editor.defaultFormatter": "Vue.volar",
 		"editor.formatOnSave": true,
 		"editor.codeActionsOnSave": {
-			"source.fixAll.biome": "explicit"
+			"source.fixAll.vue": "explicit"
 		}
 	},
 	"css.lint.unknownAtRules": "ignore",
