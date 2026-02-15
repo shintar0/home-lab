@@ -10,17 +10,14 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  * @return 全履歴の配列
  */
 export const getRecipeHistories = async (
-	startDate: Date,
-	endDate: Date,
+	startDate: string,
+	endDate: string,
 	db: typeof import("../../db").db,
 ): Promise<Histories[]> => {
-	// startDate, endDate を日付だけの文字列（"YYYY-MM-DD"）に正規化
-	const start = startDate.toISOString().slice(0, 10);
-	const end = endDate.toISOString().slice(0, 10);
 	return await db
 		.select()
 		.from(histories)
-		.where(between(histories.ate_date, start, end));
+		.where(between(histories.ate_date, startDate, endDate));
 };
 
 /**

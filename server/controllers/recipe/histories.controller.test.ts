@@ -74,6 +74,35 @@ describe("recipe.histories.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
 		});
+		it("期間フィルタリングができる", async () => {
+			await db.insert(histories).values([
+				{
+					menu_id: testMenuId,
+					ate_date: "2024-01-01",
+					meal_type: "lunch",
+					note: "History 1",
+				},
+				{
+					menu_id: testMenuId,
+					ate_date: "2024-01-31",
+					meal_type: "dinner",
+					note: "History 2",
+				},
+				{
+					menu_id: testMenuId,
+					ate_date: "2024-02-01",
+					meal_type: "lunch",
+					note: "History 3",
+				},
+			]);
+
+			const res = await request(app).get(
+				"/api/recipe/histories?start_date=2024-01-10&end_date=2024-01-31",
+			);
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(1);
+			expect(res.body[0].note).toBe("History 2");
+		});
 	});
 
 	describe("GET /api/recipe/histories/:id", () => {

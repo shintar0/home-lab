@@ -10,8 +10,8 @@ export const idParamSchema = z.object({
  * @default end_date: 現在日付
  */
 export const dateFilterParamsSchema = z.object({
-	start_date: z.coerce.date().default(new Date(0)),
-	end_date: z.coerce.date().default(new Date()),
+	start_date: z.string().default("1970-01-01"),
+	end_date: z.string().default(() => new Date().toISOString().slice(0, 10)),
 });
 
 /**

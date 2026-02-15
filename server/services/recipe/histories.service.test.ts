@@ -19,11 +19,7 @@ describe("recipe.histories.service", () => {
 	});
 	describe("getRecipeHistories", () => {
 		it("空のテーブルから空の配列を取得できる", async () => {
-			const result = await getRecipeHistories(
-				new Date("2024-01-01"),
-				new Date("2024-12-31"),
-				db,
-			);
+			const result = await getRecipeHistories("2024-01-01", "2024-12-31", db);
 			expect(result).toEqual([]);
 		});
 
@@ -48,12 +44,29 @@ describe("recipe.histories.service", () => {
 				},
 			];
 			await db.insert(histories).values(historiesData).returning();
-			const result = await getRecipeHistories(
-				new Date("2024-06-01"),
-				new Date("2024-06-30"),
-				db,
-			);
+			const result = await getRecipeHistories("2024-06-01", "2024-06-30", db);
 			expect(result.length).toBe(2);
+		});
+
+		it("期間フィルタリングが正しく機能する", async () => {
+			const menuData = { name: "Menu 1" };
+			const menuRows = await db.insert(menus).values([menuData]).returning();
+			const historiesData = [
+				{
+					menu_id: menuRows[0].id,
+					ate_date: "2024-06-01",
+					meal_type: "lunch",
+				},
+				{
+					menu_id: menuRows[0].id,
+					ate_date: "2024-07-01",
+					meal_type: "dinner",
+				},
+			];
+			await db.insert(histories).values(historiesData).returning();
+			const result = await getRecipeHistories("2024-06-01", "2024-06-30", db);
+			expect(result.length).toBe(1);
+			expect(result[0].ate_date).toBe("2024-06-01");
 		});
 	});
 
