@@ -10,6 +10,7 @@ import * as historiesService from "../../services/recipe/histories.service.js";
 
 /**
  * GET /api/recipe/histories - 全レシピ履歴を取得（期間絞り込み可能）
+ * クエリパラメータで期間フィルタを指定可能（例: ?start_date=2024-01-01&end_date=2024-12-31）
  * @returns 全レシピ履歴の配列
  */
 export const getAllRecipeHistories = async (

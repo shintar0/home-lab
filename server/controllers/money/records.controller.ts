@@ -10,6 +10,7 @@ import * as recordsService from "../../services/money/records.service.js";
 
 /**
  * GET /api/money/records - 全レコードを取得
+ * クエリパラメータで年月フィルタを指定可能（例: ?start_year=2024&start_month=1&end_year=2024&end_month=12）
  */
 export const getAllRecords = async (
 	req: Request,

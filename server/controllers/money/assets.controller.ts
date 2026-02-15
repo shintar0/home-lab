@@ -10,6 +10,7 @@ import * as assetsService from "../../services/money/assets.service.js";
 
 /**
  * GET /api/money/assets - 全資産を取得
+ * クエリパラメータで年月フィルタを指定可能（例: ?start_year=2024&start_month=1&end_year=2024&end_month=12）
  */
 export const getAllAssets = async (
 	req: Request,

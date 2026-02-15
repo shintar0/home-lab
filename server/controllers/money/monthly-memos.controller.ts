@@ -10,6 +10,7 @@ import * as monthlyMemosService from "../../services/money/monthly-memos.service
 
 /**
  * GET /api/money/monthly-memos - 全月間メモを取得
+ * クエリパラメータで年月フィルタを指定可能（例: ?start_year=2024&start_month=1&end_year=2024&end_month=12）
  */
 export const getAllMonthlyMemos = async (
 	req: Request,
