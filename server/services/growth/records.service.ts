@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import type { Records } from "../../../db/schema/growth.js";
 import { records } from "../../../db/schema/growth.js";
+import type { Records } from "../../../types/growth.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**

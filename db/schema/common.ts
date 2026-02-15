@@ -10,12 +10,3 @@ export const settings = commonSchema.table("settings", {
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
-
-/**
- * 設定（schema: common, table: settings）
- * @property key - 設定キー（主キー）
- * @property value - 設定値
- * @property created_at - 作成日時
- * @property updated_at - 更新日時
- */
-export type Settings = typeof settings.$inferSelect;

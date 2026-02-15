@@ -1,5 +1,6 @@
 import { between, eq } from "drizzle-orm";
-import { Histories, histories } from "../../../db/schema/recipe.js";
+import { histories } from "../../../db/schema/recipe.js";
+import type { Histories } from "../../../types/recipe.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**

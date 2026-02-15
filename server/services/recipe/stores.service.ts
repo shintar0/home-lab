@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import type { Stores } from "../../../db/schema/recipe.js";
 import { stores } from "../../../db/schema/recipe.js";
+import type { Stores } from "../../../types/recipe.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**

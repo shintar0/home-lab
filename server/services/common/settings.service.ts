@@ -1,4 +1,5 @@
-import { Settings, settings } from "../../../db/schema/common.js";
+import { settings } from "../../../db/schema/common.js";
+import type { Settings } from "../../../types/common.js";
 
 /**
  * [一覧取得]　全設定の取得

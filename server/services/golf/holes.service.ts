@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import type { Holes } from "../../../db/schema/golf.js";
 import { holes } from "../../../db/schema/golf.js";
+import type { Holes } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**

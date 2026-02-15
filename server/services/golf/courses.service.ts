@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import type { Courses } from "../../../db/schema/golf.js";
 import { courses } from "../../../db/schema/golf.js";
+import type { Courses } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**

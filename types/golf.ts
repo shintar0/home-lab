@@ -1,7 +1,79 @@
-import { Rounds } from "../db/schema/golf";
+import {
+	clubs,
+	courses,
+	holes,
+	roundCourses,
+	rounds,
+	scores,
+} from "../db/schema/golf";
+
+/**
+ * ゴルフ場（schema: golf, table: clubs）
+ * @property id - ゴルフ場ID（主キー）
+ * @property name - ゴルフ場名（ユニーク, Not Null）
+ * @property address - 住所
+ * @property latitude - 緯度
+ * @property longitude - 経度
+ * @property created_at - 作成日時
+ * @property updated_at - 更新日時
+ */
+export type Clubs = typeof clubs.$inferSelect;
+
+/**
+ * コース（schema: golf, table: courses）
+ * @property id - コースID（主キー）
+ * @property club_id - ゴルフ場ID（Not Null）
+ * @property name - コース名（Not Null）
+ * @property hole_count - ホール数（Not Null、デフォルト9）
+ * @property created_at - 作成日時
+ * @property updated_at - 更新日時
+ */
+export type Courses = typeof courses.$inferSelect;
+
+/**
+ * ホール（schema: golf, table: holes）
+ * @property id - ホールID（主キー）
+ * @property course_id - コースID（Not Null）
+ * @property hole_number - ホール番号（Not Null）
+ * @property par - パー（Not Null）
+ * @property created_at - 作成日時
+ * @property updated_at - 更新日時
+ */
+export type Holes = typeof holes.$inferSelect;
+
+/**
+ * ラウンド（schema: golf, table: rounds）
+ * @property id - ラウンドID（主キー）
+ * @property played_at - プレイ日時（Not Null）
+ * @property created_at - 作成日時
+ * @property updated_at - 更新日時
+ */
+export type Rounds = typeof rounds.$inferSelect;
+
+/**
+ * ラウンドとコースの中間テーブル（schema: golf, table: round_courses）
+ * @property id - 中間テーブルID（主キー）
+ * @property round_id - ラウンドID（Not Null）
+ * @property course_id - コースID（Not Null）
+ * @property order - ラウンド内のコースの順番（1 or 2）
+ */
+export type RoundCourses = typeof roundCourses.$inferSelect;
+
+/**
+ * スコア（schema: golf, table: scores）
+ * @property id - スコアID（主キー）
+ * @property round_id - ラウンドID（Not Null）
+ * @property hole_id - ホールID（Not Null）
+ * @property strokes - 打数（Not Null）
+ * @property putters - パター数（Not Null）
+ * @property created_at - 作成日時
+ * @property updated_at - 更新日時
+ */
+export type Scores = typeof scores.$inferSelect;
 
 /**
  * ラウンドとコース情報を含むレスポンス型
+ * @property course_ids - ラウンドでプレイしたコースのIDリスト
  */
 export type RoundWithCourses = Rounds & {
 	course_ids: number[];
@@ -9,33 +81,39 @@ export type RoundWithCourses = Rounds & {
 
 /**
  * ゴルフサマリーのレスポンス型
+ * @param best - ベストスコア情報（ラウンドがない場合はnull）
+ * @param best.round_id - ラウンドID
+ * @param best.played_at - プレイ日
+ * @param best.club_name - ゴルフ場名
+ * @param best.course_names - コース名（複数の場合はカンマ区切り）
+ * @param best.total_strokes - 総ストローク数
+ * @param best.total_putters - 総パット数
+ * @param average_strokes - 平均スコア（ラウンドがない場合はnull）
+ * @param average_putters - 平均パット数（ラウンドがない場合はnull）
+ * @param round_count - 対象ラウンド数
  */
 export type GolfSummary = {
-	/** ベストスコア情報（ラウンドがない場合はnull） */
 	best: {
-		/** ラウンドID */
 		round_id: number;
-		/** プレイ日 */
 		played_at: Date;
-		/** ゴルフ場名 */
 		club_name: string;
-		/** コース名（複数の場合はカンマ区切り） */
 		course_names: string;
-		/** 総ストローク数 */
 		total_strokes: number;
-		/** 総パット数 */
 		total_putters: number;
 	} | null;
-	/** 平均スコア（ラウンドがない場合はnull） */
 	average_strokes: number | null;
-	/** 平均パット数（ラウンドがない場合はnull） */
 	average_putters: number | null;
-	/** 対象ラウンド数 */
 	round_count: number;
 };
 
 /**
  * ラウンドごとのスコア情報
+ * @param round_id - ラウンドID
+ * @param played_at - プレイ日
+ * @param club_name - ゴルフ場名
+ * @param course_names - コース名（複数の場合はカンマ区切り）
+ * @param total_strokes - 総ストローク数
+ * @param total_putters - 総パット数
  */
 export type RoundScoreInfo = {
 	round_id: number;
@@ -48,6 +126,11 @@ export type RoundScoreInfo = {
 
 /**
  * ラウンド一括登録のレスポンス型
+ * @param round_id - 登録されたラウンドID
+ * @param played_at - 登録されたプレイ日時
+ * @param club_id - 登録されたゴルフ場ID
+ * @param course_ids - 登録されたコースIDのリスト
+ * @param score_ids - 登録されたスコアIDのリスト
  */
 export type RoundBulkCreateResult = {
 	round_id: number;
