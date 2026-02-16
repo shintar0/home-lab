@@ -12,7 +12,9 @@
             </svg>
           </label>
         </div>
-        <div class="flex-1 px-2 mx-2 text-xl font-bold">Homelab</div>
+        <div class="flex-1 px-2 mx-2 text-xl font-bold">
+          <router-link to="/">Homelab</router-link>
+        </div>
       </div>
 
       <!-- Page content -->
@@ -27,7 +29,9 @@
       <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
       <ul class="menu p-4 w-80 min-h-full bg-base-100 text-base-content">
         <!-- Sidebar content -->
-        <li class="mb-4 text-2xl font-bold px-4 hidden lg:block">Homelab</li>
+        <li class="mb-4 text-2xl font-bold hidden lg:block">
+          <router-link to="/">Homelab</router-link>
+        </li>
 
         <li><router-link to="/" active-class="active">Home</router-link></li>
         <li><router-link to="/money" active-class="active">Money</router-link></li>
