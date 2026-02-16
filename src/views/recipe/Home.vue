@@ -1,27 +1,92 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import * as recipeApi from "../../api/recipe";
-import type { RandomRecommendation } from "../../../types/recipe";
+import type {
+  Histories,
+  Menus,
+  RandomRecommendation,
+  Stores,
+} from "../../../types/recipe";
 
 const loading = ref(true);
 const recommendation = ref<RandomRecommendation | null>(null);
+const yesterdayHistories = ref<Histories[]>([]);
+const menus = ref<Menus[]>([]);
+const stores = ref<Stores[]>([]);
+
+const yesterdayDate = (() => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d;
+})();
+
+const yesterdayDateParam = yesterdayDate.toISOString().split("T")[0];
+const yesterdayDateLabel = yesterdayDate.toLocaleDateString();
+
+const trackedMealTypes = ["breakfast", "lunch", "dinner"] as const;
+type TrackedMealType = (typeof trackedMealTypes)[number];
+
+const missingMealTypes = computed<TrackedMealType[]>(() =>
+  trackedMealTypes.filter(
+    (meal) => !yesterdayHistories.value.some((h) => h.meal_type === meal),
+  ),
+);
+
+const getMealLabel = (meal: string | null) => {
+  if (!meal) return "Unknown";
+  switch (meal) {
+    case "breakfast":
+      return "Breakfast";
+    case "lunch":
+      return "Lunch";
+    case "dinner":
+      return "Dinner";
+    default:
+      return meal;
+  }
+};
+
+const getMenuName = (id: number | null) => {
+  if (!id) return "-";
+  const menu = menus.value.find((m) => m.id === id);
+  return menu ? menu.name : "-";
+};
+
+const getStoreName = (id: number | null | undefined) => {
+  if (!id) return "-";
+  const store = stores.value.find((s) => s.id === id);
+  return store ? store.name : "-";
+};
 
 const fetchData = async () => {
-	loading.value = true;
-	try {
-		recommendation.value = await recipeApi.getRecommendation();
-	} catch (e) {
-		console.error(e);
-	} finally {
-		loading.value = false;
-	}
+  loading.value = true;
+  try {
+    const [rec, histories, menuList, storeList] = await Promise.all([
+      recipeApi.getRecommendation(),
+      recipeApi.getHistories({
+        start_date: yesterdayDateParam,
+        end_date: yesterdayDateParam,
+      }),
+      recipeApi.getMenus(),
+      recipeApi.getStores(),
+    ]);
+
+    recommendation.value = rec;
+    yesterdayHistories.value = histories;
+    menus.value = menuList;
+    stores.value = storeList;
+  } catch (e) {
+    console.error(e);
+  } finally {
+    loading.value = false;
+  }
 };
 
 const formatDate = (d: string | Date | null) =>
-	d ? new Date(d).toLocaleDateString() : "Never";
+  d ? new Date(d).toLocaleDateString() : "Never";
 
 onMounted(() => {
-	fetchData();
+  fetchData();
 });
 </script>
 
@@ -46,37 +111,63 @@ onMounted(() => {
     </div>
 
     <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      
+
       <!-- Recommendation -->
       <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
         <div class="card-body">
-           <h2 class="card-title text-accent flex items-center gap-2">
-             <span class="material-symbols-outlined">lightbulb</span> Recommendation
-           </h2>
-           <div v-if="recommendation">
-             <div class="stat p-0">
-               <div class="stat-value text-xl break-words">{{ recommendation.menu_name }}</div>
-               <div class="stat-desc mt-2">
-                 Last date: {{ formatDate(recommendation.last_ate_date) }}<br/>
-                 {{ recommendation.days_since_last_ate !== null ? recommendation.days_since_last_ate + ' days ago' : 'Never recorded' }}
-               </div>
-             </div>
-           </div>
-           <div v-else class="text-gray-500 py-4">No recommendation available.</div>
+          <h2 class="card-title text-accent flex items-center gap-2">
+            <span class="material-symbols-outlined">lightbulb</span> Recommendation
+          </h2>
+          <div v-if="recommendation">
+            <div class="stat p-0">
+              <div class="stat-value text-xl break-words">{{ recommendation.menu_name }}</div>
+              <div class="stat-desc mt-2">
+                Last date: {{ formatDate(recommendation.last_ate_date) }}<br />
+                {{ recommendation.days_since_last_ate !== null ? recommendation.days_since_last_ate + ' days ago' :
+                  'Never recorded' }}
+              </div>
+            </div>
+          </div>
+          <div v-else class="text-gray-500 py-4">No recommendation available.</div>
         </div>
       </div>
 
       <!-- Yesterday's Meal (Placeholder) -->
       <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
         <div class="card-body">
-           <h2 class="card-title text-base flex items-center gap-2">
-             <span class="material-symbols-outlined">calendar_today</span> Yesterday's Meals
-           </h2>
-           <div class="text-gray-500 text-sm py-4">
-             (Yesterday's history will verify if you missed recording)
-             <br/>
-             <router-link to="/recipe/history" class="link">Check History</router-link>
-           </div>
+          <div class="flex items-center justify-between">
+            <h2 class="card-title text-base flex items-center gap-2">
+              <span class="material-symbols-outlined">calendar_today</span> Yesterday's Meals
+            </h2>
+            <div class="badge badge-outline">{{ yesterdayDateLabel }}</div>
+          </div>
+
+          <div v-if="yesterdayHistories.length > 0" class="space-y-3 mt-2">
+            <div v-for="h in yesterdayHistories" :key="h.id"
+              class="border border-gray-200 dark:border-gray-700 rounded-lg p-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-gray-500">{{ getMealLabel(h.meal_type) }}</div>
+                <div class="font-semibold">{{ getMenuName(h.menu_id) }}</div>
+                <div class="text-xs text-gray-500">{{ getStoreName(h.store_id) }}</div>
+              </div>
+              <span class="badge badge-sm badge-outline">{{ h.meal_type }}</span>
+            </div>
+
+            <div v-if="missingMealTypes.length" class="alert alert-warning py-2">
+              <div class="flex items-center gap-2 text-sm">
+                <span class="material-symbols-outlined text-base">info</span>
+                <span>
+                  Missing {{missingMealTypes.map((m) => getMealLabel(m)).join(", ")}}.
+                  <router-link to="/recipe/input" class="link ml-1">Record now</router-link>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div v-else class="text-gray-500 text-sm py-4 space-y-2">
+            <div>No meals recorded for yesterday.</div>
+            <router-link to="/recipe/input" class="btn btn-primary btn-sm w-fit">Record now</router-link>
+          </div>
         </div>
       </div>
 
