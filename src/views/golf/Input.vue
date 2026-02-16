@@ -155,13 +155,21 @@ const save = async () => {
             {
                 type: "existing" as const,
                 course_id: selectedCourseId1.value,
+                pars: course1Pars.value.map((par, i) => ({
+                    hole_number: i + 1,
+                    par: Number(par)
+                }))
             }
         ];
 
         if (selectedCourseId2.value) {
             coursesPayload.push({
                 type: "existing" as const,
-                course_id: selectedCourseId2.value
+                course_id: selectedCourseId2.value,
+                pars: course2Pars.value.map((par, i) => ({
+                    hole_number: i + 1,
+                    par: Number(par)
+                }))
             });
         }
 

@@ -81,19 +81,18 @@ describe("golf.round-bulk.controller", () => {
 					played_at: "2025-01-01T09:00:00.000Z",
 					club: {
 						type: "new",
-						club: { name: "New Club", address: "Test Address" },
+						name: "New Club",
+						address: "Test Address",
 					},
 					courses: [
 						{
 							type: "new",
-							course: {
-								name: "New Course",
-								hole_count: 9,
-								holes: Array.from({ length: 9 }, (_, i) => ({
-									hole_number: i + 1,
-									par: 4,
-								})),
-							},
+							name: "New Course",
+							hole_count: 9,
+							holes: Array.from({ length: 9 }, (_, i) => ({
+								hole_number: i + 1,
+								par: 4,
+							})),
 						},
 					],
 				});

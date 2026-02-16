@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import {
 	clubs,
 	courses,
@@ -44,10 +44,10 @@ export const createRoundBulk = async (
 		const newClub = await db
 			.insert(clubs)
 			.values({
-				name: input.club.club.name,
-				address: input.club.club.address,
-				latitude: input.club.club.latitude,
-				longitude: input.club.club.longitude,
+				name: input.club.name,
+				address: input.club.address,
+				latitude: input.club.latitude,
+				longitude: input.club.longitude,
 			})
 			.returning();
 		clubId = newClub[0].id;
@@ -69,21 +69,36 @@ export const createRoundBulk = async (
 				);
 			}
 			courseIds.push(courseInput.course_id);
+
+			// Parの更新がある場合
+			if (courseInput.pars && courseInput.pars.length > 0) {
+				for (const parUpdate of courseInput.pars) {
+					await db
+						.update(holes)
+						.set({ par: parUpdate.par, updated_at: new Date() })
+						.where(
+							and(
+								eq(holes.course_id, courseInput.course_id),
+								eq(holes.hole_number, parUpdate.hole_number),
+							),
+						);
+				}
+			}
 		} else {
 			// 新規コースを作成
 			const newCourse = await db
 				.insert(courses)
 				.values({
 					club_id: clubId,
-					name: courseInput.course.name,
-					hole_count: courseInput.course.hole_count,
+					name: courseInput.name,
+					hole_count: courseInput.hole_count,
 				})
 				.returning();
 			const newCourseId = newCourse[0].id;
 			courseIds.push(newCourseId);
 
 			// ホールを作成
-			const holeValues = courseInput.course.holes.map((h) => ({
+			const holeValues = courseInput.holes.map((h) => ({
 				course_id: newCourseId,
 				hole_number: h.hole_number,
 				par: h.par,

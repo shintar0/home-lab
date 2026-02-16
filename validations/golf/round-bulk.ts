@@ -34,22 +34,10 @@ const courseInputSchema = z.union([
 	z.object({
 		type: z.literal("existing"),
 		course_id: z.number().int().positive(),
+		pars: z.array(newHoleSchema).optional(),
 	}),
-	z.object({
+	newCourseSchema.extend({
 		type: z.literal("new"),
-		course: newCourseSchema,
-	}),
-]);
-
-// ゴルフ場指定（既存 or 新規）
-const clubInputSchema = z.union([
-	z.object({
-		type: z.literal("existing"),
-		club_id: z.number().int().positive(),
-	}),
-	z.object({
-		type: z.literal("new"),
-		club: newClubSchema,
 	}),
 ]);
 
@@ -59,6 +47,17 @@ const scoreInputSchema = z.object({
 	strokes: z.number().int().positive(),
 	putters: z.number().int().min(0),
 });
+
+// ゴルフ場指定（既存 or 新規）
+const clubInputSchema = z.union([
+	z.object({
+		type: z.literal("existing"),
+		club_id: z.number().int().positive(),
+	}),
+	newClubSchema.extend({
+		type: z.literal("new"),
+	}),
+]);
 
 // ラウンド一括登録リクエスト
 export const roundBulkCreateSchema = z.object({
