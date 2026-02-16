@@ -26,6 +26,28 @@ export const createChild = async (
 };
 
 /**
+ * 子供情報の更新
+ */
+export const updateChild = async (
+	id: number,
+	data: Partial<Pick<Children, "name" | "birth_date" | "sex">>,
+): Promise<Children> => {
+	return request<Children>(`/growth/children/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * 子供の削除
+ */
+export const deleteChild = async (id: number): Promise<void> => {
+	return request<void>(`/growth/children/${id}`, {
+		method: "DELETE",
+	});
+};
+
+/**
  * 成長記録の取得
  *
  * @param params フィルタリング条件（子供ID）

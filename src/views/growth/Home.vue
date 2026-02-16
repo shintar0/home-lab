@@ -13,6 +13,14 @@
         <button class="btn btn-sm btn-circle btn-ghost" @click="openChildModal">
           <span class="material-symbols-outlined">add</span>
         </button>
+        <button v-if="selectedChild" class="btn btn-sm btn-ghost" @click="openChildEditModal">
+          Edit
+        </button>
+        <button v-if="selectedChild" class="btn btn-sm btn-error" :disabled="childDeleting"
+          @click="deleteSelectedChild">
+          <span v-if="childDeleting" class="loading loading-spinner loading-xs"></span>
+          Delete
+        </button>
       </div>
     </div>
 
@@ -94,10 +102,10 @@
       </div>
     </div>
 
-    <!-- Add Child Modal -->
+    <!-- Add / Edit Child Modal -->
     <dialog id="child_modal" class="modal">
       <div class="modal-box">
-        <h3 class="font-bold text-lg">Add Child</h3>
+        <h3 class="font-bold text-lg">{{ childEditMode ? 'Edit Child' : 'Add Child' }}</h3>
         <div class="form-control w-full mt-4">
           <label class="label"><span class="label-text">Name</span></label>
           <input type="text" v-model="childForm.name" class="input input-bordered w-full" />
@@ -119,7 +127,7 @@
           </form>
           <button class="btn btn-primary" @click="saveChild" :disabled="childSaving">
             <span v-if="childSaving" class="loading loading-spinner"></span>
-            Save
+            {{ childEditMode ? 'Update' : 'Save' }}
           </button>
         </div>
       </div>
@@ -193,6 +201,8 @@ const recordsList = ref<Records[]>([]);
 
 // フォーム状態
 const childSaving = ref(false);
+const childDeleting = ref(false);
+const childEditMode = ref(false);
 const childForm = ref({
   name: "",
   birth_date: "",
@@ -369,7 +379,19 @@ watch(selectedChildId, () => {
 
 // 子供登録モーダルの表示
 const openChildModal = () => {
+  childEditMode.value = false;
   childForm.value = { name: "", birth_date: "", sex: "male" };
+  (document.getElementById("child_modal") as HTMLDialogElement)?.showModal();
+};
+
+const openChildEditModal = () => {
+  if (!selectedChild.value) return;
+  childEditMode.value = true;
+  childForm.value = {
+    name: selectedChild.value.name,
+    birth_date: new Date(selectedChild.value.birth_date).toISOString().split("T")[0],
+    sex: selectedChild.value.sex
+  };
   (document.getElementById("child_modal") as HTMLDialogElement)?.showModal();
 };
 
@@ -378,19 +400,54 @@ const saveChild = async () => {
   if (!childForm.value.name || !childForm.value.birth_date) return;
   childSaving.value = true;
   try {
-    const newChild = await growthApi.createChild({
-      name: childForm.value.name,
-      birth_date: new Date(childForm.value.birth_date),
-      sex: childForm.value.sex
-    });
-    childrenList.value.push(newChild);
-    selectedChildId.value = newChild.id;
+    if (childEditMode.value && selectedChild.value) {
+      const updated = await growthApi.updateChild(selectedChild.value.id, {
+        name: childForm.value.name,
+        birth_date: new Date(childForm.value.birth_date),
+        sex: childForm.value.sex
+      });
+      const idx = childrenList.value.findIndex(c => c.id === updated.id);
+      if (idx >= 0) {
+        childrenList.value[idx] = updated;
+      }
+      selectedChildId.value = updated.id;
+    } else {
+      const newChild = await growthApi.createChild({
+        name: childForm.value.name,
+        birth_date: new Date(childForm.value.birth_date),
+        sex: childForm.value.sex
+      });
+      childrenList.value.push(newChild);
+      selectedChildId.value = newChild.id;
+    }
     (document.getElementById("child_modal") as HTMLDialogElement)?.close();
   } catch (e) {
     console.error(e);
     alert("Failed to save child");
   } finally {
     childSaving.value = false;
+  }
+};
+
+const deleteSelectedChild = async () => {
+  if (!selectedChild.value) return;
+  const ok = window.confirm("選択中の子供を削除しますか？");
+  if (!ok) return;
+  childDeleting.value = true;
+  try {
+    await growthApi.deleteChild(selectedChild.value.id);
+    childrenList.value = childrenList.value.filter(c => c.id !== selectedChild.value?.id);
+    if (childrenList.value.length > 0) {
+      selectedChildId.value = childrenList.value[0].id;
+    } else {
+      selectedChildId.value = null;
+      recordsList.value = [];
+    }
+  } catch (e) {
+    console.error(e);
+    alert("Failed to delete child");
+  } finally {
+    childDeleting.value = false;
   }
 };
 
