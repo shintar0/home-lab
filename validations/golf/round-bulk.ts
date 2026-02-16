@@ -68,3 +68,8 @@ export const roundBulkCreateSchema = z.object({
 });
 
 export type RoundBulkCreateInput = z.infer<typeof roundBulkCreateSchema>;
+
+// 更新時も登録時と同じ完全な入力を受け付ける
+export const roundBulkUpdateSchema = roundBulkCreateSchema;
+
+export type RoundBulkUpdateInput = z.infer<typeof roundBulkUpdateSchema>;

@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
@@ -12,12 +13,18 @@ import {
 } from "../../../db/schema/golf.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
-import { createRound } from "./round-bulk.controller.js";
+import {
+	createRound,
+	deleteRound,
+	updateRound,
+} from "./round-bulk.controller.js";
 
 const app = express();
 app.use(express.json());
 
 app.post("/api/golf/rounds/bulk", asyncHandler(createRound));
+app.put("/api/golf/rounds/bulk/:id", asyncHandler(updateRound));
+app.delete("/api/golf/rounds/bulk/:id", asyncHandler(deleteRound));
 app.use(errorHandler);
 
 describe("golf.round-bulk.controller", () => {
@@ -148,6 +155,115 @@ describe("golf.round-bulk.controller", () => {
 					club: { type: "existing", club_id: existingClubId },
 					courses: [{ type: "existing", course_id: 99999 }],
 				});
+
+			expect(res.status).toBe(404);
+		});
+	});
+
+	describe("PUT /api/golf/rounds/bulk/:id", () => {
+		it("ラウンドを別コース・スコア付きで更新できる", async () => {
+			const createRes = await request(app)
+				.post("/api/golf/rounds/bulk")
+				.send({
+					played_at: "2025-01-01T09:00:00.000Z",
+					club: { type: "existing", club_id: existingClubId },
+					courses: [{ type: "existing", course_id: existingCourseId }],
+				});
+
+			const courseRows = await db
+				.insert(courses)
+				.values([
+					{ club_id: existingClubId, name: "Existing Course 2", hole_count: 9 },
+				])
+				.returning();
+			const secondCourseId = courseRows[0].id;
+			const holeRows = await db
+				.insert(holes)
+				.values(
+					Array.from({ length: 9 }, (_, i) => ({
+						course_id: secondCourseId,
+						hole_number: i + 1,
+						par: 4,
+					})),
+				)
+				.returning();
+
+			const res = await request(app)
+				.put(`/api/golf/rounds/bulk/${createRes.body.round_id}`)
+				.send({
+					played_at: "2025-02-01T09:00:00.000Z",
+					club: { type: "existing", club_id: existingClubId },
+					courses: [{ type: "existing", course_id: secondCourseId }],
+					scores: holeRows.map((hole) => ({
+						hole_id: hole.id,
+						strokes: 5,
+						putters: 2,
+					})),
+				});
+
+			expect(res.status).toBe(200);
+			expect(res.body.course_ids).toEqual([secondCourseId]);
+
+			const scoreCount = await db
+				.select()
+				.from(scores)
+				.where(sql`${scores.round_id} = ${createRes.body.round_id}`);
+			expect(scoreCount.length).toBe(9);
+		});
+
+		it("不正なリクエストボディ → 400", async () => {
+			const res = await request(app)
+				.put("/api/golf/rounds/bulk/1")
+				.send({ invalid: true });
+
+			expect(res.status).toBe(400);
+		});
+
+		it("存在しないラウンドID → 404", async () => {
+			const res = await request(app)
+				.put("/api/golf/rounds/bulk/99999")
+				.send({
+					played_at: "2025-02-01T09:00:00.000Z",
+					club: { type: "existing", club_id: existingClubId },
+					courses: [{ type: "existing", course_id: existingCourseId }],
+				});
+
+			expect(res.status).toBe(404);
+		});
+	});
+
+	describe("DELETE /api/golf/rounds/bulk/:id", () => {
+		it("ラウンドを削除できる", async () => {
+			const createRes = await request(app)
+				.post("/api/golf/rounds/bulk")
+				.send({
+					played_at: "2025-01-01T09:00:00.000Z",
+					club: { type: "existing", club_id: existingClubId },
+					courses: [{ type: "existing", course_id: existingCourseId }],
+					scores: existingHoleIds.map((holeId) => ({
+						hole_id: holeId,
+						strokes: 5,
+						putters: 2,
+					})),
+				});
+
+			const res = await request(app)
+				.delete(`/api/golf/rounds/bulk/${createRes.body.round_id}`)
+				.send();
+
+			expect(res.status).toBe(204);
+
+			const remainingRound = await db
+				.select()
+				.from(rounds)
+				.where(sql`${rounds.id} = ${createRes.body.round_id}`);
+			expect(remainingRound.length).toBe(0);
+		});
+
+		it("存在しないラウンドID → 404", async () => {
+			const res = await request(app)
+				.delete("/api/golf/rounds/bulk/99999")
+				.send();
 
 			expect(res.status).toBe(404);
 		});

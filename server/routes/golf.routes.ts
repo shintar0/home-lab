@@ -39,6 +39,11 @@ router.get("/rounds", asyncHandler(roundsController.getAllRounds));
 router.get("/rounds/:id", asyncHandler(roundsController.getRoundById));
 router.post("/rounds", asyncHandler(roundsController.createRound));
 router.post("/rounds/bulk", asyncHandler(roundBulkController.createRound));
+router.put("/rounds/bulk/:id", asyncHandler(roundBulkController.updateRound));
+router.delete(
+	"/rounds/bulk/:id",
+	asyncHandler(roundBulkController.deleteRound),
+);
 router.put("/rounds/:id", asyncHandler(roundsController.updateRound));
 router.delete("/rounds/:id", asyncHandler(roundsController.deleteRound));
 

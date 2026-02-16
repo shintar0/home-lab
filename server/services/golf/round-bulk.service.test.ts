@@ -9,7 +9,11 @@ import {
 	scores,
 } from "../../../db/schema/golf.js";
 import { db } from "../../db.js";
-import { createRoundBulk } from "./round-bulk.service.js";
+import {
+	createRoundBulk,
+	deleteRoundBulk,
+	updateRoundBulk,
+} from "./round-bulk.service.js";
 
 describe("golf.round-bulk.service", () => {
 	let existingClubId: number;
@@ -194,6 +198,127 @@ describe("golf.round-bulk.service", () => {
 					db,
 				),
 			).rejects.toThrow("Course with ID 99999 not found.");
+		});
+	});
+
+	describe("updateRoundBulk", () => {
+		it("既存ラウンドを別コース・スコア付きで更新できる", async () => {
+			const created = await createRoundBulk(
+				{
+					played_at: new Date("2025-01-01T09:00:00Z"),
+					club: { type: "existing", club_id: existingClubId },
+					courses: [{ type: "existing", course_id: existingCourseId }],
+				},
+				db,
+			);
+
+			const secondCourseRows = await db
+				.insert(courses)
+				.values([
+					{ club_id: existingClubId, name: "Existing Course 2", hole_count: 9 },
+				])
+				.returning();
+			const secondCourseId = secondCourseRows[0].id;
+			const secondHoleValues = Array.from({ length: 9 }, (_, i) => ({
+				course_id: secondCourseId,
+				hole_number: i + 1,
+				par: 4,
+			}));
+			await db.insert(holes).values(secondHoleValues);
+
+			const insertedHoles = await db
+				.select()
+				.from(holes)
+				.where(sql`${holes.course_id} = ${secondCourseId}`)
+				.orderBy(holes.hole_number);
+
+			const updated = await updateRoundBulk(
+				created.round_id,
+				{
+					played_at: new Date("2025-02-01T09:00:00Z"),
+					club: { type: "existing", club_id: existingClubId },
+					courses: [{ type: "existing", course_id: secondCourseId }],
+					scores: insertedHoles.map((hole) => ({
+						hole_id: hole.id,
+						strokes: 5,
+						putters: 2,
+					})),
+				},
+				db,
+			);
+
+			const roundCourseRows = await db
+				.select()
+				.from(roundCourses)
+				.where(sql`${roundCourses.round_id} = ${created.round_id}`);
+
+			const scoreRows = await db
+				.select()
+				.from(scores)
+				.where(sql`${scores.round_id} = ${created.round_id}`);
+
+			expect(updated.round_id).toBe(created.round_id);
+			expect(updated.course_ids).toEqual([secondCourseId]);
+			expect(roundCourseRows.length).toBe(1);
+			expect(roundCourseRows[0].course_id).toBe(secondCourseId);
+			expect(scoreRows.length).toBe(9);
+		});
+
+		it("存在しないラウンドIDはNotFoundErrorを返す", async () => {
+			await expect(
+				updateRoundBulk(
+					99999,
+					{
+						played_at: new Date("2025-02-01T09:00:00Z"),
+						club: { type: "existing", club_id: existingClubId },
+						courses: [{ type: "existing", course_id: existingCourseId }],
+					},
+					db,
+				),
+			).rejects.toThrow("Round with ID 99999 not found.");
+		});
+	});
+
+	describe("deleteRoundBulk", () => {
+		it("ラウンドを紐付けごと削除できる", async () => {
+			const created = await createRoundBulk(
+				{
+					played_at: new Date("2025-01-01T09:00:00Z"),
+					club: { type: "existing", club_id: existingClubId },
+					courses: [{ type: "existing", course_id: existingCourseId }],
+					scores: existingHoleIds.map((holeId) => ({
+						hole_id: holeId,
+						strokes: 5,
+						putters: 2,
+					})),
+				},
+				db,
+			);
+
+			await deleteRoundBulk(created.round_id, db);
+
+			const roundRows = await db
+				.select()
+				.from(rounds)
+				.where(sql`${rounds.id} = ${created.round_id}`);
+			const roundCourseRows = await db
+				.select()
+				.from(roundCourses)
+				.where(sql`${roundCourses.round_id} = ${created.round_id}`);
+			const scoreRows = await db
+				.select()
+				.from(scores)
+				.where(sql`${scores.round_id} = ${created.round_id}`);
+
+			expect(roundRows.length).toBe(0);
+			expect(roundCourseRows.length).toBe(0);
+			expect(scoreRows.length).toBe(0);
+		});
+
+		it("存在しないラウンドIDはNotFoundErrorを返す", async () => {
+			await expect(deleteRoundBulk(99999, db)).rejects.toThrow(
+				"Round with ID 99999 not found.",
+			);
 		});
 	});
 });

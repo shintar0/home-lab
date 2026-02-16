@@ -162,3 +162,5 @@ export type RoundBulkCreateResult = {
 	course_ids: number[];
 	score_ids: number[];
 };
+
+export type RoundBulkUpdateResult = RoundBulkCreateResult;

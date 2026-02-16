@@ -4,10 +4,14 @@ import type {
 	GolfSummary,
 	Holes,
 	RoundBulkCreateResult,
+	RoundBulkUpdateResult,
 	RoundDetail,
 	RoundWithCourses,
 } from "../../types/golf";
-import type { RoundBulkCreateInput } from "../../validations/golf/round-bulk";
+import type {
+	RoundBulkCreateInput,
+	RoundBulkUpdateInput,
+} from "../../validations/golf/round-bulk";
 import { request } from "./client";
 
 /**
@@ -126,6 +130,76 @@ export const createRoundBulk = async (
 ): Promise<RoundBulkCreateResult> => {
 	return request<RoundBulkCreateResult>("/golf/rounds/bulk", {
 		method: "POST",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * ラウンド情報の一括更新
+ */
+export const updateRoundBulk = async (
+	id: number,
+	data: RoundBulkUpdateInput,
+): Promise<RoundBulkUpdateResult> => {
+	return request<RoundBulkUpdateResult>(`/golf/rounds/bulk/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * ラウンド情報の一括削除
+ */
+export const deleteRoundBulk = async (id: number): Promise<void> => {
+	return request<void>(`/golf/rounds/bulk/${id}`, {
+		method: "DELETE",
+	});
+};
+
+/**
+ * ラウンド情報の更新
+ *
+ * @param id ラウンドID
+ * @param data 更新データ
+ */
+export const updateRound = async (
+	id: number,
+	data: { played_at: string; course_ids: number[] },
+): Promise<RoundWithCourses> => {
+	return request<RoundWithCourses>(`/golf/rounds/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * スコア情報の更新
+ *
+ * @param id スコアID
+ * @param data 更新データ
+ */
+export const updateScore = async (
+	id: number,
+	data: { strokes: number; putters: number },
+): Promise<void> => {
+	return request<void>(`/golf/scores/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * ホール情報の更新
+ *
+ * @param id ホールID
+ * @param data 更新データ
+ */
+export const updateHole = async (
+	id: number,
+	data: { par: number },
+): Promise<void> => {
+	return request<void>(`/golf/holes/${id}`, {
+		method: "PUT",
 		body: JSON.stringify(data),
 	});
 };
