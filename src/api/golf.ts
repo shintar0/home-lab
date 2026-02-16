@@ -4,6 +4,7 @@ import type {
 	GolfSummary,
 	Holes,
 	RoundBulkCreateResult,
+	RoundDetail,
 	RoundWithCourses,
 } from "../../types/golf";
 import type { RoundBulkCreateInput } from "../../validations/golf/round-bulk";
@@ -102,6 +103,16 @@ export const getHoles = async (courseId?: number): Promise<Holes[]> => {
  */
 export const getRounds = async (): Promise<RoundWithCourses[]> => {
 	return request<RoundWithCourses[]>("/golf/rounds");
+};
+
+/**
+ * ラウンド詳細情報の取得
+ *
+ * @param id ラウンドID
+ * @returns ラウンド詳細情報
+ */
+export const getRoundById = async (id: number): Promise<RoundDetail> => {
+	return request<RoundDetail>(`/golf/rounds/${id}`);
 };
 
 /**

@@ -1,6 +1,13 @@
 import { eq } from "drizzle-orm";
-import { roundCourses, rounds } from "../../../db/schema/golf.js";
-import type { RoundWithCourses } from "../../../types/golf.js";
+import {
+	clubs,
+	courses,
+	holes,
+	roundCourses,
+	rounds,
+	scores,
+} from "../../../db/schema/golf.js";
+import type { RoundDetail, RoundWithCourses } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**
@@ -33,7 +40,7 @@ export const getRounds = async (
 export const getRoundById = async (
 	id: number,
 	db: typeof import("../../db").db,
-): Promise<RoundWithCourses> => {
+): Promise<RoundDetail> => {
 	const result = await db
 		.select()
 		.from(rounds)
@@ -44,16 +51,73 @@ export const getRoundById = async (
 		throw new NotFoundError(`Round with ID ${id} not found.`);
 	}
 
-	const relatedCourses = await db
-		.select()
+	const courseInfos = await db
+		.select({
+			course_id: roundCourses.course_id,
+			course_name: courses.name,
+			club_id: courses.club_id,
+			club_name: clubs.name,
+		})
 		.from(roundCourses)
-		.where(eq(roundCourses.round_id, id));
+		.innerJoin(courses, eq(roundCourses.course_id, courses.id))
+		.innerJoin(clubs, eq(courses.club_id, clubs.id))
+		.where(eq(roundCourses.round_id, id))
+		.orderBy(roundCourses.order);
 
-	const courseIds = relatedCourses
-		.sort((a, b) => a.order - b.order)
-		.map((rc) => rc.course_id);
+	if (courseInfos.length === 0) {
+		return {
+			id: round.id,
+			played_at: round.played_at,
+			club: {
+				id: 0,
+				name: "Unknown",
+			},
+			courses: [],
+		};
+	}
 
-	return { ...round, course_ids: courseIds };
+	// 関連するスコア情報を取得
+	const scoreInfos = await db
+		.select({
+			hole_id: holes.id,
+			hole_number: holes.hole_number,
+			par: holes.par,
+			strokes: scores.strokes,
+			putters: scores.putters,
+			course_id: holes.course_id,
+		})
+		.from(scores)
+		.innerJoin(holes, eq(scores.hole_id, holes.id))
+		.where(eq(scores.round_id, id));
+
+	const coursesData = courseInfos.map((c) => {
+		const courseScores = scoreInfos
+			.filter((s) => s.course_id === c.course_id)
+			.map((s) => ({
+				id: s.hole_id,
+				hole_number: s.hole_number,
+				par: s.par,
+				strokes: s.strokes,
+				putters: s.putters,
+			}))
+			.sort((a, b) => a.hole_number - b.hole_number);
+
+		return {
+			id: c.course_id,
+			name: c.course_name,
+			holes: courseScores,
+		};
+	});
+
+	return {
+		id: round.id,
+		played_at: round.played_at,
+		club: {
+			id: courseInfos[0].club_id,
+			name: courseInfos[0].club_name,
+		},
+		courses: coursesData,
+	};
 };
 
 /**

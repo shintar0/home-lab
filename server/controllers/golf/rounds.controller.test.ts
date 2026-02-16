@@ -106,7 +106,11 @@ describe("golf.rounds.controller", () => {
 			);
 			expect(res.status).toBe(200);
 			expect(res.body.id).toBe(createRes.body.id);
-			expect(res.body.course_ids).toEqual([testCourseId1, testCourseId2]);
+			expect(res.body.courses).toHaveLength(2);
+			expect((res.body.courses as { id: number }[]).map((c) => c.id)).toEqual([
+				testCourseId1,
+				testCourseId2,
+			]);
 		});
 
 		it("存在しないID → 404", async () => {

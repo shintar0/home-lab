@@ -80,8 +80,12 @@ describe("golf.rounds.service", () => {
 				db,
 			);
 			const result = await getRoundById(created.id, db);
+
 			expect(result.played_at).toEqual(playedAt);
-			expect(result.course_ids).toEqual([testCourseId1, testCourseId2]);
+			expect(result.courses.map((c) => c.id)).toEqual([
+				testCourseId1,
+				testCourseId2,
+			]);
 		});
 
 		it("存在しないIDを指定した場合、NotFoundErrorをスローする", async () => {

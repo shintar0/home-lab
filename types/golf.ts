@@ -80,6 +80,29 @@ export type RoundWithCourses = Rounds & {
 };
 
 /**
+ * ラウンド詳細情報の型
+ */
+export type RoundDetail = {
+	id: number;
+	played_at: Date;
+	club: {
+		id: number;
+		name: string;
+	};
+	courses: {
+		id: number;
+		name: string;
+		holes: {
+			id: number;
+			hole_number: number;
+			par: number;
+			strokes: number;
+			putters: number;
+		}[];
+	}[];
+};
+
+/**
  * ゴルフサマリーのレスポンス型
  * @param best - ベストスコア情報（ラウンドがない場合はnull）
  * @param best.round_id - ラウンドID
