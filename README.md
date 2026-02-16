@@ -15,7 +15,7 @@
 ![VSCode](https://img.shields.io/badge/VSCode-IDE-007ACC?logo=visualstudiocode)
 ![DevContainer](https://img.shields.io/badge/DevContainer-Node%2020-blue?logo=docker)
 
-<img src="assets/image/sample-top.png" />
+<img src="assets/image/sample-top-image.png" />
 
 ## Feature
 
