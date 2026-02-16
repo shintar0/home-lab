@@ -27,6 +27,11 @@ const course2Pars = ref(new Array(9).fill(4));
 const course2Scores = ref(new Array(9).fill(undefined));
 const course2Putts = ref(new Array(9).fill(undefined));
 
+const newClubName = ref("");
+const newClubAddress = ref("");
+
+const newCourseName = ref("");
+
 // クラブ一覧の取得
 const fetchClubs = async () => {
     try {
@@ -95,6 +100,11 @@ watch(selectedCourseId2, async (newId) => {
 
 const openClubModal = () => {
     const modal = document.getElementById("club_modal") as HTMLDialogElement;
+    if (modal) modal.showModal();
+};
+
+const openCourseModal = () => {
+    const modal = document.getElementById("course_modal") as HTMLDialogElement;
     if (modal) modal.showModal();
 };
 
@@ -176,6 +186,48 @@ const save = async () => {
 };
 
 
+const saveClub = async () => {
+    if (!newClubName.value) return;
+    try {
+        const newClub = await golfApi.createClub({
+            name: newClubName.value,
+            address: newClubAddress.value || undefined,
+        });
+        await fetchClubs();
+        selectedClubId.value = newClub.id;
+        // 新しいクラブを選択状態にする
+        await onClubChange();
+
+        newClubName.value = "";
+        newClubAddress.value = "";
+
+        const modal = document.getElementById("club_modal") as HTMLDialogElement;
+        if (modal) modal.close();
+    } catch (e) {
+        console.error(e);
+        alert("Failed to create club.");
+    }
+};
+
+const saveCourse = async () => {
+    if (!selectedClubId.value || !newCourseName.value) return;
+    try {
+        const newCourse = await golfApi.createCourse({
+            club_id: selectedClubId.value,
+            name: newCourseName.value,
+        });
+        await onClubChange(); // Refresh courses list
+        selectedCourseId1.value = newCourse.id; // Select new course (for Course 1)
+
+        newCourseName.value = "";
+        const modal = document.getElementById("course_modal") as HTMLDialogElement;
+        if (modal) modal.close();
+    } catch (e) {
+        console.error(e);
+        alert("Failed to create course.");
+    }
+};
+
 onMounted(() => {
     fetchClubs();
 });
@@ -232,10 +284,13 @@ onMounted(() => {
                     <!-- Course 1 -->
                     <div class="form-control w-full">
                         <label class="label"><span class="label-text">Course 1 (OUT/IN)</span></label>
-                        <select class="select select-bordered w-full" v-model="selectedCourseId1">
-                            <option :value="null">Select Course...</option>
-                            <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.name }}</option>
-                        </select>
+                        <div class="join">
+                            <select class="select select-bordered w-full join-item" v-model="selectedCourseId1">
+                                <option :value="null">Select Course...</option>
+                                <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.name }}</option>
+                            </select>
+                            <button class="btn btn-outline join-item" @click="openCourseModal">+</button>
+                        </div>
                     </div>
                     <!-- Course 2 -->
                     <div class="form-control w-full">
@@ -300,12 +355,45 @@ onMounted(() => {
             </div>
         </div>
 
-        <!-- Simple Modals (Placeholder for now) -->
+        <!-- Simple Modals -->
         <dialog id="club_modal" class="modal">
             <div class="modal-box">
                 <h3 class="font-bold text-lg">Add New Club</h3>
-                <p class="py-4">Implementation pending (Use API).</p>
+
+                <div class="form-control w-full mt-4">
+                    <label class="label"><span class="label-text">Name</span></label>
+                    <input type="text" v-model="newClubName" class="input input-bordered w-full"
+                        placeholder="Ex: Tokyo Golf Club" />
+                </div>
+
+                <div class="form-control w-full mt-4">
+                    <label class="label"><span class="label-text">Address</span></label>
+                    <input type="text" v-model="newClubAddress" class="input input-bordered w-full"
+                        placeholder="Optional" />
+                </div>
+
                 <div class="modal-action">
+                    <button class="btn btn-primary" @click="saveClub" :disabled="!newClubName">Save</button>
+                    <form method="dialog">
+                        <button class="btn">Close</button>
+                    </form>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Use API for this -->
+        <dialog id="course_modal" class="modal">
+            <div class="modal-box">
+                <h3 class="font-bold text-lg">Add New Course</h3>
+
+                <div class="form-control w-full mt-4">
+                    <label class="label"><span class="label-text">Name</span></label>
+                    <input type="text" v-model="newCourseName" class="input input-bordered w-full"
+                        placeholder="Ex: OUT, IN, EAST" />
+                </div>
+
+                <div class="modal-action">
+                    <button class="btn btn-primary" @click="saveCourse" :disabled="!newCourseName">Save</button>
                     <form method="dialog">
                         <button class="btn">Close</button>
                     </form>

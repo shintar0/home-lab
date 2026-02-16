@@ -32,6 +32,39 @@ export const getClubs = async (): Promise<Clubs[]> => {
 };
 
 /**
+ * ゴルフ場の作成
+ *
+ * @param data ゴルフ場データ
+ * @returns 作成されたゴルフ場
+ */
+export const createClub = async (data: {
+	name: string;
+	address?: string;
+}): Promise<Clubs> => {
+	return request<Clubs>("/golf/clubs", {
+		method: "POST",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * コースの作成
+ *
+ * @param data コースデータ
+ * @returns 作成されたコース
+ */
+export const createCourse = async (data: {
+	club_id: number;
+	name: string;
+	hole_count?: number;
+}): Promise<Courses> => {
+	return request<Courses>("/golf/courses", {
+		method: "POST",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
  * コース情報の取得
  * クライアントサイドでのフィルタリングを含む
  *

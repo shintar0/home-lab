@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { courses } from "../../../db/schema/golf.js";
+import { courses, holes } from "../../../db/schema/golf.js";
 import type { Courses } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
@@ -47,8 +47,28 @@ export const createCourse = async (
 	newCourse: Omit<Courses, "id" | "created_at" | "updated_at">,
 	db: typeof import("../../db").db,
 ): Promise<Courses> => {
-	const result = await db.insert(courses).values(newCourse).returning();
-	return result[0];
+	// コースの作成と同時に、デフォルトのホール情報も作成する
+	return await db.transaction(async (tx) => {
+		const result = await tx.insert(courses).values(newCourse).returning();
+		const course = result[0];
+
+		const holeCount = newCourse.hole_count || 9;
+		const newHoles = [];
+		for (let i = 1; i <= holeCount; i++) {
+			newHoles.push({
+				course_id: course.id,
+				hole_number: i,
+				par: 4, // デフォルトPar
+			});
+		}
+
+		// holesテーブルへの挿入
+		if (newHoles.length > 0) {
+			await tx.insert(holes).values(newHoles);
+		}
+
+		return course;
+	});
 };
 
 /**

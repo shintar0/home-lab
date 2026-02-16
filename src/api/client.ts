@@ -23,7 +23,10 @@ export async function request<T>(
 ): Promise<T> {
 	const { params, ...init } = options;
 
-	const url = new URL(path, window.location.origin + BASE_URL);
+	// パスがスラッシュで始まる場合は除去して結合するか、単純に連結する
+	// pathが "/users" の場合、BASE_URL + path は "/api/users" となることを期待
+	const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+	const url = new URL(BASE_URL + normalizedPath, window.location.origin);
 
 	if (params) {
 		Object.entries(params).forEach(([key, value]) => {
