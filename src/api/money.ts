@@ -2,6 +2,8 @@ import type {
 	Assets,
 	Categories,
 	CategoryGroups,
+	ItemCategories,
+	ItemCategoryWithDetail,
 	MoneyRecords,
 	MonthlyMemos,
 } from "../../types/money";
@@ -58,6 +60,46 @@ export const getCategoryGroups = async (): Promise<CategoryGroups[]> => {
 };
 
 /**
+ * カテゴリの作成
+ * @param data カテゴリ作成用データ
+ * @returns 作成されたカテゴリ情報
+ */
+export const createCategory = async (
+	data: Omit<Categories, "id" | "created_at" | "updated_at">,
+): Promise<Categories> => {
+	return request<Categories>("/money/categories", {
+		method: "POST",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * カテゴリの更新
+ * @param id　更新対象のカテゴリID
+ * @param data 更新用データ
+ * @returns 更新されたカテゴリ情報
+ */
+export const updateCategory = async (
+	id: number,
+	data: Omit<Categories, "id" | "created_at" | "updated_at">,
+): Promise<Categories> => {
+	return request<Categories>(`/money/categories/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * カテゴリの削除
+ * @param id 削除対象のカテゴリID
+ */
+export const deleteCategory = async (id: number): Promise<void> => {
+	return request<void>(`/money/categories/${id}`, {
+		method: "DELETE",
+	});
+};
+
+/**
  * 月次メモの取得
  *
  * @param params 期間指定（年・月）
@@ -70,4 +112,51 @@ export const getMonthlyMemos = async (params?: {
 	end_month?: number;
 }): Promise<MonthlyMemos[]> => {
 	return request<MonthlyMemos[]>("/money/monthly-memos", { params });
+};
+
+/**
+ * 品目カテゴリの取得
+ * @param params クエリパラメータ
+ * @param params.search 品目カテゴリ名の部分一致検索
+ * @param params.category_id カテゴリIDでの絞り込み
+ * @param params.limit 取得件数の上限
+ * @returns 品目カテゴリの配列
+ */
+export const getItemCategories = async (params: {
+	search: string | null | undefined;
+	category_id: number | null | undefined;
+	limit: number | null | undefined;
+}): Promise<ItemCategoryWithDetail[]> => {
+	return request<ItemCategoryWithDetail[]>("/money/item-categories", {
+		params: {
+			search: params.search ?? undefined,
+			category_id: params.category_id ?? undefined,
+			limit: params.limit ?? undefined,
+		},
+	});
+};
+
+export const createItemCategory = async (
+	data: Omit<ItemCategories, "id" | "created_at" | "updated_at">,
+): Promise<ItemCategories> => {
+	return request<ItemCategories>("/money/item-categories", {
+		method: "POST",
+		body: JSON.stringify(data),
+	});
+};
+
+export const updateItemCategory = async (
+	id: number,
+	data: Omit<ItemCategories, "id" | "created_at" | "updated_at">,
+): Promise<ItemCategories> => {
+	return request<ItemCategories>(`/money/item-categories/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+export const deleteItemCategory = async (id: number): Promise<void> => {
+	return request<void>(`/money/item-categories/${id}`, {
+		method: "DELETE",
+	});
 };

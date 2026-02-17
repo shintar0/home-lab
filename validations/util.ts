@@ -4,6 +4,15 @@ export const idParamSchema = z.object({
 	id: z.coerce.number().int().positive(),
 });
 
+export const idOptionalParamSchema = z.object({
+	id: z.coerce
+		.number()
+		.int()
+		.positive()
+		.optional()
+		.transform((v) => v ?? null),
+});
+
 /**
  * 期間絞り込み用パラメータスキーマ
  * @default start_date: 1970-01-01

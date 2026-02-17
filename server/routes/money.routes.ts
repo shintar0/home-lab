@@ -3,6 +3,7 @@ import asyncHandler from "express-async-handler";
 import * as assetsController from "../controllers/money/assets.controller.js";
 import * as categoriesController from "../controllers/money/categories.controller.js";
 import * as categoryGroupsController from "../controllers/money/category-groups.controller.js";
+import * as itemCategoriesController from "../controllers/money/item-categories.controller.js";
 import * as monthlyMemosController from "../controllers/money/monthly-memos.controller.js";
 import * as recordsController from "../controllers/money/records.controller.js";
 
@@ -44,6 +45,24 @@ router.put(
 router.delete(
 	"/categories/:id",
 	asyncHandler(categoriesController.deleteCategory),
+);
+
+// Item Categories
+router.get(
+	"/item-categories",
+	asyncHandler(itemCategoriesController.getItemCategories),
+);
+router.get(
+	"/item-categories/:id",
+	asyncHandler(itemCategoriesController.getItemCategoryById),
+);
+router.put(
+	"/item-categories",
+	asyncHandler(itemCategoriesController.upsertItemCategory),
+);
+router.delete(
+	"/item-categories/:id",
+	asyncHandler(itemCategoriesController.deleteItemCategory),
 );
 
 // Records

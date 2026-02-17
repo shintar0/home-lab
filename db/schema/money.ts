@@ -67,3 +67,14 @@ export const assets = moneySchema.table("assets", {
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
+
+// （品目がどのカテゴリに分類されるのか）テーブル
+export const itemCategories = moneySchema.table("item_categories", {
+	id: serial("id").primaryKey(),
+	name: text("name").notNull().unique(),
+	category_id: integer("category_id")
+		.references(() => categories.id)
+		.notNull(),
+	created_at: timestamp("created_at").notNull().defaultNow(),
+	updated_at: timestamp("updated_at").notNull().defaultNow(),
+});

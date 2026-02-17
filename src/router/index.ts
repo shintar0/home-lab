@@ -8,6 +8,7 @@ import GrowthHome from "../views/growth/Home.vue";
 import Home from "../views/Home.vue";
 import MoneyAnalysis from "../views/money/Analysis.vue";
 import MoneyAssets from "../views/money/Assets.vue";
+import MoneyCategories from "../views/money/Categories.vue";
 import MoneyHome from "../views/money/Home.vue";
 import MoneyRecords from "../views/money/Records.vue";
 import RecipeHistory from "../views/recipe/History.vue";
@@ -44,6 +45,11 @@ const router = createRouter({
 			path: "/money/analysis",
 			name: "money-analysis",
 			component: MoneyAnalysis,
+		},
+		{
+			path: "/money/categories",
+			name: "money-categories",
+			component: MoneyCategories,
 		},
 		// ゴルフスコア管理機能
 		{

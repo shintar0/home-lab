@@ -6,6 +6,9 @@
 				<span class="material-symbols-outlined">payments</span> Money
 			</h1>
 			<div class="flex gap-2">
+				<router-link to="/money/categories" class="btn btn-ghost btn-sm" title="Categories">
+					<span class="material-symbols-outlined">category</span>
+				</router-link>
 				<router-link to="/money/analysis" class="btn btn-ghost btn-sm" title="Analysis">
 					<span class="material-symbols-outlined">pie_chart</span>
 				</router-link>

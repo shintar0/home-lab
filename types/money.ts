@@ -2,6 +2,7 @@ import {
 	assets,
 	categories,
 	categoryGroups,
+	itemCategories,
 	monthlyMemos,
 	records,
 } from "../db/schema/money";
@@ -29,6 +30,16 @@ export type CategoryGroups = typeof categoryGroups.$inferSelect;
  * @param updated_at - 更新日時
  */
 export type Categories = typeof categories.$inferSelect;
+
+/**
+ * 品目カテゴリ（schema: money, table: item_categories）
+ * @param id - 品目カテゴリID（主キー）
+ * @param name - 品目カテゴリ名
+ * @param category_id - カテゴリID（外部キー）
+ * @param created_at - 作成日時
+ * @param updated_at - 更新日時
+ */
+export type ItemCategories = typeof itemCategories.$inferSelect;
 
 /**
  * 記録（schema: money, table: records）
@@ -65,3 +76,38 @@ export type MonthlyMemos = typeof monthlyMemos.$inferSelect;
  * @param updated_at - 更新日時
  */
 export type Assets = typeof assets.$inferSelect;
+
+/**
+ * 品目カテゴリのクエリパラメータ
+ * @param search - 品目カテゴリ名の部分一致検索
+ * @param category_id - カテゴリIDでの絞り込み
+ * @param limit - 取得件数の上限
+ */
+export type ItemCategoryQueryParams = {
+	search: string | null;
+	category_id: number | null;
+	limit: number | null;
+};
+
+/**
+ * 品目カテゴリ一覧取得用のレコード
+ * @param id - 品目カテゴリID（主キー）
+ * @param name - 品目カテゴリ名
+ * @param category_id - カテゴリID（外部キー）
+ * @param category_name - カテゴリ名
+ * @param category_group_id - カテゴリグループID（外部キー）
+ * @param category_group_name - カテゴリグループ名
+ * @param category_group_type - カテゴリグループ種別（"income" | "expense"）
+ * @param category_group_color - カテゴリグループカラーコード
+ * @param category_group_material_icon_name - カテゴリグループのマテリアルアイコン名
+ * @param created_at - 作成日時
+ * @param updated_at - 更新日時
+ */
+export type ItemCategoryWithDetail = ItemCategories & {
+	category_name: string;
+	category_group_id: number;
+	category_group_name: string;
+	category_group_type: "income" | "expense";
+	category_group_color: string;
+	category_group_material_icon_name: string;
+};
