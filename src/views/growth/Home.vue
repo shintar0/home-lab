@@ -111,7 +111,7 @@
           <input type="text" v-model="childForm.name" class="input input-bordered w-full" />
         </div>
         <div class="form-control w-full mt-2">
-          <label class="label"><span class="label-text">Gender</span></label>
+          <label class="label"><span class="label-text">Sex</span></label>
           <select class="select select-bordered" v-model="childForm.sex">
             <option value="male">Boy</option>
             <option value="female">Girl</option>
