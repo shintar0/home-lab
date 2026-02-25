@@ -22,5 +22,10 @@ RUN apt-get update && \
 # pnpm
 RUN npm install -g pnpm
 
+# Fly.io CLI（flyctl）をインストール
+# コンテナ内から --remote-only でデプロイするため（Docker 不要）
+RUN curl -L https://fly.io/install.sh | FLYCTL_INSTALL=/usr/local sh
+ENV PATH="/usr/local/bin:$PATH"
+
 # ユーザー切り替え
 USER node

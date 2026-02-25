@@ -1,0 +1,53 @@
+# ========================================
+# ビルドステージ: フロントエンド・バックエンドをコンパイル
+# ========================================
+FROM node:20-slim AS builder
+
+# pnpm をインストール
+RUN npm install -g pnpm
+
+WORKDIR /app
+
+# 依存関係ファイルを先にコピーしてキャッシュを活用
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# 全依存関係（devDependencies含む）をインストール
+RUN pnpm install --frozen-lockfile --ignore-scripts
+
+# ソースコードをコピー
+COPY . .
+
+# フロントエンド（→ dist-client/）とバックエンド（→ dist/）をビルド
+RUN pnpm build
+
+# ========================================
+# 本番ステージ: 最小限のファイルのみ含む軽量イメージ
+# ========================================
+FROM node:20-slim AS production
+
+# pnpm をインストール
+RUN npm install -g pnpm
+
+WORKDIR /app
+
+# 依存関係ファイルをコピー
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# 本番用依存関係のみインストール（devDependencies を除外）
+RUN pnpm install --frozen-lockfile --prod --ignore-scripts
+
+# ビルド成果物をコピー
+# dist/server/index.js が dist-client/ を ../../dist-client として参照するため、
+# 両者をワークディレクトリ直下に配置する
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/dist-client ./dist-client
+
+# ログ出力ディレクトリを作成
+RUN mkdir -p logs
+
+ENV NODE_ENV=production
+ENV PORT=3000
+
+EXPOSE 3000
+
+CMD ["node", "dist/server/index.js"]

@@ -1,0 +1,24 @@
+# 依存関係（ビルドキャッシュを活かすためイメージ内で再インストールする）
+node_modules/
+
+# ビルド成果物（ビルドステージで生成する）
+dist/
+dist-client/
+
+# 開発・ローカル環境用ファイル
+.env*
+.devcontainer/
+.local/
+
+# ログ
+logs/
+
+# Git
+.git/
+.gitignore
+
+# テスト・カバレッジ
+coverage/
+
+# エディタ設定
+.vscode/
