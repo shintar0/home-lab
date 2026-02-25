@@ -1,17 +1,59 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import pkg from "../../package.json";
-import readme from "../../README.md";
-import api from "../../docs/api.md";
-import db from "../../docs/db.md";
-import web from "../../docs/web.md";
 
-type Category = "versions" | "readme" | "api" | "db" | "web";
+// README + docs/*.md を動的に読み込む（Vue コンポーネントとして表示するため）
+const componentModules = import.meta.glob(
+  ["../../README.md", "../../docs/*.md"],
+  { eager: true },
+) as Record<string, { default: unknown }>;
 
-const selectedCategory = ref<Category>("versions");
+// ## 概要 を抽出するため raw テキストも読み込む
+const rawModules = import.meta.glob(
+  ["../../README.md", "../../docs/*.md"],
+  { query: "?raw", eager: true },
+) as Record<string, { default: string }>;
+
+// バージョンメモ（従来通り）
 const versionModules = import.meta.glob("../../versions/*.md", {
   eager: true,
 }) as Record<string, { default: unknown }>;
+
+/** ## 概要 セクションのテキストを抽出する */
+function extractDescription(raw: string): string {
+  const match = raw.match(/^##\s+概要\s*\n+([\s\S]*?)(?=\n##|\n#|$)/im);
+  return match?.[1]?.trim() ?? "";
+}
+
+/** h1 タイトルを抽出する（リンク記法があればテキスト部分のみ用いる） */
+function extractTitle(raw: string, fallback: string): string {
+  const match = raw.match(/^#\s+(.+)$/m);
+  const title = match?.[1]?.replace(/\[([^\]]+)\]\([^)]+\)/, "$1").trim();
+  return title ?? fallback;
+}
+
+// README + docs/*.md のオプションリストを構築する
+const docOptions = Object.entries(componentModules)
+  .map(([path, module]) => {
+    const filename = path.split("/").pop()?.replace(".md", "") ?? "";
+    const key = filename.toLowerCase();
+    const raw = rawModules[path]?.default ?? "";
+    return {
+      key,
+      label: extractTitle(raw, filename),
+      component: module.default,
+      description: extractDescription(raw),
+    };
+  })
+  // README を先頭に、その他はアルファベット順
+  .sort((a, b) => {
+    if (a.key === "readme") return -1;
+    if (b.key === "readme") return 1;
+    return a.key.localeCompare(b.key);
+  });
+
+const docMap = Object.fromEntries(docOptions.map((o) => [o.key, o]));
 
 const versionOptions = Object.entries(versionModules)
   .map(([path, module]) => {
@@ -36,25 +78,37 @@ const selectedVersion = ref(
     : versionOptions[0]?.key || defaultVersionKey,
 );
 
-const categoryDescriptions: Record<Category, string> = {
-  versions: "バージョンごとの仕様書",
-  readme: "プロジェクトのREADMEドキュメント",
-  api: "RESTful APIのエンドポイント一覧と仕様",
-  db: "データベーススキーマとテーブル設計",
-  web: "フロントエンドのコンポーネント設計とルーティング",
-};
+// URL クエリ（?doc=xxx）で選択状態を管理する
+const route = useRoute();
+const router = useRouter();
+
+const selectedMode = ref<string>(
+  (route.query.doc as string) ?? "versions",
+);
+
+watch(
+  () => route.query.doc,
+  (doc) => { selectedMode.value = (doc as string) ?? "versions"; },
+);
+
+watch(selectedMode, (mode) => {
+  router.replace({ query: { ...route.query, doc: mode } });
+});
+
+// 現在のドキュメントオプション（記述文表示に使用）
+const currentDocOption = computed(() =>
+  selectedMode.value !== "versions" ? docMap[selectedMode.value] : null,
+);
 
 const currentDoc = computed(() => {
-  if (selectedCategory.value === "versions") {
+  if (selectedMode.value === "versions") {
     return (
-      versionMap[selectedVersion.value] || versionOptions[0]?.component || readme
+      versionMap[selectedVersion.value] ||
+      versionOptions[0]?.component ||
+      docOptions[0]?.component
     );
   }
-  if (selectedCategory.value === "readme") return readme;
-  if (selectedCategory.value === "api") return api;
-  if (selectedCategory.value === "db") return db;
-  if (selectedCategory.value === "web") return web;
-  return readme;
+  return currentDocOption.value?.component ?? docOptions[0]?.component;
 });
 </script>
 
@@ -70,28 +124,19 @@ const currentDoc = computed(() => {
       <div class="card-body">
         <h3 class="card-title mb-4">ドキュメント選択</h3>
 
-        <!-- カテゴリ選択タブ -->
+        <!-- モード切り替えタブ -->
         <div class="tabs tabs-boxed mb-4">
-          <a class="tab" :class="{ 'tab-active': selectedCategory === 'versions' }"
-            @click="selectedCategory = 'versions'">
+          <a class="tab" :class="{ 'tab-active': selectedMode === 'versions' }" @click="selectedMode = 'versions'">
             Versions
           </a>
-          <a class="tab" :class="{ 'tab-active': selectedCategory === 'readme' }" @click="selectedCategory = 'readme'">
-            基本設計
-          </a>
-          <a class="tab" :class="{ 'tab-active': selectedCategory === 'api' }" @click="selectedCategory = 'api'">
-            API設計
-          </a>
-          <a class="tab" :class="{ 'tab-active': selectedCategory === 'db' }" @click="selectedCategory = 'db'">
-            DB設計
-          </a>
-          <a class="tab" :class="{ 'tab-active': selectedCategory === 'web' }" @click="selectedCategory = 'web'">
-            Web設計
+          <a class="tab" :class="{ 'tab-active': selectedMode !== 'versions' }"
+            @click="selectedMode = docOptions[0]?.key ?? ''">
+            ドキュメント
           </a>
         </div>
 
-        <!-- バージョン選択（Versionsカテゴリのみ表示） -->
-        <div v-if="selectedCategory === 'versions'">
+        <!-- バージョン選択（Versions モードのみ） -->
+        <div v-if="selectedMode === 'versions'">
           <label class="label">
             <span class="label-text">バージョン</span>
           </label>
@@ -102,9 +147,22 @@ const currentDoc = computed(() => {
           </select>
         </div>
 
-        <!-- カテゴリ説明 -->
+        <!-- ドキュメント選択（ドキュメントモードのみ） -->
+        <div v-else>
+          <label class="label">
+            <span class="label-text">ドキュメント</span>
+          </label>
+          <select v-model="selectedMode" class="select select-bordered w-full">
+            <option v-for="doc in docOptions" :key="doc.key" :value="doc.key">
+              {{ doc.label }}
+            </option>
+          </select>
+        </div>
+
+        <!-- 説明文（各 md ファイルの ## Description より取得） -->
         <div class="text-sm text-gray-600 mt-2">
-          {{ categoryDescriptions[selectedCategory] }}
+          <template v-if="selectedMode === 'versions'">バージョンごとの仕様書</template>
+          <template v-else>{{ currentDocOption?.description }}</template>
         </div>
       </div>
     </div>

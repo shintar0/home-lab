@@ -4,38 +4,11 @@
 
 RESTful APIの設計に基づき、各リソースに対してCRUD操作を提供します。
 
-## ベースURL
-
-```
-http://localhost:3000/api
-```
-
-## 共通仕様
-
-### レスポンス形式
+## レスポンス形式
 
 すべてのAPIレスポンスはJSON形式です。
 
-#### 成功時
-
-```json
-{
-  "id": 1,
-  "name": "カレーライス",
-  "created_at": "2024-01-15T10:30:00Z",
-  "updated_at": "2024-01-15T10:30:00Z"
-}
-```
-
-#### エラー時
-
-```json
-{
-  "error": "エラーメッセージ"
-}
-```
-
-### HTTPステータスコード
+## HTTPステータスコード
 
 - `200 OK`: 成功（GET, PUT）
 - `201 Created`: 作成成功（POST）
@@ -43,26 +16,6 @@ http://localhost:3000/api
 - `400 Bad Request`: リクエストが不正
 - `404 Not Found`: リソースが見つからない
 - `500 Internal Server Error`: サーバーエラー
-
-## エンドポイント一覧
-
-### 設定（Settings）
-
-#### GET /api/settings
-全設定を取得します。
-
-#### GET /api/settings/:key
-特定の設定を取得します。
-
-#### PUT /api/settings/:key
-設定を更新します。
-
-**リクエストボディ:**
-```json
-{
-  "value": "dark"
-}
-```
 
 ## バリデーション
 
