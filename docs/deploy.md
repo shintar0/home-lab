@@ -81,7 +81,8 @@ Secrets are staged for the first deployment
 # ソースコードを Fly.io のリモートビルダーに送信してデプロイ
 # --remote-only により、ローカルに Docker が不要
 # --ha=false: 「High Availability（高可用性）」の拒否
-fly deploy --ha=false --remote-only
+# 内部で実行されるのは: fly deploy --ha=false --remote-only
+pnpm deploy:prod
 ```
 
 デプロイが成功すると `https://home-lab.fly.dev` でアクセス可能になる。
@@ -100,7 +101,7 @@ fly logs
 ## 6. 再デプロイ（更新時）
 
 ```bash
-fly deploy --ha=false --remote-only
+pnpm deploy:prod
 ```
 
 マイグレーションが必要な場合は先にローカルから実行する（手順 2 参照）。
