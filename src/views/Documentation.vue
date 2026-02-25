@@ -1,60 +1,60 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import pkg from "../../package.json";
-import docs from "../../docs/docs.md";
+import readme from "../../README.md";
 import api from "../../docs/api.md";
 import db from "../../docs/db.md";
 import web from "../../docs/web.md";
 
-type Category = "versions" | "docs" | "api" | "db" | "web";
+type Category = "versions" | "readme" | "api" | "db" | "web";
 
 const selectedCategory = ref<Category>("versions");
 const versionModules = import.meta.glob("../../versions/*.md", {
-	eager: true,
+  eager: true,
 }) as Record<string, { default: unknown }>;
 
 const versionOptions = Object.entries(versionModules)
-	.map(([path, module]) => {
-		const key = path.split("/").pop()?.replace(".md", "") || "";
-		return {
-			key,
-			label: key.replace(/_/g, "."),
-			component: module.default,
-		};
-	})
-	.filter((option) => option.key)
-	.sort((a, b) => b.label.localeCompare(a.label, "ja", { numeric: true }));
+  .map(([path, module]) => {
+    const key = path.split("/").pop()?.replace(".md", "") || "";
+    return {
+      key,
+      label: key.replace(/_/g, "."),
+      component: module.default,
+    };
+  })
+  .filter((option) => option.key)
+  .sort((a, b) => b.label.localeCompare(a.label, "ja", { numeric: true }));
 
 const versionMap = Object.fromEntries(
-	versionOptions.map((option) => [option.key, option.component]),
+  versionOptions.map((option) => [option.key, option.component]),
 );
 
 const defaultVersionKey = `v${pkg.version.replace(/\./g, "_")}`;
 const selectedVersion = ref(
-	versionMap[defaultVersionKey]
-		? defaultVersionKey
-		: versionOptions[0]?.key || defaultVersionKey,
+  versionMap[defaultVersionKey]
+    ? defaultVersionKey
+    : versionOptions[0]?.key || defaultVersionKey,
 );
 
 const categoryDescriptions: Record<Category, string> = {
-	versions: "バージョンごとの仕様書",
-	docs: "システムの基本設計・アーキテクチャ・技術スタックの説明",
-	api: "RESTful APIのエンドポイント一覧と仕様",
-	db: "データベーススキーマとテーブル設計",
-	web: "フロントエンドのコンポーネント設計とルーティング",
+  versions: "バージョンごとの仕様書",
+  readme: "プロジェクトのREADMEドキュメント",
+  api: "RESTful APIのエンドポイント一覧と仕様",
+  db: "データベーススキーマとテーブル設計",
+  web: "フロントエンドのコンポーネント設計とルーティング",
 };
 
 const currentDoc = computed(() => {
-	if (selectedCategory.value === "versions") {
-		return (
-			versionMap[selectedVersion.value] || versionOptions[0]?.component || docs
-		);
-	}
-	if (selectedCategory.value === "docs") return docs;
-	if (selectedCategory.value === "api") return api;
-	if (selectedCategory.value === "db") return db;
-	if (selectedCategory.value === "web") return web;
-	return docs;
+  if (selectedCategory.value === "versions") {
+    return (
+      versionMap[selectedVersion.value] || versionOptions[0]?.component || readme
+    );
+  }
+  if (selectedCategory.value === "readme") return readme;
+  if (selectedCategory.value === "api") return api;
+  if (selectedCategory.value === "db") return db;
+  if (selectedCategory.value === "web") return web;
+  return readme;
 });
 </script>
 
@@ -69,42 +69,23 @@ const currentDoc = computed(() => {
     <div class="card bg-base-100 shadow-xl mb-6">
       <div class="card-body">
         <h3 class="card-title mb-4">ドキュメント選択</h3>
-        
+
         <!-- カテゴリ選択タブ -->
         <div class="tabs tabs-boxed mb-4">
-          <a 
-            class="tab" 
-            :class="{ 'tab-active': selectedCategory === 'versions' }"
-            @click="selectedCategory = 'versions'"
-          >
+          <a class="tab" :class="{ 'tab-active': selectedCategory === 'versions' }"
+            @click="selectedCategory = 'versions'">
             Versions
           </a>
-          <a 
-            class="tab" 
-            :class="{ 'tab-active': selectedCategory === 'docs' }"
-            @click="selectedCategory = 'docs'"
-          >
+          <a class="tab" :class="{ 'tab-active': selectedCategory === 'readme' }" @click="selectedCategory = 'readme'">
             基本設計
           </a>
-          <a 
-            class="tab" 
-            :class="{ 'tab-active': selectedCategory === 'api' }"
-            @click="selectedCategory = 'api'"
-          >
+          <a class="tab" :class="{ 'tab-active': selectedCategory === 'api' }" @click="selectedCategory = 'api'">
             API設計
           </a>
-          <a 
-            class="tab" 
-            :class="{ 'tab-active': selectedCategory === 'db' }"
-            @click="selectedCategory = 'db'"
-          >
+          <a class="tab" :class="{ 'tab-active': selectedCategory === 'db' }" @click="selectedCategory = 'db'">
             DB設計
           </a>
-          <a 
-            class="tab" 
-            :class="{ 'tab-active': selectedCategory === 'web' }"
-            @click="selectedCategory = 'web'"
-          >
+          <a class="tab" :class="{ 'tab-active': selectedCategory === 'web' }" @click="selectedCategory = 'web'">
             Web設計
           </a>
         </div>
@@ -115,16 +96,12 @@ const currentDoc = computed(() => {
             <span class="label-text">バージョン</span>
           </label>
           <select v-model="selectedVersion" class="select select-bordered w-full">
-            <option
-              v-for="version in versionOptions"
-              :key="version.key"
-              :value="version.key"
-            >
+            <option v-for="version in versionOptions" :key="version.key" :value="version.key">
               {{ version.label }}
             </option>
           </select>
         </div>
-        
+
         <!-- カテゴリ説明 -->
         <div class="text-sm text-gray-600 mt-2">
           {{ categoryDescriptions[selectedCategory] }}

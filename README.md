@@ -1,4 +1,4 @@
-# home-lab
+# [home-lab](https://home-lab.fly.dev/)
 
 ![Node.js](https://img.shields.io/badge/Node.js-20-green?logo=node.js)
 ![pnpm](https://img.shields.io/badge/pnpm-10.26.0-F69220?logo=pnpm)
@@ -14,38 +14,15 @@
 ![Vite](https://img.shields.io/badge/Vite-5.0.11-646CFF?logo=vite)
 ![VSCode](https://img.shields.io/badge/VSCode-IDE-007ACC?logo=visualstudiocode)
 ![DevContainer](https://img.shields.io/badge/DevContainer-Node%2020-blue?logo=docker)
+![Fly.io](https://img.shields.io/badge/Fly.io-0.4.15-240579?logo=flydotio)
+![Supabase](https://img.shields.io/badge/Supabase-Database-3ECF8E?logo=supabase)
 
-<img src="assets/image/sample-top-image.png" />
+<img src="/sample/top-image.png" />
 
 ## Feature
 
-- Money: 家計簿管理
 - Golf: ゴルフスコア管理
 - Growth: 成長曲線
+- Money: 家計簿管理
 - Recipe: レシピ管理
-
-## DB
-
-### PSQLコマンドによるコマンドラインからの操作
-
-```bash
-## DEV
-psql -U postgres -d postgres -h postgres
-## TEST
-psql -U test_user -d test_db -h test-postgres
-```
-
-```psql
--- テーブル一覧表示
-\dt
-```
-
-### DB初期化
-
-```bash
-dropdb -U test_user -h test-postgres test_db
-createdb -U test_user -h test-postgres test_db
-
-### Drizzleによるマイグレーションのやり直しについて
-
-[メモ](docs/drizzle-memo.md)
+- Password: パスワード管理
