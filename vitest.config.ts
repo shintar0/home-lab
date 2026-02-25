@@ -72,6 +72,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "🔐 password",
+					include: ["server/**/password/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });

@@ -11,6 +11,7 @@ import MoneyAssets from "../views/money/Assets.vue";
 import MoneyCategories from "../views/money/Categories.vue";
 import MoneyHome from "../views/money/Home.vue";
 import MoneyRecords from "../views/money/Records.vue";
+import PasswordHome from "../views/password/Home.vue";
 import RecipeHistory from "../views/recipe/History.vue";
 import RecipeHome from "../views/recipe/Home.vue";
 import RecipeInput from "../views/recipe/Input.vue";
@@ -93,6 +94,12 @@ const router = createRouter({
 			path: "/recipe/history",
 			name: "recipe-history",
 			component: RecipeHistory,
+		},
+		// パスワード管理機能
+		{
+			path: "/password",
+			name: "password",
+			component: PasswordHome,
 		},
 		// ドキュメント
 		{
