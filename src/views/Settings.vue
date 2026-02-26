@@ -50,70 +50,122 @@
         <h3 class="card-title">
           <span class="material-symbols-outlined text-primary">security</span>
           機能認証の設定
+          <span v-if="settingsPasswordConfigured" class="material-symbols-outlined text-base-content/40 text-base">
+            {{ settingsUnlocked ? 'lock_open' : 'lock' }}
+          </span>
         </h3>
-        <p class="text-sm text-base-content/60">
-          家計簿・パスワード管理・ノートなど、センシティブな機能へのアクセスには認証が必要です。
-        </p>
 
-        <!-- パスキー（生体認証）セクション -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-medium text-sm flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm">face</span>
-              生体認証（Face ID / Touch ID）
-            </span>
-            <button class="btn btn-primary btn-xs gap-1" :disabled="isAuthLoading" @click="handleRegisterPasskey">
-              <span class="material-symbols-outlined text-xs">add</span>
-              登録
+        <!-- ロック画面：パスワード設定済みかつ未解除 -->
+        <div v-if="settingsPasswordConfigured && !settingsUnlocked" class="flex flex-col items-center gap-3 py-2">
+          <p class="text-sm text-base-content/60 text-center">
+            設定を変更するにはパスワードを入力してください
+          </p>
+          <div class="flex gap-2 w-full">
+            <input v-model="unlockPasswordInput" type="password" placeholder="設定パスワード"
+              class="input input-bordered input-sm flex-1" :class="{ 'input-error': unlockError }"
+              @keyup.enter="handleUnlock" />
+            <button class="btn btn-sm btn-primary" :disabled="isUnlockLoading || !unlockPasswordInput"
+              @click="handleUnlock">
+              <span v-if="isUnlockLoading" class="loading loading-spinner loading-xs" />
+              <span v-else>解除</span>
             </button>
           </div>
+          <p v-if="unlockError" class="text-xs text-error">{{ unlockError }}</p>
+        </div>
 
-          <!-- 登録済みパスキー一覧 -->
-          <div v-if="passkeys.length > 0" class="space-y-1">
-            <div v-for="pk in passkeys" :key="pk.id"
-              class="flex items-center justify-between bg-base-200 rounded-lg px-3 py-2">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-sm text-base-content/60">smartphone</span>
-                <span class="text-sm">{{ pk.name }}</span>
-                <span class="text-xs text-base-content/40">{{ formatDate(pk.createdAt) }}</span>
+        <!-- 設定内容：パスワード未設定 or 解除済み -->
+        <template v-else>
+          <p class="text-sm text-base-content/60">
+            家計簿・パスワード管理・ノートなど、センシティブな機能へのアクセスには認証が必要です。
+          </p>
+
+          <!-- パスキー（生体認証）セクション -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-medium text-sm flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">face</span>
+                生体認証（Face ID / Touch ID）
+              </span>
+              <button class="btn btn-primary btn-xs gap-1" :disabled="isAuthLoading" @click="handleRegisterPasskey">
+                <span class="material-symbols-outlined text-xs">add</span>
+                登録
+              </button>
+            </div>
+
+            <!-- 登録済みパスキー一覧 -->
+            <div v-if="passkeys.length > 0" class="space-y-1">
+              <div v-for="pk in passkeys" :key="pk.id"
+                class="flex items-center justify-between bg-base-200 rounded-lg px-3 py-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-sm text-base-content/60">smartphone</span>
+                  <span class="text-sm">{{ pk.name }}</span>
+                  <span class="text-xs text-base-content/40">{{ formatDate(pk.createdAt) }}</span>
+                </div>
+                <button class="btn btn-ghost btn-xs text-error" @click="handleDeletePasskey(pk.id)">
+                  <span class="material-symbols-outlined text-sm">delete</span>
+                </button>
               </div>
-              <button class="btn btn-ghost btn-xs text-error" @click="handleDeletePasskey(pk.id)">
-                <span class="material-symbols-outlined text-sm">delete</span>
+            </div>
+            <p v-else class="text-xs text-base-content/40 py-1">
+              登録済みのパスキーはありません
+            </p>
+          </div>
+
+          <div class="divider my-0" />
+
+          <!-- PIN 設定セクション -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-medium text-sm flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">pin</span>
+                PIN コード（フォールバック）
+              </span>
+              <span v-if="pinConfigured" class="badge badge-success badge-sm">設定済み</span>
+              <span v-else class="badge badge-warning badge-sm">未設定</span>
+            </div>
+            <div class="flex gap-2">
+              <input v-model="pinInput" type="password" inputmode="numeric" maxlength="8" pattern="\d*"
+                placeholder="4〜8 桁の数字" class="input input-bordered input-sm flex-1" />
+              <button class="btn btn-sm btn-outline" :disabled="isAuthLoading || pinInput.length < 4"
+                @click="handleSetPin">
+                {{ pinConfigured ? "変更" : "設定" }}
               </button>
             </div>
           </div>
-          <p v-else class="text-xs text-base-content/40 py-1">
-            登録済みのパスキーはありません
-          </p>
-        </div>
 
-        <div class="divider my-0" />
+          <div class="divider my-0" />
 
-        <!-- PIN 設定セクション -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-medium text-sm flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm">pin</span>
-              PIN コード（フォールバック）
-            </span>
-            <span v-if="pinConfigured" class="badge badge-success badge-sm">設定済み</span>
-            <span v-else class="badge badge-warning badge-sm">未設定</span>
+          <!-- 設定パスワードの設定・変更 -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-medium text-sm flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">lock</span>
+                設定パスワード
+              </span>
+              <span v-if="settingsPasswordConfigured" class="badge badge-success badge-sm">設定済み</span>
+              <span v-else class="badge badge-warning badge-sm">未設定</span>
+            </div>
+            <!-- 変更時は現在のパスワードも入力 -->
+            <div v-if="settingsPasswordConfigured" class="mb-2">
+              <input v-model="currentSettingsPassword" type="password" placeholder="現在のパスワード"
+                class="input input-bordered input-sm w-full" />
+            </div>
+            <div class="flex gap-2">
+              <input v-model="newSettingsPassword" type="password" placeholder="新しいパスワード（4 文字以上）"
+                class="input input-bordered input-sm flex-1" />
+              <button class="btn btn-sm btn-outline"
+                :disabled="isPasswordSetupLoading || newSettingsPassword.length < 4" @click="handleSetSettingsPassword">
+                {{ settingsPasswordConfigured ? '変更' : '設定' }}
+              </button>
+            </div>
           </div>
-          <div class="flex gap-2">
-            <input v-model="pinInput" type="password" inputmode="numeric" maxlength="8" pattern="\d*"
-              placeholder="4〜8 桁の数字" class="input input-bordered input-sm flex-1" />
-            <button class="btn btn-sm btn-outline" :disabled="isAuthLoading || pinInput.length < 4"
-              @click="handleSetPin">
-              {{ pinConfigured ? "変更" : "設定" }}
-            </button>
-          </div>
-        </div>
 
-        <!-- メッセージ表示 -->
-        <div v-if="authMessage" class="alert py-2 text-sm"
-          :class="authMessageType === 'error' ? 'alert-error' : 'alert-success'">
-          {{ authMessage }}
-        </div>
+          <!-- メッセージ表示 -->
+          <div v-if="authMessage" class="alert py-2 text-sm"
+            :class="authMessageType === 'error' ? 'alert-error' : 'alert-success'">
+            {{ authMessage }}
+          </div>
+        </template>
       </div>
     </div>
 
@@ -152,6 +204,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import * as authApi from "../api/authentication.js";
+import * as commonApi from "../api/common.js";
 import pkg from "../../package.json";
 
 const appVersion = pkg.version;
@@ -170,6 +223,16 @@ const isAuthLoading = ref(false);
 const authMessage = ref("");
 const authMessageType = ref<"success" | "error">("success");
 
+// 設定パスワード
+const settingsPasswordConfigured = ref(false);
+const settingsUnlocked = ref(false);
+const unlockPasswordInput = ref("");
+const unlockError = ref("");
+const isUnlockLoading = ref(false);
+const newSettingsPassword = ref("");
+const currentSettingsPassword = ref("");
+const isPasswordSetupLoading = ref(false);
+
 /** フィードバックメッセージを表示して 3 秒後に消す */
 const showMessage = (msg: string, type: "success" | "error") => {
   authMessage.value = msg;
@@ -184,12 +247,50 @@ const formatDate = (dateStr: string) => {
 
 /** 認証設定の状態を読み込む */
 const loadAuthSettings = async () => {
-  const [passkeyList, status] = await Promise.all([
+  const [passkeyList, status, passwordStatus] = await Promise.all([
     authApi.fetchPasskeys(),
     authApi.fetchAuthenticationStatus(),
+    commonApi.fetchSettingsPasswordStatus(),
   ]);
   passkeys.value = passkeyList;
   pinConfigured.value = status.pinConfigured;
+  settingsPasswordConfigured.value = passwordStatus.configured;
+};
+
+/** 設定パスワードでロックを解除する */
+const handleUnlock = async () => {
+  if (!unlockPasswordInput.value) return;
+  isUnlockLoading.value = true;
+  unlockError.value = "";
+  try {
+    await commonApi.verifySettingsPassword(unlockPasswordInput.value);
+    settingsUnlocked.value = true;
+    unlockPasswordInput.value = "";
+  } catch {
+    unlockError.value = "パスワードが正しくありません";
+  } finally {
+    isUnlockLoading.value = false;
+  }
+};
+
+/** 設定パスワードを設定・変更する */
+const handleSetSettingsPassword = async () => {
+  if (newSettingsPassword.value.length < 4) return;
+  isPasswordSetupLoading.value = true;
+  try {
+    await commonApi.setupSettingsPassword(
+      newSettingsPassword.value,
+      settingsPasswordConfigured.value ? currentSettingsPassword.value : undefined,
+    );
+    newSettingsPassword.value = "";
+    currentSettingsPassword.value = "";
+    settingsPasswordConfigured.value = true;
+    showMessage("設定パスワードを設定しました", "success");
+  } catch (err) {
+    showMessage(err instanceof Error ? err.message : "設定に失敗しました", "error");
+  } finally {
+    isPasswordSetupLoading.value = false;
+  }
 };
 
 /** パスキーを登録する */
