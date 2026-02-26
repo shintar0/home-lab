@@ -61,8 +61,8 @@ describe("money.categories.controller", () => {
 
 		it("カテゴリ一覧を返す", async () => {
 			await db.insert(categories).values([
-				{ name: "Lunch", group_id: testGroupId },
-				{ name: "Dinner", group_id: testGroupId },
+				{ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 },
+				{ name: "Dinner", group_id: testGroupId, enabled: 1, weight: 2 },
 			]);
 			const res = await request(app).get("/api/money/categories");
 			expect(res.status).toBe(200);
@@ -74,7 +74,7 @@ describe("money.categories.controller", () => {
 		it("指定IDのカテゴリを返す", async () => {
 			const rows = await db
 				.insert(categories)
-				.values({ name: "Lunch", group_id: testGroupId })
+				.values({ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 })
 				.returning();
 			const id = rows[0].id;
 
@@ -100,6 +100,7 @@ describe("money.categories.controller", () => {
 				name: "Lunch",
 				group_id: testGroupId,
 				enabled: 1,
+				weight: 1,
 			});
 
 			expect(res.status).toBe(201);
@@ -119,7 +120,7 @@ describe("money.categories.controller", () => {
 		it("更新できる", async () => {
 			const rows = await db
 				.insert(categories)
-				.values({ name: "Lunch", group_id: testGroupId })
+				.values({ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 })
 				.returning();
 			const id = rows[0].id;
 
@@ -127,6 +128,7 @@ describe("money.categories.controller", () => {
 				name: "Updated Lunch",
 				group_id: testGroupId,
 				enabled: 1,
+				weight: 1,
 			});
 
 			expect(res.status).toBe(200);
@@ -138,6 +140,7 @@ describe("money.categories.controller", () => {
 				name: "Lunch",
 				group_id: testGroupId,
 				enabled: 1,
+				weight: 1,
 			});
 
 			expect(res.status).toBe(404);
@@ -148,6 +151,7 @@ describe("money.categories.controller", () => {
 				name: "Lunch",
 				group_id: testGroupId,
 				enabled: 1,
+				weight: 1,
 			});
 
 			expect(res.status).toBe(400);
@@ -166,7 +170,7 @@ describe("money.categories.controller", () => {
 		it("削除できる", async () => {
 			const rows = await db
 				.insert(categories)
-				.values({ name: "Lunch", group_id: testGroupId })
+				.values({ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 })
 				.returning();
 			const id = rows[0].id;
 

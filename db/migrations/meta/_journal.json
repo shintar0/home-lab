@@ -120,6 +120,13 @@
 			"when": 1772090108931,
 			"tag": "0016_nullable_height_weight_in_growth_records",
 			"breakpoints": true
+		},
+		{
+			"idx": 17,
+			"version": "7",
+			"when": 1772092243834,
+			"tag": "0017_add_weight_to_money_categories",
+			"breakpoints": true
 		}
 	]
 }

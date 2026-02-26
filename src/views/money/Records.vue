@@ -1,122 +1,127 @@
 <template>
-  <div class="space-y-6 pb-20">
-    <!-- Header -->
-    <div class="flex justify-between items-center">
-      <h1 class="text-2xl font-bold flex items-center gap-2">
-        <router-link to="/money" class="btn btn-ghost btn-circle btn-sm">
-          <span class="material-symbols-outlined">arrow_back</span>
-        </router-link>
-        <span class="material-symbols-outlined">edit_note</span> Input / Edit
-      </h1>
-      <button class="btn btn-primary" :disabled="saving" @click="saveAll">
-        <span class="loading loading-spinner" v-if="saving"></span>
-        Save All
-      </button>
-    </div>
+	<div class="space-y-6 pb-20">
+		<!-- Header -->
+		<div class="flex justify-between items-center">
+			<h1 class="text-2xl font-bold flex items-center gap-2">
+				<router-link to="/money" class="btn btn-ghost btn-circle btn-sm">
+					<span class="material-symbols-outlined">arrow_back</span>
+				</router-link>
+				<span class="material-symbols-outlined">edit_note</span> Input / Edit
+			</h1>
+			<button class="btn btn-primary" :disabled="saving" @click="saveAll">
+				<span class="loading loading-spinner" v-if="saving"></span>
+				Save All
+			</button>
+		</div>
 
-    <!-- Month Navigation -->
-    <div class="flex justify-center items-center gap-4">
-      <button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(-1)">
-        <span class="material-symbols-outlined">chevron_left</span>
-      </button>
-      <div class="text-xl font-bold">{{ currentYear }} / {{ currentMonth }}</div>
-      <button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(1)">
-        <span class="material-symbols-outlined">chevron_right</span>
-      </button>
-    </div>
+		<!-- Month Navigation -->
+		<div class="flex justify-center items-center gap-4">
+			<button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(-1)">
+				<span class="material-symbols-outlined">chevron_left</span>
+			</button>
+			<div class="text-xl font-bold">{{ currentYear }} / {{ currentMonth }}</div>
+			<button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(1)">
+				<span class="material-symbols-outlined">chevron_right</span>
+			</button>
+		</div>
 
-    <div v-if="loading" class="flex justify-center p-8">
-      <span class="loading loading-spinner loading-lg text-primary"></span>
-    </div>
+		<div v-if="loading" class="flex justify-center p-8">
+			<span class="loading loading-spinner loading-lg text-primary"></span>
+		</div>
 
-    <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      
-      <!-- Left Column: Assets & Memo -->
-      <div class="lg:col-span-1 space-y-6">
-        <!-- Assets Input -->
-        <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
-          <div class="card-body">
-            <h2 class="card-title text-base flex items-center gap-2">
-              <span class="material-symbols-outlined text-primary">account_balance</span> Assets
-            </h2>
-            
-            <div class="form-control w-full">
-              <label class="label">
-                <span class="label-text">Cash</span>
-              </label>
-              <input type="number" v-model.number="assetsInput.cash" class="input input-bordered w-full" placeholder="0" />
-            </div>
+		<div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-            <div class="form-control w-full">
-              <label class="label">
-                <span class="label-text">Investment</span>
-              </label>
-              <input type="number" v-model.number="assetsInput.investment" class="input input-bordered w-full" placeholder="0" />
-            </div>
+			<!-- Left Column: Assets & Memo -->
+			<div class="lg:col-span-1 space-y-6">
+				<!-- Assets Input -->
+				<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+					<div class="card-body">
+						<h2 class="card-title text-base flex items-center gap-2">
+							<span class="material-symbols-outlined text-primary">account_balance</span> Assets
+						</h2>
 
-            <div class="form-control w-full">
-              <label class="label">
-                <span class="label-text">Points</span>
-              </label>
-              <input type="number" v-model.number="assetsInput.points" class="input input-bordered w-full" placeholder="0" />
-            </div>
-            
-            <div class="stat px-0 py-2">
-              <div class="stat-title">Total Estimate</div>
-              <div class="stat-value text-2xl">{{ (assetsInput.cash || 0) + (assetsInput.investment || 0) + (assetsInput.points || 0) }}</div>
-            </div>
-          </div>
-        </div>
+						<div class="form-control w-full">
+							<label class="label">
+								<span class="label-text">Cash</span>
+							</label>
+							<input type="number" v-model.number="assetsInput.cash" class="input input-bordered w-full"
+								placeholder="0" />
+						</div>
 
-        <!-- Memo Input -->
-        <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
-          <div class="card-body">
-            <h2 class="card-title text-base flex items-center gap-2">
-              <span class="material-symbols-outlined text-secondary">description</span> Monthly Memo
-            </h2>
-            <textarea v-model="memoInput" class="textarea textarea-bordered h-32" placeholder="Memo for this month..."></textarea>
-          </div>
-        </div>
-      </div>
+						<div class="form-control w-full">
+							<label class="label">
+								<span class="label-text">Investment</span>
+							</label>
+							<input type="number" v-model.number="assetsInput.investment"
+								class="input input-bordered w-full" placeholder="0" />
+						</div>
 
-      <!-- Right Column: Records (Categories) -->
-      <div class="lg:col-span-2">
-        <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
-          <div class="card-body">
-             <h2 class="card-title text-base flex items-center gap-2 mb-4">
-              <span class="material-symbols-outlined text-accent">category</span> Income / Expense Records
-            </h2>
+						<div class="form-control w-full">
+							<label class="label">
+								<span class="label-text">Points</span>
+							</label>
+							<input type="number" v-model.number="assetsInput.points" class="input input-bordered w-full"
+								placeholder="0" />
+						</div>
 
-            <!-- Group by Category Group -->
-            <div v-for="group in sortedGroups" :key="group.id" class="collapse collapse-arrow bg-base-200 mb-2">
-              <input type="checkbox" :checked="true" /> 
-              <div class="collapse-title text-lg font-medium flex items-center gap-2">
-                <span :style="{ color: group.color }">{{ group.name }}</span>
-                <span class="badge badge-sm" :class="group.type === 'income' ? 'badge-success' : 'badge-error'">{{ group.type }}</span>
-              </div>
-              <div class="collapse-content bg-base-100 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-                <div v-for="cat in getCategoriesByGroup(group.id)" :key="cat.id" class="form-control w-full">
-                  <label class="label py-1">
-                    <span class="label-text font-medium">{{ cat.name }}</span>
-                  </label>
-                  <div class="relative">
-                    <input 
-                      type="number" 
-                      v-model.number="recordsInput[cat.id]" 
-                      class="input input-bordered input-sm w-full pr-8"
-                      placeholder="0" 
-                    />
-                    <span class="absolute right-3 top-1 text-xs text-gray-400">¥</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+						<div class="stat px-0 py-2">
+							<div class="stat-title">Total Estimate</div>
+							<div class="stat-value text-2xl">{{ (assetsInput.cash || 0) + (assetsInput.investment || 0)
+								+ (assetsInput.points || 0) }}</div>
+						</div>
+					</div>
+				</div>
 
-    </div>
-  </div>
+				<!-- Memo Input -->
+				<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+					<div class="card-body">
+						<h2 class="card-title text-base flex items-center gap-2">
+							<span class="material-symbols-outlined text-secondary">description</span> Monthly Memo
+						</h2>
+						<textarea v-model="memoInput" class="textarea textarea-bordered h-32"
+							placeholder="Memo for this month..."></textarea>
+					</div>
+				</div>
+			</div>
+
+			<!-- Right Column: Records (Categories) -->
+			<div class="lg:col-span-2">
+				<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+					<div class="card-body">
+						<h2 class="card-title text-base flex items-center gap-2 mb-4">
+							<span class="material-symbols-outlined text-accent">category</span> Income / Expense Records
+						</h2>
+
+						<!-- Group by Category Group -->
+						<div v-for="group in sortedGroups" :key="group.id"
+							class="collapse collapse-arrow bg-base-200 mb-2">
+							<input type="checkbox" :checked="true" />
+							<div class="collapse-title text-lg font-medium flex items-center gap-2">
+								<span :style="{ color: group.color }">{{ group.name }}</span>
+								<span class="badge badge-sm"
+									:class="group.type === 'income' ? 'badge-success' : 'badge-error'">{{ group.type
+									}}</span>
+							</div>
+							<div class="collapse-content bg-base-100 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+								<div v-for="cat in getCategoriesByGroup(group.id)" :key="cat.id"
+									class="form-control w-full">
+									<label class="label py-1">
+										<span class="label-text font-medium">{{ cat.name }}</span>
+									</label>
+									<div class="relative">
+										<input type="number" v-model.number="recordsInput[cat.id]"
+											class="input input-bordered input-sm w-full pr-8" placeholder="0" />
+										<span class="absolute right-3 top-1 text-xs text-gray-400">¥</span>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
 </template>
 
 <script setup lang="ts">
@@ -151,8 +156,9 @@ const recordsInput = ref<Record<number, number>>({});
 const originalRecordsInput = ref<Record<number, number>>({});
 
 const sortedGroups = computed(() => {
-	// sort by type (income first), then id
+	// weight 降順でソートし、weight が同じ場合は type (income 優先) で安定ソート
 	return [...groups.value].sort((a, b) => {
+		if (b.weight !== a.weight) return b.weight - a.weight;
 		if (a.type !== b.type) return a.type === "income" ? -1 : 1;
 		return a.id - b.id;
 	});

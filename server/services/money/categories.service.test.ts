@@ -43,13 +43,15 @@ describe("money.categories.service", () => {
 			expect(result).toEqual([]);
 		});
 
-		it("複数のカテゴリを正しく取得できる", async () => {
+		it("複数のカテゴリをweight順に正しく取得できる", async () => {
 			await db.insert(categories).values([
-				{ name: "Lunch", group_id: testGroupId },
-				{ name: "Dinner", group_id: testGroupId },
+				{ name: "Lunch", group_id: testGroupId, weight: 2 },
+				{ name: "Dinner", group_id: testGroupId, weight: 3 },
 			]);
 			const result = await getCategories(db);
 			expect(result.length).toBe(2);
+			expect(result[0].name).toBe("Dinner");
+			expect(result[1].name).toBe("Lunch");
 		});
 	});
 
@@ -57,7 +59,7 @@ describe("money.categories.service", () => {
 		it("指定したIDのカテゴリを正しく取得できる", async () => {
 			const rows = await db
 				.insert(categories)
-				.values({ name: "Lunch", group_id: testGroupId })
+				.values({ name: "Lunch", group_id: testGroupId, weight: 1 })
 				.returning();
 			const result = await getCategoryById(rows[0].id, db);
 			expect(result.name).toEqual("Lunch");
@@ -73,7 +75,7 @@ describe("money.categories.service", () => {
 	describe("createCategory", () => {
 		it("新しいカテゴリを正しく作成できる", async () => {
 			const result = await createCategory(
-				{ name: "Lunch", group_id: testGroupId, enabled: 1 },
+				{ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 },
 				db,
 			);
 			expect(result.name).toEqual("Lunch");
@@ -84,11 +86,11 @@ describe("money.categories.service", () => {
 		it("既存のカテゴリを正しく更新できる", async () => {
 			const rows = await db
 				.insert(categories)
-				.values({ name: "Lunch", group_id: testGroupId })
+				.values({ name: "Lunch", group_id: testGroupId, weight: 1 })
 				.returning();
 			const result = await updateCategory(
 				rows[0].id,
-				{ name: "Updated Lunch", group_id: testGroupId, enabled: 1 },
+				{ name: "Updated Lunch", group_id: testGroupId, enabled: 1, weight: 1 },
 				db,
 			);
 			expect(result.name).toEqual("Updated Lunch");
@@ -98,7 +100,7 @@ describe("money.categories.service", () => {
 			await expect(
 				updateCategory(
 					999,
-					{ name: "Lunch", group_id: testGroupId, enabled: 1 },
+					{ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 },
 					db,
 				),
 			).rejects.toThrow("Category with ID 999 not found.");
@@ -109,7 +111,7 @@ describe("money.categories.service", () => {
 		it("既存のカテゴリを正しく削除できる", async () => {
 			const rows = await db
 				.insert(categories)
-				.values({ name: "Lunch", group_id: testGroupId })
+				.values({ name: "Lunch", group_id: testGroupId, weight: 1 })
 				.returning();
 			await deleteCategory(rows[0].id, db);
 			const result = await getCategories(db);

@@ -30,23 +30,27 @@ describe("money.category-groups.service", () => {
 			expect(result).toEqual([]);
 		});
 
-		it("複数のカテゴリグループを正しく取得できる", async () => {
+		it("複数のカテゴリグループをweight順に正しく取得できる", async () => {
 			await db.insert(categoryGroups).values([
 				{
 					name: "Food",
 					type: "expense",
 					color: "#FF5733",
 					material_icon_name: "restaurant",
+					weight: 2,
 				},
 				{
 					name: "Salary",
 					type: "income",
 					color: "#33FF57",
 					material_icon_name: "work",
+					weight: 1,
 				},
 			]);
 			const result = await getCategoryGroups(db);
 			expect(result.length).toBe(2);
+			expect(result[0].name).toBe("Food");
+			expect(result[1].name).toBe("Salary");
 		});
 	});
 
@@ -81,6 +85,7 @@ describe("money.category-groups.service", () => {
 					color: "#FF5733",
 					material_icon_name: "restaurant",
 					enabled: 1,
+					weight: 1,
 				},
 				db,
 			);
@@ -107,6 +112,7 @@ describe("money.category-groups.service", () => {
 					color: "#FF5733",
 					material_icon_name: "restaurant",
 					enabled: 1,
+					weight: 1,
 				},
 				db,
 			);
@@ -123,6 +129,7 @@ describe("money.category-groups.service", () => {
 						color: "#FF5733",
 						material_icon_name: "restaurant",
 						enabled: 1,
+						weight: 1,
 					},
 					db,
 				),
@@ -139,6 +146,7 @@ describe("money.category-groups.service", () => {
 					type: "expense",
 					color: "#FF5733",
 					material_icon_name: "restaurant",
+					weight: 1,
 				})
 				.returning();
 			await deleteCategoryGroup(rows[0].id, db);

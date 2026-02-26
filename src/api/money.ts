@@ -42,6 +42,22 @@ export const getRecords = async (params?: {
 };
 
 /**
+ * カテゴリグループの更新
+ * @param id 更新対象のグループID
+ * @param data 更新用データ
+ * @returns 更新されたグループ情報
+ */
+export const updateCategoryGroup = async (
+	id: number,
+	data: Omit<CategoryGroups, "id" | "created_at" | "updated_at">,
+): Promise<CategoryGroups> => {
+	return request<CategoryGroups>(`/money/category-groups/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
  * カテゴリ一覧の取得
  *
  * @returns カテゴリ情報の配列

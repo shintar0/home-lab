@@ -13,4 +13,9 @@ export const categoryGroupContentSchema = createInsertSchema(categoryGroups)
 			.number()
 			.optional()
 			.transform((v) => v ?? 1),
+		weight: z
+			.number()
+			.int()
+			.optional()
+			.transform((v) => v ?? 0),
 	});
