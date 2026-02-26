@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { useAuth } from "../utils/useAuth.js";
+import Auth from "../views/Auth.vue";
 import Documentation from "../views/Documentation.vue";
 import GolfHome from "../views/golf/Home.vue";
 import GolfInput from "../views/golf/Input.vue";
@@ -18,40 +20,61 @@ import RecipeHome from "../views/recipe/Home.vue";
 import RecipeInput from "../views/recipe/Input.vue";
 import Settings from "../views/Settings.vue";
 
+// vue-router の meta 型拡張
+declare module "vue-router" {
+	interface RouteMeta {
+		/** true の場合、このルートはセッション認証が必要 */
+		requiresAuth?: boolean;
+		/** 認証ダイアログに表示する機能名 */
+		featureName?: string;
+	}
+}
+
 const router = createRouter({
 	history: createWebHistory(),
 	routes: [
+		// 認証ページ（機能単位認証のゲートウェイ）
+		{
+			path: "/auth",
+			name: "auth",
+			component: Auth,
+		},
 		// ホーム
 		{
 			path: "/",
 			name: "home",
 			component: Home,
 		},
-		// 家計簿機能
+		// 家計簿機能（認証必須）
 		{
 			path: "/money",
 			name: "money",
 			component: MoneyHome,
+			meta: { requiresAuth: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/edit",
 			name: "money-edit",
 			component: MoneyRecords,
+			meta: { requiresAuth: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/assets",
 			name: "money-assets",
 			component: MoneyAssets,
+			meta: { requiresAuth: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/analysis",
 			name: "money-analysis",
 			component: MoneyAnalysis,
+			meta: { requiresAuth: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/categories",
 			name: "money-categories",
 			component: MoneyCategories,
+			meta: { requiresAuth: true, featureName: "家計簿" },
 		},
 		// ゴルフスコア管理機能
 		{
@@ -96,11 +119,12 @@ const router = createRouter({
 			name: "recipe-history",
 			component: RecipeHistory,
 		},
-		// パスワード管理機能
+		// パスワード管理機能（認証必須）
 		{
 			path: "/password",
 			name: "password",
 			component: PasswordHome,
+			meta: { requiresAuth: true, featureName: "パスワード管理" },
 		},
 		// ノート・メモ機能
 		{
@@ -121,6 +145,28 @@ const router = createRouter({
 			component: Settings,
 		},
 	],
+});
+
+// 認証が必要なルートへのアクセスを制御するナビゲーションガード
+router.beforeEach((to) => {
+	// 認証ページ自体はチェック不要
+	if (to.name === "auth") return true;
+
+	if (to.meta.requiresAuth) {
+		const { isAuthenticated } = useAuth();
+		if (!isAuthenticated.value) {
+			// 未認証の場合は認証ページへリダイレクト
+			return {
+				name: "auth",
+				query: {
+					redirect: to.fullPath,
+					feature: to.meta.featureName ?? "この機能",
+				},
+			};
+		}
+	}
+
+	return true;
 });
 
 export default router;

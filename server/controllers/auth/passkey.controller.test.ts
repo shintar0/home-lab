@@ -1,0 +1,131 @@
+import { eq } from "drizzle-orm";
+import express from "express";
+import asyncHandler from "express-async-handler";
+import request from "supertest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { passkeys } from "../../../db/schema/auth.js";
+import { db } from "../../db.js";
+import { errorHandler } from "../../middlewares/errorHandler.js";
+import * as passkeyController from "./passkey.controller.js";
+
+// テスト用 Express アプリ
+const app = express();
+app.use(express.json());
+app.get(
+	"/api/auth/passkey/register/begin",
+	asyncHandler(passkeyController.beginRegister),
+);
+app.post(
+	"/api/auth/passkey/register/finish",
+	asyncHandler(passkeyController.finishRegister),
+);
+app.get(
+	"/api/auth/passkey/verify/begin",
+	asyncHandler(passkeyController.beginVerify),
+);
+app.post(
+	"/api/auth/passkey/verify/finish",
+	asyncHandler(passkeyController.finishVerify),
+);
+app.get("/api/auth/passkey", asyncHandler(passkeyController.listPasskeys));
+app.delete(
+	"/api/auth/passkey/:id",
+	asyncHandler(passkeyController.deletePasskey),
+);
+app.use(errorHandler);
+
+describe("auth.passkey.controller", () => {
+	beforeEach(async () => {
+		await db.delete(passkeys);
+	});
+
+	describe("GET /api/auth/passkey - パスキー一覧", () => {
+		it("登録なしの場合は空配列を返す", async () => {
+			const res = await request(app).get("/api/auth/passkey");
+			expect(res.status).toBe(200);
+			expect(res.body).toEqual([]);
+		});
+
+		it("登録済みパスキーの一覧を返す", async () => {
+			await db.insert(passkeys).values({
+				credential_id: "test-credential-id",
+				public_key: "dGVzdA==",
+				counter: 0,
+				name: "Test Device",
+			});
+
+			const res = await request(app).get("/api/auth/passkey");
+			expect(res.status).toBe(200);
+			expect(res.body).toHaveLength(1);
+			expect(res.body[0].name).toBe("Test Device");
+			// 公開鍵・カウンターなどの機密情報は含まない
+			expect(res.body[0].credentialId).toBeUndefined();
+			expect(res.body[0].publicKey).toBeUndefined();
+		});
+	});
+
+	describe("DELETE /api/auth/passkey/:id - パスキー削除", () => {
+		it("指定 ID のパスキーを削除できる", async () => {
+			const [inserted] = await db
+				.insert(passkeys)
+				.values({
+					credential_id: "test-credential-id",
+					public_key: "dGVzdA==",
+					counter: 0,
+					name: "Test Device",
+				})
+				.returning();
+
+			const res = await request(app).delete(`/api/auth/passkey/${inserted.id}`);
+			expect(res.status).toBe(204);
+
+			const remaining = await db
+				.select()
+				.from(passkeys)
+				.where(eq(passkeys.id, inserted.id));
+			expect(remaining).toHaveLength(0);
+		});
+
+		it("無効な ID は 400 エラー", async () => {
+			const res = await request(app).delete("/api/auth/passkey/invalid");
+			expect(res.status).toBe(400);
+		});
+	});
+
+	describe("GET /api/auth/passkey/register/begin - 登録チャレンジ発行", () => {
+		it("WebAuthn 登録オプションを返す", async () => {
+			const res = await request(app).get("/api/auth/passkey/register/begin");
+			expect(res.status).toBe(200);
+			// WebAuthn の登録オプションに必須フィールドが含まれていることを確認
+			expect(res.body.challenge).toBeTypeOf("string");
+			expect(res.body.rp).toBeDefined();
+			expect(res.body.user).toBeDefined();
+		});
+	});
+
+	describe("POST /api/auth/passkey/register/finish - 登録レスポンス検証", () => {
+		it("無効なリクエストボディは 400 エラー", async () => {
+			const res = await request(app)
+				.post("/api/auth/passkey/register/finish")
+				.send({ invalid: "data" });
+			expect(res.status).toBe(400);
+		});
+	});
+
+	describe("GET /api/auth/passkey/verify/begin - 認証チャレンジ発行", () => {
+		it("パスキーなしでもオプションを返す", async () => {
+			const res = await request(app).get("/api/auth/passkey/verify/begin");
+			expect(res.status).toBe(200);
+			expect(res.body.challenge).toBeTypeOf("string");
+		});
+	});
+
+	describe("POST /api/auth/passkey/verify/finish - 認証レスポンス検証", () => {
+		it("無効なリクエストボディは 400 エラー", async () => {
+			const res = await request(app)
+				.post("/api/auth/passkey/verify/finish")
+				.send({ invalid: "data" });
+			expect(res.status).toBe(400);
+		});
+	});
+});

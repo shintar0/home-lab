@@ -88,6 +88,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "🔑 auth",
+					include: ["server/**/auth/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });

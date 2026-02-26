@@ -1,4 +1,5 @@
 import { type Request, type Response, Router } from "express";
+import authRoutes from "./auth.routes.js";
 import commonRoutes from "./common.routes.js";
 import golfRoutes from "./golf.routes.js";
 import growthRoutes from "./growth.routes.js";
@@ -15,6 +16,7 @@ router.get("/health", (_: Request, res: Response) => {
 	res.json({ status: "ok" });
 });
 
+router.use("/auth", authRoutes);
 router.use("/common", commonRoutes);
 router.use("/golf", golfRoutes);
 router.use("/growth", growthRoutes);

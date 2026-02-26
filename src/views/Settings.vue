@@ -44,6 +44,79 @@
       </div>
     </div>
 
+    <!-- 認証設定 -->
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body space-y-4">
+        <h3 class="card-title">
+          <span class="material-symbols-outlined text-primary">security</span>
+          機能認証の設定
+        </h3>
+        <p class="text-sm text-base-content/60">
+          家計簿・パスワード管理・ノートなど、センシティブな機能へのアクセスには認証が必要です。
+        </p>
+
+        <!-- パスキー（生体認証）セクション -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-medium text-sm flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">face</span>
+              生体認証（Face ID / Touch ID）
+            </span>
+            <button class="btn btn-primary btn-xs gap-1" :disabled="isAuthLoading" @click="handleRegisterPasskey">
+              <span class="material-symbols-outlined text-xs">add</span>
+              登録
+            </button>
+          </div>
+
+          <!-- 登録済みパスキー一覧 -->
+          <div v-if="passkeys.length > 0" class="space-y-1">
+            <div v-for="pk in passkeys" :key="pk.id"
+              class="flex items-center justify-between bg-base-200 rounded-lg px-3 py-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm text-base-content/60">smartphone</span>
+                <span class="text-sm">{{ pk.name }}</span>
+                <span class="text-xs text-base-content/40">{{ formatDate(pk.createdAt) }}</span>
+              </div>
+              <button class="btn btn-ghost btn-xs text-error" @click="handleDeletePasskey(pk.id)">
+                <span class="material-symbols-outlined text-sm">delete</span>
+              </button>
+            </div>
+          </div>
+          <p v-else class="text-xs text-base-content/40 py-1">
+            登録済みのパスキーはありません
+          </p>
+        </div>
+
+        <div class="divider my-0" />
+
+        <!-- PIN 設定セクション -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-medium text-sm flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">pin</span>
+              PIN コード（フォールバック）
+            </span>
+            <span v-if="pinConfigured" class="badge badge-success badge-sm">設定済み</span>
+            <span v-else class="badge badge-warning badge-sm">未設定</span>
+          </div>
+          <div class="flex gap-2">
+            <input v-model="pinInput" type="password" inputmode="numeric" maxlength="8" pattern="\d*"
+              placeholder="4〜8 桁の数字" class="input input-bordered input-sm flex-1" />
+            <button class="btn btn-sm btn-outline" :disabled="isAuthLoading || pinInput.length < 4"
+              @click="handleSetPin">
+              {{ pinConfigured ? "変更" : "設定" }}
+            </button>
+          </div>
+        </div>
+
+        <!-- メッセージ表示 -->
+        <div v-if="authMessage" class="alert py-2 text-sm"
+          :class="authMessageType === 'error' ? 'alert-error' : 'alert-success'">
+          {{ authMessage }}
+        </div>
+      </div>
+    </div>
+
     <!-- アプリ情報 -->
     <div class="card bg-base-100 shadow-xl">
       <div class="card-body">
@@ -77,7 +150,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { onMounted, ref } from "vue";
+import * as authApi from "../api/auth.js";
 import pkg from "../../package.json";
 
 const appVersion = pkg.version;
@@ -85,6 +159,89 @@ const appName = pkg.name;
 const appDescription = pkg.description;
 
 const selectedTheme = ref("light");
+
+// ---- 認証設定 ----
+type PasskeyItem = { id: number; name: string; createdAt: string };
+
+const passkeys = ref<PasskeyItem[]>([]);
+const pinConfigured = ref(false);
+const pinInput = ref("");
+const isAuthLoading = ref(false);
+const authMessage = ref("");
+const authMessageType = ref<"success" | "error">("success");
+
+/** フィードバックメッセージを表示して 3 秒後に消す */
+const showMessage = (msg: string, type: "success" | "error") => {
+  authMessage.value = msg;
+  authMessageType.value = type;
+  setTimeout(() => { authMessage.value = ""; }, 3000);
+};
+
+/** 日付を日本語フォーマットで表示 */
+const formatDate = (dateStr: string) => {
+  return new Date(dateStr).toLocaleDateString("ja-JP");
+};
+
+/** 認証設定の状態を読み込む */
+const loadAuthSettings = async () => {
+  const [passkeyList, status] = await Promise.all([
+    authApi.fetchPasskeys(),
+    authApi.fetchAuthStatus(),
+  ]);
+  passkeys.value = passkeyList;
+  pinConfigured.value = status.pinConfigured;
+};
+
+/** パスキーを登録する */
+const handleRegisterPasskey = async () => {
+  const deviceName = window.prompt("デバイス名を入力してください（例: iPhone 15）") ?? "デバイス";
+  if (!deviceName) return;
+
+  isAuthLoading.value = true;
+  try {
+    await authApi.registerPasskey(deviceName);
+    await loadAuthSettings();
+    showMessage("生体認証を登録しました", "success");
+  } catch (err) {
+    showMessage(err instanceof Error ? err.message : "登録に失敗しました", "error");
+  } finally {
+    isAuthLoading.value = false;
+  }
+};
+
+/** パスキーを削除する */
+const handleDeletePasskey = async (id: number) => {
+  if (!window.confirm("このパスキーを削除しますか？")) return;
+
+  isAuthLoading.value = true;
+  try {
+    await authApi.deletePasskey(id);
+    await loadAuthSettings();
+    showMessage("パスキーを削除しました", "success");
+  } catch {
+    showMessage("削除に失敗しました", "error");
+  } finally {
+    isAuthLoading.value = false;
+  }
+};
+
+/** PIN を設定・変更する */
+const handleSetPin = async () => {
+  if (pinInput.value.length < 4) return;
+
+  isAuthLoading.value = true;
+  try {
+    await authApi.setupPIN(pinInput.value);
+    pinInput.value = "";
+    await loadAuthSettings();
+    showMessage("PIN を設定しました", "success");
+  } catch {
+    showMessage("PIN の設定に失敗しました", "error");
+  } finally {
+    isAuthLoading.value = false;
+  }
+};
+// ---- 認証設定ここまで ----
 
 const loadSettings = async () => {
   try {
@@ -127,5 +284,6 @@ const changeTheme = async () => {
 
 onMounted(() => {
   loadSettings();
+  loadAuthSettings();
 });
 </script>
