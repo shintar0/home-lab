@@ -17,7 +17,7 @@
 ![Fly.io](https://img.shields.io/badge/Fly.io-0.4.15-240579?logo=flydotio)
 ![Supabase](https://img.shields.io/badge/Supabase-Database-3ECF8E?logo=supabase)
 
-<img src="/sample/top-image.png" />
+![top-image](public/sample/top-image.png)
 
 ## Feature
 

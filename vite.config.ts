@@ -8,7 +8,26 @@ export default defineConfig({
 		vue({
 			include: [/\.vue$/, /\.md$/],
 		}),
-		Markdown(),
+		Markdown({
+			markdownItSetup(md) {
+				// Forgejo 向けに public/xxx と書いた画像パスを /xxx に変換する
+				// （Vite では public/ 配下は / でサーブされるため）
+				const defaultImageRender = md.renderer.rules.image;
+				md.renderer.rules.image = (tokens, idx, options, env, self) => {
+					const token = tokens[idx];
+					const srcIndex = token.attrIndex("src");
+					if (srcIndex >= 0 && token.attrs) {
+						const src = token.attrs[srcIndex][1];
+						if (src.startsWith("public/")) {
+							token.attrs[srcIndex][1] = src.replace(/^public\//, "/");
+						}
+					}
+					return defaultImageRender
+						? defaultImageRender(tokens, idx, options, env, self)
+						: self.renderToken(tokens, idx, options);
+				};
+			},
+		}),
 	],
 	resolve: {
 		alias: {
