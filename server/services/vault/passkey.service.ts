@@ -9,7 +9,7 @@ import {
 	verifyRegistrationResponse,
 } from "@simplewebauthn/server";
 import { eq } from "drizzle-orm";
-import { passkeys } from "../../../db/schema/auth.js";
+import { passkeys } from "../../../db/schema/vault.js";
 
 type Db = typeof import("../../db.js").db;
 

@@ -3,7 +3,7 @@ import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { passkeys } from "../../../db/schema/auth.js";
+import { passkeys } from "../../../db/schema/vault.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import * as passkeyController from "./passkey.controller.js";
@@ -12,36 +12,36 @@ import * as passkeyController from "./passkey.controller.js";
 const app = express();
 app.use(express.json());
 app.get(
-	"/api/auth/passkey/register/begin",
+	"/api/vault/passkey/register/begin",
 	asyncHandler(passkeyController.beginRegister),
 );
 app.post(
-	"/api/auth/passkey/register/finish",
+	"/api/vault/passkey/register/finish",
 	asyncHandler(passkeyController.finishRegister),
 );
 app.get(
-	"/api/auth/passkey/verify/begin",
+	"/api/vault/passkey/verify/begin",
 	asyncHandler(passkeyController.beginVerify),
 );
 app.post(
-	"/api/auth/passkey/verify/finish",
+	"/api/vault/passkey/verify/finish",
 	asyncHandler(passkeyController.finishVerify),
 );
-app.get("/api/auth/passkey", asyncHandler(passkeyController.listPasskeys));
+app.get("/api/vault/passkey", asyncHandler(passkeyController.listPasskeys));
 app.delete(
-	"/api/auth/passkey/:id",
+	"/api/vault/passkey/:id",
 	asyncHandler(passkeyController.deletePasskey),
 );
 app.use(errorHandler);
 
-describe("auth.passkey.controller", () => {
+describe("vault.passkey.controller", () => {
 	beforeEach(async () => {
 		await db.delete(passkeys);
 	});
 
-	describe("GET /api/auth/passkey - パスキー一覧", () => {
+	describe("GET /api/vault/passkey - パスキー一覧", () => {
 		it("登録なしの場合は空配列を返す", async () => {
-			const res = await request(app).get("/api/auth/passkey");
+			const res = await request(app).get("/api/vault/passkey");
 			expect(res.status).toBe(200);
 			expect(res.body).toEqual([]);
 		});
@@ -54,7 +54,7 @@ describe("auth.passkey.controller", () => {
 				name: "Test Device",
 			});
 
-			const res = await request(app).get("/api/auth/passkey");
+			const res = await request(app).get("/api/vault/passkey");
 			expect(res.status).toBe(200);
 			expect(res.body).toHaveLength(1);
 			expect(res.body[0].name).toBe("Test Device");
@@ -64,7 +64,7 @@ describe("auth.passkey.controller", () => {
 		});
 	});
 
-	describe("DELETE /api/auth/passkey/:id - パスキー削除", () => {
+	describe("DELETE /api/vault/passkey/:id - パスキー削除", () => {
 		it("指定 ID のパスキーを削除できる", async () => {
 			const [inserted] = await db
 				.insert(passkeys)
@@ -76,7 +76,9 @@ describe("auth.passkey.controller", () => {
 				})
 				.returning();
 
-			const res = await request(app).delete(`/api/auth/passkey/${inserted.id}`);
+			const res = await request(app).delete(
+				`/api/vault/passkey/${inserted.id}`,
+			);
 			expect(res.status).toBe(204);
 
 			const remaining = await db
@@ -87,14 +89,14 @@ describe("auth.passkey.controller", () => {
 		});
 
 		it("無効な ID は 400 エラー", async () => {
-			const res = await request(app).delete("/api/auth/passkey/invalid");
+			const res = await request(app).delete("/api/vault/passkey/invalid");
 			expect(res.status).toBe(400);
 		});
 	});
 
-	describe("GET /api/auth/passkey/register/begin - 登録チャレンジ発行", () => {
+	describe("GET /api/vault/passkey/register/begin - 登録チャレンジ発行", () => {
 		it("WebAuthn 登録オプションを返す", async () => {
-			const res = await request(app).get("/api/auth/passkey/register/begin");
+			const res = await request(app).get("/api/vault/passkey/register/begin");
 			expect(res.status).toBe(200);
 			// WebAuthn の登録オプションに必須フィールドが含まれていることを確認
 			expect(res.body.challenge).toBeTypeOf("string");
@@ -103,27 +105,27 @@ describe("auth.passkey.controller", () => {
 		});
 	});
 
-	describe("POST /api/auth/passkey/register/finish - 登録レスポンス検証", () => {
+	describe("POST /api/vault/passkey/register/finish - 登録レスポンス検証", () => {
 		it("無効なリクエストボディは 400 エラー", async () => {
 			const res = await request(app)
-				.post("/api/auth/passkey/register/finish")
+				.post("/api/vault/passkey/register/finish")
 				.send({ invalid: "data" });
 			expect(res.status).toBe(400);
 		});
 	});
 
-	describe("GET /api/auth/passkey/verify/begin - 認証チャレンジ発行", () => {
+	describe("GET /api/vault/passkey/verify/begin - 認証チャレンジ発行", () => {
 		it("パスキーなしでもオプションを返す", async () => {
-			const res = await request(app).get("/api/auth/passkey/verify/begin");
+			const res = await request(app).get("/api/vault/passkey/verify/begin");
 			expect(res.status).toBe(200);
 			expect(res.body.challenge).toBeTypeOf("string");
 		});
 	});
 
-	describe("POST /api/auth/passkey/verify/finish - 認証レスポンス検証", () => {
+	describe("POST /api/vault/passkey/verify/finish - 認証レスポンス検証", () => {
 		it("無効なリクエストボディは 400 エラー", async () => {
 			const res = await request(app)
-				.post("/api/auth/passkey/verify/finish")
+				.post("/api/vault/passkey/verify/finish")
 				.send({ invalid: "data" });
 			expect(res.status).toBe(400);
 		});

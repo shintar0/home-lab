@@ -1,5 +1,4 @@
 import { type Request, type Response, Router } from "express";
-import authRoutes from "./auth.routes.js";
 import commonRoutes from "./common.routes.js";
 import golfRoutes from "./golf.routes.js";
 import growthRoutes from "./growth.routes.js";
@@ -8,6 +7,7 @@ import noteRoutes from "./note.routes.js";
 import notifyRoutes from "./notify.routes.js";
 import passwordRoutes from "./password.routes.js";
 import recipeRoutes from "./recipe.routes.js";
+import vaultRoutes from "./vault.routes.js";
 
 const router = Router();
 
@@ -16,7 +16,6 @@ router.get("/health", (_: Request, res: Response) => {
 	res.json({ status: "ok" });
 });
 
-router.use("/auth", authRoutes);
 router.use("/common", commonRoutes);
 router.use("/golf", golfRoutes);
 router.use("/growth", growthRoutes);
@@ -25,5 +24,6 @@ router.use("/notify", notifyRoutes);
 router.use("/passwords", passwordRoutes);
 router.use("/recipe", recipeRoutes);
 router.use("/notes", noteRoutes);
+router.use("/vault", vaultRoutes);
 
 export default router;

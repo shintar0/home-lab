@@ -73,8 +73,8 @@
 
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from "vue";
-import * as authApi from "../api/auth.js";
-import { useAuth } from "../utils/useAuth.js";
+import * as vaultApi from "../api/vault.js";
+import { useVault } from "../utils/useVault.js";
 
 const props = defineProps<{
     /** 認証が必要な機能の名前（例: "家計簿"） */
@@ -88,7 +88,7 @@ const emit = defineEmits<{
     cancel: [];
 }>();
 
-const { saveSession } = useAuth();
+const { saveSession } = useVault();
 
 const showPinInput = ref(false);
 const canUseBiometrics = ref(false);
@@ -109,7 +109,7 @@ const handleBiometricAuth = async () => {
     errorMessage.value = "";
 
     try {
-        const { sessionToken } = await authApi.authenticateWithPasskey();
+        const { sessionToken } = await vaultApi.authenticateWithPasskey();
         saveSession(sessionToken);
         emit("success");
     } catch (err) {
@@ -137,7 +137,7 @@ const handlePinVerify = async () => {
     errorMessage.value = "";
 
     try {
-        const { sessionToken } = await authApi.authenticateWithPIN(pinValue.value);
+        const { sessionToken } = await vaultApi.authenticateWithPIN(pinValue.value);
         saveSession(sessionToken);
         emit("success");
     } catch {
@@ -162,7 +162,7 @@ const handleCancel = () => {
 /** マウント時にパスキーが登録済みなら自動で生体認証を試みる */
 onMounted(async () => {
     try {
-        const passkeys = await authApi.fetchPasskeys();
+        const passkeys = await vaultApi.fetchPasskeys();
         canUseBiometrics.value = passkeys.length > 0;
 
         if (passkeys.length > 0) {

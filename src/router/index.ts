@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
-import { useAuth } from "../utils/useAuth.js";
-import Auth from "../views/Auth.vue";
+import { useVault } from "../utils/useVault.js";
 import Documentation from "../views/Documentation.vue";
 import GolfHome from "../views/golf/Home.vue";
 import GolfInput from "../views/golf/Input.vue";
@@ -19,12 +18,13 @@ import RecipeHistory from "../views/recipe/History.vue";
 import RecipeHome from "../views/recipe/Home.vue";
 import RecipeInput from "../views/recipe/Input.vue";
 import Settings from "../views/Settings.vue";
+import Vault from "../views/Vault.vue";
 
 // vue-router の meta 型拡張
 declare module "vue-router" {
 	interface RouteMeta {
 		/** true の場合、このルートはセッション認証が必要 */
-		requiresAuth?: boolean;
+		requiresVault?: boolean;
 		/** 認証ダイアログに表示する機能名 */
 		featureName?: string;
 	}
@@ -35,9 +35,9 @@ const router = createRouter({
 	routes: [
 		// 認証ページ（機能単位認証のゲートウェイ）
 		{
-			path: "/auth",
-			name: "auth",
-			component: Auth,
+			path: "/vault",
+			name: "vault",
+			component: Vault,
 		},
 		// ホーム
 		{
@@ -50,31 +50,31 @@ const router = createRouter({
 			path: "/money",
 			name: "money",
 			component: MoneyHome,
-			meta: { requiresAuth: true, featureName: "家計簿" },
+			meta: { requiresVault: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/edit",
 			name: "money-edit",
 			component: MoneyRecords,
-			meta: { requiresAuth: true, featureName: "家計簿" },
+			meta: { requiresVault: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/assets",
 			name: "money-assets",
 			component: MoneyAssets,
-			meta: { requiresAuth: true, featureName: "家計簿" },
+			meta: { requiresVault: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/analysis",
 			name: "money-analysis",
 			component: MoneyAnalysis,
-			meta: { requiresAuth: true, featureName: "家計簿" },
+			meta: { requiresVault: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/categories",
 			name: "money-categories",
 			component: MoneyCategories,
-			meta: { requiresAuth: true, featureName: "家計簿" },
+			meta: { requiresVault: true, featureName: "家計簿" },
 		},
 		// ゴルフスコア管理機能
 		{
@@ -124,7 +124,7 @@ const router = createRouter({
 			path: "/password",
 			name: "password",
 			component: PasswordHome,
-			meta: { requiresAuth: true, featureName: "パスワード管理" },
+			meta: { requiresVault: true, featureName: "パスワード管理" },
 		},
 		// ノート・メモ機能
 		{
@@ -150,14 +150,14 @@ const router = createRouter({
 // 認証が必要なルートへのアクセスを制御するナビゲーションガード
 router.beforeEach((to) => {
 	// 認証ページ自体はチェック不要
-	if (to.name === "auth") return true;
+	if (to.name === "vault") return true;
 
-	if (to.meta.requiresAuth) {
-		const { isAuthenticated } = useAuth();
+	if (to.meta.requiresVault) {
+		const { isAuthenticated } = useVault();
 		if (!isAuthenticated.value) {
 			// 未認証の場合は認証ページへリダイレクト
 			return {
-				name: "auth",
+				name: "vault",
 				query: {
 					redirect: to.fullPath,
 					feature: to.meta.featureName ?? "この機能",

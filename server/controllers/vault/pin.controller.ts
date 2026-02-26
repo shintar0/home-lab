@@ -2,18 +2,18 @@ import type { Request, Response } from "express";
 import {
 	pinSetupSchema,
 	pinVerifySchema,
-} from "../../../validations/auth/pin.js";
+} from "../../../validations/vault/pin.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import { UnauthorizedError } from "../../errors/UnauthorizedError.js";
-import * as pinService from "../../services/auth/pin.service.js";
-import * as tokenService from "../../services/auth/token.service.js";
+import * as pinService from "../../services/vault/pin.service.js";
+import * as tokenService from "../../services/vault/token.service.js";
 
 /**
- * GET /api/auth/status
+ * GET /api/vault/status
  * 認証設定の状態（パスキー登録有無・PIN 設定有無）を返す
  */
-export const getAuthStatus = async (
+export const getVaultStatus = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
@@ -22,7 +22,7 @@ export const getAuthStatus = async (
 };
 
 /**
- * POST /api/auth/pin/setup
+ * POST /api/vault/pin/setup
  * PIN を設定または更新する
  */
 export const setupPin = async (req: Request, res: Response): Promise<void> => {
@@ -36,7 +36,7 @@ export const setupPin = async (req: Request, res: Response): Promise<void> => {
 };
 
 /**
- * POST /api/auth/pin/verify
+ * POST /api/vault/pin/verify
  * PIN を検証してセッショントークンを返す
  */
 export const verifyPin = async (req: Request, res: Response): Promise<void> => {

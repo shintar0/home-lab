@@ -1,10 +1,10 @@
 import { bigint, pgSchema, serial, text, timestamp } from "drizzle-orm/pg-core";
 
-export const authSchema = pgSchema("auth");
+export const vaultSchema = pgSchema("vault");
 
 // WebAuthn パスキーの公開鍵・カウンターを保持するテーブル
 // 個人用アプリのため単一ユーザーを想定
-export const passkeys = authSchema.table("passkeys", {
+export const passkeys = vaultSchema.table("passkeys", {
 	id: serial("id").primaryKey(),
 	// WebAuthn Credential ID（base64url）
 	credential_id: text("credential_id").notNull().unique(),
