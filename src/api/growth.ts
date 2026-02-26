@@ -1,4 +1,9 @@
-import type { Children, Records } from "../../types/growth";
+import type {
+	Children,
+	GetStandardGrowthDataQuery,
+	Records,
+	StandardGrowthData,
+} from "../../types/growth";
 import { request } from "./client";
 
 /**
@@ -71,5 +76,19 @@ export const createRecord = async (
 	return request<Records>("/growth/records", {
 		method: "POST",
 		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * 標準発育値の取得
+ *
+ * @param params フィルタリング条件（性別）
+ * @returns 標準発育値の配列
+ */
+export const getStandardGrowthData = async (
+	params?: GetStandardGrowthDataQuery,
+): Promise<StandardGrowthData[]> => {
+	return request<StandardGrowthData[]>("/growth/standard-growth-data", {
+		params: params as Record<string, string | undefined>,
 	});
 };

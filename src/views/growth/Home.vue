@@ -97,7 +97,7 @@
       <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
         <div class="card-body p-4">
           <h2 class="card-title text-base mb-1">Height Curve</h2>
-          <p class="text-xs text-gray-400 mb-3">Yellow band = mean ± 1SD (mock data)</p>
+          <p class="text-xs text-gray-400 mb-3">Yellow band = mean ± 1SD</p>
           <div class="h-64 relative w-full">
             <Line :data="heightChartData" :options="heightChartOptions" />
           </div>
@@ -107,7 +107,7 @@
       <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
         <div class="card-body p-4">
           <h2 class="card-title text-base mb-1">Weight Curve</h2>
-          <p class="text-xs text-gray-400 mb-3">Yellow band = mean ± 1SD (mock data)</p>
+          <p class="text-xs text-gray-400 mb-3">Yellow band = mean ± 1SD</p>
           <div class="h-64 relative w-full">
             <Line :data="weightChartData" :options="weightChartOptions" />
           </div>
@@ -195,7 +195,7 @@ import {
 } from 'chart.js';
 import { Line } from 'vue-chartjs';
 import * as growthApi from '../../api/growth';
-import type { Children, Records } from '../../../types/growth';
+import type { Children, Records, StandardGrowthData } from '../../../types/growth';
 
 // チャートライブラリの登録（Filler は SD 帯の塗りつぶしに必要）
 ChartJS.register(
@@ -209,47 +209,15 @@ ChartJS.register(
   Filler
 );
 
-// ---- モック標準発育値データ（0〜36ヶ月）----
-// 本番では API から取得する。形式: [age_months, height_mean, height_sd, weight_mean, weight_sd]
-type StandardRow = [number, number, number, number | null, number | null];
-
-const MOCK_STANDARD: Record<'male' | 'female', StandardRow[]> = {
-  male: [
-    [0, 49.0, 2.1, 3.0, 0.4], [1, 53.5, 2.2, 4.3, 0.6], [2, 57.9, 2.2, 5.5, 0.7],
-    [3, 61.4, 2.2, 6.4, 0.8], [4, 64.2, 2.3, 7.1, 0.9], [5, 66.2, 2.3, 7.7, 0.8],
-    [6, 67.8, 2.4, 8.0, 0.9], [7, 69.2, 2.4, 8.2, 0.9], [8, 70.5, 2.4, 8.6, 1.0],
-    [9, 71.7, 2.5, 8.9, 1.0], [10, 72.8, 2.5, 9.1, 0.9], [11, 73.9, 2.5, 9.2, 0.9],
-    [12, 75.0, 2.6, 9.3, 0.9], [13, 76.0, 2.6, 9.5, 0.9], [14, 76.9, 2.6, 9.8, 1.0],
-    [15, 77.8, 2.7, 9.9, 1.0], [16, 78.7, 2.7, 10.1, 1.0], [17, 79.6, 2.8, 10.3, 1.1],
-    [18, 80.5, 2.8, 10.5, 1.2], [19, 81.4, 2.8, 10.6, 1.1], [20, 82.3, 2.9, 10.9, 1.1],
-    [21, 83.1, 2.9, 11.2, 1.2], [22, 83.9, 2.9, 11.3, 1.2], [23, 84.7, 3.0, 11.4, 1.1],
-    [24, 85.4, 3.0, null, null], [25, 86.2, 3.1, 11.8, 1.2], [26, 86.9, 3.1, 12.0, 1.2],
-    [27, 87.6, 3.1, 12.1, 1.3], [28, 88.3, 3.2, 12.3, 1.3], [29, 88.9, 3.2, 12.5, 1.3],
-    [30, 89.6, 3.2, 12.7, 1.3], [31, 90.2, 3.3, 12.8, 1.3], [32, 90.8, 3.3, 13.0, 1.4],
-    [33, 91.5, 3.3, 13.2, 1.4], [34, 92.1, 3.4, 13.3, 1.4], [35, 92.7, 3.4, 13.5, 1.5],
-    [36, 93.3, 3.5, 13.7, 1.5],
-  ],
-  female: [
-    [0, 48.4, 2.1, 3.0, 0.4], [1, 52.6, 2.1, 4.1, 0.5], [2, 56.7, 2.2, 5.2, 0.6],
-    [3, 60.0, 2.2, 6.0, 0.7], [4, 62.6, 2.2, 6.6, 0.8], [5, 64.6, 2.3, 7.0, 0.8],
-    [6, 66.2, 2.3, 7.5, 0.8], [7, 67.5, 2.3, 7.8, 0.8], [8, 68.9, 2.4, 8.0, 0.9],
-    [9, 70.0, 2.4, 8.2, 0.9], [10, 71.2, 2.4, 8.5, 0.9], [11, 72.3, 2.5, 8.6, 0.9],
-    [12, 73.4, 2.5, 8.7, 1.0], [13, 74.5, 2.5, 9.0, 0.9], [14, 75.5, 2.6, 9.2, 0.9],
-    [15, 76.5, 2.6, 9.3, 1.0], [16, 77.5, 2.6, 9.5, 0.9], [17, 78.4, 2.7, 9.7, 1.0],
-    [18, 79.4, 2.7, 9.9, 1.0], [19, 80.3, 2.8, 10.2, 1.1], [20, 81.2, 2.8, 10.4, 1.1],
-    [21, 82.0, 2.8, 10.4, 1.0], [22, 82.8, 2.9, 10.7, 1.2], [23, 83.5, 2.9, 11.0, 1.2],
-    [24, 84.3, 2.9, 11.0, 1.1], [25, 85.0, 3.0, 11.2, 1.2], [26, 85.7, 3.0, 11.4, 1.2],
-    [27, 86.4, 3.0, 11.6, 1.3], [28, 87.1, 3.1, 11.8, 1.3], [29, 87.7, 3.1, 12.0, 1.4],
-    [30, 88.4, 3.1, 12.2, 1.4], [31, 89.0, 3.2, 12.3, 1.4], [32, 89.6, 3.2, 12.5, 1.4],
-    [33, 90.3, 3.3, 12.7, 1.5], [34, 90.9, 3.3, 12.8, 1.5], [35, 91.6, 3.3, 13.0, 1.5],
-    [36, 92.2, 3.4, 13.1, 1.6],
-  ],
-};
+// チャート用の標準発育値フォーマット: [age_months, height_mean, height_sd, weight_mean, weight_sd]
+type StandardRow = [number, number | null, number | null, number | null, number | null];
 
 const loading = ref(true);
 const childrenList = ref<Children[]>([]);
 const selectedChildId = ref<number | null>(null);
 const recordsList = ref<Records[]>([]);
+// APIから取得した標準発育値（選択中の子供の性別でフィルタ済み）
+const standardGrowthDataList = ref<StandardGrowthData[]>([]);
 
 // フォーム状態
 const childSaving = ref(false);
@@ -366,11 +334,15 @@ const childRecordsByMonth = computed(() => {
   return { height, weight };
 });
 
-// 性別に対応した標準データを返す
+// APIから取得した標準発育値をチャート用の配列形式に変換して返す
 const standardRows = computed((): StandardRow[] => {
-  const sex = selectedChild.value?.sex;
-  if (sex === 'male' || sex === 'female') return MOCK_STANDARD[sex];
-  return [];
+  return standardGrowthDataList.value.map(d => [
+    d.age_months,
+    d.height_mean,
+    d.height_sd,
+    d.weight_mean,
+    d.weight_sd,
+  ]);
 });
 
 // 共通チャートオプションファクトリ
@@ -405,11 +377,11 @@ const heightChartData = computed<ChartData<'line'>>(() => {
 
   const sdUpper = labels.map((_, m) => {
     const s = stdMap.get(m);
-    return s ? s.mean + s.sd : null;
+    return s?.mean != null && s?.sd != null ? s.mean + s.sd : null;
   });
   const sdLower = labels.map((_, m) => {
     const s = stdMap.get(m);
-    return s ? s.mean - s.sd : null;
+    return s?.mean != null && s?.sd != null ? s.mean - s.sd : null;
   });
   const meanLine = labels.map((_, m) => stdMap.get(m)?.mean ?? null);
   const childHeights = labels.map((_, m) => childRecordsByMonth.value.height[m] ?? null);
@@ -551,6 +523,21 @@ const fetchData = async () => {
   }
 };
 
+// 標準発育値の取得（選択中の子供の性別でフィルタリング）
+const fetchStandardGrowthData = async () => {
+  const sex = selectedChild.value?.sex;
+  if (sex !== 'male' && sex !== 'female') {
+    standardGrowthDataList.value = [];
+    return;
+  }
+  try {
+    standardGrowthDataList.value = await growthApi.getStandardGrowthData({ sex });
+  } catch (e) {
+    console.error(e);
+    standardGrowthDataList.value = [];
+  }
+};
+
 // 記録データの取得
 const fetchRecords = async () => {
   if (!selectedChildId.value) {
@@ -566,9 +553,10 @@ const fetchRecords = async () => {
   }
 };
 
-// 子供選択の監視
+// 子供選択時に記録と標準発育値を再取得
 watch(selectedChildId, () => {
   fetchRecords();
+  fetchStandardGrowthData();
 });
 
 // 子供登録モーダルの表示
