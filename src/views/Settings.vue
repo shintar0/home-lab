@@ -63,8 +63,10 @@
           </p>
           <div class="divider my-2"></div>
           <router-link to="/documentation" class="btn btn-outline btn-sm btn-block justify-start">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             ドキュメント
           </router-link>
@@ -85,41 +87,45 @@ const appDescription = pkg.description;
 const selectedTheme = ref("light");
 
 const loadSettings = async () => {
-	try {
-		// 設定をAPIから取得
-		const response = await fetch("/api/settings");
-		const settings = await response.json();
+  try {
+    // 設定をAPIから取得
+    const response = await fetch("/api/common/settings");
+    const settings = await response.json();
 
-		// テーマを適用
-		if (settings.theme) {
-			selectedTheme.value = settings.theme;
-			document.documentElement.setAttribute("data-theme", settings.theme);
-		}
-	} catch (error) {
-		console.error("Failed to load settings:", error);
-	}
+    // テーマを適用（レスポンスは Settings[] 配列なので key で検索）
+    const themeSetting = settings.find(
+      (s: { key: string; value: string | null }) => s.key === "theme",
+    );
+    if (themeSetting?.value) {
+      selectedTheme.value = themeSetting.value;
+      document.documentElement.setAttribute("data-theme", themeSetting.value);
+    }
+  } catch (error) {
+    console.error("Failed to load settings:", error);
+  }
 };
 
 const changeTheme = async () => {
-	document.documentElement.setAttribute("data-theme", selectedTheme.value);
+  document.documentElement.setAttribute("data-theme", selectedTheme.value);
 
-	// APIにテーマを保存
-	try {
-		await fetch("/api/settings", {
-			method: "PUT",
-			headers: {
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({
-				theme: selectedTheme.value,
-			}),
-		});
-	} catch (error) {
-		console.error("Failed to save theme:", error);
-	}
+  // APIにテーマを保存
+  try {
+    await fetch("/api/common/settings", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        key: "theme",
+        value: selectedTheme.value,
+      }),
+    });
+  } catch (error) {
+    console.error("Failed to save theme:", error);
+  }
 };
 
 onMounted(() => {
-	loadSettings();
+  loadSettings();
 });
 </script>
