@@ -1,44 +1,44 @@
 <template>
   <div class="space-y-4 pb-20">
-    <h2 class="text-2xl font-bold">設定</h2>
+    <h2 class="text-2xl font-bold">Settings</h2>
 
     <div class="card bg-base-100 shadow-xl">
       <div class="card-body">
-        <h3 class="card-title">テーマ</h3>
+        <h3 class="card-title">Theme Settings</h3>
         <div class="form-control">
           <label class="label">
-            <span class="label-text">カラーテーマを選択</span>
+            <span class="label-text">Select Color Theme</span>
           </label>
           <select v-model="selectedTheme" @change="changeTheme" class="select select-bordered">
-            <option value="light">ライト</option>
-            <option value="dark">ダーク</option>
-            <option value="cupcake">カップケーキ</option>
-            <option value="bumblebee">バンブルビー</option>
-            <option value="emerald">エメラルド</option>
-            <option value="corporate">コーポレート</option>
-            <option value="synthwave">シンセウェーブ</option>
-            <option value="retro">レトロ</option>
-            <option value="cyberpunk">サイバーパンク</option>
-            <option value="valentine">バレンタイン</option>
-            <option value="halloween">ハロウィン</option>
-            <option value="garden">ガーデン</option>
-            <option value="forest">フォレスト</option>
-            <option value="aqua">アクア</option>
-            <option value="lofi">ローファイ</option>
-            <option value="pastel">パステル</option>
-            <option value="fantasy">ファンタジー</option>
-            <option value="wireframe">ワイヤーフレーム</option>
-            <option value="black">ブラック</option>
-            <option value="luxury">ラグジュアリー</option>
-            <option value="dracula">ドラキュラ</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="cupcake">Cupcake</option>
+            <option value="bumblebee">Bumblebee</option>
+            <option value="emerald">Emerald</option>
+            <option value="corporate">Corporate</option>
+            <option value="synthwave">Synthwave</option>
+            <option value="retro">Retro</option>
+            <option value="cyberpunk">Cyberpunk</option>
+            <option value="valentine">Valentine</option>
+            <option value="halloween">Halloween</option>
+            <option value="garden">Garden</option>
+            <option value="forest">Forest</option>
+            <option value="aqua">Aqua</option>
+            <option value="lofi">Lofi</option>
+            <option value="pastel">Pastel</option>
+            <option value="fantasy">Fantasy</option>
+            <option value="wireframe">Wireframe</option>
+            <option value="black">Black</option>
+            <option value="luxury">Luxury</option>
+            <option value="dracula">Dracula</option>
             <option value="cmyk">CMYK</option>
-            <option value="autumn">オータム</option>
-            <option value="business">ビジネス</option>
-            <option value="acid">アシッド</option>
-            <option value="lemonade">レモネード</option>
-            <option value="night">ナイト</option>
-            <option value="coffee">コーヒー</option>
-            <option value="winter">ウィンター</option>
+            <option value="autumn">Autumn</option>
+            <option value="business">Business</option>
+            <option value="acid">Acid</option>
+            <option value="lemonade">Lemonade</option>
+            <option value="night">Night</option>
+            <option value="coffee">Coffee</option>
+            <option value="winter">Winter</option>
           </select>
         </div>
       </div>
@@ -47,14 +47,14 @@
     <!-- アプリ情報 -->
     <div class="card bg-base-100 shadow-xl">
       <div class="card-body">
-        <h3 class="card-title">アプリ情報</h3>
+        <h3 class="card-title">App Information</h3>
         <div class="space-y-2 text-sm">
           <div class="flex justify-between">
-            <span class="text-gray-600">バージョン</span>
+            <span class="text-gray-600">Version</span>
             <span class="font-semibold">{{ appVersion }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-600">アプリ名</span>
+            <span class="text-gray-600">App Name</span>
             <span class="font-semibold">{{ appName }}</span>
           </div>
           <div class="divider my-2"></div>
@@ -68,7 +68,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            ドキュメント
+            Documents
           </router-link>
         </div>
       </div>
