@@ -3,9 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Favicon（ライト／ダークモード対応） -->
+    <link rel="icon" type="image/png" href="/favicon.png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" href="/favicon-dark.png" media="(prefers-color-scheme: dark)" />
+    <!-- iOS ホーム画面アイコン（OSのカラースキームに応じてJSで動的に切り替え） -->
+    <link rel="apple-touch-icon" href="/favicon.png" id="apple-touch-icon" />
     <link rel="manifest" href="/manifest.json" />
     
     <!-- Meta Tags -->
@@ -21,6 +23,21 @@
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     <title>homelab</title>
+    <script>
+      // OSのカラースキームに応じてiOS向けホーム画面アイコンを動的に切り替える
+      // apple-touch-iconはmedia属性が未対応なためJSで制御する
+      (() => {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const update = (dark) => {
+          const el = document.getElementById("apple-touch-icon");
+          if (el) el.setAttribute("href", dark ? "/favicon-dark.png" : "/favicon.png");
+        };
+        update(mq.matches);
+        mq.addEventListener("change", (e) => {
+          update(e.matches);
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>
