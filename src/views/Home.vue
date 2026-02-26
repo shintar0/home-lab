@@ -54,7 +54,7 @@
 							<div class="stat-desc mt-2">
 								<div>Date: {{ formatDate(golfData.best.played_at) }}</div>
 								<div class="truncate" :title="golfData.best.club_name">Place: {{ golfData.best.club_name
-									}}</div>
+								}}</div>
 							</div>
 						</div>
 					</div>
@@ -128,6 +128,19 @@
 					<div v-else class="text-center py-4">
 						<p class="text-gray-500">No recommendations available.</p>
 						<router-link to="/recipe" class="btn btn-sm btn-outline mt-2">Manage Recipes</router-link>
+					</div>
+				</div>
+			</div>
+
+			<!-- Note Section -->
+			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+				<div class="card-body">
+					<h2 class="card-title text-secondary flex items-center gap-2">
+						<span class="material-symbols-outlined">edit_note</span> Note
+					</h2>
+					<p class="text-sm text-base-content/60">Markdownで書けるノート・メモ帳</p>
+					<div class="card-actions mt-2">
+						<router-link to="/note" class="btn btn-sm btn-secondary">Open Note</router-link>
 					</div>
 				</div>
 			</div>

@@ -11,6 +11,7 @@ import MoneyAssets from "../views/money/Assets.vue";
 import MoneyCategories from "../views/money/Categories.vue";
 import MoneyHome from "../views/money/Home.vue";
 import MoneyRecords from "../views/money/Records.vue";
+import NoteHome from "../views/note/Home.vue";
 import PasswordHome from "../views/password/Home.vue";
 import RecipeHistory from "../views/recipe/History.vue";
 import RecipeHome from "../views/recipe/Home.vue";
@@ -100,6 +101,12 @@ const router = createRouter({
 			path: "/password",
 			name: "password",
 			component: PasswordHome,
+		},
+		// ノート・メモ機能
+		{
+			path: "/note",
+			name: "note",
+			component: NoteHome,
 		},
 		// ドキュメント
 		{

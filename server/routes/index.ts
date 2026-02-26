@@ -3,6 +3,7 @@ import commonRoutes from "./common.routes.js";
 import golfRoutes from "./golf.routes.js";
 import growthRoutes from "./growth.routes.js";
 import moneyRoutes from "./money.routes.js";
+import noteRoutes from "./note.routes.js";
 import notifyRoutes from "./notify.routes.js";
 import passwordRoutes from "./password.routes.js";
 import recipeRoutes from "./recipe.routes.js";
@@ -21,5 +22,6 @@ router.use("/money", moneyRoutes);
 router.use("/notify", notifyRoutes);
 router.use("/passwords", passwordRoutes);
 router.use("/recipe", recipeRoutes);
+router.use("/notes", noteRoutes);
 
 export default router;

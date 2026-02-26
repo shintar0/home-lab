@@ -26,6 +26,7 @@
 - Money: 家計簿管理
 - Recipe: レシピ管理
 - Password: パスワード管理
+- Note: メモ機能
 
 ## Directories & Files
 

@@ -141,6 +141,13 @@
 			"when": 1772096520708,
 			"tag": "0019_nullable_standard_growth_data_columns",
 			"breakpoints": true
+		},
+		{
+			"idx": 20,
+			"version": "7",
+			"when": 1772117537408,
+			"tag": "0020_feature_note",
+			"breakpoints": true
 		}
 	]
 }

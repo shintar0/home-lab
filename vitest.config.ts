@@ -80,6 +80,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "📝 note",
+					include: ["server/**/note/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });
