@@ -93,12 +93,23 @@
         </div>
       </div>
 
-      <!-- Growth Curve Chart -->
+      <!-- Growth Curve Charts -->
       <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
         <div class="card-body p-4">
-          <h2 class="card-title text-base mb-4">Growth Curve</h2>
+          <h2 class="card-title text-base mb-1">Height Curve</h2>
+          <p class="text-xs text-gray-400 mb-3">Yellow band = mean ± 1SD (mock data)</p>
           <div class="h-64 relative w-full">
-            <Line :data="chartData" :options="chartOptions" />
+            <Line :data="heightChartData" :options="heightChartOptions" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+        <div class="card-body p-4">
+          <h2 class="card-title text-base mb-1">Weight Curve</h2>
+          <p class="text-xs text-gray-400 mb-3">Yellow band = mean ± 1SD (mock data)</p>
+          <div class="h-64 relative w-full">
+            <Line :data="weightChartData" :options="weightChartOptions" />
           </div>
         </div>
       </div>
@@ -178,6 +189,7 @@ import {
   Title,
   Tooltip,
   Legend,
+  Filler,
   type ChartData,
   type ChartOptions
 } from 'chart.js';
@@ -185,7 +197,7 @@ import { Line } from 'vue-chartjs';
 import * as growthApi from '../../api/growth';
 import type { Children, Records } from '../../../types/growth';
 
-// チャートライブラリの登録
+// チャートライブラリの登録（Filler は SD 帯の塗りつぶしに必要）
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -193,8 +205,46 @@ ChartJS.register(
   LineElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
+  Filler
 );
+
+// ---- モック標準発育値データ（0〜36ヶ月）----
+// 本番では API から取得する。形式: [age_months, height_mean, height_sd, weight_mean, weight_sd]
+type StandardRow = [number, number, number, number | null, number | null];
+
+const MOCK_STANDARD: Record<'male' | 'female', StandardRow[]> = {
+  male: [
+    [0, 49.0, 2.1, 3.0, 0.4], [1, 53.5, 2.2, 4.3, 0.6], [2, 57.9, 2.2, 5.5, 0.7],
+    [3, 61.4, 2.2, 6.4, 0.8], [4, 64.2, 2.3, 7.1, 0.9], [5, 66.2, 2.3, 7.7, 0.8],
+    [6, 67.8, 2.4, 8.0, 0.9], [7, 69.2, 2.4, 8.2, 0.9], [8, 70.5, 2.4, 8.6, 1.0],
+    [9, 71.7, 2.5, 8.9, 1.0], [10, 72.8, 2.5, 9.1, 0.9], [11, 73.9, 2.5, 9.2, 0.9],
+    [12, 75.0, 2.6, 9.3, 0.9], [13, 76.0, 2.6, 9.5, 0.9], [14, 76.9, 2.6, 9.8, 1.0],
+    [15, 77.8, 2.7, 9.9, 1.0], [16, 78.7, 2.7, 10.1, 1.0], [17, 79.6, 2.8, 10.3, 1.1],
+    [18, 80.5, 2.8, 10.5, 1.2], [19, 81.4, 2.8, 10.6, 1.1], [20, 82.3, 2.9, 10.9, 1.1],
+    [21, 83.1, 2.9, 11.2, 1.2], [22, 83.9, 2.9, 11.3, 1.2], [23, 84.7, 3.0, 11.4, 1.1],
+    [24, 85.4, 3.0, null, null], [25, 86.2, 3.1, 11.8, 1.2], [26, 86.9, 3.1, 12.0, 1.2],
+    [27, 87.6, 3.1, 12.1, 1.3], [28, 88.3, 3.2, 12.3, 1.3], [29, 88.9, 3.2, 12.5, 1.3],
+    [30, 89.6, 3.2, 12.7, 1.3], [31, 90.2, 3.3, 12.8, 1.3], [32, 90.8, 3.3, 13.0, 1.4],
+    [33, 91.5, 3.3, 13.2, 1.4], [34, 92.1, 3.4, 13.3, 1.4], [35, 92.7, 3.4, 13.5, 1.5],
+    [36, 93.3, 3.5, 13.7, 1.5],
+  ],
+  female: [
+    [0, 48.4, 2.1, 3.0, 0.4], [1, 52.6, 2.1, 4.1, 0.5], [2, 56.7, 2.2, 5.2, 0.6],
+    [3, 60.0, 2.2, 6.0, 0.7], [4, 62.6, 2.2, 6.6, 0.8], [5, 64.6, 2.3, 7.0, 0.8],
+    [6, 66.2, 2.3, 7.5, 0.8], [7, 67.5, 2.3, 7.8, 0.8], [8, 68.9, 2.4, 8.0, 0.9],
+    [9, 70.0, 2.4, 8.2, 0.9], [10, 71.2, 2.4, 8.5, 0.9], [11, 72.3, 2.5, 8.6, 0.9],
+    [12, 73.4, 2.5, 8.7, 1.0], [13, 74.5, 2.5, 9.0, 0.9], [14, 75.5, 2.6, 9.2, 0.9],
+    [15, 76.5, 2.6, 9.3, 1.0], [16, 77.5, 2.6, 9.5, 0.9], [17, 78.4, 2.7, 9.7, 1.0],
+    [18, 79.4, 2.7, 9.9, 1.0], [19, 80.3, 2.8, 10.2, 1.1], [20, 81.2, 2.8, 10.4, 1.1],
+    [21, 82.0, 2.8, 10.4, 1.0], [22, 82.8, 2.9, 10.7, 1.2], [23, 83.5, 2.9, 11.0, 1.2],
+    [24, 84.3, 2.9, 11.0, 1.1], [25, 85.0, 3.0, 11.2, 1.2], [26, 85.7, 3.0, 11.4, 1.2],
+    [27, 86.4, 3.0, 11.6, 1.3], [28, 87.1, 3.1, 11.8, 1.3], [29, 87.7, 3.1, 12.0, 1.4],
+    [30, 88.4, 3.1, 12.2, 1.4], [31, 89.0, 3.2, 12.3, 1.4], [32, 89.6, 3.2, 12.5, 1.4],
+    [33, 90.3, 3.3, 12.7, 1.5], [34, 90.9, 3.3, 12.8, 1.5], [35, 91.6, 3.3, 13.0, 1.5],
+    [36, 92.2, 3.4, 13.1, 1.6],
+  ],
+};
 
 const loading = ref(true);
 const childrenList = ref<Children[]>([]);
@@ -260,6 +310,12 @@ const calculateAge = (birth: string | Date, target: string | Date = new Date()) 
   return { years, months, days };
 };
 
+// 月齢計算（切り捨て）
+const calcAgeMonths = (birth: Date, target: Date): number => {
+  return (target.getFullYear() - birth.getFullYear()) * 12
+    + (target.getMonth() - birth.getMonth());
+};
+
 const ageText = computed(() => {
   if (!selectedChild.value) return "";
   const { years, months, days } = calculateAge(selectedChild.value.birth_date);
@@ -284,61 +340,197 @@ const formatDate = (date: string | Date) => {
   return new Date(date).toLocaleDateString();
 };
 
-// チャートデータ生成
-const chartData = computed<ChartData<'line'>>(() => {
-  const labels = sortedRecords.value.map(r => formatDate(r.record_date));
-  const heights = sortedRecords.value.map(r => r.height);
-  const weights = sortedRecords.value.map(r => r.weight);
+// チャートの X 軸ラベル範囲（月齢）
+const chartMaxMonths = computed(() => {
+  if (!selectedChild.value) return 36;
+  const birth = new Date(selectedChild.value.birth_date);
+  const currentMonths = calcAgeMonths(birth, new Date());
+  const lastRecordMonths = lastRecord.value
+    ? calcAgeMonths(birth, new Date(lastRecord.value.record_date))
+    : 0;
+  // 標準データの上限と子供の現在月齢のうち大きい方に余白を加える
+  return Math.max(36, currentMonths + 3, lastRecordMonths + 3);
+});
+
+// 子供の記録を月齢インデックスで引けるマップに変換
+const childRecordsByMonth = computed(() => {
+  if (!selectedChild.value) return { height: {} as Record<number, number>, weight: {} as Record<number, number> };
+  const birth = new Date(selectedChild.value.birth_date);
+  const height: Record<number, number> = {};
+  const weight: Record<number, number> = {};
+  for (const r of sortedRecords.value) {
+    const months = calcAgeMonths(birth, new Date(r.record_date));
+    if (r.height != null) height[months] = r.height;
+    if (r.weight != null) weight[months] = r.weight;
+  }
+  return { height, weight };
+});
+
+// 性別に対応した標準データを返す
+const standardRows = computed((): StandardRow[] => {
+  const sex = selectedChild.value?.sex;
+  if (sex === 'male' || sex === 'female') return MOCK_STANDARD[sex];
+  return [];
+});
+
+// 共通チャートオプションファクトリ
+const makeChartOptions = (yTitle: string): ChartOptions<'line'> => ({
+  responsive: true,
+  maintainAspectRatio: false,
+  interaction: { mode: 'index', intersect: false },
+  plugins: {
+    legend: {
+      labels: {
+        // SD 帯の上限・下限ラベルは凡例から除外
+        filter: (item) => item.text !== '' && item.text !== '_sd_upper' && item.text !== '_sd_lower',
+      },
+    },
+  },
+  scales: {
+    x: {
+      title: { display: true, text: 'Age (months)' },
+    },
+    y: {
+      title: { display: true, text: yTitle },
+    },
+  },
+});
+
+// 身長チャートデータ
+const heightChartData = computed<ChartData<'line'>>(() => {
+  const maxMonths = chartMaxMonths.value;
+  // 標準データの月齢ラベルは 0〜maxMonths
+  const stdMap = new Map(standardRows.value.map(r => [r[0], { mean: r[1], sd: r[2] }]));
+  const labels = Array.from({ length: maxMonths + 1 }, (_, i) => String(i));
+
+  const sdUpper = labels.map((_, m) => {
+    const s = stdMap.get(m);
+    return s ? s.mean + s.sd : null;
+  });
+  const sdLower = labels.map((_, m) => {
+    const s = stdMap.get(m);
+    return s ? s.mean - s.sd : null;
+  });
+  const meanLine = labels.map((_, m) => stdMap.get(m)?.mean ?? null);
+  const childHeights = labels.map((_, m) => childRecordsByMonth.value.height[m] ?? null);
 
   return {
     labels,
     datasets: [
       {
-        label: 'Height (cm)',
-        data: heights,
-        borderColor: 'rgb(75, 192, 192)',
-        backgroundColor: 'rgba(75, 192, 192, 0.2)',
-        yAxisID: 'y',
+        // SD 上限（次データセットとの間を黄色で塗りつぶす）
+        label: '_sd_upper',
+        data: sdUpper,
+        fill: '+1',
+        backgroundColor: 'rgba(255, 220, 0, 0.35)',
+        borderColor: 'transparent',
+        borderWidth: 0,
+        pointRadius: 0,
+        tension: 0.3,
       },
       {
-        label: 'Weight (kg)',
-        data: weights,
-        borderColor: 'rgb(255, 99, 132)',
-        backgroundColor: 'rgba(255, 99, 132, 0.2)',
-        yAxisID: 'y1',
-      }
-    ]
+        // SD 下限
+        label: '_sd_lower',
+        data: sdLower,
+        fill: false,
+        backgroundColor: 'transparent',
+        borderColor: 'transparent',
+        borderWidth: 0,
+        pointRadius: 0,
+        tension: 0.3,
+      },
+      {
+        label: '平均',
+        data: meanLine,
+        fill: false,
+        borderColor: 'rgba(160, 160, 160, 0.9)',
+        borderWidth: 1.5,
+        borderDash: [5, 4],
+        pointRadius: 0,
+        tension: 0.3,
+      },
+      {
+        label: 'Height (cm)',
+        data: childHeights,
+        fill: false,
+        borderColor: 'rgb(56, 189, 189)',
+        backgroundColor: 'rgb(56, 189, 189)',
+        borderWidth: 2.5,
+        pointRadius: 4,
+        spanGaps: false,
+        tension: 0.2,
+      },
+    ],
   };
 });
 
-// チャートオプション
-const chartOptions = computed<ChartOptions<'line'>>(() => {
+// 体重チャートデータ
+const weightChartData = computed<ChartData<'line'>>(() => {
+  const maxMonths = chartMaxMonths.value;
+  const stdMap = new Map(standardRows.value.map(r => [r[0], { mean: r[3], sd: r[4] }]));
+  const labels = Array.from({ length: maxMonths + 1 }, (_, i) => String(i));
+
+  const sdUpper = labels.map((_, m) => {
+    const s = stdMap.get(m);
+    return s?.mean != null && s?.sd != null ? s.mean + s.sd : null;
+  });
+  const sdLower = labels.map((_, m) => {
+    const s = stdMap.get(m);
+    return s?.mean != null && s?.sd != null ? s.mean - s.sd : null;
+  });
+  const meanLine = labels.map((_, m) => stdMap.get(m)?.mean ?? null);
+  const childWeights = labels.map((_, m) => childRecordsByMonth.value.weight[m] ?? null);
+
   return {
-    responsive: true,
-    maintainAspectRatio: false,
-    interaction: {
-      mode: 'index',
-      intersect: false,
-    },
-    scales: {
-      y: {
-        type: 'linear',
-        display: true,
-        position: 'left',
-        title: { display: true, text: 'Height (cm)' }
+    labels,
+    datasets: [
+      {
+        label: '_sd_upper',
+        data: sdUpper,
+        fill: '+1',
+        backgroundColor: 'rgba(255, 220, 0, 0.35)',
+        borderColor: 'transparent',
+        borderWidth: 0,
+        pointRadius: 0,
+        tension: 0.3,
       },
-      y1: {
-        type: 'linear',
-        display: true,
-        position: 'right',
-        title: { display: true, text: 'Weight (kg)' },
-        grid: {
-          drawOnChartArea: false,
-        },
+      {
+        label: '_sd_lower',
+        data: sdLower,
+        fill: false,
+        backgroundColor: 'transparent',
+        borderColor: 'transparent',
+        borderWidth: 0,
+        pointRadius: 0,
+        tension: 0.3,
       },
-    }
+      {
+        label: '平均',
+        data: meanLine,
+        fill: false,
+        borderColor: 'rgba(160, 160, 160, 0.9)',
+        borderWidth: 1.5,
+        borderDash: [5, 4],
+        pointRadius: 0,
+        tension: 0.3,
+      },
+      {
+        label: 'Weight (kg)',
+        data: childWeights,
+        fill: false,
+        borderColor: 'rgb(255, 99, 132)',
+        backgroundColor: 'rgb(255, 99, 132)',
+        borderWidth: 2.5,
+        pointRadius: 4,
+        spanGaps: false,
+        tension: 0.2,
+      },
+    ],
   };
 });
+
+const heightChartOptions = computed(() => makeChartOptions('Height (cm)'));
+const weightChartOptions = computed(() => makeChartOptions('Weight (kg)'));
 
 // 初期データ取得
 const fetchData = async () => {
