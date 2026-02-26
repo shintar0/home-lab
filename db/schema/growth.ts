@@ -32,3 +32,15 @@ export const records = growthSchema.table("records", {
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
+
+// 標準発育値テーブル（グラフの平均・標準偏差帯表示用）
+export const standardGrowthData = growthSchema.table("standard_growth_data", {
+	id: serial("id").primaryKey(),
+	sex: text("sex").notNull(), // 'male' | 'female'
+	age_months: integer("age_months").notNull(), // 月齢（0〜）
+	// データソースによって一部の月齢で欠損がある場合を考慮してnullable
+	height_mean: doublePrecision("height_mean"),
+	height_sd: doublePrecision("height_sd"),
+	weight_mean: doublePrecision("weight_mean"),
+	weight_sd: doublePrecision("weight_sd"),
+});

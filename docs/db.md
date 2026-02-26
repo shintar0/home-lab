@@ -88,3 +88,15 @@ DROP TABLE IF EXISTS common.hoge;
   - 必要なら DB の変更を手動で戻す  
   の 3 ステップで行う  
 - チーム開発では「間違った migration は削除して再生成」が最も安全
+
+
+## seedファイルの実行
+
+```bash
+## prod
+PGPASSWORD=<your-password> PGSSLMODE=require psql -h <session-pooler-host> -U <supabase-user> -d postgres -f db/seeds/standard_growth_data.sql
+## dev
+PGPASSWORD=postgres psql -h postgres -U postgres -d postgres -f db/seeds/standard_growth_data.sql
+## test
+PGPASSWORD=test_password psql -h test-postgres -U test_user -d test_db -f db/seeds/standard_growth_data.sql
+```

@@ -127,6 +127,20 @@
 			"when": 1772092243834,
 			"tag": "0017_add_weight_to_money_categories",
 			"breakpoints": true
+		},
+		{
+			"idx": 18,
+			"version": "7",
+			"when": 1772096326885,
+			"tag": "0018_add_standard_growth_data",
+			"breakpoints": true
+		},
+		{
+			"idx": 19,
+			"version": "7",
+			"when": 1772096520708,
+			"tag": "0019_nullable_standard_growth_data_columns",
+			"breakpoints": true
 		}
 	]
 }
