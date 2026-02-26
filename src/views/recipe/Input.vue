@@ -15,7 +15,15 @@
                 <!-- Date -->
                 <div class="form-control w-full">
                     <label class="label"><span class="label-text">Date</span></label>
-                    <input type="date" v-model="form.date" class="input input-bordered w-full" />
+                    <div class="flex gap-2 items-center">
+                        <button type="button" class="btn btn-outline btn-sm" @click="shiftDate(-1)">
+                            <span class="material-symbols-outlined text-base">chevron_left</span>
+                        </button>
+                        <input type="date" v-model="form.date" class="input input-bordered flex-1" />
+                        <button type="button" class="btn btn-outline btn-sm" @click="shiftDate(1)">
+                            <span class="material-symbols-outlined text-base">chevron_right</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Meal Type -->
@@ -113,6 +121,13 @@ const form = ref({
 
 // Determine default meal type
 const now = new Date();
+
+// 日付を days 日分ずらす
+const shiftDate = (days: number) => {
+    const d = new Date(form.value.date);
+    d.setDate(d.getDate() + days);
+    form.value.date = d.toISOString().split("T")[0];
+};
 const hour = now.getHours();
 if (hour >= 5 && hour < 11) form.value.mealType = "breakfast";
 else if (hour >= 11 && hour < 15) form.value.mealType = "lunch";
