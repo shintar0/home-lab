@@ -91,18 +91,15 @@
                         </div>
 
                         <div class="form-control flex items-center gap-2">
-                            <input type="checkbox" class="toggle" true-value="1" false-value="0"
-                                v-model.number="categoryForm.enabled" />
+                            <input type="checkbox" class="toggle" :true-value="1" :false-value="0"
+                                v-model="categoryForm.enabled" />
                             <span class="text-sm text-gray-500">Enabled</span>
                         </div>
 
                         <div class="flex flex-wrap gap-2 justify-end">
                             <button class="btn btn-primary btn-sm" :disabled="categorySaving">
                                 <span v-if="categorySaving" class="loading loading-spinner loading-xs"></span>
-                                {{ categoryEditMode ? 'Update' : 'Create' }}
-                            </button>
-                            <button v-if="categoryEditMode" type="button" class="btn btn-sm" @click="resetCategoryForm">
-                                Cancel
+                                Create
                             </button>
                         </div>
                     </form>
@@ -181,10 +178,50 @@
             </div>
         </div>
     </div>
+
+    <!-- カテゴリ編集モーダル -->
+    <dialog ref="editDialogRef" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg mb-4">Edit Category</h3>
+            <form class="space-y-4" @submit.prevent="saveCategory">
+                <div class="form-control">
+                    <label class="label"><span class="label-text">Category Name</span></label>
+                    <input type="text" class="input input-bordered w-full" v-model="categoryForm.name"
+                        placeholder="e.g. Groceries" required />
+                </div>
+
+                <div class="form-control">
+                    <label class="label"><span class="label-text">Group</span></label>
+                    <select class="select select-bordered" v-model.number="categoryForm.group_id" required>
+                        <option v-for="group in groups" :key="group.id" :value="group.id">
+                            {{ group.name }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-control flex items-center gap-2">
+                    <input type="checkbox" class="toggle" :true-value="1" :false-value="0"
+                        v-model="categoryForm.enabled" />
+                    <span class="text-sm text-gray-500">Enabled</span>
+                </div>
+
+                <div class="modal-action">
+                    <button type="button" class="btn btn-ghost btn-sm" @click="closeEditModal">Cancel</button>
+                    <button class="btn btn-primary btn-sm" :disabled="categorySaving">
+                        <span v-if="categorySaving" class="loading loading-spinner loading-xs"></span>
+                        Update
+                    </button>
+                </div>
+            </form>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button @click="closeEditModal">close</button>
+        </form>
+    </dialog>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import * as moneyApi from "../../api/money";
 import type {
     Categories,
@@ -192,6 +229,7 @@ import type {
     ItemCategoryWithDetail,
 } from "../../../types/money";
 
+const editDialogRef = ref<HTMLDialogElement | null>(null);
 const searchDebounceTimer = ref<ReturnType<typeof setTimeout> | null>(null);
 const loading = ref(true);
 const categories = ref<Categories[]>([]);
@@ -286,15 +324,17 @@ const saveCategory = async () => {
         const payload = {
             name: categoryForm.value.name.trim(),
             group_id: categoryForm.value.group_id,
-            enabled: categoryForm.value.enabled,
+            enabled: Number(categoryForm.value.enabled),
         };
         if (categoryEditMode.value && categoryForm.value.id) {
+            // 編集モードでは更新APIを呼び出してモーダルを閉じる
             await moneyApi.updateCategory(categoryForm.value.id, payload);
+            closeEditModal();
         } else {
             await moneyApi.createCategory(payload);
+            populateDefaults();
         }
         await refreshData();
-        populateDefaults();
     } catch (error) {
         console.error(error);
     } finally {
@@ -310,9 +350,14 @@ const prepareEdit = (category: Categories) => {
         enabled: category.enabled,
     };
     categoryEditMode.value = true;
+    // モーダルを表示してユーザーが変化に気づけるようにする
+    nextTick(() => {
+        editDialogRef.value?.showModal();
+    });
 };
 
-const resetCategoryForm = () => {
+const closeEditModal = () => {
+    editDialogRef.value?.close();
     populateDefaults();
 };
 
