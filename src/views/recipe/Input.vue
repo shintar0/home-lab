@@ -281,10 +281,11 @@ const goToTop = () => {
 
 const continueInput = () => {
     (document.getElementById("save_dialog") as HTMLDialogElement)?.close();
-    // Reset form
+    // フォームをリセット
     selectedMenu.value = null;
     menuInput.value = "";
-    // Keep store
+    selectedStore.value = null;
+    storeInput.value = "";
 };
 
 
