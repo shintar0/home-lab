@@ -26,3 +26,55 @@
 - Money: 家計簿管理
 - Recipe: レシピ管理
 - Password: パスワード管理
+
+## Directories & Files
+
+- `.devcontainer`
+    - `compose.yaml`: DevContainer起動用のDocker Compose設定
+    - `devcontainer.json`: DevContainerの定義（VSCode拡張機能・マウント設定など）
+    - `Dockerfile`: DevContainer用のDockerイメージ定義
+- `.github/copilot-instructions.md`: GitHub Copilotへのコーディング規約・指示
+- `.local`: git管理しないメモ
+- `.pnpm-store`: pnpmのパッケージキャッシュ
+- `.vscode/settings.json`: VSCodeの環境設定
+- `db/`: DB関連
+    - `migrations/`: Drizzle Kitが自動生成するマイグレーションSQL
+    - `schema/`: DBのスキーマ・テーブル定義
+    - `seeds/`: 初期データ・マスタデータのSQL
+- `dist/`: サーバ側の成果物（tscが自動生成）
+- `dist-client/`: フロント側の成果物（viteが自動生成）
+- `docs/`: ドキュメント
+    - `api.md`: APIの基本設計
+    - `db.md`: DBの基本設計
+    - `deploy.md`: デプロイ方法
+    - `web.md`: WEBの基本設計
+- `logs/`: ログ
+- `node_modules/`: 依存パッケージ（pnpm管理）
+- `public/`: ファビコン・Web App Manifestなどのフロント静的ファイル
+- `server/`: Expressのコード
+- `src/`: Vue3のコード
+- `types/`: DB/APIのインターフェースの型定義
+- `validations/`: パラメータのバリデーション定義
+- `versions/`: バージョンごとの変更履歴
+- `.dockerignore`: dockerビルド時にコピーしない
+- `.env.dev`: 検証用環境変数
+- `.env.prod`: 本番用環境変数
+- `.env.test`: UT用環境変数
+- `.gitignore`: git（管理対象外ファイル指定）設定
+- `biome.json`: biome（フォーマッター）設定
+- `Dockerfile`: 本番デプロイ用Dockrefile
+- `drizzle.config.ts`: Drizzle（ORM）設定
+- `fly.toml`: fly（本番用コンテナ実行環境）設定
+- `index.html`: エントリポイント
+- `lefthook.yaml`: lefthook（githook）用設定
+- `package.json`: 依存パッケージ・スクリプト定義
+- `pnpm-lock.yaml`: pnpmの依存関係ロックファイル
+- `pnpm-workspace.yaml`: pnpmワークスペース設定
+- `postcss.config.js`: PostCSS設定（TailwindCSS・Autoprefixer）
+- `README.md`: 説明
+- `tailwind.config.js`: tailwind（CSSフレームワーク）設定
+- `tsconfig.backend.json`: バックエンド用Typescript設定
+- `tsconfig.json`: フロントエンド用Typescript設定
+- `tsconfig.node.json`: vite.config.ts用TypeScript設定
+- `vite.config.ts`: vite（ビルドツール）設定
+- `vitest.config.ts`: vitest（UT）設定
