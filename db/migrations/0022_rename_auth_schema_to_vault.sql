@@ -10,5 +10,7 @@ CREATE TABLE "vault"."passkeys" (
 	CONSTRAINT "passkeys_credential_id_unique" UNIQUE("credential_id")
 );
 --> statement-breakpoint
-DROP TABLE "auth"."passkeys" CASCADE;--> statement-breakpoint
-DROP SCHEMA "auth";
+-- 本来であれば、作成してDROPするが、supabaseには予約済みのスキーマが存在するので、作成時点でエラーになる。
+-- そのため、スキーマの作成とテーブルの作成はコメントアウトする。
+-- DROP TABLE "auth"."passkeys" CASCADE;--> statement-breakpoint
+-- DROP SCHEMA "auth";
