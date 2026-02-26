@@ -13,7 +13,7 @@ router.get("/health", (_: Request, res: Response) => {
 	res.json({ status: "ok" });
 });
 
-router.use("/common/settings", commonRoutes);
+router.use("/common", commonRoutes);
 router.use("/golf", golfRoutes);
 router.use("/growth", growthRoutes);
 router.use("/money", moneyRoutes);
