@@ -1,12 +1,12 @@
 import { Router } from "express";
 import asyncHandler from "express-async-handler";
-import * as passkeyController from "../controllers/vault/passkey.controller.js";
-import * as pinController from "../controllers/vault/pin.controller.js";
+import * as passkeyController from "../controllers/authentication/passkey.controller.js";
+import * as pinController from "../controllers/authentication/pin.controller.js";
 
 const router = Router();
 
 // 認証設定ステータス
-router.get("/status", asyncHandler(pinController.getVaultStatus));
+router.get("/status", asyncHandler(pinController.getAuthenticationStatus));
 
 // パスキー管理
 router.get("/passkey", asyncHandler(passkeyController.listPasskeys));

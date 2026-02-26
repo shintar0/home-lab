@@ -91,8 +91,8 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "🔑 vault",
-					include: ["server/**/vault/**/*.test.ts"],
+					name: "🔑 authentication",
+					include: ["server/**/authentication/**/*.test.ts"],
 					fileParallelism: false,
 				},
 			},

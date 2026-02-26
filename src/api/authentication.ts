@@ -9,7 +9,7 @@ import {
 import { request } from "./client.js";
 
 /** 認証ステータスのレスポンス型 */
-type VaultStatus = {
+type AuthenticationStatus = {
 	pinConfigured: boolean;
 };
 
@@ -28,7 +28,8 @@ type PasskeyItem = {
 /**
  * 認証設定ステータスを取得する
  */
-export const fetchVaultStatus = () => request<VaultStatus>("/vault/status");
+export const fetchAuthenticationStatus = () =>
+	request<AuthenticationStatus>("/authentication/status");
 
 /**
  * パスキーの登録を行う（2 ステップ）
@@ -37,7 +38,7 @@ export const fetchVaultStatus = () => request<VaultStatus>("/vault/status");
 export const registerPasskey = async (deviceName: string): Promise<void> => {
 	// サーバーからチャレンジ（WebAuthn Options）を取得
 	const options = await request<PublicKeyCredentialCreationOptionsJSON>(
-		"/vault/passkey/register/begin",
+		"/authentication/passkey/register/begin",
 	);
 
 	// ブラウザの WebAuthn API を呼び出す（Face ID / Touch ID 等）
@@ -46,7 +47,7 @@ export const registerPasskey = async (deviceName: string): Promise<void> => {
 	});
 
 	// サーバーに登録レスポンスを送信して検証
-	await request("/vault/passkey/register/finish", {
+	await request("/authentication/passkey/register/finish", {
 		method: "POST",
 		body: JSON.stringify({ response: registrationResponse, name: deviceName }),
 	});
@@ -60,17 +61,20 @@ export const authenticateWithPasskey =
 	async (): Promise<SessionTokenResponse> => {
 		// サーバーからチャレンジ（WebAuthn Options）を取得
 		const options = await request<PublicKeyCredentialRequestOptionsJSON>(
-			"/vault/passkey/verify/begin",
+			"/authentication/passkey/verify/begin",
 		);
 
 		// ブラウザの WebAuthn API を呼び出す（Face ID / Touch ID 等）
 		const authResponse = await startAuthentication({ optionsJSON: options });
 
 		// サーバーに認証レスポンスを送信して検証・トークン取得
-		return request<SessionTokenResponse>("/vault/passkey/verify/finish", {
-			method: "POST",
-			body: JSON.stringify({ response: authResponse }),
-		});
+		return request<SessionTokenResponse>(
+			"/authentication/passkey/verify/finish",
+			{
+				method: "POST",
+				body: JSON.stringify({ response: authResponse }),
+			},
+		);
 	};
 
 /**
@@ -79,7 +83,7 @@ export const authenticateWithPasskey =
 export const authenticateWithPIN = (
 	pin: string,
 ): Promise<SessionTokenResponse> =>
-	request<SessionTokenResponse>("/vault/pin/verify", {
+	request<SessionTokenResponse>("/authentication/pin/verify", {
 		method: "POST",
 		body: JSON.stringify({ pin }),
 	});
@@ -88,7 +92,7 @@ export const authenticateWithPIN = (
  * PIN を設定または更新する
  */
 export const setupPIN = (pin: string): Promise<{ success: boolean }> =>
-	request<{ success: boolean }>("/vault/pin/setup", {
+	request<{ success: boolean }>("/authentication/pin/setup", {
 		method: "POST",
 		body: JSON.stringify({ pin }),
 	});
@@ -96,10 +100,11 @@ export const setupPIN = (pin: string): Promise<{ success: boolean }> =>
 /**
  * 登録済みパスキーの一覧を取得する
  */
-export const fetchPasskeys = () => request<PasskeyItem[]>("/vault/passkey");
+export const fetchPasskeys = () =>
+	request<PasskeyItem[]>("/authentication/passkey");
 
 /**
  * 指定のパスキーを削除する
  */
 export const deletePasskey = (id: number): Promise<void> =>
-	request<void>(`/vault/passkey/${id}`, { method: "DELETE" });
+	request<void>(`/authentication/passkey/${id}`, { method: "DELETE" });

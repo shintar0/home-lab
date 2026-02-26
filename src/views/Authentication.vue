@@ -1,12 +1,12 @@
 <template>
     <div class="min-h-screen flex items-center justify-center bg-base-200">
-        <VaultModal :feature-name="featureName" @success="handleSuccess" @cancel="handleCancel" />
+        <AuthenticationModal :feature-name="featureName" @success="handleSuccess" @cancel="handleCancel" />
     </div>
 </template>
 
 <script setup lang="ts">
 import { useRoute, useRouter } from "vue-router";
-import VaultModal from "../components/VaultModal.vue";
+import AuthenticationModal from "../components/AuthenticationModal.vue";
 
 const route = useRoute();
 const router = useRouter();

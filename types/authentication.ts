@@ -1,4 +1,4 @@
-/** auth スキーマのパスキー一覧エントリ */
+/** authentication スキーマのパスキー一覧エントリ */
 export type PasskeyEntry = {
 	id: number;
 	name: string;

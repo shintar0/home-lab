@@ -38,7 +38,7 @@ const _sessionToken = ref<string | null>(sessionStorage.getItem(SESSION_KEY));
  * セッションは sessionStorage に保存し、タブを閉じると消える。
  * JWT の exp フィールドで 30 分の有効期限を管理する。
  */
-export const useVault = () => {
+export const useAuthentication = () => {
 	/** 現在のセッションが有効かどうか */
 	const isAuthenticated = computed(() => {
 		const token = _sessionToken.value;

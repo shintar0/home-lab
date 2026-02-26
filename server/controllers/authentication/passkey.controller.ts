@@ -3,19 +3,19 @@ import type {
 	RegistrationResponseJSON,
 } from "@simplewebauthn/server";
 import type { Request, Response } from "express";
-import { idParamSchema } from "../../../validations/util.js";
 import {
 	registerFinishSchema,
 	verifyFinishSchema,
-} from "../../../validations/vault/passkey.js";
+} from "../../../validations/authentication/passkey.js";
+import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import { UnauthorizedError } from "../../errors/UnauthorizedError.js";
-import * as passkeyService from "../../services/vault/passkey.service.js";
-import * as tokenService from "../../services/vault/token.service.js";
+import * as passkeyService from "../../services/authentication/passkey.service.js";
+import * as tokenService from "../../services/authentication/token.service.js";
 
 /**
- * GET /api/vault/passkey/register/begin
+ * GET /api/authentication/passkey/register/begin
  * パスキー登録オプション（チャレンジ）を発行する
  */
 export const beginRegister = async (
@@ -27,7 +27,7 @@ export const beginRegister = async (
 };
 
 /**
- * POST /api/vault/passkey/register/finish
+ * POST /api/authentication/passkey/register/finish
  * ブラウザからの登録レスポンスを検証して公開鍵を保存する
  */
 export const finishRegister = async (
@@ -48,7 +48,7 @@ export const finishRegister = async (
 };
 
 /**
- * GET /api/vault/passkey/verify/begin
+ * GET /api/authentication/passkey/verify/begin
  * パスキー認証オプション（チャレンジ）を発行する
  */
 export const beginVerify = async (
@@ -60,7 +60,7 @@ export const beginVerify = async (
 };
 
 /**
- * POST /api/vault/passkey/verify/finish
+ * POST /api/authentication/passkey/verify/finish
  * ブラウザからの認証レスポンスを検証してセッショントークンを返す
  */
 export const finishVerify = async (
@@ -86,7 +86,7 @@ export const finishVerify = async (
 };
 
 /**
- * GET /api/vault/passkey
+ * GET /api/authentication/passkey
  * 登録済みパスキーの一覧を取得する
  */
 export const listPasskeys = async (
@@ -98,7 +98,7 @@ export const listPasskeys = async (
 };
 
 /**
- * DELETE /api/vault/passkey/:id
+ * DELETE /api/authentication/passkey/:id
  * 指定のパスキーを削除する
  */
 export const deletePasskey = async (

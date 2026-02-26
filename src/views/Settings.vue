@@ -62,7 +62,7 @@
               <span class="material-symbols-outlined text-sm">face</span>
               生体認証（Face ID / Touch ID）
             </span>
-            <button class="btn btn-primary btn-xs gap-1" :disabled="isVaultLoading" @click="handleRegisterPasskey">
+            <button class="btn btn-primary btn-xs gap-1" :disabled="isAuthLoading" @click="handleRegisterPasskey">
               <span class="material-symbols-outlined text-xs">add</span>
               登録
             </button>
@@ -102,7 +102,7 @@
           <div class="flex gap-2">
             <input v-model="pinInput" type="password" inputmode="numeric" maxlength="8" pattern="\d*"
               placeholder="4〜8 桁の数字" class="input input-bordered input-sm flex-1" />
-            <button class="btn btn-sm btn-outline" :disabled="isVaultLoading || pinInput.length < 4"
+            <button class="btn btn-sm btn-outline" :disabled="isAuthLoading || pinInput.length < 4"
               @click="handleSetPin">
               {{ pinConfigured ? "変更" : "設定" }}
             </button>
@@ -110,9 +110,9 @@
         </div>
 
         <!-- メッセージ表示 -->
-        <div v-if="vaultMessage" class="alert py-2 text-sm"
-          :class="vaultMessageType === 'error' ? 'alert-error' : 'alert-success'">
-          {{ vaultMessage }}
+        <div v-if="authMessage" class="alert py-2 text-sm"
+          :class="authMessageType === 'error' ? 'alert-error' : 'alert-success'">
+          {{ authMessage }}
         </div>
       </div>
     </div>
@@ -151,7 +151,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import * as vaultApi from "../api/vault.js";
+import * as authApi from "../api/authentication.js";
 import pkg from "../../package.json";
 
 const appVersion = pkg.version;
@@ -166,15 +166,15 @@ type PasskeyItem = { id: number; name: string; createdAt: string };
 const passkeys = ref<PasskeyItem[]>([]);
 const pinConfigured = ref(false);
 const pinInput = ref("");
-const isVaultLoading = ref(false);
-const vaultMessage = ref("");
-const vaultMessageType = ref<"success" | "error">("success");
+const isAuthLoading = ref(false);
+const authMessage = ref("");
+const authMessageType = ref<"success" | "error">("success");
 
 /** フィードバックメッセージを表示して 3 秒後に消す */
 const showMessage = (msg: string, type: "success" | "error") => {
-  vaultMessage.value = msg;
-  vaultMessageType.value = type;
-  setTimeout(() => { vaultMessage.value = ""; }, 3000);
+  authMessage.value = msg;
+  authMessageType.value = type;
+  setTimeout(() => { authMessage.value = ""; }, 3000);
 };
 
 /** 日付を日本語フォーマットで表示 */
@@ -183,10 +183,10 @@ const formatDate = (dateStr: string) => {
 };
 
 /** 認証設定の状態を読み込む */
-const loadVaultSettings = async () => {
+const loadAuthSettings = async () => {
   const [passkeyList, status] = await Promise.all([
-    vaultApi.fetchPasskeys(),
-    vaultApi.fetchVaultStatus(),
+    authApi.fetchPasskeys(),
+    authApi.fetchAuthenticationStatus(),
   ]);
   passkeys.value = passkeyList;
   pinConfigured.value = status.pinConfigured;
@@ -197,15 +197,15 @@ const handleRegisterPasskey = async () => {
   const deviceName = window.prompt("デバイス名を入力してください（例: iPhone 15）") ?? "デバイス";
   if (!deviceName) return;
 
-  isVaultLoading.value = true;
+  isAuthLoading.value = true;
   try {
-    await vaultApi.registerPasskey(deviceName);
-    await loadVaultSettings();
+    await authApi.registerPasskey(deviceName);
+    await loadAuthSettings();
     showMessage("生体認証を登録しました", "success");
   } catch (err) {
     showMessage(err instanceof Error ? err.message : "登録に失敗しました", "error");
   } finally {
-    isVaultLoading.value = false;
+    isAuthLoading.value = false;
   }
 };
 
@@ -213,15 +213,15 @@ const handleRegisterPasskey = async () => {
 const handleDeletePasskey = async (id: number) => {
   if (!window.confirm("このパスキーを削除しますか？")) return;
 
-  isVaultLoading.value = true;
+  isAuthLoading.value = true;
   try {
-    await vaultApi.deletePasskey(id);
-    await loadVaultSettings();
+    await authApi.deletePasskey(id);
+    await loadAuthSettings();
     showMessage("パスキーを削除しました", "success");
   } catch {
     showMessage("削除に失敗しました", "error");
   } finally {
-    isVaultLoading.value = false;
+    isAuthLoading.value = false;
   }
 };
 
@@ -229,16 +229,16 @@ const handleDeletePasskey = async (id: number) => {
 const handleSetPin = async () => {
   if (pinInput.value.length < 4) return;
 
-  isVaultLoading.value = true;
+  isAuthLoading.value = true;
   try {
-    await vaultApi.setupPIN(pinInput.value);
+    await authApi.setupPIN(pinInput.value);
     pinInput.value = "";
-    await loadVaultSettings();
+    await loadAuthSettings();
     showMessage("PIN を設定しました", "success");
   } catch {
     showMessage("PIN の設定に失敗しました", "error");
   } finally {
-    isVaultLoading.value = false;
+    isAuthLoading.value = false;
   }
 };
 // ---- 認証設定ここまで ----
@@ -284,6 +284,6 @@ const changeTheme = async () => {
 
 onMounted(() => {
   loadSettings();
-  loadVaultSettings();
+  loadAuthSettings();
 });
 </script>

@@ -162,6 +162,13 @@
 			"when": 1772125066112,
 			"tag": "0022_rename_auth_schema_to_vault",
 			"breakpoints": true
+		},
+		{
+			"idx": 23,
+			"version": "7",
+			"when": 1772126541083,
+			"tag": "0023_rename_vault_schema_to_authentication",
+			"breakpoints": true
 		}
 	]
 }
