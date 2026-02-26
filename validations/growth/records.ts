@@ -10,6 +10,20 @@ export const recordContentSchema = createInsertSchema(records)
 	})
 	.extend({
 		record_date: z.coerce.date(),
+		// 身長・体重はどちらか一方のみでも登録可能
+		height: z
+			.number()
+			.nullable()
+			.optional()
+			.transform((v) => v ?? null),
+		weight: z
+			.number()
+			.nullable()
+			.optional()
+			.transform((v) => v ?? null),
+	})
+	.refine((data) => data.height != null || data.weight != null, {
+		message: "height または weight のどちらかは必須です",
 	});
 
 export const childIdParamSchema = z

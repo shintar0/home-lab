@@ -166,10 +166,43 @@ describe("growth.records.controller", () => {
 			expect(res.body.weight).toBe(25.5);
 		});
 
+		it("身長のみで作成できる", async () => {
+			const res = await request(app).post("/api/growth/records").send({
+				child_id: testChildId,
+				record_date: "2025-01-01",
+				height: 110.0,
+			});
+
+			expect(res.status).toBe(201);
+			expect(res.body.height).toBe(110.0);
+			expect(res.body.weight).toBeNull();
+		});
+
+		it("体重のみで作成できる", async () => {
+			const res = await request(app).post("/api/growth/records").send({
+				child_id: testChildId,
+				record_date: "2025-01-01",
+				weight: 25.5,
+			});
+
+			expect(res.status).toBe(201);
+			expect(res.body.height).toBeNull();
+			expect(res.body.weight).toBe(25.5);
+		});
+
 		it("不正なデータ → 400", async () => {
 			const res = await request(app)
 				.post("/api/growth/records")
 				.send({ invalid: true });
+
+			expect(res.status).toBe(400);
+		});
+
+		it("身長も体重もない → 400", async () => {
+			const res = await request(app).post("/api/growth/records").send({
+				child_id: testChildId,
+				record_date: "2025-01-01",
+			});
 
 			expect(res.status).toBe(400);
 		});

@@ -27,8 +27,8 @@ export const records = growthSchema.table("records", {
 		.references(() => children.id)
 		.notNull(),
 	record_date: timestamp("record_date").notNull(),
-	height: doublePrecision("height").notNull(),
-	weight: doublePrecision("weight").notNull(),
+	height: doublePrecision("height"),
+	weight: doublePrecision("weight"),
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });

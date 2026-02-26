@@ -69,14 +69,16 @@
             <div class="stats shadow stats-vertical lg:stats-horizontal bg-base-200">
               <div class="stat p-2 place-items-center">
                 <div class="stat-title text-xs">Height</div>
-                <div class="stat-value text-xl">{{ lastRecord.height }} <span class="text-xs font-normal">cm</span>
+                <div class="stat-value text-xl">{{ lastRecord.height ?? '-' }} <span
+                    class="text-xs font-normal">cm</span>
                 </div>
               </div>
             </div>
             <div class="stats shadow stats-vertical lg:stats-horizontal bg-base-200">
               <div class="stat p-2 place-items-center">
                 <div class="stat-title text-xs">Weight</div>
-                <div class="stat-value text-xl">{{ lastRecord.weight }} <span class="text-xs font-normal">kg</span>
+                <div class="stat-value text-xl">{{ lastRecord.weight ?? '-' }} <span
+                    class="text-xs font-normal">kg</span>
                 </div>
               </div>
             </div>
@@ -463,14 +465,15 @@ const openRecordModal = () => {
 
 // 成長記録の保存
 const saveRecord = async () => {
-  if (!selectedChildId.value || !recordForm.value.height || !recordForm.value.weight) return;
+  // 身長・体重のどちらか一方は必須
+  if (!selectedChildId.value || (recordForm.value.height == null && recordForm.value.weight == null)) return;
   recordSaving.value = true;
   try {
     const newRecord = await growthApi.createRecord({
       child_id: selectedChildId.value,
       record_date: new Date(recordForm.value.record_date),
-      height: recordForm.value.height,
-      weight: recordForm.value.weight,
+      height: recordForm.value.height ?? null,
+      weight: recordForm.value.weight ?? null,
     });
     recordsList.value.push(newRecord);
     (document.getElementById("record_modal") as HTMLDialogElement)?.close();

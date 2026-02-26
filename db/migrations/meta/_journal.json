@@ -113,6 +113,13 @@
 			"when": 1771556385339,
 			"tag": "0015_feature_password",
 			"breakpoints": true
+		},
+		{
+			"idx": 16,
+			"version": "7",
+			"when": 1772090108931,
+			"tag": "0016_nullable_height_weight_in_growth_records",
+			"breakpoints": true
 		}
 	]
 }

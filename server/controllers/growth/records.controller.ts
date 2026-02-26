@@ -37,6 +37,11 @@ export const getRecordByIdController = async (
 	res.status(200).json(result);
 };
 
+/**
+ * GET /api/growth/records
+ * @param req
+ * @param res
+ */
 export const createRecordController = async (
 	req: Request,
 	res: Response,
