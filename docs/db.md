@@ -94,7 +94,7 @@ DROP TABLE IF EXISTS common.hoge;
 
 ```bash
 ## prod
-PGPASSWORD=<your-password> PGSSLMODE=require psql -h <session-pooler-host> -U <supabase-user> -d postgres -f db/seeds/standard_growth_data.sql
+PGPASSWORD='<your-password>' PGSSLMODE=require psql -h <session-pooler-host> -U <supabase-user> -d postgres -f db/seeds/standard_growth_data.sql
 ## dev
 PGPASSWORD=postgres psql -h postgres -U postgres -d postgres -f db/seeds/standard_growth_data.sql
 ## test
