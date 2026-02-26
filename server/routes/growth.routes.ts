@@ -2,6 +2,7 @@ import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as childrenController from "../controllers/growth/children.controller.js";
 import * as recordsController from "../controllers/growth/records.controller.js";
+import * as standardGrowthDataController from "../controllers/growth/standard-growth-data.controller.js";
 
 const router = Router();
 
@@ -36,6 +37,11 @@ router.put(
 router.delete(
 	"/records/:id",
 	asyncHandler(recordsController.deleteRecordController),
+);
+
+router.get(
+	"/standard-growth-data",
+	asyncHandler(standardGrowthDataController.getStandardGrowthDataController),
 );
 
 export default router;
