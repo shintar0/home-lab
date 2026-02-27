@@ -1,7 +1,6 @@
 import type { Request, Response } from "express";
 import { db } from "../../db.js";
 import { InternalServerError } from "../../errors/InternalServerError.js";
-import logger from "../../logger.js";
 import { getTodayAnniversaryDays } from "../../services/anniversary/days.service.js";
 
 /** 各ジョブの実行結果を表す型 */
