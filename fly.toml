@@ -7,6 +7,10 @@ primary_region = "nrt"
 [env]
   NODE_ENV = "production"
   PORT = "3000"
+  # WebAuthn Relying Party 設定（RP_ID はブラウザに表示されるドメインと一致させる）
+  RP_NAME = "Homelab"
+  RP_ID = "home-lab.fly.dev"
+  RP_ORIGIN = "https://home-lab.fly.dev"
 
 [http_service]
   internal_port = 3000

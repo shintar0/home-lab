@@ -3,7 +3,7 @@ import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { passkeys } from "../../../db/schema/authentication.js";
+import { authChallenges, passkeys } from "../../../db/schema/authentication.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import * as passkeyController from "./passkey.controller.js";
@@ -39,6 +39,8 @@ app.use(errorHandler);
 
 describe("authentication.passkey.controller", () => {
 	beforeEach(async () => {
+		// チャレンジも DB に保存するようになったため一緒にクリーンアップする
+		await db.delete(authChallenges);
 		await db.delete(passkeys);
 	});
 
@@ -110,6 +112,22 @@ describe("authentication.passkey.controller", () => {
 			expect(res.body.rp).toBeDefined();
 			expect(res.body.user).toBeDefined();
 		});
+
+		it("チャレンジを DB に保存する", async () => {
+			const res = await request(app).get(
+				"/api/authentication/passkey/register/begin",
+			);
+			expect(res.status).toBe(200);
+
+			// レスポンスのチャレンジが DB に保存されていることを確認
+			const [row] = await db
+				.select()
+				.from(authChallenges)
+				.where(eq(authChallenges.key, "registration"));
+			expect(row).toBeDefined();
+			expect(row.value).toBe(res.body.challenge);
+			expect(row.expires_at.getTime()).toBeGreaterThan(Date.now());
+		});
 	});
 
 	describe("POST /api/authentication/passkey/register/finish - 登録レスポンス検証", () => {
@@ -118,6 +136,27 @@ describe("authentication.passkey.controller", () => {
 				.post("/api/authentication/passkey/register/finish")
 				.send({ invalid: "data" });
 			expect(res.status).toBe(400);
+		});
+
+		it("チャレンジが DB に存在しない場合は 500 エラー", async () => {
+			// begin を呼ばずに finish だけ送信
+			const res = await request(app)
+				.post("/api/authentication/passkey/register/finish")
+				.send({ response: {} });
+			expect(res.status).toBe(500);
+		});
+
+		it("期限切れのチャレンジは 500 エラー", async () => {
+			// 過去の日時で期限切れチャレンジを直接挿入
+			await db.insert(authChallenges).values({
+				key: "registration",
+				value: "expired-challenge-value",
+				expires_at: new Date(Date.now() - 1000),
+			});
+			const res = await request(app)
+				.post("/api/authentication/passkey/register/finish")
+				.send({ response: {} });
+			expect(res.status).toBe(500);
 		});
 	});
 
@@ -129,6 +168,22 @@ describe("authentication.passkey.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.challenge).toBeTypeOf("string");
 		});
+
+		it("チャレンジを DB に保存する", async () => {
+			const res = await request(app).get(
+				"/api/authentication/passkey/verify/begin",
+			);
+			expect(res.status).toBe(200);
+
+			// レスポンスのチャレンジが DB に保存されていることを確認
+			const [row] = await db
+				.select()
+				.from(authChallenges)
+				.where(eq(authChallenges.key, "authentication"));
+			expect(row).toBeDefined();
+			expect(row.value).toBe(res.body.challenge);
+			expect(row.expires_at.getTime()).toBeGreaterThan(Date.now());
+		});
 	});
 
 	describe("POST /api/authentication/passkey/verify/finish - 認証レスポンス検証", () => {
@@ -137,6 +192,27 @@ describe("authentication.passkey.controller", () => {
 				.post("/api/authentication/passkey/verify/finish")
 				.send({ invalid: "data" });
 			expect(res.status).toBe(400);
+		});
+
+		it("チャレンジが DB に存在しない場合は 500 エラー", async () => {
+			// begin を呼ばずに finish だけ送信
+			const res = await request(app)
+				.post("/api/authentication/passkey/verify/finish")
+				.send({ response: {} });
+			expect(res.status).toBe(500);
+		});
+
+		it("期限切れのチャレンジは 500 エラー", async () => {
+			// 過去の日時で期限切れチャレンジを直接挿入
+			await db.insert(authChallenges).values({
+				key: "authentication",
+				value: "expired-challenge-value",
+				expires_at: new Date(Date.now() - 1000),
+			});
+			const res = await request(app)
+				.post("/api/authentication/passkey/verify/finish")
+				.send({ response: {} });
+			expect(res.status).toBe(500);
 		});
 	});
 });

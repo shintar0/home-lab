@@ -199,10 +199,36 @@
       </div>
     </div>
   </div>
+
+  <!-- デバイス名入力モーダル -->
+  <div v-if="showPasskeyNameModal" class="modal modal-open">
+    <div class="modal-box max-w-sm">
+      <h3 class="font-bold text-lg mb-4">デバイス名を入力</h3>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">デバイスの識別名（例: iPhone 15）</span>
+        </label>
+        <input
+          ref="passkeyNameInputRef"
+          v-model="passkeyNameInput"
+          type="text"
+          maxlength="50"
+          placeholder="デバイス"
+          class="input input-bordered w-full"
+          @keyup.enter="handlePasskeyModalSubmit"
+        />
+      </div>
+      <div class="modal-action">
+        <button class="btn btn-ghost" @click="showPasskeyNameModal = false">キャンセル</button>
+        <button class="btn btn-primary" @click="handlePasskeyModalSubmit">登録する</button>
+      </div>
+    </div>
+    <div class="modal-backdrop" @click="showPasskeyNameModal = false" />
+  </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { nextTick, onMounted, ref } from "vue";
 import * as authApi from "../api/authentication.js";
 import * as commonApi from "../api/common.js";
 import pkg from "../../package.json";
@@ -215,6 +241,11 @@ const selectedTheme = ref("light");
 
 // ---- 認証設定 ----
 type PasskeyItem = { id: number; name: string; createdAt: string };
+
+// デバイス名入力モーダル
+const showPasskeyNameModal = ref(false);
+const passkeyNameInput = ref("");
+const passkeyNameInputRef = ref<HTMLInputElement | null>(null);
 
 const passkeys = ref<PasskeyItem[]>([]);
 const pinConfigured = ref(false);
@@ -293,10 +324,21 @@ const handleSetSettingsPassword = async () => {
   }
 };
 
-/** パスキーを登録する */
+/** デバイス名入力モーダルを開く */
 const handleRegisterPasskey = async () => {
-  const deviceName = window.prompt("デバイス名を入力してください（例: iPhone 15）") ?? "デバイス";
-  if (!deviceName) return;
+  // window.prompt() はブラウザの Transient Activation を消費してしまい
+  // 後続の WebAuthn API 呼び出しがセキュリティエラーになるため、
+  // インラインモーダルを使用してユーザージェスチャーを保持する
+  passkeyNameInput.value = "";
+  showPasskeyNameModal.value = true;
+  await nextTick();
+  passkeyNameInputRef.value?.focus();
+};
+
+/** モーダルの「登録する」ボタン：生体認証を起動して登録を完了する */
+const handlePasskeyModalSubmit = async () => {
+  const deviceName = passkeyNameInput.value.trim() || "デバイス";
+  showPasskeyNameModal.value = false;
 
   isAuthLoading.value = true;
   try {

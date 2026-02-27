@@ -9,7 +9,7 @@ import {
 	verifyRegistrationResponse,
 } from "@simplewebauthn/server";
 import { eq } from "drizzle-orm";
-import { passkeys } from "../../../db/schema/authentication.js";
+import { authChallenges, passkeys } from "../../../db/schema/authentication.js";
 
 type Db = typeof import("../../db.js").db;
 
@@ -23,9 +23,52 @@ const getRpConfig = () => ({
 		`http://localhost:${process.env.VITE_PORT || 5173}`,
 });
 
-// 登録・認証チャレンジを一時保持するメモリストア
-// 単一ユーザーの個人アプリなので in-memory で十分
-const challengeStore = new Map<"registration" | "authentication", string>();
+// チャレンジの有効期限（5 分）
+const CHALLENGE_TTL_MS = 5 * 60 * 1000;
+
+/**
+ * チャレンジを DB に保存する
+ * インメモリ Map はマシン再起動で消えるため DB に永続化する
+ */
+const saveChallenge = async (
+	db: Db,
+	key: "registration" | "authentication",
+	value: string,
+) => {
+	const expiresAt = new Date(Date.now() + CHALLENGE_TTL_MS);
+	await db
+		.insert(authChallenges)
+		.values({ key, value, expires_at: expiresAt })
+		.onConflictDoUpdate({
+			target: authChallenges.key,
+			set: { value, expires_at: expiresAt },
+		});
+};
+
+/**
+ * DB からチャレンジを取得して削除する（一度しか使えない）
+ */
+const consumeChallenge = async (
+	db: Db,
+	key: "registration" | "authentication",
+): Promise<string | null> => {
+	const [row] = await db
+		.select()
+		.from(authChallenges)
+		.where(eq(authChallenges.key, key));
+
+	if (!row) return null;
+
+	// 有効期限チェック
+	if (row.expires_at < new Date()) {
+		await db.delete(authChallenges).where(eq(authChallenges.key, key));
+		return null;
+	}
+
+	// 使用後は削除（リプレイ防止）
+	await db.delete(authChallenges).where(eq(authChallenges.key, key));
+	return row.value;
+};
 
 /**
  * パスキー登録開始: チャレンジを発行してブラウザに返す
@@ -52,7 +95,7 @@ export const beginRegistration = async (db: Db) => {
 		},
 	});
 
-	challengeStore.set("registration", options.challenge);
+	await saveChallenge(db, "registration", options.challenge);
 	return options;
 };
 
@@ -64,7 +107,7 @@ export const finishRegistration = async (
 	response: RegistrationResponseJSON,
 	deviceName: string,
 ) => {
-	const expectedChallenge = challengeStore.get("registration");
+	const expectedChallenge = await consumeChallenge(db, "registration");
 	if (!expectedChallenge) {
 		throw new Error("チャレンジが見つかりません。再度登録を開始してください");
 	}
@@ -81,8 +124,6 @@ export const finishRegistration = async (
 	if (!verification.verified || !verification.registrationInfo) {
 		throw new Error("WebAuthn 登録の検証に失敗しました");
 	}
-
-	challengeStore.delete("registration");
 
 	const { credential } = verification.registrationInfo;
 
@@ -112,7 +153,7 @@ export const beginAuthentication = async (db: Db) => {
 		userVerification: "required",
 	});
 
-	challengeStore.set("authentication", options.challenge);
+	await saveChallenge(db, "authentication", options.challenge);
 	return options;
 };
 
@@ -123,7 +164,7 @@ export const finishAuthentication = async (
 	db: Db,
 	response: AuthenticationResponseJSON,
 ) => {
-	const expectedChallenge = challengeStore.get("authentication");
+	const expectedChallenge = await consumeChallenge(db, "authentication");
 	if (!expectedChallenge) {
 		throw new Error("チャレンジが見つかりません。再度認証を開始してください");
 	}
@@ -154,8 +195,6 @@ export const finishAuthentication = async (
 	if (!verification.verified) {
 		throw new Error("WebAuthn 認証の検証に失敗しました");
 	}
-
-	challengeStore.delete("authentication");
 
 	// リプレイ攻撃防止のためカウンターを更新
 	await db
