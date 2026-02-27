@@ -104,6 +104,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "🔔 notify",
+					include: ["server/**/notify/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });

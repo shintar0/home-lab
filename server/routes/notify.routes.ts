@@ -9,5 +9,6 @@ const router = Router();
 router.use(bearerAuth);
 
 router.post("/monthly", asyncHandler(notifyController.sendMonthlyNotification));
+router.post("/daily", asyncHandler(notifyController.sendDailyNotification));
 
 export default router;

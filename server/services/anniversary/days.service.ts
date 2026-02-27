@@ -118,6 +118,28 @@ export const deleteAnniversaryDay = async (
 };
 
 /**
+ * [本日分取得] 今日の月日に一致する記念日をジャンル付きで全件取得
+ * DBに登録された年は問わず、月・日が一致するものを返す
+ * @param db Drizzle ORMのDBインスタンス
+ * @return 今日の記念日配列（ジャンル付き）。該当なしの場合は空配列
+ */
+export const getTodayAnniversaryDays = async (
+	db: typeof import("../../db").db,
+): Promise<DayWithGenres[]> => {
+	const todayStr = new Date().toISOString().split("T")[0];
+	const [, todayMm, todayDd] = todayStr.split("-");
+
+	const allDays = await db.select().from(days);
+	// 月・日が今日と一致するものだけ抽出（登録年は問わない）
+	const todayDays = allDays.filter((day) => {
+		const [, mm, dd] = day.date.split("-");
+		return mm === todayMm && dd === todayDd;
+	});
+
+	return await attachGenresToDays(todayDays, db);
+};
+
+/**
  * [上佭3件取得] 今日以降の記念日を近い順に最大㌁3件取得（ジャンル付き）
  * 登録されている月日を基に今年・来年の直近開催日を算出し、近い順に並べて返す
  * @param db Drizzle ORMのDBインスタンス
