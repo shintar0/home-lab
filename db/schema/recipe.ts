@@ -12,7 +12,6 @@ import {
 export const recipeSchema = pgSchema("recipe");
 
 // メニューテーブル
-// updated_atはトリガーで自動更新する想定
 export const menus = recipeSchema.table("menus", {
 	id: serial("id").primaryKey(),
 	name: text("name").notNull().unique(),
@@ -21,7 +20,6 @@ export const menus = recipeSchema.table("menus", {
 });
 
 // 履歴テーブル
-// updated_atはトリガーで自動更新する想定
 export const histories = recipeSchema.table("histories", {
 	id: serial("id").primaryKey(),
 	menu_id: integer("menu_id")
@@ -36,7 +34,6 @@ export const histories = recipeSchema.table("histories", {
 });
 
 // 店舗テーブル
-// updated_atはトリガーで自動更新する想定
 export const stores = recipeSchema.table("stores", {
 	id: serial("id").primaryKey(),
 	name: text("name").notNull().unique(),

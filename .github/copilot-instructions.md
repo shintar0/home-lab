@@ -11,6 +11,8 @@
 - そのためテーブル定義に追加・変更を行う場合はスキーマファイルを編集してください。
 - migrationはdrizzle-kitを利用して自動生成するので、copilot側では直接編集しないでください。`pnpm db:generate <migration_name>`コマンドで生成できます。
 - supabaseを利用している都合上、スキーマ名は予約語（すでにsupabaseが利用しているschema名）と被らないようにしてください。
+- created_at（作成日時）とupdated_at（更新日時）は原則すべてのテーブルに入れてください。
+- updated_atは自動で更新するようにはなっていないので、PUT（更新）時に明示的に設定する必要があります。
 
 ## このPJのAPIのTEST設計
 

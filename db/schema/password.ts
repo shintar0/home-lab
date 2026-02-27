@@ -4,7 +4,6 @@ export const passwordSchema = pgSchema("password");
 
 // パスワードエントリテーブル
 // credential の各フィールドは loginType によって使い分ける
-// updated_at はトリガーで自動更新する想定
 export const entries = passwordSchema.table("entries", {
 	id: serial("id").primaryKey(),
 

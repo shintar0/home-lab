@@ -11,7 +11,6 @@ import {
 export const anniversarySchema = pgSchema("anniversary");
 
 // 記念日テーブル
-// updated_atはトリガーで自動更新する想定
 export const days = anniversarySchema.table("day", {
 	id: serial("id").primaryKey(),
 	date: date("date").notNull(),
@@ -21,7 +20,6 @@ export const days = anniversarySchema.table("day", {
 });
 
 // ジャンルテーブル
-// updated_atはトリガーで自動更新する想定
 export const genres = anniversarySchema.table("genre", {
 	id: serial("id").primaryKey(),
 	name: text("name").notNull().unique(),
@@ -30,7 +28,6 @@ export const genres = anniversarySchema.table("genre", {
 });
 
 // 記念日とジャンルの中間テーブル
-// updated_atはトリガーで自動更新する想定
 export const dayGenres = anniversarySchema.table("day_genre", {
 	id: serial("id").primaryKey(),
 	day_id: integer("day_id")
