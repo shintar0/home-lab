@@ -51,5 +51,16 @@
 </template>
 
 <script setup lang="ts">
-// レイアウトロジックは不要
+import { useRouter } from "vue-router";
+
+const router = useRouter();
+
+// モバイルでサイドバーのリンクをタップした後にドロワーを閉じる
+// lg ブレークポイント（1024px）以上はすでに常時表示なので何もしない
+router.afterEach(() => {
+  if (window.innerWidth < 1024) {
+    const drawer = document.getElementById("my-drawer") as HTMLInputElement | null;
+    if (drawer) drawer.checked = false;
+  }
+});
 </script>
