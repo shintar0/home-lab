@@ -21,6 +21,7 @@
 
 ## Feature
 
+- Anniversary: 記念日管理
 - Golf: ゴルフスコア管理
 - Growth: 成長曲線
 - Money: 家計簿管理

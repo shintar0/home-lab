@@ -2,37 +2,32 @@
 	<div class="space-y-6 pb-20">
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-			<!-- Money Section -->
+			<!-- Anniversary Section -->
 			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
 				<div class="card-body">
-					<h2 class="card-title text-primary flex items-center gap-2">
-						<span class="material-symbols-outlined">payments</span> Money
+					<h2 class="card-title text-pink-500 flex items-center gap-2">
+						<span class="material-symbols-outlined">celebration</span> Anniversary
 					</h2>
-					<div v-if="moneyLoading" class="skeleton h-32 w-full"></div>
-					<div v-else-if="moneyData">
-						<div class="stat px-0">
-							<div class="stat-title">Total Assets ({{ currentMonthStr }})</div>
-							<div class="stat-value text-primary text-3xl">{{ formatCurrency(moneyData.total) }}<span
-									class="text-sm">円</span></div>
-							<div class="stat-desc mt-2 space-y-1">
-								<div class="flex justify-between text-sm">
-									<span class="text-blue-500 font-medium">Cash: {{ formatCurrency(moneyData.cash) }}
-										({{ moneyData.cashRate }}%)</span>
-								</div>
-								<div class="flex justify-between text-sm">
-									<span class="text-amber-500 font-medium">Invest: {{
-										formatCurrency(moneyData.investment) }} ({{ moneyData.investmentRate }}%)</span>
-								</div>
-								<div class="flex justify-between text-sm">
-									<span class="text-purple-500 font-medium">Points: {{
-										formatCurrency(moneyData.points) }} pt ({{ moneyData.pointsRate }}%)</span>
-								</div>
+					<div v-if="anniversaryLoading" class="skeleton h-32 w-full"></div>
+					<div v-else-if="anniversaryData.length > 0">
+						<!-- 近い順に最大3件の記念日を個別表示 -->
+						<div class="stat-title mb-2">直近の記念日</div>
+						<div v-for="item in anniversaryData" :key="item.day.id" class="mb-3">
+							<div class="font-semibold text-pink-500">{{ item.day.name }}</div>
+							<div class="text-xs text-base-content/60 mt-0.5">
+								<span v-if="item.days_until === 0" class="text-pink-500 font-bold">今日！🎉</span>
+								<span v-else>{{ formatUpcomingDate(item.upcoming_date) }}（あと{{ item.days_until
+								}}日）</span>
+							</div>
+							<div class="flex gap-1 flex-wrap mt-0.5" v-if="item.genres.length > 0">
+								<span v-for="g in item.genres" :key="g.id"
+									class="badge badge-soft badge-secondary text-xs">{{ g.name }}</span>
 							</div>
 						</div>
 					</div>
 					<div v-else class="text-center py-4">
-						<p class="text-gray-500">No data for this month.</p>
-						<router-link to="/money" class="btn btn-sm btn-outline mt-2">Enter Data</router-link>
+						<p class="text-gray-500">記念日が登録されていません。</p>
+						<router-link to="/anniversary" class="btn btn-sm btn-outline mt-2">Anniversaryへ</router-link>
 					</div>
 				</div>
 			</div>
@@ -100,6 +95,54 @@
 				</div>
 			</div>
 
+			<!-- Money Section -->
+			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+				<div class="card-body">
+					<h2 class="card-title text-primary flex items-center gap-2">
+						<span class="material-symbols-outlined">payments</span> Money
+					</h2>
+					<div v-if="moneyLoading" class="skeleton h-32 w-full"></div>
+					<div v-else-if="moneyData">
+						<div class="stat px-0">
+							<div class="stat-title">Total Assets ({{ currentMonthStr }})</div>
+							<div class="stat-value text-primary text-3xl">{{ formatCurrency(moneyData.total) }}<span
+									class="text-sm">円</span></div>
+							<div class="stat-desc mt-2 space-y-1">
+								<div class="flex justify-between text-sm">
+									<span class="text-blue-500 font-medium">Cash: {{ formatCurrency(moneyData.cash) }}
+										({{ moneyData.cashRate }}%)</span>
+								</div>
+								<div class="flex justify-between text-sm">
+									<span class="text-amber-500 font-medium">Invest: {{
+										formatCurrency(moneyData.investment) }} ({{ moneyData.investmentRate }}%)</span>
+								</div>
+								<div class="flex justify-between text-sm">
+									<span class="text-purple-500 font-medium">Points: {{
+										formatCurrency(moneyData.points) }} pt ({{ moneyData.pointsRate }}%)</span>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div v-else class="text-center py-4">
+						<p class="text-gray-500">No data for this month.</p>
+						<router-link to="/money" class="btn btn-sm btn-outline mt-2">Enter Data</router-link>
+					</div>
+				</div>
+			</div>
+
+			<!-- Note Section -->
+			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+				<div class="card-body">
+					<h2 class="card-title text-secondary flex items-center gap-2">
+						<span class="material-symbols-outlined">edit_note</span> Note
+					</h2>
+					<p class="text-sm text-base-content/60">Markdownで書けるノート・メモ帳</p>
+					<div class="card-actions mt-2">
+						<router-link to="/note" class="btn btn-sm btn-secondary">Open Note</router-link>
+					</div>
+				</div>
+			</div>
+
 			<!-- Recipe Section -->
 			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
 				<div class="card-body">
@@ -128,49 +171,6 @@
 					<div v-else class="text-center py-4">
 						<p class="text-gray-500">No recommendations available.</p>
 						<router-link to="/recipe" class="btn btn-sm btn-outline mt-2">Manage Recipes</router-link>
-					</div>
-				</div>
-			</div>
-
-			<!-- Note Section -->
-			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
-				<div class="card-body">
-					<h2 class="card-title text-secondary flex items-center gap-2">
-						<span class="material-symbols-outlined">edit_note</span> Note
-					</h2>
-					<p class="text-sm text-base-content/60">Markdownで書けるノート・メモ帳</p>
-					<div class="card-actions mt-2">
-						<router-link to="/note" class="btn btn-sm btn-secondary">Open Note</router-link>
-					</div>
-				</div>
-			</div>
-
-			<!-- Anniversary Section -->
-			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
-				<div class="card-body">
-					<h2 class="card-title text-pink-500 flex items-center gap-2">
-						<span class="material-symbols-outlined">celebration</span> Anniversary
-					</h2>
-					<div v-if="anniversaryLoading" class="skeleton h-32 w-full"></div>
-					<div v-else-if="anniversaryData.length > 0">
-						<!-- 近い順に最大3件の記念日を個別表示 -->
-						<div class="stat-title mb-2">直近の記念日</div>
-						<div v-for="item in anniversaryData" :key="item.day.id" class="mb-3">
-							<div class="font-semibold text-pink-500">{{ item.day.name }}</div>
-							<div class="text-xs text-base-content/60 mt-0.5">
-								<span v-if="item.days_until === 0" class="text-pink-500 font-bold">今日！🎉</span>
-								<span v-else>{{ formatUpcomingDate(item.upcoming_date) }}（あと{{ item.days_until
-									}}日）</span>
-							</div>
-							<div class="flex gap-1 flex-wrap mt-0.5" v-if="item.genres.length > 0">
-								<span v-for="g in item.genres" :key="g.id"
-									class="badge badge-soft badge-secondary text-xs">{{ g.name }}</span>
-							</div>
-						</div>
-					</div>
-					<div v-else class="text-center py-4">
-						<p class="text-gray-500">記念日が登録されていません。</p>
-						<router-link to="/anniversary" class="btn btn-sm btn-outline mt-2">Anniversaryへ</router-link>
 					</div>
 				</div>
 			</div>
