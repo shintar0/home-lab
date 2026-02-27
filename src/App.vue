@@ -40,6 +40,7 @@
         <li><router-link to="/recipe" active-class="active">Recipe</router-link></li>
         <li><router-link to="/password" active-class="active">Password</router-link></li>
         <li><router-link to="/note" active-class="active">Note</router-link></li>
+        <li><router-link to="/anniversary" active-class="active">Anniversary</router-link></li>
 
         <div class="divider"></div>
 

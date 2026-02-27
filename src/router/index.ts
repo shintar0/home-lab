@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthentication } from "../utils/useAuthentication.js";
 import Authentication from "../views/Authentication.vue";
+import AnniversaryHome from "../views/anniversary/Home.vue";
+import AnniversaryInput from "../views/anniversary/Input.vue";
 import Documentation from "../views/Documentation.vue";
 import GolfHome from "../views/golf/Home.vue";
 import GolfInput from "../views/golf/Input.vue";
@@ -131,6 +133,17 @@ const router = createRouter({
 			path: "/note",
 			name: "note",
 			component: NoteHome,
+		},
+		// 記念日機能
+		{
+			path: "/anniversary",
+			name: "anniversary",
+			component: AnniversaryHome,
+		},
+		{
+			path: "/anniversary/input",
+			name: "anniversary-input",
+			component: AnniversaryInput,
 		},
 		// ドキュメント
 		{

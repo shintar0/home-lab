@@ -96,6 +96,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "🎉 anniversary",
+					include: ["server/**/anniversary/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });

@@ -145,6 +145,36 @@
 				</div>
 			</div>
 
+			<!-- Anniversary Section -->
+			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+				<div class="card-body">
+					<h2 class="card-title text-pink-500 flex items-center gap-2">
+						<span class="material-symbols-outlined">celebration</span> Anniversary
+					</h2>
+					<div v-if="anniversaryLoading" class="skeleton h-32 w-full"></div>
+					<div v-else-if="anniversaryData.length > 0">
+						<!-- 近い順に最大3件の記念日を個別表示 -->
+						<div class="stat-title mb-2">直近の記念日</div>
+						<div v-for="item in anniversaryData" :key="item.day.id" class="mb-3">
+							<div class="font-semibold text-pink-500">{{ item.day.name }}</div>
+							<div class="text-xs text-base-content/60 mt-0.5">
+								<span v-if="item.days_until === 0" class="text-pink-500 font-bold">今日！🎉</span>
+								<span v-else>{{ formatUpcomingDate(item.upcoming_date) }}（あと{{ item.days_until
+									}}日）</span>
+							</div>
+							<div class="flex gap-1 flex-wrap mt-0.5" v-if="item.genres.length > 0">
+								<span v-for="g in item.genres" :key="g.id"
+									class="badge badge-soft badge-secondary text-xs">{{ g.name }}</span>
+							</div>
+						</div>
+					</div>
+					<div v-else class="text-center py-4">
+						<p class="text-gray-500">記念日が登録されていません。</p>
+						<router-link to="/anniversary" class="btn btn-sm btn-outline mt-2">Anniversaryへ</router-link>
+					</div>
+				</div>
+			</div>
+
 		</div>
 	</div>
 </template>
@@ -155,9 +185,11 @@ import * as moneyApi from "../api/money";
 import * as golfApi from "../api/golf";
 import * as growthApi from "../api/growth";
 import * as recipeApi from "../api/recipe";
+import * as anniversaryApi from "../api/anniversary";
 import type { GolfSummary } from "../../types/golf";
 import type { RandomRecommendation } from "../../types/recipe";
 import type { Children } from "../../types/growth";
+import type { NextAnniversary } from "../../types/anniversary";
 
 /**
  * ユーティリティ関数
@@ -214,6 +246,18 @@ const growthData = ref<{
  */
 const recipeLoading = ref(true);
 const recipeData = ref<RandomRecommendation | null>(null);
+
+/**
+ * 記念日データ
+ */
+const anniversaryLoading = ref(true);
+const anniversaryData = ref<NextAnniversary>([]);
+
+// upcoming_date（YYYY-MM-DD）を「MM月DD日」形式に変換
+const formatUpcomingDate = (dateStr: string): string => {
+	const [, mm, dd] = dateStr.split("-");
+	return `${Number(mm)}月${Number(dd)}日`;
+};
 
 onMounted(async () => {
 	const now = new Date();
@@ -340,6 +384,18 @@ onMounted(async () => {
 		}
 	};
 
-	await Promise.all([fetchMoney(), fetchGolf(), fetchGrowth(), fetchRecipe()]);
+	// 記念日データの取得
+	const fetchAnniversary = async () => {
+		try {
+			anniversaryLoading.value = true;
+			anniversaryData.value = await anniversaryApi.getNextAnniversary();
+		} catch (e) {
+			console.error("Failed to fetch anniversary data", e);
+		} finally {
+			anniversaryLoading.value = false;
+		}
+	};
+
+	await Promise.all([fetchMoney(), fetchGolf(), fetchGrowth(), fetchRecipe(), fetchAnniversary()]);
 });
 </script>
