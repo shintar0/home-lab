@@ -105,3 +105,11 @@ pnpm deploy:prod
 ```
 
 マイグレーションが必要な場合は先にローカルから実行する（手順 2 参照）。
+
+## その他
+
+fly.ioに登録したsecretsを取得するコマンド
+
+```bash
+fly secrets list --app home-lab
+```
