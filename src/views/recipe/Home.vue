@@ -9,6 +9,7 @@ import type {
 } from "../../../types/recipe";
 
 const loading = ref(true);
+const recommendationLoading = ref(false);
 const recommendation = ref<RandomRecommendation | null>(null);
 const yesterdayHistories = ref<Histories[]>([]);
 const menus = ref<Menus[]>([]);
@@ -85,6 +86,18 @@ const fetchData = async () => {
 const formatDate = (d: string | Date | null) =>
   d ? new Date(d).toLocaleDateString() : "Never";
 
+// レコメンドのみ単独で再取得する（リロードボタン用）
+const reloadRecommendation = async () => {
+  try {
+    recommendationLoading.value = true;
+    recommendation.value = await recipeApi.getRecommendation();
+  } catch (e) {
+    console.error("Failed to reload recommendation", e);
+  } finally {
+    recommendationLoading.value = false;
+  }
+};
+
 onMounted(() => {
   fetchData();
 });
@@ -117,8 +130,14 @@ onMounted(() => {
         <div class="card-body">
           <h2 class="card-title text-accent flex items-center gap-2">
             <span class="material-symbols-outlined">lightbulb</span> Recommendation
+            <button class="btn btn-ghost btn-xs ml-auto" :disabled="recommendationLoading" @click="reloadRecommendation"
+              title="Reload">
+              <span class="material-symbols-outlined text-base"
+                :class="{ 'animate-spin': recommendationLoading }">refresh</span>
+            </button>
           </h2>
-          <div v-if="recommendation">
+          <div v-if="recommendationLoading" class="skeleton h-20 w-full"></div>
+          <div v-else-if="recommendation">
             <div class="stat p-0">
               <div class="stat-value text-xl break-words">{{ recommendation.menu_name }}</div>
               <div class="stat-desc mt-2">

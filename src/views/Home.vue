@@ -148,6 +148,11 @@
 				<div class="card-body">
 					<h2 class="card-title text-accent flex items-center gap-2">
 						<span class="material-symbols-outlined">restaurant</span> Recipe Recommend
+						<button class="btn btn-ghost btn-xs ml-auto" :disabled="recipeLoading" @click="fetchRecipe"
+							title="Reload">
+							<span class="material-symbols-outlined text-base"
+								:class="{ 'animate-spin': recipeLoading }">refresh</span>
+						</button>
 					</h2>
 					<div v-if="recipeLoading" class="skeleton h-32 w-full"></div>
 					<div v-else-if="recipeData">
@@ -246,6 +251,19 @@ const growthData = ref<{
  */
 const recipeLoading = ref(true);
 const recipeData = ref<RandomRecommendation | null>(null);
+
+// レシピおすすめデータの取得（リロードボタンからも呼び出せるよう外部に定義）
+const fetchRecipe = async () => {
+	try {
+		recipeLoading.value = true;
+		const rec = await recipeApi.getRecommendation();
+		recipeData.value = rec;
+	} catch (e) {
+		console.error("Failed to fetch recipe data", e);
+	} finally {
+		recipeLoading.value = false;
+	}
+};
 
 /**
  * 記念日データ
@@ -368,19 +386,6 @@ onMounted(async () => {
 			console.error("Failed to fetch growth data", e);
 		} finally {
 			growthLoading.value = false;
-		}
-	};
-
-	// レシピおすすめデータの取得
-	const fetchRecipe = async () => {
-		try {
-			recipeLoading.value = true;
-			const rec = await recipeApi.getRecommendation();
-			recipeData.value = rec;
-		} catch (e) {
-			console.error("Failed to fetch recipe data", e);
-		} finally {
-			recipeLoading.value = false;
 		}
 	};
 
