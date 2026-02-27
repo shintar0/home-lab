@@ -105,7 +105,7 @@
               <!-- Putts -->
               <tr>
                 <td class="font-bold">Putts</td>
-                <td v-for="hole in course.holes" :key="hole.holeId">
+                <td v-for="hole in course.holes" :key="hole.holeId" :class="!editing ? getPuttClass(hole.putters) : ''">
                   <template v-if="editing">
                     <input v-model.number="hole.putters" type="number" min="0"
                       class="input input-bordered input-xs w-16" />
@@ -203,12 +203,26 @@ const totalPutts = computed(() => {
 const getScoreClass = (strokes: number | undefined, par: number | undefined) => {
   if (strokes === undefined || par === undefined) return "";
   const diff = strokes - par;
-  if (diff <= -2) return "text-yellow-500 font-bold"; // Eagle or better
-  if (diff === -1) return "text-red-500 font-bold"; // Birdie
-  if (diff === 0) return "text-gray-700"; // Par
-  if (diff === 1) return "text-blue-500"; // Bogey
-  if (diff >= 2) return "text-black"; // Double Bogey or worse
-  return "";
+  // ダブルイーグル以上：金色＋太字（最高評価）
+  if (diff <= -2) return "text-yellow-500 font-bold";
+  // バーディ：赤＋太字
+  if (diff === -1) return "text-red-500 font-bold";
+  // パー：緑＋太字（自分にとっても十分すごい）
+  if (diff === 0) return "text-green-600 font-bold";
+  // ボギー：青＋太字（自分にとってもすごい）
+  if (diff === 1) return "text-blue-500 font-bold";
+  // ダブルボギー以上：グレーで控えめに
+  return "text-gray-400";
+};
+
+const getPuttClass = (putters: number | undefined) => {
+  if (putters === undefined) return "";
+  // 1パット：最高。赤＋太字で強調
+  if (putters === 1) return "text-red-500 font-bold";
+  // 2パット：そこそこ良い。青で表示
+  if (putters === 2) return "text-blue-500";
+  // 3パット以上：ダメ。薄グレーで控えめに
+  return "text-gray-400";
 };
 
 const setFormsFromRound = (data: RoundDetail) => {
