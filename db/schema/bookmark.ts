@@ -1,4 +1,10 @@
-import { pgSchema, serial, text, timestamp } from "drizzle-orm/pg-core";
+import {
+	boolean,
+	pgSchema,
+	serial,
+	text,
+	timestamp,
+} from "drizzle-orm/pg-core";
 
 export const bookmarkSchema = pgSchema("bookmark");
 
@@ -17,6 +23,9 @@ export const bookmarks = bookmarkSchema.table("bookmarks", {
 
 	// 任意タグ（複数可）
 	tags: text("tags").array(),
+
+	// 隠しブックマークフラグ（顔認証後のみ表示）
+	hidden: boolean("hidden").notNull().default(false),
 
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),

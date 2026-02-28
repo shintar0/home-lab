@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import {
 	bookmarkCreateBodySchema,
+	bookmarkQuerySchema,
 	bookmarkUpdateBodySchema,
 } from "../../../validations/bookmark/bookmarks.js";
 import { idParamSchema } from "../../../validations/util.js";
@@ -10,13 +11,18 @@ import * as bookmarksService from "../../services/bookmark/bookmarks.service.js"
 
 /**
  * GET /api/bookmarks - ブックマーク一覧を取得
+ * ?hidden=true のとき隠しブックマークのみ返す（デフォルト: 通常ブックマーク）
  * @returns ブックマークの配列
  */
 export const getAllBookmarks = async (
-	_req: Request,
+	req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await bookmarksService.getBookmarks(db);
+	const query = bookmarkQuerySchema.safeParse(req.query);
+	if (!query.success) {
+		throw new BadRequestError("Invalid query parameters");
+	}
+	const result = await bookmarksService.getBookmarks(query.data.hidden, db);
 	res.json(result);
 };
 

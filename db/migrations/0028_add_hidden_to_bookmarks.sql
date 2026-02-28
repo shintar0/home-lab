@@ -1,0 +1,1 @@
+ALTER TABLE "bookmark"."bookmarks" ADD COLUMN "hidden" boolean DEFAULT false NOT NULL;

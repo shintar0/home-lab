@@ -3,8 +3,15 @@
         <!-- ヘッダー -->
         <div class="flex items-center justify-between">
             <h1 class="text-2xl font-bold flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary">bookmark</span>
+                <!-- ダブルクリック or 長押しで隠しモードを起動 -->
+                <span class="material-symbols-outlined cursor-pointer select-none transition-colors"
+                    :class="showHiddenMode ? 'text-warning' : 'text-primary'"
+                    :title="showHiddenMode ? '隠しモード中（もう一度ダブルクリック or 長押しで終了）' : ''" @dblclick="handleIconActivate"
+                    @mousedown="handleLongPressStart" @mouseup="handleLongPressEnd" @mouseleave="handleLongPressEnd"
+                    @touchstart.prevent="handleLongPressStart" @touchend="handleLongPressEnd"
+                    @touchcancel="handleLongPressEnd">{{ showHiddenMode ? 'lock_open' : 'bookmark' }}</span>
                 Bookmark
+                <span v-if="showHiddenMode" class="badge badge-warning badge-sm font-normal">SECRET</span>
             </h1>
             <button class="btn btn-primary btn-sm gap-1" @click="openAddModal">
                 <span class="material-symbols-outlined text-sm">add</span>
@@ -19,8 +26,9 @@
 
         <!-- 空状態 -->
         <div v-else-if="bookmarks.length === 0" class="text-center text-base-content/50 py-12">
-            <span class="material-symbols-outlined text-5xl block mb-2">bookmarks</span>
-            ブックマークがありません
+            <span class="material-symbols-outlined text-5xl block mb-2">{{ showHiddenMode ? 'lock' : 'bookmarks'
+                }}</span>
+            {{ showHiddenMode ? '隠しブックマークがありません' : 'ブックマークがありません' }}
         </div>
 
         <!-- リスト -->
@@ -46,7 +54,7 @@
                     <!-- タグ -->
                     <div v-if="bookmark.tags && bookmark.tags.length > 0" class="flex flex-wrap gap-1">
                         <span v-for="tag in bookmark.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                        }}</span>
+                            }}</span>
                     </div>
                     <!-- アクション -->
                     <div class="flex justify-end gap-1 mt-1">
@@ -136,11 +144,16 @@
         </div>
         <form method="dialog" class="modal-backdrop"><button>close</button></form>
     </dialog>
+
+    <!-- 隠しモード認証モーダル -->
+    <AuthenticationModal v-if="showAuthModal" feature-name="隠しブックマーク" @success="handleAuthSuccess"
+        @cancel="showAuthModal = false" />
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import * as bookmarkApi from "../../api/bookmark";
+import AuthenticationModal from "../../components/AuthenticationModal.vue";
 import type { Bookmark } from "../../../types/bookmark";
 
 // ---- 状態 ----
@@ -150,6 +163,45 @@ const fetchingMeta = ref(false);
 const bookmarks = ref<Bookmark[]>([]);
 const editingBookmark = ref<Bookmark | null>(null);
 const tagInput = ref("");
+
+// ---- 隠しモード ----
+const showHiddenMode = ref(false);
+const showAuthModal = ref(false);
+let longPressTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** ダブルクリック or 長押しで隠しモードのトグル処理を開始 */
+function handleIconActivate() {
+    if (showHiddenMode.value) {
+        // 隠しモード中 → 終了してノーマルモードへ戻す
+        showHiddenMode.value = false;
+        fetchBookmarks();
+    } else {
+        // 認証モーダルを表示
+        showAuthModal.value = true;
+    }
+}
+
+/** 長押し開始（600ms で発火） */
+function handleLongPressStart() {
+    longPressTimer = setTimeout(() => {
+        handleIconActivate();
+    }, 600);
+}
+
+/** 長押しキャンセル */
+function handleLongPressEnd() {
+    if (longPressTimer !== null) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+    }
+}
+
+/** 認証成功時 → 隠しモードに切り替えてデータ再取得 */
+function handleAuthSuccess() {
+    showAuthModal.value = false;
+    showHiddenMode.value = true;
+    fetchBookmarks();
+}
 
 // ---- モーダル ----
 const formModalRef = ref<HTMLDialogElement | null>(null);
@@ -167,7 +219,7 @@ const form = reactive(initialForm());
 async function fetchBookmarks() {
     loading.value = true;
     try {
-        bookmarks.value = await bookmarkApi.getBookmarks();
+        bookmarks.value = await bookmarkApi.getBookmarks(showHiddenMode.value);
     } finally {
         loading.value = false;
     }
@@ -245,6 +297,8 @@ async function handleSave() {
             const created = await bookmarkApi.createBookmark({
                 url: form.url,
                 tags: form.tags.length > 0 ? form.tags : null,
+                // 隠しモード中に作成したブックマークはhiddenとして保存
+                hidden: showHiddenMode.value,
             });
             bookmarks.value.unshift(created);
         }

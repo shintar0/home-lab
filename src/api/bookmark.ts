@@ -5,14 +5,17 @@ import { request } from "./client";
 export interface BookmarkCreateBody {
 	url: string;
 	tags?: string[] | null;
+	/** 隠しブックマークとして作成するか（デフォルト: false） */
+	hidden?: boolean;
 }
 
-/** ブックマーク更新リクエスト（タイトル・サムネイル・タグ編集可） */
+/** ブックマーク更新リクエスト（タイトル・サムネイル・タグ・hidden 編集可） */
 export interface BookmarkUpdateBody {
 	url: string;
 	title?: string | null;
 	thumbnail_url?: string | null;
 	tags?: string[] | null;
+	hidden?: boolean;
 }
 
 /** fetchMeta レスポンス */
@@ -23,9 +26,12 @@ export interface BookmarkMeta {
 
 /**
  * ブックマーク一覧を取得
+ * @param hidden true のとき隠しブックマークのみ取得
  */
-export const getBookmarks = (): Promise<Bookmark[]> =>
-	request<Bookmark[]>("/bookmarks");
+export const getBookmarks = (hidden = false): Promise<Bookmark[]> =>
+	request<Bookmark[]>("/bookmarks", {
+		params: { hidden: String(hidden) },
+	});
 
 /**
  * ブックマークを1件取得

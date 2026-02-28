@@ -8,14 +8,20 @@ import type {
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**
- * [一覧取得] ブックマーク一覧を取得（新しい順）
+ * [一覧取得] ブックマーク一覧を取得（hidden フラグで通常/隠しを切り替え）
+ * @param hidden true のとき隠しブックマークのみ返す
  * @param db Drizzle ORMのDBインスタンス
  * @returns ブックマークの配列
  */
 export const getBookmarks = async (
+	hidden: boolean,
 	db: typeof import("../../db.js").db,
 ): Promise<Bookmark[]> => {
-	return await db.select().from(bookmarks).orderBy(bookmarks.created_at);
+	return await db
+		.select()
+		.from(bookmarks)
+		.where(eq(bookmarks.hidden, hidden))
+		.orderBy(bookmarks.created_at);
 };
 
 /**
@@ -55,6 +61,7 @@ export const createBookmark = async (
 			title: meta.title,
 			thumbnail_url: meta.thumbnail_url,
 			tags: body.tags ?? null,
+			hidden: body.hidden ?? false,
 		})
 		.returning();
 	return result[0];
@@ -80,6 +87,7 @@ export const updateBookmark = async (
 			title: body.title ?? null,
 			thumbnail_url: body.thumbnail_url ?? null,
 			tags: body.tags ?? null,
+			...(body.hidden !== undefined ? { hidden: body.hidden } : {}),
 			updated_at: new Date(),
 		})
 		.where(eq(bookmarks.id, id))

@@ -62,14 +62,26 @@ describe("bookmark.bookmarks.controller", () => {
 			expect(res.body).toEqual([]);
 		});
 
-		it("ブックマーク一覧を返す", async () => {
+		it("通常ブックマーク一覧を返す（hidden=falseのもののみ）", async () => {
 			await db.insert(bookmarks).values([
 				{ url: "https://example.com", title: "Example" },
-				{ url: "https://github.com", title: "GitHub" },
+				{ url: "https://github.com", title: "GitHub", hidden: true },
 			]);
 			const res = await request(app).get("/api/bookmarks");
 			expect(res.status).toBe(200);
-			expect(res.body.length).toBe(2);
+			expect(res.body.length).toBe(1);
+			expect(res.body[0].title).toBe("Example");
+		});
+
+		it("?hidden=true で隠しブックマークのみ返す", async () => {
+			await db.insert(bookmarks).values([
+				{ url: "https://example.com", title: "Example" },
+				{ url: "https://github.com", title: "GitHub", hidden: true },
+			]);
+			const res = await request(app).get("/api/bookmarks?hidden=true");
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(1);
+			expect(res.body[0].title).toBe("GitHub");
 		});
 	});
 
@@ -134,6 +146,14 @@ describe("bookmark.bookmarks.controller", () => {
 				.send({ url: "https://example.com", tags: ["tech", "web"] });
 			expect(res.status).toBe(201);
 			expect(res.body.tags).toEqual(["tech", "web"]);
+		});
+
+		it("hidden:true で隠しブックマークとして作成できる", async () => {
+			const res = await request(app)
+				.post("/api/bookmarks")
+				.send({ url: "https://example.com", hidden: true });
+			expect(res.status).toBe(201);
+			expect(res.body.hidden).toBe(true);
 		});
 
 		it("不正なBody → 400", async () => {
