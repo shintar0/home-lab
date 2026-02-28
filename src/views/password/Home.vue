@@ -72,14 +72,20 @@
                         <div class="flex items-center gap-2 min-w-0">
                             <!-- ファビコン -->
                             <div class="avatar placeholder shrink-0">
-                                <div class="rounded-full w-9 h-9 text-white flex items-center justify-center"
+                                <div class="rounded-full w-9 h-9 text-white flex items-center justify-center relative overflow-hidden"
                                     :class="serviceColor(entry)">
-                                    <img v-if="entry.url" :src="faviconUrl(entry.url)"
-                                        class="w-full h-full rounded-full object-cover" :alt="entry.serviceName"
-                                        @error="(e) => ((e.target as HTMLImageElement).style.display = 'none')" />
                                     <span class="material-symbols-outlined text-base">
                                         {{ loginTypeIcon(entry.credential.loginType) }}
                                     </span>
+                                    <!-- faviconが取得できれば上に重ねて表示する（白背景で透過素材の透け防止） -->
+                                    <div v-if="entry.url"
+                                        class="absolute inset-0 rounded-full bg-white flex items-center justify-center"
+                                        style="display: none;">
+                                        <img :src="faviconUrl(entry.url)" class="w-5 h-5 object-contain"
+                                            :alt="entry.serviceName"
+                                            @load="(e) => ((e.target as HTMLImageElement).parentElement!.style.display = 'flex')"
+                                            @error="(e) => ((e.target as HTMLImageElement).parentElement!.style.display = 'none')" />
+                                    </div>
                                 </div>
                             </div>
                             <div class="min-w-0">
@@ -391,8 +397,9 @@ async function copyToClipboard(text: string, entryId: number, field: "id" | "pw"
 // ---- ヘルパー関数 ----
 function faviconUrl(url: string): string {
     try {
-        const origin = new URL(url).origin;
-        return `${origin}/favicon.ico`;
+        const hostname = new URL(url).hostname;
+        // Google Favicon APIでドメインのfaviconを取得する
+        return `https://www.google.com/s2/favicons?domain=${hostname}&sz=32`;
     } catch {
         return "";
     }
