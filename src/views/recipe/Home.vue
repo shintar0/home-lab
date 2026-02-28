@@ -33,6 +33,11 @@ const missingMealTypes = computed<TrackedMealType[]>(() =>
   ),
 );
 
+// 朝・昼は食べていない場合もあるため、夜ご飯が未登録のときのみ警告を表示する
+const shouldWarnMissing = computed(
+  () => missingMealTypes.value.includes("dinner"),
+);
+
 const getMealLabel = (meal: string | null) => {
   if (!meal) return "Unknown";
   switch (meal) {
@@ -172,7 +177,7 @@ onMounted(() => {
               <span class="badge badge-sm badge-outline">{{ h.meal_type }}</span>
             </div>
 
-            <div v-if="missingMealTypes.length" class="alert alert-warning py-2">
+            <div v-if="shouldWarnMissing" class="alert alert-warning py-2">
               <div class="flex items-center gap-2 text-sm">
                 <span class="material-symbols-outlined text-base">info</span>
                 <span>
