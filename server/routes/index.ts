@@ -10,6 +10,7 @@ import noteRoutes from "./note.routes.js";
 import notifyRoutes from "./notify.routes.js";
 import passwordRoutes from "./password.routes.js";
 import recipeRoutes from "./recipe.routes.js";
+import spotRoutes from "./spot.routes.js";
 
 const router = Router();
 
@@ -24,5 +25,6 @@ router.use("/recipe", recipeRoutes);
 router.use("/notes", noteRoutes);
 router.use("/authentication", authenticationRoutes);
 router.use("/anniversary", anniversaryRoutes);
+router.use("/spots", spotRoutes);
 
 export default router;

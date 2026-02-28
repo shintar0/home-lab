@@ -183,6 +183,13 @@
 			"when": 1772187641639,
 			"tag": "0025_feature_anniversary",
 			"breakpoints": true
+		},
+		{
+			"idx": 26,
+			"version": "7",
+			"when": 1772282593796,
+			"tag": "0026_feature_spot",
+			"breakpoints": true
 		}
 	]
 }

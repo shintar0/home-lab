@@ -112,6 +112,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "📍 spot",
+					include: ["server/**/spot/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });

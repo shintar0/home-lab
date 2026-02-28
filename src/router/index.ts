@@ -21,6 +21,7 @@ import RecipeHistory from "../views/recipe/History.vue";
 import RecipeHome from "../views/recipe/Home.vue";
 import RecipeInput from "../views/recipe/Input.vue";
 import Settings from "../views/Settings.vue";
+import SpotHome from "../views/spot/Home.vue";
 
 // vue-router の meta 型拡張
 declare module "vue-router" {
@@ -144,6 +145,12 @@ const router = createRouter({
 			path: "/anniversary/input",
 			name: "anniversary-input",
 			component: AnniversaryInput,
+		},
+		// スポット管理機能
+		{
+			path: "/spot",
+			name: "spot",
+			component: SpotHome,
 		},
 		// ドキュメント
 		{
