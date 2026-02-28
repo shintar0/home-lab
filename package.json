@@ -34,6 +34,8 @@
 		"prepare": "lefthook install"
 	},
 	"dependencies": {
+		"@aws-sdk/client-s3": "^3.1000.0",
+		"@aws-sdk/s3-request-presigner": "^3.1000.0",
 		"@codemirror/commands": "^6.10.2",
 		"@codemirror/lang-markdown": "^6.5.0",
 		"@codemirror/language": "^6.12.2",
@@ -43,6 +45,7 @@
 		"@simplewebauthn/browser": "^13.2.2",
 		"@simplewebauthn/server": "^13.2.3",
 		"@types/leaflet": "^1.9.21",
+		"@types/video.js": "^7.3.58",
 		"chart.js": "^4.5.1",
 		"codemirror": "^6.0.2",
 		"drizzle-kit": "^0.31.9",
@@ -55,6 +58,8 @@
 		"marked": "^17.0.3",
 		"morgan": "^1.10.1",
 		"pg": "^8.18.0",
+		"swiper": "^12.1.2",
+		"video.js": "^8.23.7",
 		"vue": "^3.4.15",
 		"vue-chartjs": "^5.3.3",
 		"winston": "^3.19.0",

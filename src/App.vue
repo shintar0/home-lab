@@ -38,7 +38,9 @@
         <li><router-link to="/bookmark" active-class="active">Bookmark</router-link></li>
         <li><router-link to="/golf" active-class="active">Golf</router-link></li>
         <li><router-link to="/growth" active-class="active">Growth</router-link></li>
+        <li><router-link to="/manga" active-class="active">Manga</router-link></li>
         <li><router-link to="/money" active-class="active">Money</router-link></li>
+        <li><router-link to="/movie" active-class="active">Movie</router-link></li>
         <li><router-link to="/note" active-class="active">Note</router-link></li>
         <li><router-link to="/password" active-class="active">Password</router-link></li>
         <li><router-link to="/recipe" active-class="active">Recipe</router-link></li>

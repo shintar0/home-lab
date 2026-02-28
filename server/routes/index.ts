@@ -6,7 +6,9 @@ import commonRoutes from "./common.routes.js";
 import golfRoutes from "./golf.routes.js";
 import growthRoutes from "./growth.routes.js";
 import healthRoutes from "./health.routes.js";
+import mangaRoutes from "./manga.routes.js";
 import moneyRoutes from "./money.routes.js";
+import movieRoutes from "./movie.routes.js";
 import noteRoutes from "./note.routes.js";
 import notifyRoutes from "./notify.routes.js";
 import passwordRoutes from "./password.routes.js";
@@ -28,5 +30,7 @@ router.use("/authentication", authenticationRoutes);
 router.use("/anniversary", anniversaryRoutes);
 router.use("/spots", spotRoutes);
 router.use("/bookmarks", bookmarkRoutes);
+router.use("/manga", mangaRoutes);
+router.use("/movie", movieRoutes);
 
 export default router;

@@ -128,6 +128,22 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "📚 manga",
+					include: ["server/**/manga/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
+			{
+				extends: true,
+				test: {
+					name: "🎬 movie",
+					include: ["server/**/movie/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });

@@ -1,0 +1,104 @@
+import { eq } from "drizzle-orm";
+import { movies } from "../../../db/schema/movie.js";
+import type { Movie, MovieDetail } from "../../../types/movie.js";
+import type {
+	MovieCreateInput,
+	MovieUpdateInput,
+} from "../../../validations/movie/movie.js";
+import { NotFoundError } from "../../errors/NotFoundError.js";
+import { getPresignedUrl } from "../../lib/r2.js";
+
+/**
+ * [一覧取得] 動画一覧を作成日順で取得
+ * @param db Drizzle ORMのDBインスタンス
+ * @returns 動画の配列
+ */
+export const getMovies = async (
+	db: typeof import("../../db.js").db,
+): Promise<Movie[]> => {
+	return await db.select().from(movies).orderBy(movies.created_at);
+};
+
+/**
+ * [1件取得] 動画を1件取得し、署名付き再生URLを生成して返す
+ * @param id 動画ID
+ * @param db Drizzle ORMのDBインスタンス
+ * @returns 動画詳細（play_urlを含む）
+ * @throws {NotFoundError} 動画が見つからない場合
+ */
+export const getMovieById = async (
+	id: number,
+	db: typeof import("../../db.js").db,
+): Promise<MovieDetail> => {
+	const rows = await db.select().from(movies).where(eq(movies.id, id));
+	if (rows.length === 0) {
+		throw new NotFoundError(`Movie with ID ${id} not found.`);
+	}
+	const movie = rows[0];
+
+	// 再生用の署名付きURLを生成（有効期限2時間）
+	const play_url = await getPresignedUrl(movie.r2_key, 7200);
+	return { ...movie, play_url };
+};
+
+/**
+ * [新規作成] 動画を新規作成
+ * @param body リクエストボディ
+ * @param db Drizzle ORMのDBインスタンス
+ * @returns 作成された動画
+ */
+export const createMovie = async (
+	body: MovieCreateInput,
+	db: typeof import("../../db.js").db,
+): Promise<Movie> => {
+	const result = await db
+		.insert(movies)
+		.values({
+			title: body.title,
+			r2_key: body.r2_key,
+			duration_sec: body.duration_sec ?? null,
+			thumbnail_key: body.thumbnail_key ?? null,
+		})
+		.returning();
+	return result[0];
+};
+
+/**
+ * [更新] 動画のメタデータを更新
+ * @param id 動画ID
+ * @param body リクエストボディ
+ * @param db Drizzle ORMのDBインスタンス
+ * @returns 更新された動画
+ * @throws {NotFoundError} 動画が見つからない場合
+ */
+export const updateMovie = async (
+	id: number,
+	body: MovieUpdateInput,
+	db: typeof import("../../db.js").db,
+): Promise<Movie> => {
+	const result = await db
+		.update(movies)
+		.set({ ...body, updated_at: new Date() })
+		.where(eq(movies.id, id))
+		.returning();
+	if (result.length === 0) {
+		throw new NotFoundError(`Movie with ID ${id} not found.`);
+	}
+	return result[0];
+};
+
+/**
+ * [削除] 動画を削除
+ * @param id 動画ID
+ * @param db Drizzle ORMのDBインスタンス
+ * @throws {NotFoundError} 動画が見つからない場合
+ */
+export const deleteMovie = async (
+	id: number,
+	db: typeof import("../../db.js").db,
+): Promise<void> => {
+	const result = await db.delete(movies).where(eq(movies.id, id)).returning();
+	if (result.length === 0) {
+		throw new NotFoundError(`Movie with ID ${id} not found.`);
+	}
+};

@@ -31,5 +31,31 @@ services:
       POSTGRES_DB: test_db
     ports:
       - "5433:5432"
+  minio: # dev用ストレージ（Cloudflare R2の代替）
+    container_name: home-lab-minio-vsc
+    image: minio/minio:latest
+    command: server /data --console-address ":9101"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio-data:/data
+    ports:
+      - "9100:9000"   # S3互換API
+      - "9101:9101"   # MinIOコンソール
+  minio-init: # バケット自動作成用（minio起動後に1度だけ実行）
+    container_name: home-lab-minio-init-vsc
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+        sleep 3 &&
+        mc alias set local http://minio:9000 minioadmin minioadmin &&
+        mc mb --ignore-existing local/home-lab-media &&
+        mc anonymous set public local/home-lab-media &&
+        echo 'MinIO bucket ready'
+      "
 volumes:
   postgres-data:
+  minio-data:

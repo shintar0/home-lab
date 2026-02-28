@@ -1,0 +1,134 @@
+import express from "express";
+import asyncHandler from "express-async-handler";
+import request from "supertest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mangas } from "../../../db/schema/manga.js";
+import { db } from "../../db.js";
+import { errorHandler } from "../../middlewares/errorHandler.js";
+import {
+	createManga,
+	deleteManga,
+	getAllMangas,
+	getMangaById,
+	updateManga,
+} from "./manga.controller.js";
+
+// R2署名付きURL生成はインフラ依存のためモック化
+vi.mock("../../lib/r2.js", () => ({
+	getPresignedUrl: vi.fn((key: string) =>
+		Promise.resolve(`https://mock-r2.example.com/${key}`),
+	),
+}));
+
+const app = express();
+app.use(express.json());
+
+app.get("/api/manga", asyncHandler(getAllMangas));
+app.get("/api/manga/:id", asyncHandler(getMangaById));
+app.post("/api/manga", asyncHandler(createManga));
+app.put("/api/manga/:id", asyncHandler(updateManga));
+app.delete("/api/manga/:id", asyncHandler(deleteManga));
+app.use(errorHandler);
+
+/** テスト用漫画の基本データ */
+const baseManga = {
+	title: "テスト漫画",
+	r2_prefix: "manga/test/",
+	page_count: 3,
+};
+
+describe("manga.manga.controller", () => {
+	beforeEach(async () => {
+		await db.delete(mangas);
+	});
+
+	describe("GET /api/manga", () => {
+		it("空配列を返す", async () => {
+			const res = await request(app).get("/api/manga");
+			expect(res.status).toBe(200);
+			expect(res.body).toEqual([]);
+		});
+
+		it("漫画一覧を返す", async () => {
+			await db.insert(mangas).values([
+				{ title: "漫画A", r2_prefix: "manga/a/", page_count: 5 },
+				{ title: "漫画B", r2_prefix: "manga/b/", page_count: 10 },
+			]);
+			const res = await request(app).get("/api/manga");
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(2);
+			expect(res.body[0].title).toBe("漫画A");
+		});
+	});
+
+	describe("GET /api/manga/:id", () => {
+		it("指定IDの漫画詳細とpage_urlsを返す", async () => {
+			const [manga] = await db.insert(mangas).values(baseManga).returning();
+			const res = await request(app).get(`/api/manga/${manga.id}`);
+			expect(res.status).toBe(200);
+			expect(res.body.title).toBe(baseManga.title);
+			// page_countの数だけURLが返ること
+			expect(res.body.page_urls).toHaveLength(baseManga.page_count);
+			// モックURLが正しく生成されていること
+			expect(res.body.page_urls[0]).toContain("mock-r2.example.com");
+		});
+
+		it("存在しないIDで404を返す", async () => {
+			const res = await request(app).get("/api/manga/99999");
+			expect(res.status).toBe(404);
+		});
+
+		it("無効なIDで400を返す", async () => {
+			const res = await request(app).get("/api/manga/abc");
+			expect(res.status).toBe(400);
+		});
+	});
+
+	describe("POST /api/manga", () => {
+		it("漫画を新規作成して201を返す", async () => {
+			const res = await request(app).post("/api/manga").send(baseManga);
+			expect(res.status).toBe(201);
+			expect(res.body.title).toBe(baseManga.title);
+			expect(res.body.page_count).toBe(baseManga.page_count);
+			expect(res.body.id).toBeDefined();
+		});
+
+		it("必須フィールド欠如で400を返す", async () => {
+			const res = await request(app)
+				.post("/api/manga")
+				.send({ title: "タイトルのみ" });
+			expect(res.status).toBe(400);
+		});
+	});
+
+	describe("PUT /api/manga/:id", () => {
+		it("漫画を更新して返す", async () => {
+			const [manga] = await db.insert(mangas).values(baseManga).returning();
+			const res = await request(app)
+				.put(`/api/manga/${manga.id}`)
+				.send({ title: "更新後タイトル" });
+			expect(res.status).toBe(200);
+			expect(res.body.title).toBe("更新後タイトル");
+		});
+
+		it("存在しないIDで404を返す", async () => {
+			const res = await request(app)
+				.put("/api/manga/99999")
+				.send({ title: "更新" });
+			expect(res.status).toBe(404);
+		});
+	});
+
+	describe("DELETE /api/manga/:id", () => {
+		it("漫画を削除して204を返す", async () => {
+			const [manga] = await db.insert(mangas).values(baseManga).returning();
+			const res = await request(app).delete(`/api/manga/${manga.id}`);
+			expect(res.status).toBe(204);
+		});
+
+		it("存在しないIDで404を返す", async () => {
+			const res = await request(app).delete("/api/manga/99999");
+			expect(res.status).toBe(404);
+		});
+	});
+});

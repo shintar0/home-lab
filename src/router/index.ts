@@ -14,11 +14,15 @@ import GolfScoreDetail from "../views/golf/ScoreDetail.vue";
 import GolfScores from "../views/golf/Scores.vue";
 import GrowthHome from "../views/growth/Home.vue";
 import Home from "../views/Home.vue";
+import MangaList from "../views/manga/List.vue";
+import MangaViewer from "../views/manga/Viewer.vue";
 import MoneyAnalysis from "../views/money/Analysis.vue";
 import MoneyAssets from "../views/money/Assets.vue";
 import MoneyCategories from "../views/money/Categories.vue";
 import MoneyHome from "../views/money/Home.vue";
 import MoneyRecords from "../views/money/Records.vue";
+import MovieList from "../views/movie/List.vue";
+import MoviePlayer from "../views/movie/Player.vue";
 import NoteHome from "../views/note/Home.vue";
 import PasswordHome from "../views/password/Home.vue";
 import RecipeHistory from "../views/recipe/History.vue";
@@ -176,6 +180,28 @@ const router = createRouter({
 			path: "/bookmark",
 			name: "bookmark",
 			component: BookmarkHome,
+		},
+		// 漫画ビューワー機能
+		{
+			path: "/manga",
+			name: "manga",
+			component: MangaList,
+		},
+		{
+			path: "/manga/:id",
+			name: "manga-viewer",
+			component: MangaViewer,
+		},
+		// 動画プレイヤー機能
+		{
+			path: "/movie",
+			name: "movie",
+			component: MovieList,
+		},
+		{
+			path: "/movie/:id",
+			name: "movie-player",
+			component: MoviePlayer,
 		},
 		// ドキュメント
 		{

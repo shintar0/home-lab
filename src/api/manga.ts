@@ -1,0 +1,48 @@
+import type { Manga, MangaDetail } from "../../types/manga";
+import { request } from "./client";
+
+/** 漫画登録リクエスト */
+export interface MangaCreateBody {
+	title: string;
+	r2_prefix: string;
+	page_count: number;
+	thumbnail_key?: string | null;
+}
+
+/** 漫画更新リクエスト */
+export interface MangaUpdateBody {
+	title?: string;
+	r2_prefix?: string;
+	page_count?: number;
+	thumbnail_key?: string | null;
+}
+
+/** 漫画一覧を取得 */
+export const getMangas = (): Promise<Manga[]> => request<Manga[]>("/manga");
+
+/** 漫画詳細（page_urlsを含む）を取得 */
+export const getMangaById = (id: number): Promise<MangaDetail> =>
+	request<MangaDetail>(`/manga/${id}`);
+
+/** 漫画を新規登録 */
+export const createManga = (body: MangaCreateBody): Promise<Manga> =>
+	request<Manga>("/manga", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(body),
+	});
+
+/** 漫画を更新 */
+export const updateManga = (
+	id: number,
+	body: MangaUpdateBody,
+): Promise<Manga> =>
+	request<Manga>(`/manga/${id}`, {
+		method: "PUT",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(body),
+	});
+
+/** 漫画を削除 */
+export const deleteManga = (id: number): Promise<void> =>
+	request<void>(`/manga/${id}`, { method: "DELETE" });

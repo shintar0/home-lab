@@ -1,0 +1,77 @@
+<template>
+  <div class="flex flex-col min-h-dvh bg-black">
+    <!-- ヘッダー -->
+    <div class="flex items-center justify-between px-4 py-2 bg-black/80 text-white">
+      <RouterLink to="/movie" class="btn btn-ghost btn-sm text-white gap-1">
+        <span class="material-symbols-outlined text-sm">arrow_back</span>
+        戻る
+      </RouterLink>
+      <span class="text-sm font-medium truncate max-w-xs">{{ movie?.title }}</span>
+      <div class="w-16"></div>
+    </div>
+
+    <!-- ローディング -->
+    <div v-if="loading" class="flex-1 flex justify-center items-center">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+
+    <!-- Video.jsプレイヤー -->
+    <div v-else class="flex-1 flex flex-col items-center justify-center p-4">
+      <div class="w-full max-w-4xl">
+        <video
+          ref="videoRef"
+          class="video-js vjs-default-skin vjs-big-play-centered w-full"
+          controls
+          preload="auto"
+        ></video>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import videojs from "video.js";
+import type Player from "video.js/dist/types/player";
+import "video.js/dist/video-js.css";
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { RouterLink, useRoute } from "vue-router";
+import * as movieApi from "../../api/movie";
+import type { MovieDetail } from "../../../types/movie";
+
+const route = useRoute();
+const movie = ref<MovieDetail | null>(null);
+const loading = ref(true);
+const videoRef = ref<HTMLVideoElement | null>(null);
+/** Video.jsプレイヤーインスタンス（アンマウント時に破棄） */
+let player: Player | null = null;
+
+onMounted(async () => {
+  const id = Number(route.params.id);
+  try {
+    const detail = await movieApi.getMovieById(id);
+    movie.value = detail;
+  } finally {
+    loading.value = false;
+  }
+
+  // DOM更新後にVideo.jsを初期化して署名付きURLをセット
+  if (!movie.value) return;
+  // nextTickは不要（loadingがfalseになった後videoRefが参照できない場合があるためsetTimeoutで待機）
+  setTimeout(() => {
+    if (!videoRef.value || !movie.value) return;
+    player = videojs(videoRef.value, {
+      fluid: true,
+      playbackRates: [0.5, 1, 1.5, 2],
+    });
+    player.src({ src: movie.value.play_url, type: "video/mp4" });
+  }, 0);
+});
+
+onBeforeUnmount(() => {
+  // Video.jsのリソースを解放してメモリリークを防ぐ
+  if (player) {
+    player.dispose();
+    player = null;
+  }
+});
+</script>
