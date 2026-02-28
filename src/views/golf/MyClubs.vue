@@ -2,9 +2,14 @@
     <div class="space-y-6 pb-20">
         <!-- ヘッダー -->
         <div class="flex justify-between items-center">
-            <h1 class="text-2xl font-bold flex items-center gap-2">
-                <span class="material-symbols-outlined">sports_golf</span> マイクラブセット
-            </h1>
+            <div class="flex items-center gap-2">
+                <router-link to="/golf" class="btn btn-ghost btn-circle btn-sm" title="ゴルフトップへ戻る">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </router-link>
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined">sports_golf</span> マイクラブセット
+                </h1>
+            </div>
             <button class="btn btn-primary btn-sm" @click="openCreateModal">
                 <span class="material-symbols-outlined text-sm">add</span> 追加
             </button>

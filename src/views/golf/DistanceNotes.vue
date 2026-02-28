@@ -11,7 +11,12 @@
         <aside class="distance-sidebar bg-base-100 border-r border-base-300"
             :class="{ 'sidebar-visible': sidebarOpen }">
             <div class="flex items-center justify-between px-3 py-2 border-b border-base-300">
-                <span class="text-xs font-semibold text-base-content/60 uppercase tracking-wider">距離メモ</span>
+                <div class="flex items-center gap-1">
+                    <router-link to="/golf" class="btn btn-ghost btn-xs btn-circle" title="ゴルフトップへ戻る">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span>
+                    </router-link>
+                    <span class="text-xs font-semibold text-base-content/60 uppercase tracking-wider">距離メモ</span>
+                </div>
                 <button class="btn btn-ghost btn-xs" title="新規作成" @click="openNewModal">
                     <span class="material-symbols-outlined text-sm">add</span>
                 </button>
