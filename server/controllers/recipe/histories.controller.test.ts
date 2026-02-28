@@ -74,6 +74,29 @@ describe("recipe.histories.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
 		});
+		it("食事日降順で返す", async () => {
+			await db.insert(histories).values([
+				{
+					menu_id: testMenuId,
+					ate_date: "2024-01-01",
+					meal_type: "lunch",
+					note: "First",
+				},
+				{
+					menu_id: testMenuId,
+					ate_date: "2024-01-02",
+					meal_type: "dinner",
+					note: "Second",
+				},
+			]);
+			// 食事日が新しい順（降順）になっているか確認
+			const res = await request(app).get("/api/recipe/histories");
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(2);
+			expect(res.body[0].note).toBe("Second");
+			expect(res.body[1].note).toBe("First");
+		});
+
 		it("期間フィルタリングができる", async () => {
 			await db.insert(histories).values([
 				{

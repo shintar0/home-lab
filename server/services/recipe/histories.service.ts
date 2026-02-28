@@ -1,4 +1,4 @@
-import { between, eq } from "drizzle-orm";
+import { between, desc, eq } from "drizzle-orm";
 import { histories } from "../../../db/schema/recipe.js";
 import type { Histories } from "../../../types/recipe.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
@@ -15,10 +15,12 @@ export const getRecipeHistories = async (
 	endDate: string,
 	db: typeof import("../../db").db,
 ): Promise<Histories[]> => {
+	// 食事日降順で返す（新しい食事日が先頭に来るよう）
 	return await db
 		.select()
 		.from(histories)
-		.where(between(histories.ate_date, startDate, endDate));
+		.where(between(histories.ate_date, startDate, endDate))
+		.orderBy(desc(histories.ate_date));
 };
 
 /**
