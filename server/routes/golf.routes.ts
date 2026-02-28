@@ -4,6 +4,7 @@ import * as clubsController from "../controllers/golf/clubs.controller.js";
 import * as coursesController from "../controllers/golf/courses.controller.js";
 import * as holesController from "../controllers/golf/holes.controller.js";
 import * as myClubsController from "../controllers/golf/my-clubs.controller.js";
+import * as practiceNotesController from "../controllers/golf/practice-notes.controller.js";
 import * as roundBulkController from "../controllers/golf/round-bulk.controller.js";
 import * as roundsController from "../controllers/golf/rounds.controller.js";
 import * as scoresController from "../controllers/golf/scores.controller.js";
@@ -61,5 +62,27 @@ router.get("/my-clubs/:id", asyncHandler(myClubsController.getMyClubById));
 router.post("/my-clubs", asyncHandler(myClubsController.createMyClub));
 router.put("/my-clubs/:id", asyncHandler(myClubsController.updateMyClub));
 router.delete("/my-clubs/:id", asyncHandler(myClubsController.deleteMyClub));
+
+// Practice Notes（練習日記）
+router.get(
+	"/practice-notes",
+	asyncHandler(practiceNotesController.getAllPracticeNotes),
+);
+router.get(
+	"/practice-notes/:id",
+	asyncHandler(practiceNotesController.getPracticeNoteById),
+);
+router.post(
+	"/practice-notes",
+	asyncHandler(practiceNotesController.createPracticeNote),
+);
+router.put(
+	"/practice-notes/:id",
+	asyncHandler(practiceNotesController.updatePracticeNote),
+);
+router.delete(
+	"/practice-notes/:id",
+	asyncHandler(practiceNotesController.deletePracticeNote),
+);
 
 export default router;

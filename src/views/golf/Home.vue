@@ -8,6 +8,9 @@
         <router-link to="/golf/my-clubs" class="btn btn-ghost btn-sm" title="My Clubs">
           <span class="material-symbols-outlined">golf_course</span>
         </router-link>
+        <router-link to="/golf/practice-notes" class="btn btn-ghost btn-sm" title="練習日記">
+          <span class="material-symbols-outlined">edit_note</span>
+        </router-link>
         <router-link to="/golf/scores" class="btn btn-ghost btn-sm" title="History">
           <span class="material-symbols-outlined">history</span>
         </router-link>

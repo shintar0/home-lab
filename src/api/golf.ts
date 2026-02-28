@@ -4,6 +4,7 @@ import type {
 	GolfSummary,
 	Holes,
 	MyClubs,
+	PracticeNote,
 	RoundBulkCreateResult,
 	RoundBulkUpdateResult,
 	RoundDetail,
@@ -261,6 +262,72 @@ export const updateMyClub = async (
  */
 export const deleteMyClub = async (id: number): Promise<void> => {
 	return request<void>(`/golf/my-clubs/${id}`, {
+		method: "DELETE",
+	});
+};
+
+/**
+ * 練習日記一覧の取得
+ *
+ * @returns 練習日記の配列（練習日降順）
+ */
+export const getPracticeNotes = async (): Promise<PracticeNote[]> => {
+	return request<PracticeNote[]>("/golf/practice-notes");
+};
+
+/**
+ * 練習日記の個別取得
+ *
+ * @param id 練習日記ID
+ * @returns 練習日記
+ */
+export const getPracticeNoteById = async (
+	id: number,
+): Promise<PracticeNote> => {
+	return request<PracticeNote>(`/golf/practice-notes/${id}`);
+};
+
+/**
+ * 練習日記の作成
+ *
+ * @param data 練習日記データ
+ * @returns 作成された練習日記
+ */
+export const createPracticeNote = async (data: {
+	title: string;
+	content?: string;
+	practiced_at: string;
+}): Promise<PracticeNote> => {
+	return request<PracticeNote>("/golf/practice-notes", {
+		method: "POST",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * 練習日記の更新
+ *
+ * @param id 練習日記ID
+ * @param data 更新データ
+ * @returns 更新された練習日記
+ */
+export const updatePracticeNote = async (
+	id: number,
+	data: { title: string; content: string; practiced_at: string },
+): Promise<PracticeNote> => {
+	return request<PracticeNote>(`/golf/practice-notes/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * 練習日記の削除
+ *
+ * @param id 練習日記ID
+ */
+export const deletePracticeNote = async (id: number): Promise<void> => {
+	return request<void>(`/golf/practice-notes/${id}`, {
 		method: "DELETE",
 	});
 };

@@ -8,6 +8,7 @@ import Documentation from "../views/Documentation.vue";
 import GolfHome from "../views/golf/Home.vue";
 import GolfInput from "../views/golf/Input.vue";
 import GolfMyClubs from "../views/golf/MyClubs.vue";
+import GolfPracticeNotes from "../views/golf/PracticeNotes.vue";
 import GolfScoreDetail from "../views/golf/ScoreDetail.vue";
 import GolfScores from "../views/golf/Scores.vue";
 import GrowthHome from "../views/growth/Home.vue";
@@ -106,6 +107,11 @@ const router = createRouter({
 			path: "/golf/my-clubs",
 			name: "golf-my-clubs",
 			component: GolfMyClubs,
+		},
+		{
+			path: "/golf/practice-notes",
+			name: "golf-practice-notes",
+			component: GolfPracticeNotes,
 		},
 		// 子供の成長記録機能
 		{

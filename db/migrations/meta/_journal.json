@@ -211,6 +211,13 @@
 			"when": 1772287669182,
 			"tag": "0029_add_my_clubs_table",
 			"breakpoints": true
+		},
+		{
+			"idx": 30,
+			"version": "7",
+			"when": 1772289696348,
+			"tag": "0030_add_practice_notes_table",
+			"breakpoints": true
 		}
 	]
 }

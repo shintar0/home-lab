@@ -1,4 +1,5 @@
 import {
+	date,
 	doublePrecision,
 	integer,
 	pgSchema,
@@ -87,6 +88,16 @@ export const myClubs = golfSchema.table("my_clubs", {
 	product_name: text("product_name"), // 製品名（例: AiSmoke, Vokey SM10）
 	club_number: text("club_number").notNull(), // 番手（例: 1W, 5I, SW, LW）
 	loft_angle: doublePrecision("loft_angle"), // ロフト角（例: 22.0, 48.0）
+	created_at: timestamp("created_at").notNull().defaultNow(),
+	updated_at: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// 練習日記テーブル（日々の練習内容をメモするための日記）
+export const practiceNotes = golfSchema.table("practice_notes", {
+	id: serial("id").primaryKey(),
+	title: text("title").notNull(), // 日記のタイトル（例: ドライバー練習）
+	content: text("content").notNull().default(""), // 本文（Markdown形式）
+	practiced_at: date("practiced_at").notNull(), // 練習日
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
