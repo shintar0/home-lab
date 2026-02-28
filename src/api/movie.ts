@@ -46,3 +46,11 @@ export const updateMovie = (
 /** 動画を削除 */
 export const deleteMovie = (id: number): Promise<void> =>
 	request<void>(`/movie/${id}`, { method: "DELETE" });
+
+/** 動画アップロード用の署名付きPUT URLを取得 */
+export const presignMovieUpload = (r2_key: string): Promise<{ url: string }> =>
+	request<{ url: string }>("/movie/presign", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ r2_key }),
+	});

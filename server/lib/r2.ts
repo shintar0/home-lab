@@ -1,4 +1,8 @@
-import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+	GetObjectCommand,
+	PutObjectCommand,
+	S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /**
@@ -31,6 +35,28 @@ export const getPresignedUrl = (
 		new GetObjectCommand({
 			Bucket: process.env.R2_BUCKET ?? "",
 			Key: key,
+		}),
+		{ expiresIn },
+	);
+
+/**
+ * ブラウザから直接R2へアップロードするための署名付きPUT URLを生成する
+ * @param key R2上のオブジェクトキー
+ * @param contentType アップロードファイルのContent-Type
+ * @param expiresIn URLの有効期限（秒）、デフォルト1時間
+ * @returns 署名付きPUT URL
+ */
+export const getPutPresignedUrl = (
+	key: string,
+	contentType: string,
+	expiresIn = 3600,
+): Promise<string> =>
+	getSignedUrl(
+		r2,
+		new PutObjectCommand({
+			Bucket: process.env.R2_BUCKET ?? "",
+			Key: key,
+			ContentType: contentType,
 		}),
 		{ expiresIn },
 	);

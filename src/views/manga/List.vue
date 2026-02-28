@@ -6,6 +6,10 @@
         <span class="material-symbols-outlined text-primary">auto_stories</span>
         漫画
       </h1>
+      <RouterLink to="/manga/upload" class="btn btn-primary btn-sm gap-1">
+        <span class="material-symbols-outlined text-base">upload</span>
+        アップロード
+      </RouterLink>
     </div>
 
     <!-- ローディング -->

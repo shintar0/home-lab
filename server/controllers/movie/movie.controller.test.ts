@@ -10,6 +10,7 @@ import {
 	deleteMovie,
 	getAllMovies,
 	getMovieById,
+	presignMovieUpload,
 	updateMovie,
 } from "./movie.controller.js";
 
@@ -17,6 +18,9 @@ import {
 vi.mock("../../lib/r2.js", () => ({
 	getPresignedUrl: vi.fn((key: string) =>
 		Promise.resolve(`https://mock-r2.example.com/${key}`),
+	),
+	getPutPresignedUrl: vi.fn((key: string) =>
+		Promise.resolve(`https://mock-r2.example.com/put/${key}`),
 	),
 }));
 
@@ -26,6 +30,7 @@ app.use(express.json());
 app.get("/api/movie", asyncHandler(getAllMovies));
 app.get("/api/movie/:id", asyncHandler(getMovieById));
 app.post("/api/movie", asyncHandler(createMovie));
+app.post("/api/movie/presign", asyncHandler(presignMovieUpload));
 app.put("/api/movie/:id", asyncHandler(updateMovie));
 app.delete("/api/movie/:id", asyncHandler(deleteMovie));
 app.use(errorHandler);
@@ -129,6 +134,21 @@ describe("movie.movie.controller", () => {
 		it("存在しないIDで404を返す", async () => {
 			const res = await request(app).delete("/api/movie/99999");
 			expect(res.status).toBe(404);
+		});
+	});
+
+	describe("POST /api/movie/presign", () => {
+		it("署名付きPUT URLを返す", async () => {
+			const res = await request(app)
+				.post("/api/movie/presign")
+				.send({ r2_key: "movie/test-uuid.mp4" });
+			expect(res.status).toBe(200);
+			expect(res.body.url).toContain("mock-r2.example.com");
+		});
+
+		it("r2_key未指定で400を返す", async () => {
+			const res = await request(app).post("/api/movie/presign").send({});
+			expect(res.status).toBe(400);
 		});
 	});
 });

@@ -6,6 +6,10 @@
         <span class="material-symbols-outlined text-primary">movie</span>
         動画
       </h1>
+      <RouterLink to="/movie/upload" class="btn btn-primary btn-sm gap-1">
+        <span class="material-symbols-outlined text-base">upload</span>
+        アップロード
+      </RouterLink>
     </div>
 
     <!-- ローディング -->

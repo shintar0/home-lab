@@ -15,6 +15,7 @@ import GolfScores from "../views/golf/Scores.vue";
 import GrowthHome from "../views/growth/Home.vue";
 import Home from "../views/Home.vue";
 import MangaList from "../views/manga/List.vue";
+import MangaUpload from "../views/manga/Upload.vue";
 import MangaViewer from "../views/manga/Viewer.vue";
 import MoneyAnalysis from "../views/money/Analysis.vue";
 import MoneyAssets from "../views/money/Assets.vue";
@@ -23,6 +24,7 @@ import MoneyHome from "../views/money/Home.vue";
 import MoneyRecords from "../views/money/Records.vue";
 import MovieList from "../views/movie/List.vue";
 import MoviePlayer from "../views/movie/Player.vue";
+import MovieUpload from "../views/movie/Upload.vue";
 import NoteHome from "../views/note/Home.vue";
 import PasswordHome from "../views/password/Home.vue";
 import RecipeHistory from "../views/recipe/History.vue";
@@ -188,6 +190,11 @@ const router = createRouter({
 			component: MangaList,
 		},
 		{
+			path: "/manga/upload",
+			name: "manga-upload",
+			component: MangaUpload,
+		},
+		{
 			path: "/manga/:id",
 			name: "manga-viewer",
 			component: MangaViewer,
@@ -197,6 +204,11 @@ const router = createRouter({
 			path: "/movie",
 			name: "movie",
 			component: MovieList,
+		},
+		{
+			path: "/movie/upload",
+			name: "movie-upload",
+			component: MovieUpload,
 		},
 		{
 			path: "/movie/:id",

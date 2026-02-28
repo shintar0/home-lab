@@ -21,3 +21,11 @@ export const movieUpdateBodySchema = z.object({
 
 export type MovieCreateInput = z.infer<typeof movieCreateBodySchema>;
 export type MovieUpdateInput = z.infer<typeof movieUpdateBodySchema>;
+
+/** 動画アップロード用署名付きURL発行のリクエストボディスキーマ */
+export const moviePresignBodySchema = z.object({
+	// R2上のファイルパス（例: movie/uuid.mp4）
+	r2_key: z.string().min(1),
+});
+
+export type MoviePresignInput = z.infer<typeof moviePresignBodySchema>;

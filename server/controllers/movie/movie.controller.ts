@@ -1,11 +1,13 @@
 import type { Request, Response } from "express";
 import {
 	movieCreateBodySchema,
+	moviePresignBodySchema,
 	movieUpdateBodySchema,
 } from "../../../validations/movie/movie.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { getPutPresignedUrl } from "../../lib/r2.js";
 import * as movieService from "../../services/movie/movie.service.js";
 
 /**
@@ -92,4 +94,21 @@ export const deleteMovie = async (
 	}
 	await movieService.deleteMovie(params.data.id, db);
 	res.status(204).send();
+};
+
+/**
+ * POST /api/movie/presign - ブラウザからR2へ直接アップロードするための署名付きPUT URLを発行
+ * @throws {BadRequestError} 無効なリクエストボディの場合
+ * @returns { url: string } 署名付きPUT URL
+ */
+export const presignMovieUpload = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const body = moviePresignBodySchema.safeParse(req.body);
+	if (!body.success) {
+		throw new BadRequestError("Invalid presign request");
+	}
+	const url = await getPutPresignedUrl(body.data.r2_key, "video/mp4");
+	res.json({ url });
 };

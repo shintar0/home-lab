@@ -1,11 +1,13 @@
 import type { Request, Response } from "express";
 import {
 	mangaCreateBodySchema,
+	mangaPresignBodySchema,
 	mangaUpdateBodySchema,
 } from "../../../validations/manga/manga.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { getPutPresignedUrl } from "../../lib/r2.js";
 import * as mangaService from "../../services/manga/manga.service.js";
 
 /**
@@ -92,4 +94,29 @@ export const deleteManga = async (
 	}
 	await mangaService.deleteManga(params.data.id, db);
 	res.status(204).send();
+};
+
+/**
+ * POST /api/manga/presign - ブラウザからR2へ直接アップロードするための署名付きPUT URLを発行
+ * ページ番号順（001.jpg〜N.jpg）の署名付きURLを返す
+ * @throws {BadRequestError} 無効なリクエストボディの場合
+ * @returns { urls: string[] } 各ページの署名付きPUT URL配列
+ */
+export const presignMangaUpload = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const body = mangaPresignBodySchema.safeParse(req.body);
+	if (!body.success) {
+		throw new BadRequestError("Invalid presign request");
+	}
+	const { r2_prefix, page_count } = body.data;
+	// ページ番号を3桁ゼロパディングして署名付きPUT URLを並列生成
+	const urls = await Promise.all(
+		Array.from({ length: page_count }, (_, i) => {
+			const page = String(i + 1).padStart(3, "0");
+			return getPutPresignedUrl(`${r2_prefix}${page}.jpg`, "image/jpeg");
+		}),
+	);
+	res.json({ urls });
 };

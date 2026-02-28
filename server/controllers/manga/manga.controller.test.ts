@@ -10,6 +10,7 @@ import {
 	deleteManga,
 	getAllMangas,
 	getMangaById,
+	presignMangaUpload,
 	updateManga,
 } from "./manga.controller.js";
 
@@ -17,6 +18,9 @@ import {
 vi.mock("../../lib/r2.js", () => ({
 	getPresignedUrl: vi.fn((key: string) =>
 		Promise.resolve(`https://mock-r2.example.com/${key}`),
+	),
+	getPutPresignedUrl: vi.fn((key: string) =>
+		Promise.resolve(`https://mock-r2.example.com/put/${key}`),
 	),
 }));
 
@@ -26,6 +30,7 @@ app.use(express.json());
 app.get("/api/manga", asyncHandler(getAllMangas));
 app.get("/api/manga/:id", asyncHandler(getMangaById));
 app.post("/api/manga", asyncHandler(createManga));
+app.post("/api/manga/presign", asyncHandler(presignMangaUpload));
 app.put("/api/manga/:id", asyncHandler(updateManga));
 app.delete("/api/manga/:id", asyncHandler(deleteManga));
 app.use(errorHandler);
@@ -129,6 +134,24 @@ describe("manga.manga.controller", () => {
 		it("存在しないIDで404を返す", async () => {
 			const res = await request(app).delete("/api/manga/99999");
 			expect(res.status).toBe(404);
+		});
+	});
+
+	describe("POST /api/manga/presign", () => {
+		it("指定ページ数分の署名付きPUT URLを返す", async () => {
+			const res = await request(app)
+				.post("/api/manga/presign")
+				.send({ r2_prefix: "manga/test-uuid/", page_count: 3 });
+			expect(res.status).toBe(200);
+			expect(res.body.urls).toHaveLength(3);
+			expect(res.body.urls[0]).toContain("mock-r2.example.com");
+		});
+
+		it("page_count未指定で400を返す", async () => {
+			const res = await request(app)
+				.post("/api/manga/presign")
+				.send({ r2_prefix: "manga/test-uuid/" });
+			expect(res.status).toBe(400);
 		});
 	});
 });

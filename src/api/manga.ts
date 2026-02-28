@@ -46,3 +46,14 @@ export const updateManga = (
 /** 漫画を削除 */
 export const deleteManga = (id: number): Promise<void> =>
 	request<void>(`/manga/${id}`, { method: "DELETE" });
+
+/** 漫画アップロード用の署名付きPUT URL一覧を取得 */
+export const presignMangaUpload = (
+	r2_prefix: string,
+	page_count: number,
+): Promise<{ urls: string[] }> =>
+	request<{ urls: string[] }>("/manga/presign", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ r2_prefix, page_count }),
+	});

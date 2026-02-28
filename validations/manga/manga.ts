@@ -20,3 +20,13 @@ export const mangaUpdateBodySchema = z.object({
 
 export type MangaCreateInput = z.infer<typeof mangaCreateBodySchema>;
 export type MangaUpdateInput = z.infer<typeof mangaUpdateBodySchema>;
+
+/** 漫画アップロード用署名付きURL発行のリクエストボディスキーマ */
+export const mangaPresignBodySchema = z.object({
+	// R2上のフォルダパス（例: manga/uuid/）
+	r2_prefix: z.string().min(1),
+	// アップロードするページ数
+	page_count: z.number().int().positive(),
+});
+
+export type MangaPresignInput = z.infer<typeof mangaPresignBodySchema>;
