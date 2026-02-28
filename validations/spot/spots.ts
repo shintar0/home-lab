@@ -11,7 +11,8 @@ export const spotGenreSchema = z.enum([
 export const spotBodySchema = z.object({
 	name: z.string().min(1),
 	genre: spotGenreSchema,
-	tags: z.array(z.string()).optional(),
+	// フロントエンドがタグなし時に null を送るケースを許容
+	tags: z.array(z.string()).optional().nullable(),
 	lat: z.number().optional().nullable(),
 	lng: z.number().optional().nullable(),
 	address: z.string().optional().nullable(),
