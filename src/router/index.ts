@@ -3,6 +3,7 @@ import { useAuthentication } from "../utils/useAuthentication.js";
 import Authentication from "../views/Authentication.vue";
 import AnniversaryHome from "../views/anniversary/Home.vue";
 import AnniversaryInput from "../views/anniversary/Input.vue";
+import BookmarkHome from "../views/bookmark/Home.vue";
 import Documentation from "../views/Documentation.vue";
 import GolfHome from "../views/golf/Home.vue";
 import GolfInput from "../views/golf/Input.vue";
@@ -151,6 +152,12 @@ const router = createRouter({
 			path: "/spot",
 			name: "spot",
 			component: SpotHome,
+		},
+		// ブックマーク機能
+		{
+			path: "/bookmark",
+			name: "bookmark",
+			component: BookmarkHome,
 		},
 		// ドキュメント
 		{

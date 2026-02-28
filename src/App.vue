@@ -42,6 +42,7 @@
         <li><router-link to="/password" active-class="active">Password</router-link></li>
         <li><router-link to="/recipe" active-class="active">Recipe</router-link></li>
         <li><router-link to="/spot" active-class="active">Spot</router-link></li>
+        <li><router-link to="/bookmark" active-class="active">Bookmark</router-link></li>
 
         <div class="divider"></div>
 

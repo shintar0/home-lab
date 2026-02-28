@@ -120,6 +120,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "🔖 bookmark",
+					include: ["server/**/bookmark/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });

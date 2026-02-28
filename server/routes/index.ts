@@ -1,6 +1,7 @@
 import { Router } from "express";
 import anniversaryRoutes from "./anniversary.routes.js";
 import authenticationRoutes from "./authentication.routes.js";
+import bookmarkRoutes from "./bookmark.routes.js";
 import commonRoutes from "./common.routes.js";
 import golfRoutes from "./golf.routes.js";
 import growthRoutes from "./growth.routes.js";
@@ -26,5 +27,6 @@ router.use("/notes", noteRoutes);
 router.use("/authentication", authenticationRoutes);
 router.use("/anniversary", anniversaryRoutes);
 router.use("/spots", spotRoutes);
+router.use("/bookmarks", bookmarkRoutes);
 
 export default router;
