@@ -54,15 +54,28 @@ describe("movie.movie.controller", () => {
 			expect(res.body).toEqual([]);
 		});
 
-		it("動画一覧を返す", async () => {
+		it("動画一覧を返す（通常のみ）", async () => {
 			await db.insert(movies).values([
 				{ title: "動画A", r2_key: "movie/a.mp4" },
 				{ title: "動画B", r2_key: "movie/b.mp4", duration_sec: 60 },
+				{ title: "隠し動画", r2_key: "movie/h.mp4", hidden: true },
 			]);
 			const res = await request(app).get("/api/movie");
 			expect(res.status).toBe(200);
+			// hidden=false のものだけ返ること
 			expect(res.body.length).toBe(2);
 			expect(res.body[0].title).toBe("動画A");
+		});
+
+		it("hidden=true のとき隠し動画のみ返す", async () => {
+			await db.insert(movies).values([
+				{ title: "動画A", r2_key: "movie/a.mp4" },
+				{ title: "隠し動画", r2_key: "movie/h.mp4", hidden: true },
+			]);
+			const res = await request(app).get("/api/movie?hidden=true");
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(1);
+			expect(res.body[0].title).toBe("隠し動画");
 		});
 	});
 

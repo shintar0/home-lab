@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import {
 	movieCreateBodySchema,
 	moviePresignBodySchema,
+	movieQuerySchema,
 	movieUpdateBodySchema,
 } from "../../../validations/movie/movie.js";
 import { idParamSchema } from "../../../validations/util.js";
@@ -12,13 +13,18 @@ import * as movieService from "../../services/movie/movie.service.js";
 
 /**
  * GET /api/movie - 動画一覧を取得
+ * ?hidden=true のとき隠し動画のみ返す（デフォルト: 通常動画）
  * @returns 動画の配列
  */
 export const getAllMovies = async (
-	_req: Request,
+	req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await movieService.getMovies(db);
+	const query = movieQuerySchema.safeParse(req.query);
+	if (!query.success) {
+		throw new BadRequestError("Invalid query parameters");
+	}
+	const result = await movieService.getMovies(query.data.hidden, db);
 	res.json(result);
 };
 

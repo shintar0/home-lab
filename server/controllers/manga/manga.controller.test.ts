@@ -54,15 +54,38 @@ describe("manga.manga.controller", () => {
 			expect(res.body).toEqual([]);
 		});
 
-		it("漫画一覧を返す", async () => {
+		it("漫画一覧を返す（通常のみ）", async () => {
 			await db.insert(mangas).values([
 				{ title: "漫画A", r2_prefix: "manga/a/", page_count: 5 },
 				{ title: "漫画B", r2_prefix: "manga/b/", page_count: 10 },
+				{
+					title: "隠し漫画",
+					r2_prefix: "manga/h/",
+					page_count: 3,
+					hidden: true,
+				},
 			]);
 			const res = await request(app).get("/api/manga");
 			expect(res.status).toBe(200);
+			// hidden=false のものだけ返ること
 			expect(res.body.length).toBe(2);
 			expect(res.body[0].title).toBe("漫画A");
+		});
+
+		it("hidden=true のとき隠し漫画のみ返す", async () => {
+			await db.insert(mangas).values([
+				{ title: "漫画A", r2_prefix: "manga/a/", page_count: 5 },
+				{
+					title: "隠し漫画",
+					r2_prefix: "manga/h/",
+					page_count: 3,
+					hidden: true,
+				},
+			]);
+			const res = await request(app).get("/api/manga?hidden=true");
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(1);
+			expect(res.body[0].title).toBe("隠し漫画");
 		});
 	});
 

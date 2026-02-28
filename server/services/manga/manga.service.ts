@@ -9,14 +9,20 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
 import { getPresignedUrl } from "../../lib/r2.js";
 
 /**
- * [一覧取得] 漫画一覧を作成日順で取得
+ * [一覧取得] 漫画一覧を作成日順で取得（hidden フラグで通常/隠しを切り替え）
+ * @param hidden true のとき隠し漫画のみ返す
  * @param db Drizzle ORMのDBインスタンス
  * @returns 漫画の配列
  */
 export const getMangas = async (
+	hidden: boolean,
 	db: typeof import("../../db.js").db,
 ): Promise<Manga[]> => {
-	return await db.select().from(mangas).orderBy(mangas.created_at);
+	return await db
+		.select()
+		.from(mangas)
+		.where(eq(mangas.hidden, hidden))
+		.orderBy(mangas.created_at);
 };
 
 /**
@@ -63,6 +69,7 @@ export const createManga = async (
 			r2_prefix: body.r2_prefix,
 			page_count: body.page_count,
 			thumbnail_key: body.thumbnail_key ?? null,
+			hidden: body.hidden ?? false,
 		})
 		.returning();
 	return result[0];

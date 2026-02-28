@@ -7,6 +7,8 @@ export interface MovieCreateBody {
 	r2_key: string;
 	duration_sec?: number | null;
 	thumbnail_key?: string | null;
+	/** 隠しフォルダに登録するか（デフォルト: false） */
+	hidden?: boolean;
 }
 
 /** 動画更新リクエスト */
@@ -17,8 +19,11 @@ export interface MovieUpdateBody {
 	thumbnail_key?: string | null;
 }
 
-/** 動画一覧を取得 */
-export const getMovies = (): Promise<Movie[]> => request<Movie[]>("/movie");
+/** 動画一覧を取得（hidden=true のとき隠し動画のみ） */
+export const getMovies = (hidden = false): Promise<Movie[]> =>
+	request<Movie[]>("/movie", {
+		params: { hidden: String(hidden) },
+	});
 
 /** 動画詳細（play_urlを含む）を取得 */
 export const getMovieById = (id: number): Promise<MovieDetail> =>

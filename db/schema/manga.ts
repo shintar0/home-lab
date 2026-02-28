@@ -1,4 +1,5 @@
 import {
+	boolean,
 	integer,
 	pgSchema,
 	serial,
@@ -24,6 +25,9 @@ export const mangas = mangaSchema.table("mangas", {
 
 	// サムネイル画像のR2キー（省略可）
 	thumbnail_key: text("thumbnail_key"),
+
+	// 隠しフラグ（認証後のみ表示）
+	hidden: boolean("hidden").notNull().default(false),
 
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),

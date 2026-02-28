@@ -9,14 +9,20 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
 import { getPresignedUrl } from "../../lib/r2.js";
 
 /**
- * [一覧取得] 動画一覧を作成日順で取得
+ * [一覧取得] 動画一覧を作成日順で取得（hidden フラグで通常/隠しを切り替え）
+ * @param hidden true のとき隠し動画のみ返す
  * @param db Drizzle ORMのDBインスタンス
  * @returns 動画の配列
  */
 export const getMovies = async (
+	hidden: boolean,
 	db: typeof import("../../db.js").db,
 ): Promise<Movie[]> => {
-	return await db.select().from(movies).orderBy(movies.created_at);
+	return await db
+		.select()
+		.from(movies)
+		.where(eq(movies.hidden, hidden))
+		.orderBy(movies.created_at);
 };
 
 /**
@@ -58,6 +64,7 @@ export const createMovie = async (
 			r2_key: body.r2_key,
 			duration_sec: body.duration_sec ?? null,
 			thumbnail_key: body.thumbnail_key ?? null,
+			hidden: body.hidden ?? false,
 		})
 		.returning();
 	return result[0];

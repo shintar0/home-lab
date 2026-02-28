@@ -92,10 +92,14 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import * as mangaApi from "../../api/manga";
 
 const router = useRouter();
+const route = useRoute();
+
+// 隠しフォルダへのアップロードかどうかをルートクエリから判定する
+const isHidden = computed(() => route.query.hidden === "true");
 
 const title = ref("");
 const sortedFiles = ref<File[]>([]);
@@ -153,9 +157,9 @@ const upload = async () => {
     }
 
     // メタデータをDBに登録
-    await mangaApi.createManga({ title: title.value.trim(), r2_prefix, page_count });
+    await mangaApi.createManga({ title: title.value.trim(), r2_prefix, page_count, hidden: isHidden.value });
 
-    // 一覧ページへ遷移
+    // 一覧ページへ遷移（隠しモードの場合はクエリを引き継ぎ表示のため単純に/mangaへ）
     router.push("/manga");
   } catch (e) {
     error.value = e instanceof Error ? e.message : "アップロードに失敗しました";

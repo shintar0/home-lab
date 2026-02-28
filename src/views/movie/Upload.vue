@@ -76,10 +76,14 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import * as movieApi from "../../api/movie";
 
 const router = useRouter();
+const route = useRoute();
+
+// 隠しフォルダへのアップロードかどうかをルートクエリから判定する
+const isHidden = computed(() => route.query.hidden === "true");
 
 const title = ref("");
 const selectedFile = ref<File | null>(null);
@@ -145,7 +149,7 @@ const upload = async () => {
     await uploadWithProgress(url, selectedFile.value);
 
     // メタデータをDBに登録
-    await movieApi.createMovie({ title: title.value.trim(), r2_key });
+    await movieApi.createMovie({ title: title.value.trim(), r2_key, hidden: isHidden.value });
 
     // 一覧ページへ遷移
     router.push("/movie");

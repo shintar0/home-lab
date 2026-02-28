@@ -9,6 +9,8 @@ export const movieCreateBodySchema = z.object({
 	duration_sec: z.number().int().positive().optional().nullable(),
 	// サムネイル画像のR2キー（省略可）
 	thumbnail_key: z.string().optional().nullable(),
+	// 隠しフラグ（認証後のみ表示、デフォルト: false）
+	hidden: z.boolean().optional().default(false),
 });
 
 /** 動画更新のリクエストボディスキーマ */
@@ -17,10 +19,21 @@ export const movieUpdateBodySchema = z.object({
 	r2_key: z.string().min(1).optional(),
 	duration_sec: z.number().int().positive().optional().nullable(),
 	thumbnail_key: z.string().optional().nullable(),
+	hidden: z.boolean().optional(),
+});
+
+/** 動画一覧取得のクエリパラメータスキーマ */
+export const movieQuerySchema = z.object({
+	// hidden=true のとき隠し動画のみ返す（デフォルト: false）
+	hidden: z
+		.string()
+		.optional()
+		.transform((v) => v === "true"),
 });
 
 export type MovieCreateInput = z.infer<typeof movieCreateBodySchema>;
 export type MovieUpdateInput = z.infer<typeof movieUpdateBodySchema>;
+export type MovieQueryInput = z.infer<typeof movieQuerySchema>;
 
 /** 動画アップロード用署名付きURL発行のリクエストボディスキーマ */
 export const moviePresignBodySchema = z.object({

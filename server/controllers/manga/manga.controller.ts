@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import {
 	mangaCreateBodySchema,
 	mangaPresignBodySchema,
+	mangaQuerySchema,
 	mangaUpdateBodySchema,
 } from "../../../validations/manga/manga.js";
 import { idParamSchema } from "../../../validations/util.js";
@@ -12,13 +13,18 @@ import * as mangaService from "../../services/manga/manga.service.js";
 
 /**
  * GET /api/manga - 漫画一覧を取得
+ * ?hidden=true のとき隠し漫画のみ返す（デフォルト: 通常漫画）
  * @returns 漫画の配列
  */
 export const getAllMangas = async (
-	_req: Request,
+	req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await mangaService.getMangas(db);
+	const query = mangaQuerySchema.safeParse(req.query);
+	if (!query.success) {
+		throw new BadRequestError("Invalid query parameters");
+	}
+	const result = await mangaService.getMangas(query.data.hidden, db);
 	res.json(result);
 };
 

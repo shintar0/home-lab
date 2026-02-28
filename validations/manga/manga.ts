@@ -8,6 +8,8 @@ export const mangaCreateBodySchema = z.object({
 	page_count: z.number().int().positive(),
 	// サムネイル画像のR2キー（省略可）
 	thumbnail_key: z.string().optional().nullable(),
+	// 隠しフラグ（認証後のみ表示、デフォルト: false）
+	hidden: z.boolean().optional().default(false),
 });
 
 /** 漫画更新のリクエストボディスキーマ */
@@ -16,10 +18,21 @@ export const mangaUpdateBodySchema = z.object({
 	r2_prefix: z.string().min(1).optional(),
 	page_count: z.number().int().positive().optional(),
 	thumbnail_key: z.string().optional().nullable(),
+	hidden: z.boolean().optional(),
+});
+
+/** 漫画一覧取得のクエリパラメータスキーマ */
+export const mangaQuerySchema = z.object({
+	// hidden=true のとき隠し漫画のみ返す（デフォルト: false）
+	hidden: z
+		.string()
+		.optional()
+		.transform((v) => v === "true"),
 });
 
 export type MangaCreateInput = z.infer<typeof mangaCreateBodySchema>;
 export type MangaUpdateInput = z.infer<typeof mangaUpdateBodySchema>;
+export type MangaQueryInput = z.infer<typeof mangaQuerySchema>;
 
 /** 漫画アップロード用署名付きURL発行のリクエストボディスキーマ */
 export const mangaPresignBodySchema = z.object({
