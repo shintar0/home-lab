@@ -79,3 +79,14 @@ export const scores = golfSchema.table("scores", {
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
+
+// マイクラブセットテーブル（自分のゴルフクラブ用具を管理）
+export const myClubs = golfSchema.table("my_clubs", {
+	id: serial("id").primaryKey(),
+	name: text("name").notNull(), // 表示名（例: ドライバー, 7番アイアン）
+	product_name: text("product_name"), // 製品名（例: AiSmoke, Vokey SM10）
+	club_number: text("club_number").notNull(), // 番手（例: 1W, 5I, SW, LW）
+	loft_angle: doublePrecision("loft_angle"), // ロフト角（例: 22.0, 48.0）
+	created_at: timestamp("created_at").notNull().defaultNow(),
+	updated_at: timestamp("updated_at").notNull().defaultNow(),
+});

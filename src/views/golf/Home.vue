@@ -5,6 +5,9 @@
         <span class="material-symbols-outlined">sports_golf</span> Golf
       </h1>
       <div class="flex gap-2">
+        <router-link to="/golf/my-clubs" class="btn btn-ghost btn-sm" title="My Clubs">
+          <span class="material-symbols-outlined">golf_course</span>
+        </router-link>
         <router-link to="/golf/scores" class="btn btn-ghost btn-sm" title="History">
           <span class="material-symbols-outlined">history</span>
         </router-link>

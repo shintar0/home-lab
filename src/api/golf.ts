@@ -3,6 +3,7 @@ import type {
 	Courses,
 	GolfSummary,
 	Holes,
+	MyClubs,
 	RoundBulkCreateResult,
 	RoundBulkUpdateResult,
 	RoundDetail,
@@ -201,5 +202,65 @@ export const updateHole = async (
 	return request<void>(`/golf/holes/${id}`, {
 		method: "PUT",
 		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * マイクラブ一覧の取得
+ *
+ * @returns マイクラブ情報の配列
+ */
+export const getMyClubs = async (): Promise<MyClubs[]> => {
+	return request<MyClubs[]>("/golf/my-clubs");
+};
+
+/**
+ * マイクラブの作成
+ *
+ * @param data マイクラブデータ
+ * @returns 作成されたマイクラブ
+ */
+export const createMyClub = async (data: {
+	name: string;
+	product_name?: string | null;
+	club_number: string;
+	loft_angle?: number | null;
+}): Promise<MyClubs> => {
+	return request<MyClubs>("/golf/my-clubs", {
+		method: "POST",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * マイクラブの更新
+ *
+ * @param id マイクラブID
+ * @param data 更新データ
+ * @returns 更新されたマイクラブ
+ */
+export const updateMyClub = async (
+	id: number,
+	data: {
+		name: string;
+		product_name?: string | null;
+		club_number: string;
+		loft_angle?: number | null;
+	},
+): Promise<MyClubs> => {
+	return request<MyClubs>(`/golf/my-clubs/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * マイクラブの削除
+ *
+ * @param id マイクラブID
+ */
+export const deleteMyClub = async (id: number): Promise<void> => {
+	return request<void>(`/golf/my-clubs/${id}`, {
+		method: "DELETE",
 	});
 };

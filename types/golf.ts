@@ -2,6 +2,7 @@ import {
 	clubs,
 	courses,
 	holes,
+	myClubs,
 	roundCourses,
 	rounds,
 	scores,
@@ -164,3 +165,15 @@ export type RoundBulkCreateResult = {
 };
 
 export type RoundBulkUpdateResult = RoundBulkCreateResult;
+
+/**
+ * マイクラブセット（schema: golf, table: my_clubs）
+ * @property id - クラブID（主キー）
+ * @property name - 表示名（例: ドライバー, 7番アイアン）
+ * @property product_name - 製品名（例: AiSmoke, Vokey SM10）
+ * @property club_number - 番手（例: 1W, 5I, SW, LW）
+ * @property loft_angle - ロフト角（例: 22.0, 48.0）
+ * @property created_at - 作成日時
+ * @property updated_at - 更新日時
+ */
+export type MyClubs = typeof myClubs.$inferSelect;

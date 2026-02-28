@@ -3,6 +3,7 @@ import asyncHandler from "express-async-handler";
 import * as clubsController from "../controllers/golf/clubs.controller.js";
 import * as coursesController from "../controllers/golf/courses.controller.js";
 import * as holesController from "../controllers/golf/holes.controller.js";
+import * as myClubsController from "../controllers/golf/my-clubs.controller.js";
 import * as roundBulkController from "../controllers/golf/round-bulk.controller.js";
 import * as roundsController from "../controllers/golf/rounds.controller.js";
 import * as scoresController from "../controllers/golf/scores.controller.js";
@@ -53,5 +54,12 @@ router.get("/scores/:id", asyncHandler(scoresController.getScoreById));
 router.post("/scores", asyncHandler(scoresController.createScore));
 router.put("/scores/:id", asyncHandler(scoresController.updateScore));
 router.delete("/scores/:id", asyncHandler(scoresController.deleteScore));
+
+// My Clubs（マイクラブセット）
+router.get("/my-clubs", asyncHandler(myClubsController.getAllMyClubs));
+router.get("/my-clubs/:id", asyncHandler(myClubsController.getMyClubById));
+router.post("/my-clubs", asyncHandler(myClubsController.createMyClub));
+router.put("/my-clubs/:id", asyncHandler(myClubsController.updateMyClub));
+router.delete("/my-clubs/:id", asyncHandler(myClubsController.deleteMyClub));
 
 export default router;
