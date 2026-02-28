@@ -101,3 +101,13 @@ export const practiceNotes = golfSchema.table("practice_notes", {
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
+
+// 距離メモテーブル（クラブ・状況別の飛距離や打ち方をメモするための情報）
+export const distanceNotes = golfSchema.table("distance_notes", {
+	id: serial("id").primaryKey(),
+	title: text("title").notNull(), // メモのタイトル（例: 58°フルショット、冬場の補正）
+	yards: integer("yards"), // 目安の飛距離（ヤード）。状況メモなど距離が不定の場合はnull
+	content: text("content").notNull().default(""), // 詳細メモ（例: 腰までの高さのスイング、-10Y補正）
+	created_at: timestamp("created_at").notNull().defaultNow(),
+	updated_at: timestamp("updated_at").notNull().defaultNow(),
+});

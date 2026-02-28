@@ -218,6 +218,13 @@
 			"when": 1772289696348,
 			"tag": "0030_add_practice_notes_table",
 			"breakpoints": true
+		},
+		{
+			"idx": 31,
+			"version": "7",
+			"when": 1772290343189,
+			"tag": "0031_add_distance_notes",
+			"breakpoints": true
 		}
 	]
 }

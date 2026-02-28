@@ -5,6 +5,7 @@ import AnniversaryHome from "../views/anniversary/Home.vue";
 import AnniversaryInput from "../views/anniversary/Input.vue";
 import BookmarkHome from "../views/bookmark/Home.vue";
 import Documentation from "../views/Documentation.vue";
+import GolfDistanceNotes from "../views/golf/DistanceNotes.vue";
 import GolfHome from "../views/golf/Home.vue";
 import GolfInput from "../views/golf/Input.vue";
 import GolfMyClubs from "../views/golf/MyClubs.vue";
@@ -112,6 +113,11 @@ const router = createRouter({
 			path: "/golf/practice-notes",
 			name: "golf-practice-notes",
 			component: GolfPracticeNotes,
+		},
+		{
+			path: "/golf/distance-notes",
+			name: "golf-distance-notes",
+			component: GolfDistanceNotes,
 		},
 		// 子供の成長記録機能
 		{

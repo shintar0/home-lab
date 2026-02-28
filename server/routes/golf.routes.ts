@@ -2,6 +2,7 @@ import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as clubsController from "../controllers/golf/clubs.controller.js";
 import * as coursesController from "../controllers/golf/courses.controller.js";
+import * as distanceNotesController from "../controllers/golf/distance-notes.controller.js";
 import * as holesController from "../controllers/golf/holes.controller.js";
 import * as myClubsController from "../controllers/golf/my-clubs.controller.js";
 import * as practiceNotesController from "../controllers/golf/practice-notes.controller.js";
@@ -83,6 +84,28 @@ router.put(
 router.delete(
 	"/practice-notes/:id",
 	asyncHandler(practiceNotesController.deletePracticeNote),
+);
+
+// Distance Notes（距離メモ）
+router.get(
+	"/distance-notes",
+	asyncHandler(distanceNotesController.getAllDistanceNotes),
+);
+router.get(
+	"/distance-notes/:id",
+	asyncHandler(distanceNotesController.getDistanceNoteById),
+);
+router.post(
+	"/distance-notes",
+	asyncHandler(distanceNotesController.createDistanceNote),
+);
+router.put(
+	"/distance-notes/:id",
+	asyncHandler(distanceNotesController.updateDistanceNote),
+);
+router.delete(
+	"/distance-notes/:id",
+	asyncHandler(distanceNotesController.deleteDistanceNote),
 );
 
 export default router;
