@@ -33,26 +33,76 @@
 
     <!-- 一覧グリッド -->
     <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
-      <RouterLink v-for="manga in mangas" :key="manga.id" :to="`/manga/${manga.id}`"
-        class="card bg-base-100 shadow border border-base-200 hover:shadow-md transition-shadow cursor-pointer">
+      <div v-for="manga in mangas" :key="manga.id"
+        class="card bg-base-100 shadow border border-base-200 hover:shadow-md transition-shadow">
         <!-- サムネイル（未設定の場合はプレースホルダー） -->
-        <figure class="aspect-[3/4] bg-base-200 overflow-hidden rounded-t-2xl">
-          <img v-if="manga.thumbnail_key" :src="thumbnailUrls[manga.id]" :alt="manga.title"
-            class="w-full h-full object-cover" />
-          <div v-else class="w-full h-full flex items-center justify-center text-base-content/30">
-            <span class="material-symbols-outlined text-4xl">menu_book</span>
-          </div>
-        </figure>
+        <RouterLink :to="`/manga/${manga.id}`">
+          <figure class="aspect-[3/4] bg-base-200 overflow-hidden rounded-t-2xl">
+            <img v-if="manga.thumbnail_key" :src="thumbnailUrls[manga.id]" :alt="manga.title"
+              class="w-full h-full object-cover" />
+            <div v-else class="w-full h-full flex items-center justify-center text-base-content/30">
+              <span class="material-symbols-outlined text-4xl">menu_book</span>
+            </div>
+          </figure>
+        </RouterLink>
         <div class="card-body p-3">
-          <p class="font-semibold text-sm line-clamp-2">{{ manga.title }}</p>
-          <p class="text-xs text-base-content/50">{{ manga.page_count }}ページ</p>
+          <RouterLink :to="`/manga/${manga.id}`">
+            <p class="font-semibold text-sm line-clamp-2">{{ manga.title }}</p>
+            <p class="text-xs text-base-content/50">{{ manga.page_count }}ページ</p>
+          </RouterLink>
+          <!-- 操作ボタン -->
+          <div class="flex justify-end gap-1 border-t border-base-200 pt-2 mt-1">
+            <button class="btn btn-ghost btn-xs" title="タイトルを編集" @click="openEditModal(manga)">
+              <span class="material-symbols-outlined text-sm">edit</span>
+            </button>
+            <button class="btn btn-ghost btn-xs text-error" title="削除" @click="openDeleteModal(manga)">
+              <span class="material-symbols-outlined text-sm">delete</span>
+            </button>
+          </div>
         </div>
-      </RouterLink>
+      </div>
     </div>
   </div>
 
   <!-- 隠しモード PW 認証モーダル -->
   <HiddenPasswordModal v-if="showAuthModal" @success="handleAuthSuccess" @cancel="showAuthModal = false" />
+
+  <!-- タイトル編集モーダル -->
+  <dialog ref="editModalRef" class="modal">
+    <div class="modal-box">
+      <h3 class="font-bold text-lg mb-4">タイトルを編集</h3>
+      <label class="form-control w-full">
+        <div class="label"><span class="label-text">タイトル</span></div>
+        <input v-model="editTitle" type="text" class="input input-bordered w-full" @keydown.enter="executeEdit" />
+      </label>
+      <div class="modal-action">
+        <button class="btn btn-ghost" @click="closeEditModal">キャンセル</button>
+        <button class="btn btn-primary" :disabled="!editTitle.trim() || saving" @click="executeEdit">
+          <span v-if="saving" class="loading loading-spinner loading-xs"></span>
+          保存
+        </button>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button @click="closeEditModal">close</button></form>
+  </dialog>
+
+  <!-- 削除確認モーダル -->
+  <dialog ref="deleteModalRef" class="modal">
+    <div class="modal-box">
+      <h3 class="font-bold text-lg mb-2">漫画を削除</h3>
+      <p class="text-sm text-base-content/70">
+        <strong>{{ deleteTarget?.title }}</strong> を削除しますか？この操作は元に戻せません。
+      </p>
+      <div class="modal-action">
+        <button class="btn btn-ghost" @click="closeDeleteModal">キャンセル</button>
+        <button class="btn btn-error" :disabled="saving" @click="executeDelete">
+          <span v-if="saving" class="loading loading-spinner loading-xs"></span>
+          削除
+        </button>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button @click="closeDeleteModal">close</button></form>
+  </dialog>
 </template>
 
 <script setup lang="ts">
@@ -64,6 +114,7 @@ import type { Manga } from "../../../types/manga";
 
 const mangas = ref<Manga[]>([]);
 const loading = ref(true);
+const saving = ref(false);
 /** サムネイルの署名付きURL（manga_idをキーとする） */
 const thumbnailUrls = ref<Record<number, string>>({});
 
@@ -136,4 +187,59 @@ const loadThumbnails = async () => {
 };
 
 onMounted(fetchMangas);
+
+// ---- 編集 ----
+const editModalRef = ref<HTMLDialogElement | null>(null);
+const editTarget = ref<Manga | null>(null);
+const editTitle = ref("");
+
+const openEditModal = (manga: Manga) => {
+  editTarget.value = manga;
+  editTitle.value = manga.title;
+  editModalRef.value?.showModal();
+};
+
+const closeEditModal = () => {
+  editModalRef.value?.close();
+  editTarget.value = null;
+};
+
+const executeEdit = async () => {
+  if (!editTarget.value || !editTitle.value.trim()) return;
+  saving.value = true;
+  try {
+    const updated = await mangaApi.updateManga(editTarget.value.id, { title: editTitle.value.trim() });
+    const idx = mangas.value.findIndex((m) => m.id === editTarget.value!.id);
+    if (idx !== -1) mangas.value[idx] = updated;
+    closeEditModal();
+  } finally {
+    saving.value = false;
+  }
+};
+
+// ---- 削除 ----
+const deleteModalRef = ref<HTMLDialogElement | null>(null);
+const deleteTarget = ref<Manga | null>(null);
+
+const openDeleteModal = (manga: Manga) => {
+  deleteTarget.value = manga;
+  deleteModalRef.value?.showModal();
+};
+
+const closeDeleteModal = () => {
+  deleteModalRef.value?.close();
+  deleteTarget.value = null;
+};
+
+const executeDelete = async () => {
+  if (!deleteTarget.value) return;
+  saving.value = true;
+  try {
+    await mangaApi.deleteManga(deleteTarget.value.id);
+    mangas.value = mangas.value.filter((m) => m.id !== deleteTarget.value!.id);
+    closeDeleteModal();
+  } finally {
+    saving.value = false;
+  }
+};
 </script>

@@ -1,4 +1,6 @@
 import {
+	DeleteObjectCommand,
+	DeleteObjectsCommand,
 	GetObjectCommand,
 	PutObjectCommand,
 	S3Client,
@@ -34,6 +36,33 @@ const r2Presign = new S3Client({
 	},
 	forcePathStyle: true,
 });
+
+/**
+ * R2から単一のオブジェクトを削除する
+ * @param key 削除するオブジェクトのキー
+ */
+export const deleteObject = (key: string): Promise<unknown> =>
+	r2.send(
+		new DeleteObjectCommand({
+			Bucket: process.env.R2_BUCKET ?? "",
+			Key: key,
+		}),
+	);
+
+/**
+ * R2から複数のオブジェクトを一括削除する（最大1000件）
+ * @param keys 削除するオブジェクトキーの配列
+ */
+export const deleteObjects = (keys: string[]): Promise<unknown> =>
+	r2.send(
+		new DeleteObjectsCommand({
+			Bucket: process.env.R2_BUCKET ?? "",
+			Delete: {
+				Objects: keys.map((Key) => ({ Key })),
+				Quiet: true,
+			},
+		}),
+	);
 
 /**
  * 指定したR2キーの署名付きGET URLを生成する（ブラウザ再生用）

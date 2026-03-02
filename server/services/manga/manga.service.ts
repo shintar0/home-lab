@@ -6,7 +6,7 @@ import type {
 	MangaUpdateInput,
 } from "../../../validations/manga/manga.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
-import { getPresignedUrl } from "../../lib/r2.js";
+import { deleteObjects, getPresignedUrl } from "../../lib/r2.js";
 
 /**
  * [一覧取得] 漫画一覧を作成日順で取得（hidden フラグで通常/隠しを切り替え）
@@ -100,7 +100,7 @@ export const updateManga = async (
 };
 
 /**
- * [削除] 漫画を削除
+ * [削除] 漫画をDBから削除し、R2の全ページファイルも即時削除する
  * @param id 漫画ID
  * @param db Drizzle ORMのDBインスタンス
  * @throws {NotFoundError} 漫画が見つからない場合
@@ -113,4 +113,11 @@ export const deleteManga = async (
 	if (result.length === 0) {
 		throw new NotFoundError(`Manga with ID ${id} not found.`);
 	}
+	const { r2_prefix, page_count } = result[0];
+	// DB削除後、R2の全ページファイルを一括削除する
+	const keys = Array.from({ length: page_count }, (_, i) => {
+		const page = String(i + 1).padStart(3, "0");
+		return `${r2_prefix}${page}.jpg`;
+	});
+	await deleteObjects(keys);
 };

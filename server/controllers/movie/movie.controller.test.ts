@@ -4,6 +4,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { movies } from "../../../db/schema/movie.js";
 import { db } from "../../db.js";
+import * as r2 from "../../lib/r2.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import {
 	createMovie,
@@ -22,6 +23,7 @@ vi.mock("../../lib/r2.js", () => ({
 	getPutPresignedUrl: vi.fn((key: string) =>
 		Promise.resolve(`https://mock-r2.example.com/put/${key}`),
 	),
+	deleteObject: vi.fn(() => Promise.resolve()),
 }));
 
 const app = express();
@@ -142,6 +144,13 @@ describe("movie.movie.controller", () => {
 			const [movie] = await db.insert(movies).values(baseMovie).returning();
 			const res = await request(app).delete(`/api/movie/${movie.id}`);
 			expect(res.status).toBe(204);
+		});
+
+		it("削除時にR2のファイルも削除する", async () => {
+			const [movie] = await db.insert(movies).values(baseMovie).returning();
+			vi.clearAllMocks();
+			await request(app).delete(`/api/movie/${movie.id}`);
+			expect(r2.deleteObject).toHaveBeenCalledWith(baseMovie.r2_key);
 		});
 
 		it("存在しないIDで404を返す", async () => {

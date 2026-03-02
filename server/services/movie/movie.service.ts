@@ -6,7 +6,7 @@ import type {
 	MovieUpdateInput,
 } from "../../../validations/movie/movie.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
-import { getPresignedUrl } from "../../lib/r2.js";
+import { deleteObject, getPresignedUrl } from "../../lib/r2.js";
 
 /**
  * [一覧取得] 動画一覧を作成日順で取得（hidden フラグで通常/隠しを切り替え）
@@ -95,7 +95,7 @@ export const updateMovie = async (
 };
 
 /**
- * [削除] 動画を削除
+ * [削除] 動画をDBから削除し、R2のファイルも即時削除する
  * @param id 動画ID
  * @param db Drizzle ORMのDBインスタンス
  * @throws {NotFoundError} 動画が見つからない場合
@@ -108,4 +108,6 @@ export const deleteMovie = async (
 	if (result.length === 0) {
 		throw new NotFoundError(`Movie with ID ${id} not found.`);
 	}
+	// DBから削除後、R2のファイルを即時削除する
+	await deleteObject(result[0].r2_key);
 };

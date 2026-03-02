@@ -4,6 +4,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mangas } from "../../../db/schema/manga.js";
 import { db } from "../../db.js";
+import * as r2 from "../../lib/r2.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import {
 	createManga,
@@ -22,6 +23,7 @@ vi.mock("../../lib/r2.js", () => ({
 	getPutPresignedUrl: vi.fn((key: string) =>
 		Promise.resolve(`https://mock-r2.example.com/put/${key}`),
 	),
+	deleteObjects: vi.fn(() => Promise.resolve()),
 }));
 
 const app = express();
@@ -152,6 +154,17 @@ describe("manga.manga.controller", () => {
 			const [manga] = await db.insert(mangas).values(baseManga).returning();
 			const res = await request(app).delete(`/api/manga/${manga.id}`);
 			expect(res.status).toBe(204);
+		});
+
+		it("削除時にR2の全ページファイルも削除する", async () => {
+			const [manga] = await db.insert(mangas).values(baseManga).returning();
+			vi.clearAllMocks();
+			await request(app).delete(`/api/manga/${manga.id}`);
+			expect(r2.deleteObjects).toHaveBeenCalledWith([
+				`${baseManga.r2_prefix}001.jpg`,
+				`${baseManga.r2_prefix}002.jpg`,
+				`${baseManga.r2_prefix}003.jpg`,
+			]);
 		});
 
 		it("存在しないIDで404を返す", async () => {
