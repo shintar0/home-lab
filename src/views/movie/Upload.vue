@@ -12,25 +12,15 @@
         <!-- タイトル -->
         <label class="form-control w-full">
           <div class="label"><span class="label-text">タイトル</span></div>
-          <input
-            v-model="title"
-            type="text"
-            class="input input-bordered w-full"
-            placeholder="動画のタイトルを入力"
-            :disabled="uploading"
-          />
+          <input v-model="title" type="text" class="input input-bordered w-full" placeholder="動画のタイトルを入力"
+            :disabled="uploading" />
         </label>
 
         <!-- ファイル選択 -->
         <label class="form-control w-full">
           <div class="label"><span class="label-text">動画ファイル（MP4）</span></div>
-          <input
-            type="file"
-            class="file-input file-input-bordered w-full"
-            accept="video/mp4"
-            :disabled="uploading"
-            @change="onFileChange"
-          />
+          <input type="file" class="file-input file-input-bordered w-full" accept="video/mp4" :disabled="uploading"
+            @change="onFileChange" />
         </label>
 
         <!-- 選択済みファイル情報 -->
@@ -43,14 +33,12 @@
         <!-- 進捗バー -->
         <div v-if="uploading" class="space-y-1">
           <div class="flex justify-between text-sm">
-            <span>アップロード中...</span>
-            <span>{{ progressPercent }}%</span>
+            <span>{{ progressPercent < 100 ? 'アップロード中...' : 'サーバーへ転送中...' }}</span>
+                <span>{{ progressPercent }}%</span>
           </div>
-          <progress
-            class="progress progress-primary w-full"
-            :value="progressPercent"
-            max="100"
-          ></progress>
+          <progress class="progress progress-primary w-full" :value="progressPercent" max="100"></progress>
+          <!-- 100%後はindeterminateのバーを重ねて「処理中」を表現する -->
+          <progress v-if="progressPercent >= 100" class="progress progress-primary w-full opacity-50"></progress>
         </div>
 
         <!-- エラー -->
@@ -60,15 +48,10 @@
         </div>
 
         <!-- アップロードボタン -->
-        <button
-          class="btn btn-primary w-full"
-          :disabled="!canUpload || uploading"
-          @click="upload"
-        >
+        <button class="btn btn-primary w-full" :disabled="!canUpload || uploading" @click="upload">
           <span v-if="uploading" class="loading loading-spinner loading-sm"></span>
           <span v-else class="material-symbols-outlined">upload</span>
-          {{ uploading ? 'アップロード中...' : 'アップロード' }}
-        </button>
+          {{ uploading ? (progressPercent < 100 ? 'アップロード中...' : 'サーバーへ転送中...') : 'アップロード' }} </button>
       </div>
     </div>
   </div>
@@ -122,7 +105,7 @@ const uploadWithProgress = (url: string, file: File): Promise<void> =>
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve();
       } else {
-        reject(new Error(`アップロードに失敗しました（HTTP ${xhr.status}）`));
+        reject(new Error(`アップロードに失敗しました（HTTP ${xhr.status}）: ${xhr.responseText}`));
       }
     });
     xhr.addEventListener("error", () => reject(new Error("ネットワークエラーが発生しました")));

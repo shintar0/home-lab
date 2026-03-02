@@ -38,6 +38,10 @@ services:
     environment:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
+      # ブラウザからの署名付きURL検証で使う公開URLを明示する
+      # （presign時のhostと一致させることで署名検証を通す）
+      # 署名付きURLのホスト検証用（Viteプロキシ経由のlocalhost:5173と一致させる）
+      MINIO_SERVER_URL: http://localhost:5173
     volumes:
       - minio-data:/data
     ports:
@@ -54,6 +58,8 @@ services:
         mc alias set local http://minio:9000 minioadmin minioadmin &&
         mc mb --ignore-existing local/home-lab-media &&
         mc anonymous set public local/home-lab-media &&
+        printf '<?xml version=\"1.0\" encoding=\"UTF-8\"?><CORSConfiguration><CORSRule><AllowedOrigin>http://localhost:5173</AllowedOrigin><AllowedOrigin>http://localhost:10110</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>*</AllowedHeader><ExposeHeader>ETag</ExposeHeader></CORSRule></CORSConfiguration>' > /tmp/cors.xml &&
+        mc cors set local/home-lab-media /tmp/cors.xml &&
         echo 'MinIO bucket ready'
       "
 volumes:

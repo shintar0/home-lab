@@ -45,6 +45,14 @@ export default defineConfig({
 				target: "http://localhost:3000",
 				changeOrigin: true,
 			},
+			// MinIOへの直接アップロードをプロキシ経由にすることでCORSを回避する
+			// （ブラウザは同一オリジンの localhost:5173 にリクエストし、Vite が minio:9000 へ転送する）
+			"/home-lab-media": {
+				target: "http://minio:9000",
+				// changeOrigin: false（デフォルト）にしてHost: localhost:5173 を維持する
+				// MinIO の MINIO_SERVER_URL と一致させることで署名検証を通す
+				changeOrigin: false,
+			},
 		},
 	},
 });

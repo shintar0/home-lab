@@ -6,32 +6,47 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /**
- * R2（Cloudflare R2 / MinIO互換）クライアント
- * dev環境ではMinIOを使用し、prod環境ではCloudflare R2を使用する
+ * R2（Cloudflare R2 / MinIO互換）クライアント（バックエンド内部通信用）
+ * dev環境ではコンテナ内部から直接 MinIO に接続する
  */
 export const r2 = new S3Client({
 	region: "auto",
-	endpoint: process.env.R2_ENDPOINT?.replace(":9000", ":9100"),
+	endpoint: process.env.R2_ENDPOINT,
 	credentials: {
 		accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
 		secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
 	},
-	// MinIOではpath-styleのURLが必要（例: http://minio:9100/bucket/key）
+	// MinIOではpath-styleのURLが必要（例: http://minio:9000/bucket/key）
 	forcePathStyle: true,
 });
 
 /**
- * 指定したR2キーの署名付きURLを生成する
+ * R2署名付きURL生成専用クライアント（ブラウザ公開URL用）
+ * 署名のhostヘッダーをブラウザがアクセスする公開URLで計算するため、
+ * R2_PUBLIC_ENDPOINT が設定されている場合はそちらを使用する
+ */
+const r2Presign = new S3Client({
+	region: "auto",
+	endpoint: process.env.R2_PUBLIC_ENDPOINT ?? process.env.R2_ENDPOINT,
+	credentials: {
+		accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
+		secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
+	},
+	forcePathStyle: true,
+});
+
+/**
+ * 指定したR2キーの署名付きGET URLを生成する（ブラウザ再生用）
  * @param key R2上のオブジェクトキー
  * @param expiresIn URLの有効期限（秒）、デフォルト1時間
- * @returns 署名付きURL
+ * @returns 署名付きURL（ブラウザからアクセス可能）
  */
 export const getPresignedUrl = (
 	key: string,
 	expiresIn = 3600,
 ): Promise<string> =>
 	getSignedUrl(
-		r2,
+		r2Presign,
 		new GetObjectCommand({
 			Bucket: process.env.R2_BUCKET ?? "",
 			Key: key,
@@ -41,10 +56,11 @@ export const getPresignedUrl = (
 
 /**
  * ブラウザから直接R2へアップロードするための署名付きPUT URLを生成する
+ * r2Presign クライアントを使うことで、署名のhostが公開URL（ブラウザからアクセス可能）になる
  * @param key R2上のオブジェクトキー
  * @param contentType アップロードファイルのContent-Type
  * @param expiresIn URLの有効期限（秒）、デフォルト1時間
- * @returns 署名付きPUT URL
+ * @returns 署名付きPUT URL（ブラウザからアクセス可能）
  */
 export const getPutPresignedUrl = (
 	key: string,
@@ -52,7 +68,7 @@ export const getPutPresignedUrl = (
 	expiresIn = 3600,
 ): Promise<string> =>
 	getSignedUrl(
-		r2,
+		r2Presign,
 		new PutObjectCommand({
 			Bucket: process.env.R2_BUCKET ?? "",
 			Key: key,

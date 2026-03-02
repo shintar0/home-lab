@@ -19,7 +19,7 @@
 		}
 	},
 	"postCreateCommand": "pnpm install && pnpm db:migrate:dev",
-	"forwardPorts": [10111, 10110],
+	"forwardPorts": [10111, 10110, 9100, 9101],
 	"portsAttributes": {
 		"10111": {
 			"label": "Backend API",
@@ -28,6 +28,14 @@
 		"10110": {
 			"label": "Frontend Dev Server",
 			"onAutoForward": "notify"
+		},
+		"9100": {
+			"label": "MinIO S3 API",
+			"onAutoForward": "silent"
+		},
+		"9101": {
+			"label": "MinIO Console",
+			"onAutoForward": "silent"
 		}
 	},
 	"remoteUser": "node"
