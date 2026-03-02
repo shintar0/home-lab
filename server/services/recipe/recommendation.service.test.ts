@@ -44,12 +44,12 @@ describe("recipe.recommendation.service", () => {
 				.values([{ name: "Old Menu" }])
 				.returning();
 
-			// 2ヶ月前に食べた履歴を作成
-			const twoMonthsAgo = new Date();
-			twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
+			// 61日前に食べた履歴を作成（月の日数に関係なく確実に60日以上前になる）
+			const sixtyOneDaysAgo = new Date();
+			sixtyOneDaysAgo.setDate(sixtyOneDaysAgo.getDate() - 61);
 			await db.insert(histories).values({
 				menu_id: menuRows[0].id,
-				ate_date: twoMonthsAgo.toISOString().split("T")[0],
+				ate_date: sixtyOneDaysAgo.toISOString().split("T")[0],
 				meal_type: "dinner",
 			});
 
