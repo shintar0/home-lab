@@ -1,4 +1,4 @@
-import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import express, { Request, Response } from "express";
@@ -7,12 +7,19 @@ import logger from "./logger.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import apiRoutes from "./routes/index.js";
 
-// package.json からバージョンを取得
-const require = createRequire(import.meta.url);
-const { version } = require("../package.json") as { version: string };
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
+
+// package.json からバージョンを取得
+// dev: __dirname = /workspace/server → ../package.json
+// prod: __dirname = /app/dist/server → ../../package.json
+const pkgPath =
+	process.env.NODE_ENV === "production"
+		? join(__dirname, "../../package.json")
+		: join(__dirname, "../package.json");
+const { version } = JSON.parse(readFileSync(pkgPath, "utf-8")) as {
+	version: string;
+};
 
 const app = express();
 const PORT = process.env.PORT || 3000;
