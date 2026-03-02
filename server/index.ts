@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import express, { Request, Response } from "express";
@@ -5,6 +6,10 @@ import morgan from "morgan";
 import logger from "./logger.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import apiRoutes from "./routes/index.js";
+
+// package.json からバージョンを取得
+const require = createRequire(import.meta.url);
+const { version } = require("../package.json") as { version: string };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -47,4 +52,5 @@ if (isProduction) {
 app.listen(PORT, () => {
 	logger.info(`Backend server running on http://localhost:${PORT}`);
 	logger.info(`Environment: ${isProduction ? "production" : "development"}`);
+	logger.info(`Version: ${version}`);
 });
