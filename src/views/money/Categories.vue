@@ -5,17 +5,44 @@
                 <span class="material-symbols-outlined">category</span>
                 Category Manager
             </h1>
-            <div class="flex flex-wrap gap-2">
-                <router-link to="/money" class="btn btn-ghost btn-sm" title="Back to overview">
-                    <span class="material-symbols-outlined">arrow_back</span>
-                    Money
-                </router-link>
-                <router-link to="/money/edit" class="btn btn-ghost btn-sm" title="Records">
-                    <span class="material-symbols-outlined">edit</span>
-                </router-link>
-                <router-link to="/money/analysis" class="btn btn-ghost btn-sm" title="Analysis">
-                    <span class="material-symbols-outlined">pie_chart</span>
-                </router-link>
+            <div class="flex gap-2 items-center">
+                <!-- サブメニュー（スマホではドロップダウン、PC では横並び） -->
+                <div class="hidden sm:flex gap-2">
+                    <router-link to="/money" class="btn btn-ghost btn-sm" title="Back to overview">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                        Money
+                    </router-link>
+                    <router-link to="/money/edit" class="btn btn-ghost btn-sm" title="Records">
+                        <span class="material-symbols-outlined">edit</span>
+                    </router-link>
+                    <router-link to="/money/analysis" class="btn btn-ghost btn-sm" title="Analysis">
+                        <span class="material-symbols-outlined">pie_chart</span>
+                    </router-link>
+                </div>
+                <!-- スマホ用ドロップダウン -->
+                <div class="dropdown dropdown-end sm:hidden">
+                    <button tabindex="0" class="btn btn-ghost btn-sm">
+                        <span class="material-symbols-outlined">more_vert</span>
+                    </button>
+                    <ul tabindex="0"
+                        class="dropdown-content menu bg-base-100 rounded-box shadow border border-base-200 z-10 w-40 p-2 gap-1">
+                        <li>
+                            <router-link to="/money" class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-sm">arrow_back</span>Money
+                            </router-link>
+                        </li>
+                        <li>
+                            <router-link to="/money/edit" class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-sm">edit</span>Records
+                            </router-link>
+                        </li>
+                        <li>
+                            <router-link to="/money/analysis" class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-sm">pie_chart</span>Analysis
+                            </router-link>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
 
