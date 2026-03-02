@@ -55,13 +55,15 @@ export async function request<T>(
 		}
 	}
 
+	// ...init を先にスプレッドし、headers を後に上書きすることで
+	// authHeaders（Authorizationヘッダー）が init.headers に消されないようにする
 	const response = await fetch(url.toString(), {
+		...init,
 		headers: {
 			"Content-Type": "application/json",
 			...authHeaders,
 			...init.headers,
 		},
-		...init,
 	});
 
 	if (!response.ok) {
