@@ -51,7 +51,7 @@
 
         <!-- 地図ビュー -->
         <div v-show="viewMode === 'map'" ref="mapContainer"
-            class="w-full rounded-xl overflow-hidden border border-base-200 shadow relative"
+            class="w-full rounded-xl overflow-hidden border border-base-200 shadow relative isolate"
             style="height: 60vh; min-height: 300px;">
             <!-- 位置指定モードの案内（クリックでキャンセル） -->
             <div v-if="pickingLocation" class="absolute inset-0 z-[1000] flex items-start justify-center">
@@ -103,7 +103,7 @@
                         <!-- タグ -->
                         <div v-if="spot.tags && spot.tags.length > 0" class="flex flex-wrap gap-1">
                             <span v-for="tag in spot.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                            }}</span>
+                                }}</span>
                         </div>
                         <!-- 評価（訪問済みのみ） -->
                         <div v-if="spot.visited && spot.rating" class="flex items-center gap-0.5">
@@ -247,7 +247,7 @@
                         <button type="button" class="btn btn-xs" :class="pickingLocation ? 'btn-error' : 'btn-outline'"
                             @click="togglePickLocation">
                             <span class="material-symbols-outlined text-xs">{{ pickingLocation ? 'close' : 'my_location'
-                            }}</span>
+                                }}</span>
                             {{ pickingLocation ? 'キャンセル' : '地図で指定' }}
                         </button>
                     </div>
