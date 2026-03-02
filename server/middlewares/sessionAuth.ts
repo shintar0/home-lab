@@ -11,19 +11,24 @@ export const sessionAuth = async (
 	_res: Response,
 	next: NextFunction,
 ): Promise<void> => {
-	const authHeader = req.headers.authorization;
-	const token = authHeader?.startsWith("Bearer ")
-		? authHeader.slice(7)
-		: undefined;
+	try {
+		const authHeader = req.headers.authorization;
+		const token = authHeader?.startsWith("Bearer ")
+			? authHeader.slice(7)
+			: undefined;
 
-	if (!token) {
-		throw new UnauthorizedError("認証が必要です");
+		if (!token) {
+			// throwではなくnext(error)でExpressのエラーハンドラーに委譲する
+			return next(new UnauthorizedError("認証が必要です"));
+		}
+
+		const valid = await tokenService.verifySessionToken(token);
+		if (!valid) {
+			return next(new UnauthorizedError("セッションが無効または期限切れです"));
+		}
+
+		next();
+	} catch (err) {
+		next(err);
 	}
-
-	const valid = await tokenService.verifySessionToken(token);
-	if (!valid) {
-		throw new UnauthorizedError("セッションが無効または期限切れです");
-	}
-
-	next();
 };
