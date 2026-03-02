@@ -1,12 +1,14 @@
 import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as passkeyController from "../controllers/authentication/passkey.controller.js";
-import * as pinController from "../controllers/authentication/pin.controller.js";
 
 const router = Router();
 
-// 認証設定ステータス
-router.get("/status", asyncHandler(pinController.getAuthenticationStatus));
+// パスキー存在確認（認証不要・初回セットアップ判定用）
+router.get(
+	"/passkey/exists",
+	asyncHandler(passkeyController.checkPasskeyExists),
+);
 
 // パスキー管理
 router.get("/passkey", asyncHandler(passkeyController.listPasskeys));
@@ -22,6 +24,12 @@ router.post(
 	asyncHandler(passkeyController.finishRegister),
 );
 
+// 初回パスキー登録フロー（管理者コード検証付き）
+router.post(
+	"/passkey/register/begin-initial",
+	asyncHandler(passkeyController.beginInitialRegister),
+);
+
 // パスキー認証フロー
 router.get(
 	"/passkey/verify/begin",
@@ -31,9 +39,5 @@ router.post(
 	"/passkey/verify/finish",
 	asyncHandler(passkeyController.finishVerify),
 );
-
-// PIN 管理
-router.post("/pin/setup", asyncHandler(pinController.setupPin));
-router.post("/pin/verify", asyncHandler(pinController.verifyPin));
 
 export default router;

@@ -31,26 +31,23 @@ import RecipeHistory from "../views/recipe/History.vue";
 import RecipeHome from "../views/recipe/Home.vue";
 import RecipeInput from "../views/recipe/Input.vue";
 import Settings from "../views/Settings.vue";
+import SetupPasskey from "../views/SetupPasskey.vue";
 import SpotHome from "../views/spot/Home.vue";
-
-// vue-router の meta 型拡張
-declare module "vue-router" {
-	interface RouteMeta {
-		/** true の場合、このルートはセッション認証が必要 */
-		requiresAuthentication?: boolean;
-		/** 認証ダイアログに表示する機能名 */
-		featureName?: string;
-	}
-}
 
 const router = createRouter({
 	history: createWebHistory(),
 	routes: [
-		// 認証ページ（機能単位認証のゲートウェイ）
+		// 認証ページ（サイトゲートウェイ）
 		{
 			path: "/authentication",
 			name: "authentication",
 			component: Authentication,
+		},
+		// 初回パスキーセットアップページ
+		{
+			path: "/setup",
+			name: "setup",
+			component: SetupPasskey,
 		},
 		// ホーム
 		{
@@ -58,36 +55,31 @@ const router = createRouter({
 			name: "home",
 			component: Home,
 		},
-		// 家計簿機能（認証必須）
+		// 家計簿機能
 		{
 			path: "/money",
 			name: "money",
 			component: MoneyHome,
-			meta: { requiresAuthentication: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/edit",
 			name: "money-edit",
 			component: MoneyRecords,
-			meta: { requiresAuthentication: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/assets",
 			name: "money-assets",
 			component: MoneyAssets,
-			meta: { requiresAuthentication: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/analysis",
 			name: "money-analysis",
 			component: MoneyAnalysis,
-			meta: { requiresAuthentication: true, featureName: "家計簿" },
 		},
 		{
 			path: "/money/categories",
 			name: "money-categories",
 			component: MoneyCategories,
-			meta: { requiresAuthentication: true, featureName: "家計簿" },
 		},
 		// ゴルフスコア管理機能
 		{
@@ -147,12 +139,11 @@ const router = createRouter({
 			name: "recipe-history",
 			component: RecipeHistory,
 		},
-		// パスワード管理機能（認証必須）
+		// パスワード管理機能
 		{
 			path: "/password",
 			name: "password",
 			component: PasswordHome,
-			meta: { requiresAuthentication: true, featureName: "パスワード管理" },
 		},
 		// ノート・メモ機能
 		{
@@ -230,23 +221,17 @@ const router = createRouter({
 	],
 });
 
-// 認証が必要なルートへのアクセスを制御するナビゲーションガード
+// サイト全体の認証ガード：未認証の場合はすべてのページで認証画面へリダイレクト
 router.beforeEach((to) => {
-	// 認証ページ自体はチェック不要
-	if (to.name === "authentication") return true;
+	// 認証ページ・初回セットアップページはチェック不要
+	if (to.name === "authentication" || to.name === "setup") return true;
 
-	if (to.meta.requiresAuthentication) {
-		const { isAuthenticated } = useAuthentication();
-		if (!isAuthenticated.value) {
-			// 未認証の場合は認証ページへリダイレクト
-			return {
-				name: "authentication",
-				query: {
-					redirect: to.fullPath,
-					feature: to.meta.featureName ?? "この機能",
-				},
-			};
-		}
+	const { isAuthenticated } = useAuthentication();
+	if (!isAuthenticated.value) {
+		return {
+			name: "authentication",
+			query: { redirect: to.fullPath },
+		};
 	}
 
 	return true;

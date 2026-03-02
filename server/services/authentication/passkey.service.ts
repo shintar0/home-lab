@@ -10,6 +10,7 @@ import {
 } from "@simplewebauthn/server";
 import { eq } from "drizzle-orm";
 import { authChallenges, passkeys } from "../../../db/schema/authentication.js";
+import { settings } from "../../../db/schema/common.js";
 
 type Db = typeof import("../../db.js").db;
 
@@ -203,6 +204,40 @@ export const finishAuthentication = async (
 		.where(eq(passkeys.credential_id, passkey.credential_id));
 
 	return { verified: true };
+};
+
+/**
+ * パスキーが1件以上存在するか確認する
+ */
+export const passkeyExists = async (db: Db): Promise<boolean> => {
+	const rows = await db.select({ id: passkeys.id }).from(passkeys).limit(1);
+	return rows.length > 0;
+};
+
+/**
+ * 管理者コードを検証して初回パスキー登録を開始する
+ * settingsテーブルの admin_code と照合し、一致した場合のみチャレンジを発行する
+ */
+export const beginInitialRegistration = async (db: Db, adminCode: string) => {
+	// パスキーが既に存在する場合は初回登録フローを使えない
+	const exists = await passkeyExists(db);
+	if (exists) {
+		throw new Error(
+			"パスキーが既に存在します。通常の登録フローを使用してください",
+		);
+	}
+
+	// settingsテーブルから管理者コードを取得して照合する
+	const [row] = await db
+		.select({ value: settings.value })
+		.from(settings)
+		.where(eq(settings.key, "admin_code"));
+
+	if (!row || row.value !== adminCode) {
+		throw new Error("管理者番号が正しくありません");
+	}
+
+	return beginRegistration(db);
 };
 
 /**

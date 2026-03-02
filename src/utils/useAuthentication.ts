@@ -33,7 +33,7 @@ const isTokenValid = (token: string): boolean => {
 const _sessionToken = ref<string | null>(sessionStorage.getItem(SESSION_KEY));
 
 /**
- * 機能単位認証のコンポーザブル
+ * サイト全体認証のコンポーザブル
  *
  * セッションは sessionStorage に保存し、タブを閉じると消える。
  * JWT の exp フィールドで 30 分の有効期限を管理する。
@@ -71,10 +71,21 @@ export const useAuthentication = () => {
 		_sessionToken.value = sessionStorage.getItem(SESSION_KEY);
 	};
 
+	/**
+	 * CUD API リクエスト用に現在のセッショントークンを取得する
+	 * 有効期限切れの場合は null を返す
+	 */
+	const getToken = (): string | null => {
+		const token = _sessionToken.value;
+		if (!token || !isTokenValid(token)) return null;
+		return token;
+	};
+
 	return {
 		isAuthenticated,
 		saveSession,
 		clearSession,
 		syncSession,
+		getToken,
 	};
 };

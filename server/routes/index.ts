@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { sessionAuth } from "../middlewares/sessionAuth.js";
 import anniversaryRoutes from "./anniversary.routes.js";
 import authenticationRoutes from "./authentication.routes.js";
 import bookmarkRoutes from "./bookmark.routes.js";
@@ -17,16 +18,29 @@ import spotRoutes from "./spot.routes.js";
 
 const router = Router();
 
+// 認証不要なルート（認証エンドポイント自体・ヘルスチェック）を先に登録
+router.use("/authentication", authenticationRoutes);
+router.use("/health", healthRoutes);
+
+// notify は専用の Bearer 認証ミドルウェアを持つため sessionAuth の外に置く
+router.use("/notify", notifyRoutes);
+
+// GET 以外（CUD）のリクエストにはセッション認証を要求する
+router.use((req, res, next) => {
+	if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+		return sessionAuth(req, res, next);
+	}
+	next();
+});
+
+// 閲覧は認証不要・CUD は上のミドルウェアで保護される
 router.use("/common", commonRoutes);
 router.use("/golf", golfRoutes);
 router.use("/growth", growthRoutes);
-router.use("/health", healthRoutes);
 router.use("/money", moneyRoutes);
-router.use("/notify", notifyRoutes);
 router.use("/passwords", passwordRoutes);
 router.use("/recipe", recipeRoutes);
 router.use("/notes", noteRoutes);
-router.use("/authentication", authenticationRoutes);
 router.use("/anniversary", anniversaryRoutes);
 router.use("/spots", spotRoutes);
 router.use("/bookmarks", bookmarkRoutes);

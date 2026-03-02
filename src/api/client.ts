@@ -7,9 +7,19 @@ type RequestOptions = RequestInit & {
 };
 
 const BASE_URL = "/api";
+const SESSION_KEY = "homelab:auth_session";
+
+/**
+ * セッショントークンを sessionStorage から取得する
+ * CUD リクエストの Bearer 認証で使用する
+ */
+const getSessionToken = (): string | null =>
+	sessionStorage.getItem(SESSION_KEY);
 
 /**
  * 汎用APIリクエスト関数
+ *
+ * GET/HEAD/OPTIONS 以外のリクエストには自動で Authorization: Bearer ヘッダーを付与する。
  *
  * @template T レスポンスの型
  * @param path APIのエンドポイント（例: "/users"）
@@ -23,7 +33,6 @@ export async function request<T>(
 ): Promise<T> {
 	const { params, ...init } = options;
 
-	// パスがスラッシュで始まる場合は除去して結合するか、単純に連結する
 	// pathが "/users" の場合、BASE_URL + path は "/api/users" となることを期待
 	const normalizedPath = path.startsWith("/") ? path : `/${path}`;
 	const url = new URL(BASE_URL + normalizedPath, window.location.origin);
@@ -36,23 +45,33 @@ export async function request<T>(
 		});
 	}
 
+	// CUD 操作にはセッショントークンを Bearer として付与する
+	const method = (init.method ?? "GET").toUpperCase();
+	const authHeaders: Record<string, string> = {};
+	if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+		const token = getSessionToken();
+		if (token) {
+			authHeaders.Authorization = `Bearer ${token}`;
+		}
+	}
+
 	const response = await fetch(url.toString(), {
 		headers: {
 			"Content-Type": "application/json",
+			...authHeaders,
 			...init.headers,
 		},
 		...init,
 	});
 
 	if (!response.ok) {
-		// エラーハンドリングは適宜拡張する
 		const errorBody = await response.text();
 		throw new Error(
 			`API Error: ${response.status} ${response.statusText} - ${errorBody}`,
 		);
 	}
 
-	// 204 No Contentの場合はnullを返すなど調整可能だが、今回はjsonを基本とする
+	// 204 No Content の場合は空オブジェクトを返す
 	if (response.status === 204) {
 		return {} as T;
 	}

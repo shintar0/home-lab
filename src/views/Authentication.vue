@@ -1,29 +1,41 @@
 <template>
     <div class="min-h-screen flex items-center justify-center bg-base-200">
-        <AuthenticationModal :feature-name="featureName" @success="handleSuccess" @cancel="handleCancel" />
+        <!-- パスキー存在確認中はローディング表示 -->
+        <span v-if="isChecking" class="loading loading-spinner loading-lg text-primary" />
+        <!-- パスキーが存在する場合のみ認証モーダルを表示 -->
+        <AuthenticationModal v-else @success="handleSuccess" />
     </div>
 </template>
 
 <script setup lang="ts">
-import { useRoute, useRouter } from "vue-router";
+import { onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import * as authApi from "../api/authentication.js";
 import AuthenticationModal from "../components/AuthenticationModal.vue";
 
-const route = useRoute();
 const router = useRouter();
 
-/** 認証対象機能の表示名 */
-const featureName = (route.query.feature as string | undefined) ?? "この機能";
+const isChecking = ref(true);
 
-/** 認証成功後のリダイレクト先 */
-const redirectPath = (route.query.redirect as string | undefined) ?? "/";
-
-/** 認証成功 → リダイレクト */
+/** 認証成功後: リダイレクト先 or ホームへ */
 const handleSuccess = () => {
-    router.replace(redirectPath);
+    const redirect = new URLSearchParams(window.location.search).get("redirect");
+    router.replace(redirect ?? "/");
 };
 
-/** キャンセル → ホームへ */
-const handleCancel = () => {
-    router.replace("/");
-};
+/** マウント時にパスキー存在確認を行い、未登録なら初回セットアップへ */
+onMounted(async () => {
+    try {
+        const { exists } = await authApi.fetchPasskeyExists();
+        if (!exists) {
+            // パスキーが1件もなければ初回セットアップ画面へ
+            router.replace("/setup");
+            return;
+        }
+    } catch {
+        // ネットワークエラー等は無視してモーダルを表示する
+    } finally {
+        isChecking.value = false;
+    }
+});
 </script>

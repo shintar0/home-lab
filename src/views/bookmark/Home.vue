@@ -27,7 +27,7 @@
         <!-- 空状態 -->
         <div v-else-if="bookmarks.length === 0" class="text-center text-base-content/50 py-12">
             <span class="material-symbols-outlined text-5xl block mb-2">{{ showHiddenMode ? 'lock' : 'bookmarks'
-                }}</span>
+            }}</span>
             {{ showHiddenMode ? '隠しブックマークがありません' : 'ブックマークがありません' }}
         </div>
 
@@ -54,7 +54,7 @@
                     <!-- タグ -->
                     <div v-if="bookmark.tags && bookmark.tags.length > 0" class="flex flex-wrap gap-1">
                         <span v-for="tag in bookmark.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                            }}</span>
+                        }}</span>
                     </div>
                     <!-- アクション -->
                     <div class="flex justify-end gap-1 mt-1">
@@ -146,14 +146,13 @@
     </dialog>
 
     <!-- 隠しモード認証モーダル -->
-    <AuthenticationModal v-if="showAuthModal" feature-name="隠しブックマーク" @success="handleAuthSuccess"
-        @cancel="showAuthModal = false" />
+    <HiddenPasswordModal v-if="showAuthModal" @success="handleAuthSuccess" @cancel="showAuthModal = false" />
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import * as bookmarkApi from "../../api/bookmark";
-import AuthenticationModal from "../../components/AuthenticationModal.vue";
+import HiddenPasswordModal from "../../components/HiddenPasswordModal.vue";
 import type { Bookmark } from "../../../types/bookmark";
 
 // ---- 状態 ----

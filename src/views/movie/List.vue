@@ -4,25 +4,17 @@
     <div class="flex items-center justify-between">
       <h1 class="text-2xl font-bold flex items-center gap-2">
         <!-- ダブルクリック or 長押しで隠しモードを起動 -->
-        <span
-          class="material-symbols-outlined cursor-pointer select-none transition-colors"
+        <span class="material-symbols-outlined cursor-pointer select-none transition-colors"
           :class="showHiddenMode ? 'text-warning' : 'text-primary'"
-          :title="showHiddenMode ? '隠しモード中（もう一度ダブルクリック or 長押しで終了）' : ''"
-          @dblclick="handleIconActivate"
-          @mousedown="handleLongPressStart"
-          @mouseup="handleLongPressEnd"
-          @mouseleave="handleLongPressEnd"
-          @touchstart.prevent="handleLongPressStart"
-          @touchend="handleLongPressEnd"
-          @touchcancel="handleLongPressEnd"
-        >{{ showHiddenMode ? 'lock_open' : 'movie' }}</span>
+          :title="showHiddenMode ? '隠しモード中（もう一度ダブルクリック or 長押しで終了）' : ''" @dblclick="handleIconActivate"
+          @mousedown="handleLongPressStart" @mouseup="handleLongPressEnd" @mouseleave="handleLongPressEnd"
+          @touchstart.prevent="handleLongPressStart" @touchend="handleLongPressEnd" @touchcancel="handleLongPressEnd">{{
+            showHiddenMode ? 'lock_open' : 'movie' }}</span>
         動画
         <span v-if="showHiddenMode" class="badge badge-warning badge-sm font-normal">SECRET</span>
       </h1>
-      <RouterLink
-        :to="showHiddenMode ? '/movie/upload?hidden=true' : '/movie/upload'"
-        class="btn btn-primary btn-sm gap-1"
-      >
+      <RouterLink :to="showHiddenMode ? '/movie/upload?hidden=true' : '/movie/upload'"
+        class="btn btn-primary btn-sm gap-1">
         <span class="material-symbols-outlined text-base">upload</span>
         アップロード
       </RouterLink>
@@ -41,12 +33,8 @@
 
     <!-- 一覧グリッド -->
     <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-      <RouterLink
-        v-for="movie in movies"
-        :key="movie.id"
-        :to="`/movie/${movie.id}`"
-        class="card bg-base-100 shadow border border-base-200 hover:shadow-md transition-shadow cursor-pointer"
-      >
+      <RouterLink v-for="movie in movies" :key="movie.id" :to="`/movie/${movie.id}`"
+        class="card bg-base-100 shadow border border-base-200 hover:shadow-md transition-shadow cursor-pointer">
         <!-- サムネイル -->
         <figure class="aspect-video bg-base-200 overflow-hidden rounded-t-2xl">
           <div class="w-full h-full flex items-center justify-center text-base-content/30 relative">
@@ -63,20 +51,15 @@
     </div>
   </div>
 
-  <!-- 隠しモード認証モーダル -->
-  <AuthenticationModal
-    v-if="showAuthModal"
-    feature-name="隠し動画"
-    @success="handleAuthSuccess"
-    @cancel="showAuthModal = false"
-  />
+  <!-- 隠しモード PW 認証モーダル -->
+  <HiddenPasswordModal v-if="showAuthModal" @success="handleAuthSuccess" @cancel="showAuthModal = false" />
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import * as movieApi from "../../api/movie";
-import AuthenticationModal from "../../components/AuthenticationModal.vue";
+import HiddenPasswordModal from "../../components/HiddenPasswordModal.vue";
 import type { Movie } from "../../../types/movie";
 
 const movies = ref<Movie[]>([]);

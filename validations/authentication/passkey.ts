@@ -18,3 +18,9 @@ export const verifyFinishSchema = z.object({
 export const deletePasskeySchema = z.object({
 	id: z.number().int().positive(),
 });
+
+/** 初回パスキー登録開始リクエストのバリデーション（管理者コード付き） */
+export const beginInitialRegisterSchema = z.object({
+	// 4桁の管理者番号
+	adminCode: z.string().length(4),
+});

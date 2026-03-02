@@ -4,6 +4,7 @@ import type {
 } from "@simplewebauthn/server";
 import type { Request, Response } from "express";
 import {
+	beginInitialRegisterSchema,
 	registerFinishSchema,
 	verifyFinishSchema,
 } from "../../../validations/authentication/passkey.js";
@@ -13,6 +14,47 @@ import { BadRequestError } from "../../errors/BadRequestError.js";
 import { UnauthorizedError } from "../../errors/UnauthorizedError.js";
 import * as passkeyService from "../../services/authentication/passkey.service.js";
 import * as tokenService from "../../services/authentication/token.service.js";
+
+/**
+ * GET /api/authentication/passkey/exists
+ * パスキーが1件以上存在するかどうかを返す（認証不要）
+ */
+export const checkPasskeyExists = async (
+	_req: Request,
+	res: Response,
+): Promise<void> => {
+	const exists = await passkeyService.passkeyExists(db);
+	res.json({ exists });
+};
+
+/**
+ * POST /api/authentication/passkey/register/begin-initial
+ * 管理者コードを検証して初回パスキー登録チャレンジを発行する（認証不要）
+ */
+export const beginInitialRegister = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const body = beginInitialRegisterSchema.safeParse(req.body);
+	if (!body.success) {
+		throw new BadRequestError("無効なリクエストボディです");
+	}
+
+	try {
+		const options = await passkeyService.beginInitialRegistration(
+			db,
+			body.data.adminCode,
+		);
+		res.json(options);
+	} catch (err) {
+		const message = err instanceof Error ? err.message : String(err);
+		// 管理者番号不一致は 401、既存パスキーあり等は 400
+		if (message.includes("管理者番号")) {
+			throw new UnauthorizedError(message);
+		}
+		throw new BadRequestError(message);
+	}
+};
 
 /**
  * GET /api/authentication/passkey/register/begin

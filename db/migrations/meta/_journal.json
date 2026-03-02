@@ -239,6 +239,13 @@
 			"when": 1772295358986,
 			"tag": "0033_add_hidden_to_manga_movie",
 			"breakpoints": true
+		},
+		{
+			"idx": 34,
+			"version": "7",
+			"when": 1772447756826,
+			"tag": "0034_seed_admin_code",
+			"breakpoints": true
 		}
 	]
 }

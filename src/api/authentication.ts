@@ -8,11 +8,6 @@ import {
 } from "@simplewebauthn/browser";
 import { request } from "./client.js";
 
-/** 認証ステータスのレスポンス型 */
-type AuthenticationStatus = {
-	pinConfigured: boolean;
-};
-
 /** セッショントークンのレスポンス型 */
 type SessionTokenResponse = {
 	sessionToken: string;
@@ -25,11 +20,46 @@ type PasskeyItem = {
 	createdAt: string;
 };
 
+/** パスキー存在確認レスポンス型 */
+type PasskeyExistsResponse = {
+	exists: boolean;
+};
+
 /**
- * 認証設定ステータスを取得する
+ * パスキーが1件以上登録されているか確認する（認証不要）
  */
-export const fetchAuthenticationStatus = () =>
-	request<AuthenticationStatus>("/authentication/status");
+export const fetchPasskeyExists = () =>
+	request<PasskeyExistsResponse>("/authentication/passkey/exists");
+
+/**
+ * 管理者コードを検証して初回パスキー登録を実行する（2ステップ）
+ * @param adminCode 4桁の管理者番号
+ * @param deviceName デバイスの識別名
+ */
+export const registerInitialPasskey = async (
+	adminCode: string,
+	deviceName: string,
+): Promise<void> => {
+	// 管理者コードを送信してチャレンジ（WebAuthn Options）を取得
+	const options = await request<PublicKeyCredentialCreationOptionsJSON>(
+		"/authentication/passkey/register/begin-initial",
+		{
+			method: "POST",
+			body: JSON.stringify({ adminCode }),
+		},
+	);
+
+	// ブラウザの WebAuthn API を呼び出す（Face ID / Touch ID 等）
+	const registrationResponse = await startRegistration({
+		optionsJSON: options,
+	});
+
+	// サーバーに登録レスポンスを送信して検証
+	await request("/authentication/passkey/register/finish", {
+		method: "POST",
+		body: JSON.stringify({ response: registrationResponse, name: deviceName }),
+	});
+};
 
 /**
  * パスキーの登録を行う（2 ステップ）
@@ -76,26 +106,6 @@ export const authenticateWithPasskey =
 			},
 		);
 	};
-
-/**
- * PIN で認証してセッショントークンを取得する
- */
-export const authenticateWithPIN = (
-	pin: string,
-): Promise<SessionTokenResponse> =>
-	request<SessionTokenResponse>("/authentication/pin/verify", {
-		method: "POST",
-		body: JSON.stringify({ pin }),
-	});
-
-/**
- * PIN を設定または更新する
- */
-export const setupPIN = (pin: string): Promise<{ success: boolean }> =>
-	request<{ success: boolean }>("/authentication/pin/setup", {
-		method: "POST",
-		body: JSON.stringify({ pin }),
-	});
 
 /**
  * 登録済みパスキーの一覧を取得する
