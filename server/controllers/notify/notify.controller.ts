@@ -33,19 +33,6 @@ const postToSlack = async (text: string): Promise<void> => {
 };
 
 /**
- * POST /api/notify/monthly - Slackへ月次リマインド通知を送信
- */
-export const sendMonthlyNotification = async (
-	_: Request,
-	res: Response,
-): Promise<void> => {
-	const message =
-		"📋 今月の入力をお忘れなく！\n<https://home-lab.fly.dev|アプリを開く>";
-	await postToSlack(message);
-	res.status(200).json({ status: "ok" });
-};
-
-/**
  * POST /api/notify/daily - 毎日9:00に実行する日次通知処理
  * 複数のジョブを順次実行し、各結果をログとして返す
  *   - anniversary: 今日が記念日の場合にSlack通知を送信

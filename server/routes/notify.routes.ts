@@ -8,7 +8,6 @@ const router = Router();
 // すべての /notify エンドポイントに Bearer 認証を適用
 router.use(bearerAuth);
 
-router.post("/monthly", asyncHandler(notifyController.sendMonthlyNotification));
 router.post("/daily", asyncHandler(notifyController.sendDailyNotification));
 
 export default router;
