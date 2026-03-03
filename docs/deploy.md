@@ -13,6 +13,10 @@
 
 バックエンド (Express) がフロントエンド (Vue) の静的ファイルも配信する構成。
 
+## CD
+
+基本的には[GitHub Actions](.github/workflows/deploy.yaml)で自動デプロイ
+
 ## 1. 事前準備
 
 ### インストール

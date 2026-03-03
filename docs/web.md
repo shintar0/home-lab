@@ -4,34 +4,6 @@
 
 Vue 3のComposition APIを使用したSPA（Single Page Application）です。
 
-## ルーティング設計
-
-### ルート一覧
-
-| パス | コンポーネント | 説明 |
-|------|---------------|------|
-| /settings | Settings.vue | 設定 |
-
-## コンポーネント設計
-
-### Documentation.vue（ドキュメント表示）
-
-**機能:**
-- ドキュメントカテゴリ選択
-  - Versions（バージョン別仕様書）
-  - Docs（基本設計）
-  - API（API設計）
-  - DB（DB設計）
-  - Web（Web設計）
-- Markdownの表示
-
-### Settings.vue（設定）
-
-**機能:**
-- テーマ変更
-- アプリ情報表示
-- 各種管理画面へのリンク
-
 ## スタイリング
 
 ### TailwindCSS + daisyUI
@@ -154,7 +126,7 @@ try {
   required
   maxlength="100"
   class="input input-bordered"
->
+></input>
 ```
 
 ### サーバー側
@@ -192,5 +164,3 @@ const filteredDishes = computed(() => {
   <svg><!-- アイコン --></svg>
 </button>
 ```
-
-## 将来の拡張
