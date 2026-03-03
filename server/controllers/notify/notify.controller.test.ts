@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dayGenres, days } from "../../../db/schema/anniversary.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
+import {
+	executeAnniversaryJob,
+	executeMoneyJob,
+} from "../../services/notify/notify.service.js";
 import { sendDailyNotification } from "./notify.controller.js";
 
 // Controller のみ登録したミニマムな Express アプリ
@@ -13,12 +17,28 @@ app.use(express.json());
 app.post("/api/notify/daily", asyncHandler(sendDailyNotification));
 app.use(errorHandler);
 
+vi.mock("../../services/notify/notify.service.js", async () => {
+	// デフォルトは実際の実装を使いつつ、必要に応じてモックで上書きできるようにする
+	const actual = await vi.importActual<
+		typeof import("../../services/notify/notify.service.js")
+	>("../../services/notify/notify.service.js");
+	return {
+		executeAnniversaryJob: vi
+			.fn()
+			.mockImplementation(actual.executeAnniversaryJob),
+		executeMoneyJob: vi.fn().mockImplementation(actual.executeMoneyJob),
+	};
+});
+
 describe("notify.controller", () => {
 	// テスト前後で環境変数・グローバルfetchを差し替える
 	const originalWebhookUrl = process.env.SLACK_WEBHOOK_URL;
 	let fetchMock: ReturnType<typeof vi.fn>;
 
 	beforeEach(async () => {
+		// テスト間のモック状態（呼び出し回数・戻り値）をリセット
+		vi.clearAllMocks();
+
 		process.env.SLACK_WEBHOOK_URL = "https://hooks.slack.com/test";
 		fetchMock = vi.fn().mockResolvedValue({ ok: true });
 		vi.stubGlobal("fetch", fetchMock);
@@ -39,7 +59,8 @@ describe("notify.controller", () => {
 		it("今日の記念日がない場合 → 未実行として記録しSlackは呼ばない", async () => {
 			const res = await request(app).post("/api/notify/daily");
 			expect(res.status).toBe(200);
-			expect(res.body.results).toHaveLength(1);
+			// 2ジョブ（anniversary + money）が実行されるため2件返る
+			expect(res.body.results).toHaveLength(2);
 			expect(res.body.results[0]).toEqual({
 				job: "anniversary",
 				executed: false,
@@ -55,7 +76,8 @@ describe("notify.controller", () => {
 
 			const res = await request(app).post("/api/notify/daily");
 			expect(res.status).toBe(200);
-			expect(res.body.results).toHaveLength(1);
+			// 2ジョブ（anniversary + money）が実行されるため2件返る
+			expect(res.body.results).toHaveLength(2);
 			expect(res.body.results[0]).toEqual({
 				job: "anniversary",
 				executed: true,
@@ -103,6 +125,119 @@ describe("notify.controller", () => {
 
 			const res = await request(app).post("/api/notify/daily");
 			expect(res.status).toBe(500);
+		});
+
+		it("should return results for all jobs", async () => {
+			(executeAnniversaryJob as ReturnType<typeof vi.fn>).mockResolvedValue({
+				job: "anniversary",
+				executed: true,
+				message: "Anniversary job executed",
+			});
+			(executeMoneyJob as ReturnType<typeof vi.fn>).mockResolvedValue({
+				job: "money",
+				executed: true,
+				message: "Money job executed",
+			});
+
+			const response = await request(app).post("/api/notify/daily").send();
+
+			expect(response.status).toBe(200);
+			expect(response.body.results).toEqual([
+				{
+					job: "anniversary",
+					executed: true,
+					message: "Anniversary job executed",
+				},
+				{
+					job: "money",
+					executed: true,
+					message: "Money job executed",
+				},
+			]);
+			expect(executeAnniversaryJob).toHaveBeenCalledTimes(1);
+			expect(executeMoneyJob).toHaveBeenCalledTimes(1);
+		});
+
+		it("should handle job failures gracefully", async () => {
+			(executeAnniversaryJob as ReturnType<typeof vi.fn>).mockResolvedValue({
+				job: "anniversary",
+				executed: false,
+				message: "No anniversaries today",
+			});
+			(executeMoneyJob as ReturnType<typeof vi.fn>).mockResolvedValue({
+				job: "money",
+				executed: false,
+				message: "Not the second Monday",
+			});
+
+			const response = await request(app).post("/api/notify/daily").send();
+
+			expect(response.status).toBe(200);
+			expect(response.body.results).toEqual([
+				{
+					job: "anniversary",
+					executed: false,
+					message: "No anniversaries today",
+				},
+				{
+					job: "money",
+					executed: false,
+					message: "Not the second Monday",
+				},
+			]);
+			expect(executeAnniversaryJob).toHaveBeenCalledTimes(1);
+			expect(executeMoneyJob).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe("sendDailyNotification", () => {
+		beforeEach(() => {
+			vi.clearAllMocks();
+		});
+
+		it("should return results for all jobs", async () => {
+			(executeAnniversaryJob as ReturnType<typeof vi.fn>).mockResolvedValue({
+				job: "anniversary",
+				executed: true,
+				message: "Anniversary job executed",
+			});
+			(executeMoneyJob as ReturnType<typeof vi.fn>).mockResolvedValue({
+				job: "money",
+				executed: true,
+				message: "Money job executed",
+			});
+
+			const res = await request(app).post("/api/notify/daily");
+
+			expect(res.status).toBe(200);
+			expect(res.body.results).toEqual([
+				{
+					job: "anniversary",
+					executed: true,
+					message: "Anniversary job executed",
+				},
+				{
+					job: "money",
+					executed: true,
+					message: "Money job executed",
+				},
+			]);
+		});
+
+		it("should handle errors in jobs", async () => {
+			(executeAnniversaryJob as ReturnType<typeof vi.fn>).mockRejectedValue(
+				new Error("Anniversary job failed"),
+			);
+			(executeMoneyJob as ReturnType<typeof vi.fn>).mockResolvedValue({
+				job: "money",
+				executed: true,
+				message: "Money job executed",
+			});
+
+			const res = await request(app).post("/api/notify/daily");
+
+			expect(res.status).toBe(500);
+			expect(res.body.error).toBe("Anniversary job failed");
 		});
 	});
 });
