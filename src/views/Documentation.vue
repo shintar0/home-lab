@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import pkg from "../../package.json";
 
 // README + docs/*.md を動的に読み込む（Vue コンポーネントとして表示するため）
 const componentModules = import.meta.glob(
@@ -14,11 +13,6 @@ const rawModules = import.meta.glob(
   ["../../README.md", "../../docs/*.md"],
   { query: "?raw", eager: true },
 ) as Record<string, { default: string }>;
-
-// バージョンメモ（従来通り）
-const versionModules = import.meta.glob("../../versions/*.md", {
-  eager: true,
-}) as Record<string, { default: unknown }>;
 
 /** ## 概要 セクションのテキストを抽出する */
 function extractDescription(raw: string): string {
@@ -55,40 +49,17 @@ const docOptions = Object.entries(componentModules)
 
 const docMap = Object.fromEntries(docOptions.map((o) => [o.key, o]));
 
-const versionOptions = Object.entries(versionModules)
-  .map(([path, module]) => {
-    const key = path.split("/").pop()?.replace(".md", "") || "";
-    return {
-      key,
-      label: key.replace(/_/g, "."),
-      component: module.default,
-    };
-  })
-  .filter((option) => option.key)
-  .sort((a, b) => b.label.localeCompare(a.label, "ja", { numeric: true }));
-
-const versionMap = Object.fromEntries(
-  versionOptions.map((option) => [option.key, option.component]),
-);
-
-const defaultVersionKey = `v${pkg.version.replace(/\./g, "_")}`;
-const selectedVersion = ref(
-  versionMap[defaultVersionKey]
-    ? defaultVersionKey
-    : versionOptions[0]?.key || defaultVersionKey,
-);
-
 // URL クエリ（?doc=xxx）で選択状態を管理する
 const route = useRoute();
 const router = useRouter();
 
 const selectedMode = ref<string>(
-  (route.query.doc as string) ?? "versions",
+  (route.query.doc as string) ?? docOptions[0]?.key ?? "",
 );
 
 watch(
   () => route.query.doc,
-  (doc) => { selectedMode.value = (doc as string) ?? "versions"; },
+  (doc) => { selectedMode.value = (doc as string) ?? docOptions[0]?.key ?? ""; },
 );
 
 watch(selectedMode, (mode) => {
@@ -96,20 +67,11 @@ watch(selectedMode, (mode) => {
 });
 
 // 現在のドキュメントオプション（記述文表示に使用）
-const currentDocOption = computed(() =>
-  selectedMode.value !== "versions" ? docMap[selectedMode.value] : null,
-);
+const currentDocOption = computed(() => docMap[selectedMode.value] ?? null);
 
-const currentDoc = computed(() => {
-  if (selectedMode.value === "versions") {
-    return (
-      versionMap[selectedVersion.value] ||
-      versionOptions[0]?.component ||
-      docOptions[0]?.component
-    );
-  }
-  return currentDocOption.value?.component ?? docOptions[0]?.component;
-});
+const currentDoc = computed(
+  () => currentDocOption.value?.component ?? docOptions[0]?.component,
+);
 </script>
 
 <template>
@@ -119,51 +81,22 @@ const currentDoc = computed(() => {
       <p class="text-gray-600">アプリケーションの仕様書とドキュメントを閲覧できます</p>
     </div>
 
-    <!-- カテゴリとドキュメント選択 -->
+    <!-- ドキュメント選択 -->
     <div class="card bg-base-100 shadow-xl mb-6">
       <div class="card-body">
         <h3 class="card-title mb-4">ドキュメント選択</h3>
 
-        <!-- モード切り替えタブ -->
-        <div class="tabs tabs-boxed mb-4">
-          <a class="tab" :class="{ 'tab-active': selectedMode === 'versions' }" @click="selectedMode = 'versions'">
-            Versions
-          </a>
-          <a class="tab" :class="{ 'tab-active': selectedMode !== 'versions' }"
-            @click="selectedMode = docOptions[0]?.key ?? ''">
-            ドキュメント
-          </a>
-        </div>
+        <label class="label">
+          <span class="label-text">ドキュメント</span>
+        </label>
+        <select v-model="selectedMode" class="select select-bordered w-full">
+          <option v-for="doc in docOptions" :key="doc.key" :value="doc.key">
+            {{ doc.label }}
+          </option>
+        </select>
 
-        <!-- バージョン選択（Versions モードのみ） -->
-        <div v-if="selectedMode === 'versions'">
-          <label class="label">
-            <span class="label-text">バージョン</span>
-          </label>
-          <select v-model="selectedVersion" class="select select-bordered w-full">
-            <option v-for="version in versionOptions" :key="version.key" :value="version.key">
-              {{ version.label }}
-            </option>
-          </select>
-        </div>
-
-        <!-- ドキュメント選択（ドキュメントモードのみ） -->
-        <div v-else>
-          <label class="label">
-            <span class="label-text">ドキュメント</span>
-          </label>
-          <select v-model="selectedMode" class="select select-bordered w-full">
-            <option v-for="doc in docOptions" :key="doc.key" :value="doc.key">
-              {{ doc.label }}
-            </option>
-          </select>
-        </div>
-
-        <!-- 説明文（各 md ファイルの ## Description より取得） -->
-        <div class="text-sm text-gray-600 mt-2">
-          <template v-if="selectedMode === 'versions'">バージョンごとの仕様書</template>
-          <template v-else>{{ currentDocOption?.description }}</template>
-        </div>
+        <!-- 説明文（各 md ファイルの ## 概要 より取得） -->
+        <div class="text-sm text-gray-600 mt-2">{{ currentDocOption?.description }}</div>
       </div>
     </div>
 
