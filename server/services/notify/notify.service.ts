@@ -1,7 +1,12 @@
 import { db } from "../../db.js";
 import { InternalServerError } from "../../errors/InternalServerError.js";
 import { getTodayAnniversaryDays } from "../../services/anniversary/days.service.js";
-import { isSecondMonday } from "../../utils/date.js";
+import { getChildren } from "../../services/growth/children.service.js";
+import {
+	getElapsedDays,
+	getElapsedMonths,
+	isSecondMonday,
+} from "../../utils/date.js";
 
 /** 各ジョブの実行結果を表す型 */
 export type DailyJobResult = {
@@ -73,5 +78,54 @@ export const executeMoneyJob = async (): Promise<DailyJobResult> => {
 		job: "money",
 		executed: true,
 		message: "先月分の収支入力を通知しました",
+	};
+};
+
+/**
+ * growth: 成長お祝いジョブ
+ */
+export const executeGrowthJob = async (): Promise<DailyJobResult> => {
+	// 祝福する日齢
+	const targetDays = [
+		50, 100, 150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 900, 1000,
+	];
+	// 祝福する月齢（1~36ヶ月）
+	const targetMonths = Array.from({ length: 36 }, (_, i) => i + 1);
+
+	const children = await getChildren(db);
+	if (children.length === 0) {
+		return {
+			job: "growth",
+			executed: false,
+			message: "子供のデータがありません",
+		};
+	}
+	for (const child of children) {
+		const honorificTitle = child.sex === "male" ? "くん" : "ちゃん";
+		const daysSinceBirth = getElapsedDays(child.birth_date);
+		if (targetDays.includes(daysSinceBirth)) {
+			const text = `🎉 ${child.name}${honorificTitle}は生後${daysSinceBirth}日です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
+			await postToSlack(text);
+			return {
+				job: "growth",
+				executed: true,
+				message: `${child.name}の生後${daysSinceBirth}日を通知しました`,
+			};
+		}
+		const monthsSinceBirth = getElapsedMonths(child.birth_date);
+		if (targetMonths.includes(monthsSinceBirth)) {
+			const text = `🎉 ${child.name}${honorificTitle}は生後${monthsSinceBirth}ヶ月です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
+			await postToSlack(text);
+			return {
+				job: "growth",
+				executed: true,
+				message: `${child.name}の生後${monthsSinceBirth}ヶ月を通知しました`,
+			};
+		}
+	}
+	return {
+		job: "growth",
+		executed: false,
+		message: "今日のお祝い対象はありません",
 	};
 };

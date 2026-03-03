@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { InternalServerError } from "../../errors/InternalServerError.js";
 import {
 	executeAnniversaryJob,
+	executeGrowthJob,
 	executeMoneyJob,
 } from "../../services/notify/notify.service.js";
 
@@ -17,6 +18,7 @@ export const sendDailyNotification = async (
 		const results = await Promise.all([
 			executeAnniversaryJob(),
 			executeMoneyJob(),
+			executeGrowthJob(),
 		]);
 		res.status(200).json({ results });
 	} catch (error) {

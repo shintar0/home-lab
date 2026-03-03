@@ -3,12 +3,9 @@ import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dayGenres, days } from "../../../db/schema/anniversary.js";
+import { children } from "../../../db/schema/growth.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
-import {
-	executeAnniversaryJob,
-	executeMoneyJob,
-} from "../../services/notify/notify.service.js";
 import { sendDailyNotification } from "./notify.controller.js";
 
 // Controller のみ登録したミニマムな Express アプリ
@@ -17,35 +14,20 @@ app.use(express.json());
 app.post("/api/notify/daily", asyncHandler(sendDailyNotification));
 app.use(errorHandler);
 
-vi.mock("../../services/notify/notify.service.js", async () => {
-	// デフォルトは実際の実装を使いつつ、必要に応じてモックで上書きできるようにする
-	const actual = await vi.importActual<
-		typeof import("../../services/notify/notify.service.js")
-	>("../../services/notify/notify.service.js");
-	return {
-		executeAnniversaryJob: vi
-			.fn()
-			.mockImplementation(actual.executeAnniversaryJob),
-		executeMoneyJob: vi.fn().mockImplementation(actual.executeMoneyJob),
-	};
-});
-
 describe("notify.controller", () => {
-	// テスト前後で環境変数・グローバルfetchを差し替える
 	const originalWebhookUrl = process.env.SLACK_WEBHOOK_URL;
 	let fetchMock: ReturnType<typeof vi.fn>;
 
 	beforeEach(async () => {
-		// テスト間のモック状態（呼び出し回数・戻り値）をリセット
-		vi.clearAllMocks();
-
 		process.env.SLACK_WEBHOOK_URL = "https://hooks.slack.com/test";
+		// Slack への外部通信のみモック（インフラ依存のため）
 		fetchMock = vi.fn().mockResolvedValue({ ok: true });
 		vi.stubGlobal("fetch", fetchMock);
 
-		// 記念日関連テーブルをクリア（FK制約に合わせた順序）
+		// FK制約に合わせた順序でテーブルをクリア
 		await db.delete(dayGenres);
 		await db.delete(days);
+		await db.delete(children);
 	});
 
 	afterEach(async () => {
@@ -53,39 +35,60 @@ describe("notify.controller", () => {
 		vi.unstubAllGlobals();
 		await db.delete(dayGenres);
 		await db.delete(days);
+		await db.delete(children);
 	});
 
+	/** 今日から指定日数前の誕生日を返すヘルパー */
+	const birthdateBeforeDays = (n: number): Date => {
+		const d = new Date();
+		d.setHours(0, 0, 0, 0);
+		d.setDate(d.getDate() - n);
+		return d;
+	};
+
+	/** 今日から指定月数前の誕生日を返すヘルパー */
+	const birthdateBeforeMonths = (n: number): Date => {
+		const d = new Date();
+		d.setHours(0, 0, 0, 0);
+		d.setMonth(d.getMonth() - n);
+		return d;
+	};
+
 	describe("POST /api/notify/daily", () => {
-		it("今日の記念日がない場合 → 未実行として記録しSlackは呼ばない", async () => {
+		it("3ジョブの結果が配列で返る", async () => {
 			const res = await request(app).post("/api/notify/daily");
 			expect(res.status).toBe(200);
-			// 2ジョブ（anniversary + money）が実行されるため2件返る
-			expect(res.body.results).toHaveLength(2);
+			expect(res.body.results).toHaveLength(3);
+			// 順序の確認
+			expect(res.body.results[0].job).toBe("anniversary");
+			expect(res.body.results[1].job).toBe("money");
+			expect(res.body.results[2].job).toBe("growth");
+		});
+
+		it("今日の記念日がない場合 → anniversary は executed:false でSlackは呼ばない", async () => {
+			const res = await request(app).post("/api/notify/daily");
+			expect(res.status).toBe(200);
 			expect(res.body.results[0]).toEqual({
 				job: "anniversary",
 				executed: false,
 				message: "今日の記念日はありません",
 			});
-			// 今日の記念日がないのでfetchは呼ばれない
+			// growthの対象もないのでSlackは呼ばれない
 			expect(fetchMock).not.toHaveBeenCalled();
 		});
 
-		it("今日の記念日が1件ある場合 → Slack通知を送信して実行済みと記録", async () => {
+		it("今日の記念日が1件ある場合 → Slack通知を1回送信", async () => {
 			const todayDate = new Date().toISOString().split("T")[0];
 			await db.insert(days).values({ date: todayDate, name: "テスト記念日" });
 
 			const res = await request(app).post("/api/notify/daily");
 			expect(res.status).toBe(200);
-			// 2ジョブ（anniversary + money）が実行されるため2件返る
-			expect(res.body.results).toHaveLength(2);
 			expect(res.body.results[0]).toEqual({
 				job: "anniversary",
 				executed: true,
 				message: "1件の記念日を通知しました",
 			});
-			// Slack通知が1回呼ばれる
 			expect(fetchMock).toHaveBeenCalledOnce();
-			// 通知内容に記念日名が含まれることを確認
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("テスト記念日");
 		});
@@ -101,7 +104,6 @@ describe("notify.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.results[0].executed).toBe(true);
 			expect(res.body.results[0].message).toBe("2件の記念日を通知しました");
-			// 複数あっても1回の送信にまとめる
 			expect(fetchMock).toHaveBeenCalledOnce();
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("記念日A");
@@ -118,7 +120,6 @@ describe("notify.controller", () => {
 		});
 
 		it("Slack送信が失敗した場合 → 500エラー", async () => {
-			// fetch は ok: false を返すように上書き
 			fetchMock.mockResolvedValue({ ok: false, status: 400 });
 			const todayDate = new Date().toISOString().split("T")[0];
 			await db.insert(days).values({ date: todayDate, name: "記念日" });
@@ -127,117 +128,108 @@ describe("notify.controller", () => {
 			expect(res.status).toBe(500);
 		});
 
-		it("should return results for all jobs", async () => {
-			(executeAnniversaryJob as ReturnType<typeof vi.fn>).mockResolvedValue({
-				job: "anniversary",
-				executed: true,
-				message: "Anniversary job executed",
-			});
-			(executeMoneyJob as ReturnType<typeof vi.fn>).mockResolvedValue({
-				job: "money",
-				executed: true,
-				message: "Money job executed",
-			});
-
-			const response = await request(app).post("/api/notify/daily").send();
-
-			expect(response.status).toBe(200);
-			expect(response.body.results).toEqual([
-				{
-					job: "anniversary",
-					executed: true,
-					message: "Anniversary job executed",
-				},
-				{
-					job: "money",
-					executed: true,
-					message: "Money job executed",
-				},
-			]);
-			expect(executeAnniversaryJob).toHaveBeenCalledTimes(1);
-			expect(executeMoneyJob).toHaveBeenCalledTimes(1);
-		});
-
-		it("should handle job failures gracefully", async () => {
-			(executeAnniversaryJob as ReturnType<typeof vi.fn>).mockResolvedValue({
-				job: "anniversary",
-				executed: false,
-				message: "No anniversaries today",
-			});
-			(executeMoneyJob as ReturnType<typeof vi.fn>).mockResolvedValue({
-				job: "money",
-				executed: false,
-				message: "Not the second Monday",
-			});
-
-			const response = await request(app).post("/api/notify/daily").send();
-
-			expect(response.status).toBe(200);
-			expect(response.body.results).toEqual([
-				{
-					job: "anniversary",
+		describe("growthジョブ", () => {
+			it("子供データがない場合 → executed:false でSlackは呼ばない", async () => {
+				const res = await request(app).post("/api/notify/daily");
+				expect(res.status).toBe(200);
+				expect(res.body.results[2]).toEqual({
+					job: "growth",
 					executed: false,
-					message: "No anniversaries today",
-				},
-				{
-					job: "money",
+					message: "子供のデータがありません",
+				});
+			});
+
+			it("生後50日の子供（男）がいる場合 → Slack通知を送信", async () => {
+				await db.insert(children).values({
+					name: "テスト太郎",
+					birth_date: birthdateBeforeDays(50),
+					sex: "male",
+				});
+
+				const res = await request(app).post("/api/notify/daily");
+				expect(res.status).toBe(200);
+				expect(res.body.results[2]).toMatchObject({
+					job: "growth",
+					executed: true,
+					message: "テスト太郎の生後50日を通知しました",
+				});
+				const growthCall = fetchMock.mock.calls.find((call) =>
+					JSON.parse(call[1].body).text.includes("50日"),
+				);
+				expect(growthCall).toBeDefined();
+				if (!growthCall) return; // 型安全のためのガード
+				const body = JSON.parse(growthCall[1].body);
+				expect(body.text).toContain("テスト太郎");
+				expect(body.text).toContain("くん");
+			});
+
+			it("生後2ヶ月の子供（女）がいる場合 → Slack通知を送信", async () => {
+				// 2ヶ月前の誕生日は経過日数が ~59〜62日でtargetDaysに含まれないため、月数通知が発火する
+				await db.insert(children).values({
+					name: "テスト花子",
+					birth_date: birthdateBeforeMonths(2),
+					sex: "female",
+				});
+
+				const res = await request(app).post("/api/notify/daily");
+				expect(res.status).toBe(200);
+				expect(res.body.results[2]).toMatchObject({
+					job: "growth",
+					executed: true,
+					message: "テスト花子の生後2ヶ月を通知しました",
+				});
+				const growthCall = fetchMock.mock.calls.find((call) =>
+					JSON.parse(call[1].body).text.includes("ヶ月"),
+				);
+				expect(growthCall).toBeDefined();
+				if (!growthCall) return; // 型安全のためのガード
+				const body = JSON.parse(growthCall[1].body);
+				expect(body.text).toContain("テスト花子");
+				expect(body.text).toContain("ちゃん");
+			});
+
+			it("マイルストーンに該当しない子供のみ → executed:false", async () => {
+				// 生後2日: targetDays・targetMonths のいずれにも含まれない
+				// （getElapsedMonths は日にちを考慮しないため、今月内の誕生日を使う）
+				await db.insert(children).values({
+					name: "テスト次郎",
+					birth_date: birthdateBeforeDays(2),
+					sex: "male",
+				});
+
+				const res = await request(app).post("/api/notify/daily");
+				expect(res.status).toBe(200);
+				expect(res.body.results[2]).toEqual({
+					job: "growth",
 					executed: false,
-					message: "Not the second Monday",
-				},
-			]);
-			expect(executeAnniversaryJob).toHaveBeenCalledTimes(1);
-			expect(executeMoneyJob).toHaveBeenCalledTimes(1);
-		});
-	});
-
-	describe("sendDailyNotification", () => {
-		beforeEach(() => {
-			vi.clearAllMocks();
-		});
-
-		it("should return results for all jobs", async () => {
-			(executeAnniversaryJob as ReturnType<typeof vi.fn>).mockResolvedValue({
-				job: "anniversary",
-				executed: true,
-				message: "Anniversary job executed",
-			});
-			(executeMoneyJob as ReturnType<typeof vi.fn>).mockResolvedValue({
-				job: "money",
-				executed: true,
-				message: "Money job executed",
+					message: "今日のお祝い対象はありません",
+				});
 			});
 
-			const res = await request(app).post("/api/notify/daily");
+			it("複数の子供がいる場合 → マイルストーンに該当した最初の子供のみ通知", async () => {
+				// 1人目: 生後2日（対象外）、2人目: 生後50日（対象）
+				await db.insert(children).values([
+					{
+						name: "対象外の子",
+						birth_date: birthdateBeforeDays(2),
+						sex: "male",
+					},
+					{
+						name: "対象の子",
+						birth_date: birthdateBeforeDays(50),
+						sex: "female",
+					},
+				]);
 
-			expect(res.status).toBe(200);
-			expect(res.body.results).toEqual([
-				{
-					job: "anniversary",
-					executed: true,
-					message: "Anniversary job executed",
-				},
-				{
-					job: "money",
-					executed: true,
-					message: "Money job executed",
-				},
-			]);
-		});
-
-		it("should handle errors in jobs", async () => {
-			(executeAnniversaryJob as ReturnType<typeof vi.fn>).mockRejectedValue(
-				new Error("Anniversary job failed"),
-			);
-			(executeMoneyJob as ReturnType<typeof vi.fn>).mockResolvedValue({
-				job: "money",
-				executed: true,
-				message: "Money job executed",
+				const res = await request(app).post("/api/notify/daily");
+				expect(res.status).toBe(200);
+				expect(res.body.results[2].executed).toBe(true);
+				expect(res.body.results[2].message).toContain("対象の子");
+				const growthCalls = fetchMock.mock.calls.filter((call) =>
+					JSON.parse(call[1].body).text.includes("日"),
+				);
+				expect(growthCalls).toHaveLength(1);
 			});
-
-			const res = await request(app).post("/api/notify/daily");
-
-			expect(res.status).toBe(500);
-			expect(res.body.error).toBe("Anniversary job failed");
 		});
 	});
 });
