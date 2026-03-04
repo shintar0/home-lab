@@ -2,11 +2,12 @@
 import { ref, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
 import * as golfApi from "../../api/golf";
+import { toJSTDateString } from "../../utils/date";
 import type { Clubs, Courses, Holes } from "../../../types/golf";
 
 const router = useRouter();
 const loading = ref(false);
-const roundDate = ref(new Date().toISOString().split("T")[0]);
+const roundDate = ref(toJSTDateString());
 
 const clubs = ref<Clubs[]>([]);
 const courses = ref<Courses[]>([]);

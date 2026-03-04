@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import * as recipeApi from "../../api/recipe";
+import { toJSTDateString } from "../../utils/date";
 import type {
   Histories,
   Menus,
@@ -21,7 +22,7 @@ const yesterdayDate = (() => {
   return d;
 })();
 
-const yesterdayDateParam = yesterdayDate.toISOString().split("T")[0];
+const yesterdayDateParam = toJSTDateString(yesterdayDate);
 const yesterdayDateLabel = yesterdayDate.toLocaleDateString();
 
 const trackedMealTypes = ["breakfast", "lunch", "dinner"] as const;

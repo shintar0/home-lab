@@ -47,6 +47,7 @@ RUN mkdir -p logs
 
 ENV NODE_ENV=production
 ENV PORT=3000
+ENV TZ=Asia/Tokyo
 
 EXPOSE 3000
 

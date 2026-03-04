@@ -109,13 +109,14 @@
 import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
 import * as recipeApi from "../../api/recipe";
+import { toJSTDateString } from "../../utils/date";
 import type { Menus, Stores } from "../../../types/recipe";
 
 const router = useRouter();
 const loading = ref(false);
 
 const form = ref({
-    date: new Date().toISOString().split("T")[0],
+    date: toJSTDateString(),
     mealType: "breakfast",
 });
 
@@ -126,7 +127,7 @@ const now = new Date();
 const shiftDate = (days: number) => {
     const d = new Date(form.value.date);
     d.setDate(d.getDate() + days);
-    form.value.date = d.toISOString().split("T")[0];
+    form.value.date = toJSTDateString(d);
 };
 const hour = now.getHours();
 if (hour >= 5 && hour < 11) form.value.mealType = "breakfast";

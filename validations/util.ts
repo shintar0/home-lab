@@ -14,13 +14,22 @@ export const idOptionalParamSchema = z.object({
 });
 
 /**
+ * 現在日時をJST基準のYYYY-MM-DD形式文字列で返す。
+ * toISOString()はUTCを返すため、Intl.DateTimeFormatで明示的にJSTへ変換する。
+ */
+const toJSTDateString = (): string =>
+	new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" }).format(
+		new Date(),
+	);
+
+/**
  * 期間絞り込み用パラメータスキーマ
  * @default start_date: 1970-01-01
- * @default end_date: 現在日付
+ * @default end_date: 現在日付（JST基準）
  */
 export const dateFilterParamsSchema = z.object({
 	start_date: z.string().default("1970-01-01"),
-	end_date: z.string().default(() => new Date().toISOString().slice(0, 10)),
+	end_date: z.string().default(() => toJSTDateString()),
 });
 
 /**

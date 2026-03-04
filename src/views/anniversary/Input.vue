@@ -79,13 +79,14 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import * as anniversaryApi from "../../api/anniversary";
+import { toJSTDateString } from "../../utils/date";
 import type { Genres } from "../../../types/anniversary";
 
 const router = useRouter();
 const loading = ref(false);
 
 const form = ref({
-    date: new Date().toISOString().split("T")[0],
+    date: toJSTDateString(),
     name: "",
 });
 
@@ -178,7 +179,7 @@ const save = async () => {
 
 const resetForm = () => {
     form.value = {
-        date: new Date().toISOString().split("T")[0],
+        date: toJSTDateString(),
         name: "",
     };
     selectedGenres.value = [];

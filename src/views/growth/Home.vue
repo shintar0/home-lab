@@ -180,6 +180,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from "vue";
+import { toJSTDateString } from "../../utils/date";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -231,7 +232,7 @@ const childForm = ref({
 
 const recordSaving = ref(false);
 const recordForm = ref({
-  record_date: new Date().toISOString().split("T")[0],
+  record_date: toJSTDateString(),
   height: undefined as number | undefined,
   weight: undefined as number | undefined
 });
@@ -571,7 +572,7 @@ const openChildEditModal = () => {
   childEditMode.value = true;
   childForm.value = {
     name: selectedChild.value.name,
-    birth_date: new Date(selectedChild.value.birth_date).toISOString().split("T")[0],
+    birth_date: toJSTDateString(new Date(selectedChild.value.birth_date)),
     sex: selectedChild.value.sex
   };
   (document.getElementById("child_modal") as HTMLDialogElement)?.showModal();
@@ -636,7 +637,7 @@ const deleteSelectedChild = async () => {
 // 記録登録モーダルの表示
 const openRecordModal = () => {
   recordForm.value = {
-    record_date: new Date().toISOString().split("T")[0],
+    record_date: toJSTDateString(),
     height: undefined,
     weight: undefined
   };

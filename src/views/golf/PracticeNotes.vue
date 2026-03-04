@@ -191,6 +191,7 @@ import { oneDark } from "@codemirror/theme-one-dark";
 import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { marked } from "marked";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { toJSTDateString } from "../../utils/date";
 import {
     createPracticeNote,
     deletePracticeNote,
@@ -218,7 +219,7 @@ const sidebarOpen = ref(false);
 // --- モーダル ---
 const newModalRef = ref<HTMLDialogElement | null>(null);
 const newTitle = ref("");
-const newDate = ref(new Date().toISOString().slice(0, 10));
+const newDate = ref(toJSTDateString());
 const deleteModalRef = ref<HTMLDialogElement | null>(null);
 const noteToDelete = ref<PracticeNote | null>(null);
 
@@ -373,7 +374,7 @@ const saveContent = async (): Promise<void> => {
 // --- 新規作成 ---
 const openNewModal = (): void => {
     newTitle.value = "";
-    newDate.value = new Date().toISOString().slice(0, 10);
+    newDate.value = toJSTDateString();
     newModalRef.value?.showModal();
 };
 const closeNewModal = (): void => {
