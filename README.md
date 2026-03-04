@@ -16,6 +16,7 @@
 ![DevContainer](https://img.shields.io/badge/DevContainer-Node%2020-blue?logo=docker)
 ![Fly.io](https://img.shields.io/badge/Fly.io-0.4.15-240579?logo=flydotio)
 ![Supabase](https://img.shields.io/badge/Supabase-Database-3ECF8E?logo=supabase)
+![Cloudflare](https://img.shields.io/badge/Cloudflare-Storage-F6821F?logo=cloudflare)
 
 ![top-image](public/sample/20260227-image.png)
 
@@ -24,10 +25,13 @@
 - Anniversary: 記念日管理
 - Golf: ゴルフスコア管理
 - Growth: 成長曲線
+- Manga: 漫画
 - Money: 家計簿管理
+- Movie: 動画
 - Recipe: レシピ管理
 - Password: パスワード管理
 - Note: メモ機能
+- Notify: 通知機能
 
 ## Directories & Files
 
