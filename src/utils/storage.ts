@@ -14,7 +14,10 @@
 /**
  * localStorage キーの定義
  */
-export const STORAGE_KEYS = {} as const;
+export const STORAGE_KEYS = {
+	/** NOTEのビューモード (editor / split / preview) */
+	NOTE_VIEW_MODE: "homelab:state:note-viewMode",
+} as const;
 
 /**
  * localStorageから値を取得

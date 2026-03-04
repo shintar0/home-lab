@@ -172,6 +172,7 @@ import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { marked } from "marked";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { createNoteFile, deleteNoteFile, getNoteFile, getNoteFiles, updateNoteFile } from "../../api/note";
+import { STORAGE_KEYS, loadFromStorage, saveToStorage } from "../../utils/storage";
 import type { NoteFile } from "../../../types/note";
 
 // --- 状態 ---
@@ -185,8 +186,20 @@ const currentContent = ref("");
 const saveStatus = ref<"idle" | "saving" | "saved" | "error">("idle");
 let saveStatusTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** 表示モード: editor=エディタのみ / split=分割 / preview=プレビューのみ */
-const viewMode = ref<"editor" | "split" | "preview">("split");
+/** 表示モード: editor=エディタのみ / split=分割 / preview=プレビューのみ
+ * localStorageに永続化し、最後に設定したモードを復元する
+ */
+const viewMode = ref<"editor" | "split" | "preview">(
+    loadFromStorage<"editor" | "split" | "preview">(
+        STORAGE_KEYS.NOTE_VIEW_MODE,
+        "split",
+    ),
+);
+
+// viewMode の変更をlocalStorageに保存する
+watch(viewMode, (newMode) => {
+    saveToStorage(STORAGE_KEYS.NOTE_VIEW_MODE, newMode);
+});
 
 const sidebarOpen = ref(false);
 
