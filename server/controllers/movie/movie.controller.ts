@@ -14,6 +14,7 @@ import * as movieService from "../../services/movie/movie.service.js";
 /**
  * GET /api/movie - 動画一覧を取得
  * ?hidden=true のとき隠し動画のみ返す（デフォルト: 通常動画）
+ * ?super_secret=true のときスーパーシークレット動画のみ返す
  * @returns 動画の配列
  */
 export const getAllMovies = async (
@@ -24,7 +25,11 @@ export const getAllMovies = async (
 	if (!query.success) {
 		throw new BadRequestError("Invalid query parameters");
 	}
-	const result = await movieService.getMovies(query.data.hidden, db);
+	const result = await movieService.getMovies(
+		query.data.hidden,
+		query.data.super_secret,
+		db,
+	);
 	res.json(result);
 };
 

@@ -94,7 +94,14 @@
         <div>
           <div class="flex items-center justify-between mb-1">
             <span class="font-medium text-sm flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm">lock</span>
+              <!-- ダブルクリック or 長押しでスーパーシークレットエリアを開く -->
+              <span class="material-symbols-outlined text-sm cursor-pointer select-none transition-colors"
+                :class="showSuperSecretSection ? 'text-error' : 'text-base-content'"
+                :title="showSuperSecretSection ? 'TOP SECRETエリアを閉じる' : '長押しまたはダブルクリックでTOP SECRET設定'"
+                @dblclick="handleSuperSecretIconActivate" @mousedown="handleSuperSecretLongPressStart"
+                @mouseup="handleSuperSecretLongPressEnd" @mouseleave="handleSuperSecretLongPressEnd"
+                @touchstart.prevent="handleSuperSecretLongPressStart" @touchend="handleSuperSecretLongPressEnd"
+                @touchcancel="handleSuperSecretLongPressEnd">lock</span>
               隠しコンテンツパスワード
             </span>
             <span v-if="settingsPasswordConfigured" class="badge badge-success badge-sm">設定済み</span>
@@ -114,6 +121,34 @@
             <button class="btn btn-sm btn-outline" :disabled="isPasswordSetupLoading || newSettingsPassword.length < 4"
               @click="handleSetSettingsPassword">
               {{ settingsPasswordConfigured ? '変更' : '設定' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- TOP SECRET エリア（アイコンのダブルクリック or 長押しで開く） -->
+        <div v-if="showSuperSecretSection" class="border border-error/30 rounded-lg p-3 space-y-2 bg-error/5">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-sm flex items-center gap-2 text-error">
+              <span class="material-symbols-outlined text-sm">lock</span>
+              TOP SECRET 暗証番号
+            </span>
+            <span v-if="superSecretPasswordConfigured" class="badge badge-error badge-sm">設定済み</span>
+            <span v-else class="badge badge-outline badge-sm">未設定</span>
+          </div>
+          <p class="text-xs text-base-content/50">
+            漫画・動画のTOP SECRETコンテンツを表示する際に使用する専用の暗証番号です。
+          </p>
+          <div v-if="superSecretPasswordConfigured" class="mb-1">
+            <input v-model="currentSuperSecretPassword" type="password" placeholder="現在のTOP SECRET暗証番号"
+              class="input input-bordered input-sm w-full" />
+          </div>
+          <div class="flex gap-2">
+            <input v-model="newSuperSecretPassword" type="password" placeholder="数字4桁以上"
+              class="input input-bordered input-sm flex-1" />
+            <button class="btn btn-sm btn-error btn-outline"
+              :disabled="isSuperSecretPasswordSetupLoading || newSuperSecretPassword.length < 4"
+              @click="handleSetSuperSecretPassword">
+              {{ superSecretPasswordConfigured ? '変更' : '設定' }}
             </button>
           </div>
         </div>
@@ -208,6 +243,14 @@ const newSettingsPassword = ref("");
 const currentSettingsPassword = ref("");
 const isPasswordSetupLoading = ref(false);
 
+// TOP SECRET暗証番号設定エリアの表示制御
+const showSuperSecretSection = ref(false);
+const superSecretPasswordConfigured = ref(false);
+const newSuperSecretPassword = ref("");
+const currentSuperSecretPassword = ref("");
+const isSuperSecretPasswordSetupLoading = ref(false);
+let superSecretLongPressTimer: ReturnType<typeof setTimeout> | null = null;
+
 /** フィードバックメッセージを表示して 3 秒後に消す */
 const showMessage = (msg: string, type: "success" | "error") => {
   authMessage.value = msg;
@@ -222,12 +265,14 @@ const formatDate = (dateStr: string) => {
 
 /** 認証設定の状態を読み込む */
 const loadAuthSettings = async () => {
-  const [passkeyList, passwordStatus] = await Promise.all([
+  const [passkeyList, passwordStatus, superSecretStatus] = await Promise.all([
     authApi.fetchPasskeys(),
     commonApi.fetchSettingsPasswordStatus(),
+    commonApi.fetchSuperSecretPasswordStatus(),
   ]);
   passkeys.value = passkeyList;
   settingsPasswordConfigured.value = passwordStatus.configured;
+  superSecretPasswordConfigured.value = superSecretStatus.configured;
 };
 
 /** デバイス名入力モーダルを開く */
@@ -291,6 +336,46 @@ const handleSetSettingsPassword = async () => {
     showMessage(err instanceof Error ? err.message : "設定に失敗しました", "error");
   } finally {
     isPasswordSetupLoading.value = false;
+  }
+};
+
+/** TOP SECRET 暗証番号を設定・変更する */
+const handleSetSuperSecretPassword = async () => {
+  if (newSuperSecretPassword.value.length < 4) return;
+  isSuperSecretPasswordSetupLoading.value = true;
+  try {
+    await commonApi.setupSuperSecretPassword(
+      newSuperSecretPassword.value,
+      superSecretPasswordConfigured.value ? currentSuperSecretPassword.value : undefined,
+    );
+    newSuperSecretPassword.value = "";
+    currentSuperSecretPassword.value = "";
+    superSecretPasswordConfigured.value = true;
+    showMessage("TOP SECRET 暗証番号を設定しました", "success");
+  } catch (err) {
+    showMessage(err instanceof Error ? err.message : "設定に失敗しました", "error");
+  } finally {
+    isSuperSecretPasswordSetupLoading.value = false;
+  }
+};
+
+/** 隠しコンテンツパスワードアイコンのダブルクリック or 長押しで TOP SECRET エリアをトグル */
+const handleSuperSecretIconActivate = () => {
+  showSuperSecretSection.value = !showSuperSecretSection.value;
+};
+
+/** TOP SECRET 長押し開始（600ms で発火） */
+const handleSuperSecretLongPressStart = () => {
+  superSecretLongPressTimer = setTimeout(() => {
+    handleSuperSecretIconActivate();
+  }, 600);
+};
+
+/** TOP SECRET 長押しキャンセル */
+const handleSuperSecretLongPressEnd = () => {
+  if (superSecretLongPressTimer !== null) {
+    clearTimeout(superSecretLongPressTimer);
+    superSecretLongPressTimer = null;
   }
 };
 

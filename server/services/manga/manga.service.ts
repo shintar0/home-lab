@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { mangas } from "../../../db/schema/manga.js";
 import type { Manga, MangaDetail } from "../../../types/manga.js";
 import type {
@@ -9,19 +9,28 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
 import { deleteObjects, getPresignedUrl } from "../../lib/r2.js";
 
 /**
- * [一覧取得] 漫画一覧を作成日順で取得（hidden フラグで通常/隠しを切り替え）
+ * [一覧取得] 漫画一覧を作成日順で取得（hidden/super_secret フラグで表示コンテンツを切り替え）
  * @param hidden true のとき隠し漫画のみ返す
+ * @param superSecret true のときスーパーシークレット漫画のみ返す
  * @param db Drizzle ORMのDBインスタンス
  * @returns 漫画の配列
  */
 export const getMangas = async (
 	hidden: boolean,
+	superSecret: boolean,
 	db: typeof import("../../db.js").db,
 ): Promise<Manga[]> => {
+	// super_secret=true の場合はスーパーシークレット漫画のみ、
+	// hidden=true の場合は隠し漫画のみ、それ以外は通常漫画
+	const condition = superSecret
+		? eq(mangas.super_secret, true)
+		: hidden
+			? eq(mangas.hidden, true)
+			: and(eq(mangas.hidden, false), eq(mangas.super_secret, false));
 	return await db
 		.select()
 		.from(mangas)
-		.where(eq(mangas.hidden, hidden))
+		.where(condition)
 		.orderBy(mangas.created_at);
 };
 
@@ -70,6 +79,7 @@ export const createManga = async (
 			page_count: body.page_count,
 			thumbnail_key: body.thumbnail_key ?? null,
 			hidden: body.hidden ?? false,
+			super_secret: body.super_secret ?? false,
 		})
 		.returning();
 	return result[0];

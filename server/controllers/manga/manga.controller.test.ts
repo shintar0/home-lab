@@ -66,10 +66,16 @@ describe("manga.manga.controller", () => {
 					page_count: 3,
 					hidden: true,
 				},
+				{
+					title: "TOP SECRET漫画",
+					r2_prefix: "manga/s/",
+					page_count: 3,
+					super_secret: true,
+				},
 			]);
 			const res = await request(app).get("/api/manga");
 			expect(res.status).toBe(200);
-			// hidden=false のものだけ返ること
+			// hidden=falseかつsuper_secret=falseのものだけ返ること
 			expect(res.body.length).toBe(2);
 			expect(res.body[0].title).toBe("漫画A");
 		});
@@ -88,6 +94,22 @@ describe("manga.manga.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(1);
 			expect(res.body[0].title).toBe("隠し漫画");
+		});
+
+		it("super_secret=true のときTOP SECRET漫画のみ返す", async () => {
+			await db.insert(mangas).values([
+				{ title: "漫画A", r2_prefix: "manga/a/", page_count: 5 },
+				{
+					title: "TOP SECRET漫画",
+					r2_prefix: "manga/s/",
+					page_count: 3,
+					super_secret: true,
+				},
+			]);
+			const res = await request(app).get("/api/manga?super_secret=true");
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(1);
+			expect(res.body[0].title).toBe("TOP SECRET漫画");
 		});
 	});
 

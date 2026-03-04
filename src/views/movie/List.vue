@@ -27,8 +27,9 @@
 
     <!-- 空状態 -->
     <div v-else-if="movies.length === 0" class="text-center text-base-content/50 py-12">
-      <span class="material-symbols-outlined text-5xl block mb-2">{{ showHiddenMode ? 'lock' : 'videocam_off' }}</span>
-      {{ showHiddenMode ? '隠し動画がありません' : '動画がありません' }}
+      <span class="material-symbols-outlined text-5xl block mb-2">{{ showSuperSecretMode ? 'lock' : showHiddenMode ?
+        'lock' : 'videocam_off' }}</span>
+      {{ showSuperSecretMode ? 'TOP SECRETコンテンツがありません' : showHiddenMode ? '隠し動画がありません' : '動画がありません' }}
     </div>
 
     <!-- 一覧グリッド -->
@@ -116,16 +117,18 @@ const movies = ref<Movie[]>([]);
 const loading = ref(true);
 const saving = ref(false);
 
-// ---- 隠しモード ----
+// ---- 隠しモード / スーパーシークレットモード ----
 const showHiddenMode = ref(false);
+const showSuperSecretMode = ref(false);
 const showAuthModal = ref(false);
 let longPressTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** ダブルクリック or 長押しで隠しモードのトグル処理を開始 */
 function handleIconActivate() {
-  if (showHiddenMode.value) {
-    // 隠しモード中 → 終了してノーマルモードへ戻す
+  if (showHiddenMode.value || showSuperSecretMode.value) {
+    // 認証モード中 → 終了してノーマルモードへ戻す
     showHiddenMode.value = false;
+    showSuperSecretMode.value = false;
     fetchMovies();
   } else {
     // 認証モーダルを表示
@@ -148,17 +151,18 @@ function handleLongPressEnd() {
   }
 }
 
-/** 認証成功時 → 隠しモードに切り替えてデータ再取得 */
-function handleAuthSuccess() {
+/** 認証成功時 → 認証されたモードに切り替えてデータ再取得 */
+function handleAuthSuccess(mode: "hidden" | "super_secret") {
   showAuthModal.value = false;
-  showHiddenMode.value = true;
+  showHiddenMode.value = mode === "hidden";
+  showSuperSecretMode.value = mode === "super_secret";
   fetchMovies();
 }
 
 const fetchMovies = async () => {
   loading.value = true;
   try {
-    movies.value = await movieApi.getMovies(showHiddenMode.value);
+    movies.value = await movieApi.getMovies(showHiddenMode.value, showSuperSecretMode.value);
   } finally {
     loading.value = false;
   }

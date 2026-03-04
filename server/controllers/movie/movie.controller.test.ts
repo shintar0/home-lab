@@ -61,10 +61,11 @@ describe("movie.movie.controller", () => {
 				{ title: "動画A", r2_key: "movie/a.mp4" },
 				{ title: "動画B", r2_key: "movie/b.mp4", duration_sec: 60 },
 				{ title: "隠し動画", r2_key: "movie/h.mp4", hidden: true },
+				{ title: "TOP SECRET動画", r2_key: "movie/s.mp4", super_secret: true },
 			]);
 			const res = await request(app).get("/api/movie");
 			expect(res.status).toBe(200);
-			// hidden=false のものだけ返ること
+			// hidden=falseかつsuper_secret=falseのものだけ返ること
 			expect(res.body.length).toBe(2);
 			expect(res.body[0].title).toBe("動画A");
 		});
@@ -78,6 +79,17 @@ describe("movie.movie.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(1);
 			expect(res.body[0].title).toBe("隠し動画");
+		});
+
+		it("super_secret=true のときTOP SECRET動画のみ返す", async () => {
+			await db.insert(movies).values([
+				{ title: "動画A", r2_key: "movie/a.mp4" },
+				{ title: "TOP SECRET動画", r2_key: "movie/s.mp4", super_secret: true },
+			]);
+			const res = await request(app).get("/api/movie?super_secret=true");
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(1);
+			expect(res.body[0].title).toBe("TOP SECRET動画");
 		});
 	});
 

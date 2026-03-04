@@ -67,6 +67,8 @@ const route = useRoute();
 
 // 隠しフォルダへのアップロードかどうかをルートクエリから判定する
 const isHidden = computed(() => route.query.hidden === "true");
+// スーパーシークレットフォルダへのアップロードかどうかをルートクエリから判定する
+const isSuperSecret = computed(() => route.query.super_secret === "true");
 
 const title = ref("");
 const selectedFile = ref<File | null>(null);
@@ -132,7 +134,7 @@ const upload = async () => {
     await uploadWithProgress(url, selectedFile.value);
 
     // メタデータをDBに登録
-    await movieApi.createMovie({ title: title.value.trim(), r2_key, hidden: isHidden.value });
+    await movieApi.createMovie({ title: title.value.trim(), r2_key, hidden: isHidden.value, super_secret: isSuperSecret.value });
 
     // 一覧ページへ遷移
     router.push("/movie");

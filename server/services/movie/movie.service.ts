@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { movies } from "../../../db/schema/movie.js";
 import type { Movie, MovieDetail } from "../../../types/movie.js";
 import type {
@@ -9,19 +9,28 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
 import { deleteObject, getPresignedUrl } from "../../lib/r2.js";
 
 /**
- * [一覧取得] 動画一覧を作成日順で取得（hidden フラグで通常/隠しを切り替え）
+ * [一覧取得] 動画一覧を作成日順で取得（hidden/super_secret フラグで表示コンテンツを切り替え）
  * @param hidden true のとき隠し動画のみ返す
+ * @param superSecret true のときスーパーシークレット動画のみ返す
  * @param db Drizzle ORMのDBインスタンス
  * @returns 動画の配列
  */
 export const getMovies = async (
 	hidden: boolean,
+	superSecret: boolean,
 	db: typeof import("../../db.js").db,
 ): Promise<Movie[]> => {
+	// super_secret=true の場合はスーパーシークレット動画のみ、
+	// hidden=true の場合は隠し動画のみ、それ以外は通常動画
+	const condition = superSecret
+		? eq(movies.super_secret, true)
+		: hidden
+			? eq(movies.hidden, true)
+			: and(eq(movies.hidden, false), eq(movies.super_secret, false));
 	return await db
 		.select()
 		.from(movies)
-		.where(eq(movies.hidden, hidden))
+		.where(condition)
 		.orderBy(movies.created_at);
 };
 
@@ -65,6 +74,7 @@ export const createMovie = async (
 			duration_sec: body.duration_sec ?? null,
 			thumbnail_key: body.thumbnail_key ?? null,
 			hidden: body.hidden ?? false,
+			super_secret: body.super_secret ?? false,
 		})
 		.returning();
 	return result[0];

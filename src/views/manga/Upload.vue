@@ -12,26 +12,15 @@
         <!-- タイトル -->
         <label class="form-control w-full">
           <div class="label"><span class="label-text">タイトル</span></div>
-          <input
-            v-model="title"
-            type="text"
-            class="input input-bordered w-full"
-            placeholder="漫画のタイトルを入力"
-            :disabled="uploading"
-          />
+          <input v-model="title" type="text" class="input input-bordered w-full" placeholder="漫画のタイトルを入力"
+            :disabled="uploading" />
         </label>
 
         <!-- ファイル選択 -->
         <label class="form-control w-full">
           <div class="label"><span class="label-text">ページ画像（複数選択可）</span></div>
-          <input
-            type="file"
-            class="file-input file-input-bordered w-full"
-            accept="image/jpeg,image/png"
-            multiple
-            :disabled="uploading"
-            @change="onFilesChange"
-          />
+          <input type="file" class="file-input file-input-bordered w-full" accept="image/jpeg,image/png" multiple
+            :disabled="uploading" @change="onFilesChange" />
           <div class="label">
             <span class="label-text-alt text-base-content/50">
               ファイル名順でページ番号を割り当てます
@@ -41,18 +30,16 @@
 
         <!-- 選択済みファイル一覧 -->
         <div v-if="sortedFiles.length > 0" class="space-y-1 max-h-48 overflow-y-auto">
-          <div
-            v-for="(file, index) in sortedFiles"
-            :key="file.name"
-            class="flex items-center gap-2 text-sm px-2 py-1 rounded"
-            :class="getFileStatusClass(index)"
-          >
+          <div v-for="(file, index) in sortedFiles" :key="file.name"
+            class="flex items-center gap-2 text-sm px-2 py-1 rounded" :class="getFileStatusClass(index)">
             <span class="text-base-content/50 w-8 text-right shrink-0">
               {{ String(index + 1).padStart(3, '0') }}
             </span>
             <span class="truncate flex-1">{{ file.name }}</span>
-            <span v-if="uploadedCount > index" class="material-symbols-outlined text-success text-base shrink-0">check_circle</span>
-            <span v-else-if="uploading && uploadedCount === index" class="loading loading-spinner loading-xs shrink-0"></span>
+            <span v-if="uploadedCount > index"
+              class="material-symbols-outlined text-success text-base shrink-0">check_circle</span>
+            <span v-else-if="uploading && uploadedCount === index"
+              class="loading loading-spinner loading-xs shrink-0"></span>
           </div>
         </div>
 
@@ -62,11 +49,8 @@
             <span>アップロード中...</span>
             <span>{{ uploadedCount }} / {{ sortedFiles.length }}</span>
           </div>
-          <progress
-            class="progress progress-primary w-full"
-            :value="uploadedCount"
-            :max="sortedFiles.length"
-          ></progress>
+          <progress class="progress progress-primary w-full" :value="uploadedCount"
+            :max="sortedFiles.length"></progress>
         </div>
 
         <!-- エラー -->
@@ -76,11 +60,7 @@
         </div>
 
         <!-- アップロードボタン -->
-        <button
-          class="btn btn-primary w-full"
-          :disabled="!canUpload || uploading"
-          @click="upload"
-        >
+        <button class="btn btn-primary w-full" :disabled="!canUpload || uploading" @click="upload">
           <span v-if="uploading" class="loading loading-spinner loading-sm"></span>
           <span v-else class="material-symbols-outlined">upload</span>
           {{ uploading ? 'アップロード中...' : 'アップロード' }}
@@ -100,6 +80,8 @@ const route = useRoute();
 
 // 隠しフォルダへのアップロードかどうかをルートクエリから判定する
 const isHidden = computed(() => route.query.hidden === "true");
+// スーパーシークレットフォルダへのアップロードかどうかをルートクエリから判定する
+const isSuperSecret = computed(() => route.query.super_secret === "true");
 
 const title = ref("");
 const sortedFiles = ref<File[]>([]);
@@ -157,7 +139,7 @@ const upload = async () => {
     }
 
     // メタデータをDBに登録
-    await mangaApi.createManga({ title: title.value.trim(), r2_prefix, page_count, hidden: isHidden.value });
+    await mangaApi.createManga({ title: title.value.trim(), r2_prefix, page_count, hidden: isHidden.value, super_secret: isSuperSecret.value });
 
     // 一覧ページへ遷移（隠しモードの場合はクエリを引き継ぎ表示のため単純に/mangaへ）
     router.push("/manga");

@@ -2,6 +2,7 @@ import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as settingsController from "../controllers/common/settings.controller.js";
 import * as settingsPasswordController from "../controllers/common/settings-password.controller.js";
+import * as superSecretPasswordController from "../controllers/common/super-secret-password.controller.js";
 
 const router = Router();
 
@@ -20,6 +21,20 @@ router.post(
 router.post(
 	"/settings-password/verify",
 	asyncHandler(settingsPasswordController.verifySettingsPassword),
+);
+
+// スーパーシークレットパスワード
+router.get(
+	"/super-secret-password/status",
+	asyncHandler(superSecretPasswordController.getSuperSecretPasswordStatus),
+);
+router.post(
+	"/super-secret-password/setup",
+	asyncHandler(superSecretPasswordController.setupSuperSecretPassword),
+);
+router.post(
+	"/super-secret-password/verify",
+	asyncHandler(superSecretPasswordController.verifySuperSecretPassword),
 );
 
 export default router;

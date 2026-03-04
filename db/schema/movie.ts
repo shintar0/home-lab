@@ -29,6 +29,9 @@ export const movies = movieSchema.table("movies", {
 	// 隠しフラグ（認証後のみ表示）
 	hidden: boolean("hidden").notNull().default(false),
 
+	// スーパーシークレットフラグ（専用暗証番号での認証後のみ表示）
+	super_secret: boolean("super_secret").notNull().default(false),
+
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });

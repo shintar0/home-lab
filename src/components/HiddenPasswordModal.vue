@@ -46,8 +46,8 @@ import { nextTick, onMounted, ref } from "vue";
 import * as commonApi from "../api/common.js";
 
 const emit = defineEmits<{
-    /** 認証成功 */
-    success: [];
+    /** 認証成功（モードを返す） */
+    success: [mode: "hidden" | "super_secret"];
     /** キャンセル */
     cancel: [];
 }>();
@@ -57,7 +57,10 @@ const isLoading = ref(false);
 const errorMessage = ref("");
 const inputRef = ref<HTMLInputElement | null>(null);
 
-/** パスワードを検証して隠しモードを解除する */
+/**
+ * 入力されたパスワードを通常の隠しPWとスーパーシークレットPWの両方で試行する
+ * 一致したほうのモードで success を emit する
+ */
 const handleVerify = async () => {
     if (password.value.length === 0) return;
 
@@ -65,11 +68,22 @@ const handleVerify = async () => {
     errorMessage.value = "";
 
     try {
-        await commonApi.verifySettingsPassword(password.value);
-        emit("success");
-    } catch {
-        password.value = "";
-        errorMessage.value = "パスワードが正しくありません";
+        // 両方のパスワードを並列で検証する
+        const [hiddenResult, superSecretResult] = await Promise.allSettled([
+            commonApi.verifySettingsPassword(password.value),
+            commonApi.verifySuperSecretPassword(password.value),
+        ]);
+
+        if (superSecretResult.status === "fulfilled") {
+            // スーパーシークレットパスワードが一致
+            emit("success", "super_secret");
+        } else if (hiddenResult.status === "fulfilled") {
+            // 通常の隠しコンテンツパスワードが一致
+            emit("success", "hidden");
+        } else {
+            password.value = "";
+            errorMessage.value = "パスワードが正しくありません";
+        }
     } finally {
         isLoading.value = false;
         await nextTick();

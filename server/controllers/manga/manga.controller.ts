@@ -14,6 +14,7 @@ import * as mangaService from "../../services/manga/manga.service.js";
 /**
  * GET /api/manga - 漫画一覧を取得
  * ?hidden=true のとき隠し漫画のみ返す（デフォルト: 通常漫画）
+ * ?super_secret=true のときスーパーシークレット漫画のみ返す
  * @returns 漫画の配列
  */
 export const getAllMangas = async (
@@ -24,7 +25,11 @@ export const getAllMangas = async (
 	if (!query.success) {
 		throw new BadRequestError("Invalid query parameters");
 	}
-	const result = await mangaService.getMangas(query.data.hidden, db);
+	const result = await mangaService.getMangas(
+		query.data.hidden,
+		query.data.super_secret,
+		db,
+	);
 	res.json(result);
 };
 

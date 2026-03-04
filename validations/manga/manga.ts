@@ -10,6 +10,8 @@ export const mangaCreateBodySchema = z.object({
 	thumbnail_key: z.string().optional().nullable(),
 	// 隠しフラグ（認証後のみ表示、デフォルト: false）
 	hidden: z.boolean().optional().default(false),
+	// スーパーシークレットフラグ（専用暗証番号での認証後のみ表示、デフォルト: false）
+	super_secret: z.boolean().optional().default(false),
 });
 
 /** 漫画更新のリクエストボディスキーマ */
@@ -19,12 +21,18 @@ export const mangaUpdateBodySchema = z.object({
 	page_count: z.number().int().positive().optional(),
 	thumbnail_key: z.string().optional().nullable(),
 	hidden: z.boolean().optional(),
+	super_secret: z.boolean().optional(),
 });
 
 /** 漫画一覧取得のクエリパラメータスキーマ */
 export const mangaQuerySchema = z.object({
 	// hidden=true のとき隠し漫画のみ返す（デフォルト: false）
 	hidden: z
+		.string()
+		.optional()
+		.transform((v) => v === "true"),
+	// super_secret=true のときスーパーシークレット漫画のみ返す（デフォルト: false）
+	super_secret: z
 		.string()
 		.optional()
 		.transform((v) => v === "true"),

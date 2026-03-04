@@ -27,8 +27,9 @@
 
     <!-- 空状態 -->
     <div v-else-if="mangas.length === 0" class="text-center text-base-content/50 py-12">
-      <span class="material-symbols-outlined text-5xl block mb-2">{{ showHiddenMode ? 'lock' : 'menu_book' }}</span>
-      {{ showHiddenMode ? '隠し漫画がありません' : '漫画がありません' }}
+      <span class="material-symbols-outlined text-5xl block mb-2">{{ showSuperSecretMode ? 'lock' : showHiddenMode ?
+        'lock' : 'menu_book' }}</span>
+      {{ showSuperSecretMode ? 'TOP SECRETコンテンツがありません' : showHiddenMode ? '隠し漫画がありません' : '漫画がありません' }}
     </div>
 
     <!-- 一覧グリッド -->
@@ -118,16 +119,18 @@ const saving = ref(false);
 /** サムネイルの署名付きURL（manga_idをキーとする） */
 const thumbnailUrls = ref<Record<number, string>>({});
 
-// ---- 隠しモード ----
+// ---- 隠しモード / スーパーシークレットモード ----
 const showHiddenMode = ref(false);
+const showSuperSecretMode = ref(false);
 const showAuthModal = ref(false);
 let longPressTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** ダブルクリック or 長押しで隠しモードのトグル処理を開始 */
 function handleIconActivate() {
-  if (showHiddenMode.value) {
-    // 隠しモード中 → 終了してノーマルモードへ戻す
+  if (showHiddenMode.value || showSuperSecretMode.value) {
+    // 認証モード中 → 終了してノーマルモードへ戻す
     showHiddenMode.value = false;
+    showSuperSecretMode.value = false;
     fetchMangas();
   } else {
     // 認証モーダルを表示
@@ -150,10 +153,11 @@ function handleLongPressEnd() {
   }
 }
 
-/** 認証成功時 → 隠しモードに切り替えてデータ再取得 */
-function handleAuthSuccess() {
+/** 認証成功時 → 認証されたモードに切り替えてデータ再取得 */
+function handleAuthSuccess(mode: "hidden" | "super_secret") {
   showAuthModal.value = false;
-  showHiddenMode.value = true;
+  showHiddenMode.value = mode === "hidden";
+  showSuperSecretMode.value = mode === "super_secret";
   fetchMangas();
 }
 
@@ -161,7 +165,7 @@ const fetchMangas = async () => {
   loading.value = true;
   thumbnailUrls.value = {};
   try {
-    mangas.value = await mangaApi.getMangas(showHiddenMode.value);
+    mangas.value = await mangaApi.getMangas(showHiddenMode.value, showSuperSecretMode.value);
     await loadThumbnails();
   } finally {
     loading.value = false;

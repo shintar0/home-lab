@@ -9,6 +9,8 @@ export interface MangaCreateBody {
 	thumbnail_key?: string | null;
 	/** 隠しフォルダに登録するか（デフォルト: false） */
 	hidden?: boolean;
+	/** スーパーシークレットフォルダに登録するか（デフォルト: false） */
+	super_secret?: boolean;
 }
 
 /** 漫画更新リクエスト */
@@ -19,10 +21,13 @@ export interface MangaUpdateBody {
 	thumbnail_key?: string | null;
 }
 
-/** 漫画一覧を取得（hidden=true のとき隠し漫画のみ） */
-export const getMangas = (hidden = false): Promise<Manga[]> =>
+/** 漫画一覧を取得（hidden=true のとき隠し漫画のみ，superSecret=true のときスーパーシークレットのみ） */
+export const getMangas = (
+	hidden = false,
+	superSecret = false,
+): Promise<Manga[]> =>
 	request<Manga[]>("/manga", {
-		params: { hidden: String(hidden) },
+		params: { hidden: String(hidden), super_secret: String(superSecret) },
 	});
 
 /** 漫画詳細（page_urlsを含む）を取得 */

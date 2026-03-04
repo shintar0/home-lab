@@ -36,3 +36,37 @@ export const setupSettingsPassword = (
 		method: "POST",
 		body: JSON.stringify({ password, currentPassword }),
 	});
+
+// ---- スーパーシークレットパスワード ----
+
+/**
+ * スーパーシークレットパスワードが設定済みかどうかを取得する
+ */
+export const fetchSuperSecretPasswordStatus =
+	(): Promise<SettingsPasswordStatus> =>
+		request<SettingsPasswordStatus>("/common/super-secret-password/status");
+
+/**
+ * スーパーシークレットパスワードを検証する
+ * @throws パスワードが正しくない場合
+ */
+export const verifySuperSecretPassword = (
+	password: string,
+): Promise<{ success: boolean }> =>
+	request<{ success: boolean }>("/common/super-secret-password/verify", {
+		method: "POST",
+		body: JSON.stringify({ password }),
+	});
+
+/**
+ * スーパーシークレットパスワードを設定または変更する
+ * 変更時は currentPassword も渡す
+ */
+export const setupSuperSecretPassword = (
+	password: string,
+	currentPassword?: string,
+): Promise<{ success: boolean }> =>
+	request<{ success: boolean }>("/common/super-secret-password/setup", {
+		method: "POST",
+		body: JSON.stringify({ password, currentPassword }),
+	});
