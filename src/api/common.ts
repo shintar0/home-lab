@@ -37,6 +37,15 @@ export const setupSettingsPassword = (
 		body: JSON.stringify({ password, currentPassword }),
 	});
 
+/**
+ * 設定値を更新する
+ */
+export const updateSettings = (key: string, value: string): Promise<unknown> =>
+	request<unknown>("/common/settings", {
+		method: "PUT",
+		body: JSON.stringify({ key, value }),
+	});
+
 // ---- スーパーシークレットパスワード ----
 
 /**

@@ -433,16 +433,7 @@ const changeTheme = async () => {
 
   // APIにテーマを保存
   try {
-    await fetch("/api/common/settings", {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        key: "theme",
-        value: selectedTheme.value,
-      }),
-    });
+    await commonApi.updateSettings("theme", selectedTheme.value);
   } catch (error) {
     console.error("Failed to save theme:", error);
   }
