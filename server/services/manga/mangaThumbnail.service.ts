@@ -1,6 +1,6 @@
-import sharp from "sharp";
 import { eq } from "drizzle-orm";
-import { mangaThumbnails, mangas } from "../../../db/schema/manga.js";
+import sharp from "sharp";
+import { mangas, mangaThumbnails } from "../../../db/schema/manga.js";
 import type { MangaThumbnail } from "../../../types/manga.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 import { getObjectAsBuffer } from "../../lib/r2.js";

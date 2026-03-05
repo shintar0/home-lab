@@ -71,8 +71,8 @@
           <figure class="aspect-[3/4] bg-base-200 overflow-hidden rounded-t-2xl">
             <img v-if="thumbnailUrls[manga.id]" :src="thumbnailUrls[manga.id]" :alt="manga.title"
               class="w-full h-full object-cover" />
-            <div v-else class="w-full h-full flex items-center justify-center text-base-content/30">
-              <span class="material-symbols-outlined text-4xl">menu_book</span>
+            <div v-else class="w-full h-full flex items-center justify-center text-base-content/20">
+              <ThumbnailPlaceholder class="w-16 h-16" />
             </div>
           </figure>
         </RouterLink>
@@ -202,6 +202,7 @@ import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import * as mangaApi from "../../api/manga";
 import HiddenPasswordModal from "../../components/HiddenPasswordModal.vue";
+import ThumbnailPlaceholder from "../../components/ThumbnailPlaceholder.vue";
 import type { MangaTag, MangaWithTags } from "../../../types/manga";
 
 const mangas = ref<MangaWithTags[]>([]);

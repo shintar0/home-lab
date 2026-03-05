@@ -71,8 +71,8 @@
           <figure class="aspect-video bg-base-200 overflow-hidden rounded-t-2xl">
             <img v-if="thumbnailUrls[movie.id]" :src="thumbnailUrls[movie.id]" :alt="movie.title"
               class="w-full h-full object-cover" />
-            <div v-else class="w-full h-full flex items-center justify-center text-base-content/30 relative">
-              <span class="material-symbols-outlined text-5xl">play_circle</span>
+            <div v-else class="w-full h-full flex items-center justify-center text-base-content/20">
+              <ThumbnailPlaceholder class="w-16 h-16" />
             </div>
           </figure>
         </RouterLink>
@@ -204,6 +204,7 @@ import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import * as movieApi from "../../api/movie";
 import HiddenPasswordModal from "../../components/HiddenPasswordModal.vue";
+import ThumbnailPlaceholder from "../../components/ThumbnailPlaceholder.vue";
 import type { MovieTag, MovieWithTags } from "../../../types/movie";
 
 const movies = ref<MovieWithTags[]>([]);

@@ -1,7 +1,7 @@
 import type {
 	MovieDetail,
-	MovieThumbnail,
 	MovieTag,
+	MovieThumbnail,
 	MovieWithTags,
 } from "../../types/movie";
 import { request } from "./client";

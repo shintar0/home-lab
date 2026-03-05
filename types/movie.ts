@@ -1,8 +1,8 @@
 import {
 	movieMovieTags,
-	movieThumbnails,
 	movies,
 	movieTags,
+	movieThumbnails,
 } from "../db/schema/movie";
 
 /**

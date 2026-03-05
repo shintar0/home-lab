@@ -1,7 +1,7 @@
 import type {
 	MangaDetail,
-	MangaThumbnail,
 	MangaTag,
+	MangaThumbnail,
 	MangaWithTags,
 } from "../../types/manga";
 import { request } from "./client";

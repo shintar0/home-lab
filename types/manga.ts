@@ -1,8 +1,8 @@
 import {
 	mangaMangaTags,
-	mangaThumbnails,
 	mangas,
 	mangaTags,
+	mangaThumbnails,
 } from "../db/schema/manga";
 
 /**
