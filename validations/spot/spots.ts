@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const spotGenreSchema = z.enum([
 	"restaurant",
+	"shopping",
 	"leisure",
 	"accommodation",
 	"other",

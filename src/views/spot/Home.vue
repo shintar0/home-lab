@@ -370,6 +370,7 @@ const form = reactive(initialForm());
 // ---- ジャンル定義 ----
 const genreOptions = [
     { value: "restaurant" as SpotGenre, label: "グルメ", icon: "restaurant", color: "#ef4444", bgClass: "bg-red-500" },
+    { value: "shopping" as SpotGenre, label: "ショッピング", icon: "shopping_bag", color: "#f59e0b", bgClass: "bg-amber-500" },
     { value: "leisure" as SpotGenre, label: "レジャー", icon: "park", color: "#3b82f6", bgClass: "bg-blue-500" },
     { value: "accommodation" as SpotGenre, label: "宿泊", icon: "hotel", color: "#a855f7", bgClass: "bg-purple-500" },
     { value: "other" as SpotGenre, label: "その他", icon: "place", color: "#6b7280", bgClass: "bg-gray-500" },
@@ -385,6 +386,7 @@ function genreColor(genre: string) { return genreOption(genre).color; }
 function genreBadge(genre: string) {
     const map: Record<string, string> = {
         restaurant: "badge-error",
+        shopping: "badge-warning",
         leisure: "badge-info",
         accommodation: "badge-secondary",
         other: "badge-ghost",
