@@ -1,4 +1,9 @@
-import type { MangaDetail, MangaTag, MangaWithTags } from "../../types/manga";
+import type {
+	MangaDetail,
+	MangaThumbnail,
+	MangaTag,
+	MangaWithTags,
+} from "../../types/manga";
 import { request } from "./client";
 
 /** 漫画登録リクエスト */
@@ -6,7 +11,6 @@ export interface MangaCreateBody {
 	title: string;
 	r2_prefix: string;
 	page_count: number;
-	thumbnail_key?: string | null;
 	/** 隠しフォルダに登録するか（デフォルト: false） */
 	hidden?: boolean;
 	/** スーパーシークレットフォルダに登録するか（デフォルト: false） */
@@ -18,7 +22,6 @@ export interface MangaUpdateBody {
 	title?: string;
 	r2_prefix?: string;
 	page_count?: number;
-	thumbnail_key?: string | null;
 }
 
 /** 漫画一覧を取得（hidden=true のとき隠し漫画のみ，superSecret=true のときスーパーシークレットのみ、tag_id指定時はタグフィルタリング） */
@@ -110,3 +113,24 @@ export const detachTagFromManga = (
 	tagId: number,
 ): Promise<void> =>
 	request<void>(`/manga/${mangaId}/tags/${tagId}`, { method: "DELETE" });
+
+// ---- サムネイル操作 ----
+
+/** 漫画のサムネイルを取得 */
+export const getMangaThumbnail = (mangaId: number): Promise<MangaThumbnail> =>
+	request<MangaThumbnail>(`/manga/${mangaId}/thumbnail`);
+
+/** 漫画のサムネイルを生成・保存（指定ページをR2から取得してWebP変換） */
+export const upsertMangaThumbnail = (
+	mangaId: number,
+	source_page: number,
+): Promise<MangaThumbnail> =>
+	request<MangaThumbnail>(`/manga/${mangaId}/thumbnail`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ source_page }),
+	});
+
+/** 漫画のサムネイルを削除 */
+export const deleteMangaThumbnail = (mangaId: number): Promise<void> =>
+	request<void>(`/manga/${mangaId}/thumbnail`, { method: "DELETE" });

@@ -24,14 +24,31 @@ export const mangas = mangaSchema.table("mangas", {
 	// 総ページ数
 	page_count: integer("page_count").notNull(),
 
-	// サムネイル画像のR2キー（省略可）
-	thumbnail_key: text("thumbnail_key"),
-
 	// 隠しフラグ（認証後のみ表示）
 	hidden: boolean("hidden").notNull().default(false),
 
 	// スーパーシークレットフラグ（専用暗証番号での認証後のみ表示）
 	super_secret: boolean("super_secret").notNull().default(false),
+
+	created_at: timestamp("created_at").notNull().defaultNow(),
+	updated_at: timestamp("updated_at").notNull().defaultNow(),
+});
+
+/** サムネイルテーブル（base64 WebP 画像をDBに直接保存） */
+export const mangaThumbnails = mangaSchema.table("manga_thumbnails", {
+	id: serial("id").primaryKey(),
+
+	// 紐付け先の漫画ID（1漫画につき1サムネイル）
+	manga_id: integer("manga_id")
+		.references(() => mangas.id, { onDelete: "cascade" })
+		.notNull()
+		.unique(),
+
+	// base64エンコードされたWebP画像（幅320px, quality 0.6）
+	thumbnail: text("thumbnail").notNull(),
+
+	// 何ページ目から生成したか（情報として保持）
+	source_page: integer("source_page").notNull(),
 
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),

@@ -1,4 +1,9 @@
-import type { MovieDetail, MovieTag, MovieWithTags } from "../../types/movie";
+import type {
+	MovieDetail,
+	MovieThumbnail,
+	MovieTag,
+	MovieWithTags,
+} from "../../types/movie";
 import { request } from "./client";
 
 /** 動画登録リクエスト */
@@ -6,7 +11,6 @@ export interface MovieCreateBody {
 	title: string;
 	r2_key: string;
 	duration_sec?: number | null;
-	thumbnail_key?: string | null;
 	/** 隠しフォルダに登録するか（デフォルト: false） */
 	hidden?: boolean;
 	/** スーパーシークレットフォルダに登録するか（デフォルト: false） */
@@ -18,7 +22,6 @@ export interface MovieUpdateBody {
 	title?: string;
 	r2_key?: string;
 	duration_sec?: number | null;
-	thumbnail_key?: string | null;
 }
 
 /** 動画一覧を取得（hidden=true のとき隠し動画のみ、superSecret=true のときスーパーシークレットのみ、tag_id指定時はタグフィルタリング） */
@@ -107,3 +110,24 @@ export const detachTagFromMovie = (
 	tagId: number,
 ): Promise<void> =>
 	request<void>(`/movie/${movieId}/tags/${tagId}`, { method: "DELETE" });
+
+// ---- サムネイル操作 ----
+
+/** 動画のサムネイルを取得 */
+export const getMovieThumbnail = (movieId: number): Promise<MovieThumbnail> =>
+	request<MovieThumbnail>(`/movie/${movieId}/thumbnail`);
+
+/** 動画のサムネイルを生成・保存（指定秒のフレームをffmpegで抽出してWebP変換） */
+export const upsertMovieThumbnail = (
+	movieId: number,
+	source_sec: number,
+): Promise<MovieThumbnail> =>
+	request<MovieThumbnail>(`/movie/${movieId}/thumbnail`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ source_sec }),
+	});
+
+/** 動画のサムネイルを削除 */
+export const deleteMovieThumbnail = (movieId: number): Promise<void> =>
+	request<void>(`/movie/${movieId}/thumbnail`, { method: "DELETE" });

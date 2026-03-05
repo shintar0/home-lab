@@ -7,7 +7,12 @@
         戻る
       </RouterLink>
       <span class="text-sm font-medium truncate max-w-xs">{{ movie?.title }}</span>
-      <div class="w-16"></div>
+      <!-- サムネイル設定ボタン -->
+      <button v-if="!loading" class="btn btn-ghost btn-sm text-white/60 hover:text-white w-16"
+        title="サムネイルを設定" @click="openThumbnailModal">
+        <span class="material-symbols-outlined text-sm">photo_camera</span>
+      </button>
+      <div v-else class="w-16"></div>
     </div>
 
     <!-- ローディング -->
@@ -27,6 +32,55 @@
       </div>
     </div>
   </div>
+
+  <!-- サムネイル設定モーダル -->
+  <dialog ref="thumbnailModalRef" class="modal">
+    <div class="modal-box">
+      <h3 class="font-bold text-lg mb-4">サムネイルを設定</h3>
+      <div class="space-y-4">
+        <!-- 秒数スライダー -->
+        <label class="form-control w-full">
+          <div class="label">
+            <span class="label-text">フレーム位置（秒）</span>
+            <span class="label-text-alt text-base-content/60">
+              {{ movie?.duration_sec ? `最大 ${movie.duration_sec}秒` : '' }}
+            </span>
+          </div>
+          <input
+            v-model.number="thumbnailSourceSec"
+            type="range"
+            class="range range-primary range-sm"
+            :min="0"
+            :max="movie?.duration_sec ?? 600"
+            step="0.5"
+          />
+        </label>
+        <!-- 秒数直接入力 -->
+        <label class="form-control w-full">
+          <div class="label"><span class="label-text">秒数を直接入力</span></div>
+          <div class="flex items-center gap-2">
+            <input
+              v-model.number="thumbnailSourceSec"
+              type="number"
+              class="input input-bordered input-sm w-28"
+              :min="0"
+              :max="movie?.duration_sec ?? undefined"
+              step="0.5"
+            />
+            <span class="text-sm text-base-content/60">秒</span>
+          </div>
+        </label>
+      </div>
+      <div class="modal-action">
+        <button class="btn btn-ghost" :disabled="thumbnailSaving" @click="closeThumbnailModal">キャンセル</button>
+        <button class="btn btn-primary" :disabled="thumbnailSaving" @click="executeThumbnail">
+          <span v-if="thumbnailSaving" class="loading loading-spinner loading-xs"></span>
+          このフレームをサムネイルに設定
+        </button>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button @click="closeThumbnailModal">close</button></form>
+  </dialog>
 </template>
 
 <script setup lang="ts">
@@ -44,6 +98,11 @@ const loading = ref(true);
 const videoRef = ref<HTMLVideoElement | null>(null);
 /** Video.jsプレイヤーインスタンス（アンマウント時に破棄） */
 let player: Player | null = null;
+
+// ---- サムネイル設定モーダル ----
+const thumbnailModalRef = ref<HTMLDialogElement | null>(null);
+const thumbnailSourceSec = ref(0);
+const thumbnailSaving = ref(false);
 
 onMounted(async () => {
   const id = Number(route.params.id);
@@ -74,4 +133,28 @@ onBeforeUnmount(() => {
     player = null;
   }
 });
+
+/** サムネイル設定モーダルを開く（現在の再生位置をデフォルト値にセット） */
+const openThumbnailModal = () => {
+  // Video.js プレイヤーの現在位置を取得できる場合はそれをデフォルト値にする
+  const currentTime = player?.currentTime() ?? 0;
+  thumbnailSourceSec.value = Math.round(currentTime * 10) / 10;
+  thumbnailModalRef.value?.showModal();
+};
+
+const closeThumbnailModal = () => {
+  thumbnailModalRef.value?.close();
+};
+
+/** 指定秒のフレームをサムネイルとして保存する */
+const executeThumbnail = async () => {
+  if (!movie.value || thumbnailSaving.value) return;
+  thumbnailSaving.value = true;
+  try {
+    await movieApi.upsertMovieThumbnail(movie.value.id, thumbnailSourceSec.value);
+    closeThumbnailModal();
+  } finally {
+    thumbnailSaving.value = false;
+  }
+};
 </script>

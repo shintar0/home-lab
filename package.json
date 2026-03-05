@@ -59,6 +59,7 @@
 		"marked": "^17.0.3",
 		"morgan": "^1.10.1",
 		"pg": "^8.18.0",
+		"sharp": "^0.34.5",
 		"swiper": "^12.1.2",
 		"video.js": "^8.23.7",
 		"vue": "^3.4.15",
@@ -66,6 +67,11 @@
 		"winston": "^3.19.0",
 		"winston-daily-rotate-file": "^5.0.0",
 		"zod": "^4.3.6"
+	},
+	"pnpm": {
+		"onlyBuiltDependencies": [
+			"sharp"
+		]
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.3.10",

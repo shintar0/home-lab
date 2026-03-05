@@ -2,6 +2,7 @@ import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as mangaController from "../controllers/manga/manga.controller.js";
 import * as mangaTagController from "../controllers/manga/mangaTag.controller.js";
+import * as mangaThumbnailController from "../controllers/manga/mangaThumbnail.controller.js";
 
 const router = Router();
 
@@ -24,6 +25,20 @@ router.post("/:id/tags", asyncHandler(mangaTagController.attachTagToManga));
 router.delete(
 	"/:id/tags/:tagId",
 	asyncHandler(mangaTagController.detachTagFromManga),
+);
+
+// 漫画別サムネイル管理
+router.get(
+	"/:id/thumbnail",
+	asyncHandler(mangaThumbnailController.getMangaThumbnail),
+);
+router.post(
+	"/:id/thumbnail",
+	asyncHandler(mangaThumbnailController.upsertMangaThumbnail),
+);
+router.delete(
+	"/:id/thumbnail",
+	asyncHandler(mangaThumbnailController.deleteMangaThumbnail),
 );
 
 export default router;

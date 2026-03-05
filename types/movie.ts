@@ -1,4 +1,9 @@
-import { movieMovieTags, movies, movieTags } from "../db/schema/movie";
+import {
+	movieMovieTags,
+	movieThumbnails,
+	movies,
+	movieTags,
+} from "../db/schema/movie";
 
 /**
  * 動画メタデータ（schema: movie, table: movies）
@@ -6,11 +11,13 @@ import { movieMovieTags, movies, movieTags } from "../db/schema/movie";
  * @property title - 動画タイトル
  * @property r2_key - R2上のファイルパス
  * @property duration_sec - 動画の長さ（秒）
- * @property thumbnail_key - サムネイル画像のR2キー
  * @property created_at - 作成日時
  * @property updated_at - 更新日時
  */
 export type Movie = typeof movies.$inferSelect;
+
+/** 動画サムネイル（schema: movie, table: movie_thumbnails） */
+export type MovieThumbnail = typeof movieThumbnails.$inferSelect;
 
 /** 動画タグ（schema: movie, table: tags） */
 export type MovieTag = typeof movieTags.$inferSelect;

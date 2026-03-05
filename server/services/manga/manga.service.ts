@@ -132,7 +132,6 @@ export const createManga = async (
 			title: body.title,
 			r2_prefix: body.r2_prefix,
 			page_count: body.page_count,
-			thumbnail_key: body.thumbnail_key ?? null,
 			hidden: body.hidden ?? false,
 			super_secret: body.super_secret ?? false,
 		})

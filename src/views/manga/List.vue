@@ -69,7 +69,7 @@
         <!-- サムネイル（未設定の場合はプレースホルダー） -->
         <RouterLink :to="`/manga/${manga.id}`">
           <figure class="aspect-[3/4] bg-base-200 overflow-hidden rounded-t-2xl">
-            <img v-if="manga.thumbnail_key" :src="thumbnailUrls[manga.id]" :alt="manga.title"
+            <img v-if="thumbnailUrls[manga.id]" :src="thumbnailUrls[manga.id]" :alt="manga.title"
               class="w-full h-full object-cover" />
             <div v-else class="w-full h-full flex items-center justify-center text-base-content/30">
               <span class="material-symbols-outlined text-4xl">menu_book</span>
@@ -207,7 +207,7 @@ import type { MangaTag, MangaWithTags } from "../../../types/manga";
 const mangas = ref<MangaWithTags[]>([]);
 const loading = ref(true);
 const saving = ref(false);
-/** サムネイルの署名付きURL（manga_idをキーとする） */
+/** サムネイルのbase64データURI（manga_idをキーとする） */
 const thumbnailUrls = ref<Record<number, string>>({});
 
 // ---- 隠しモード / スーパーシークレットモード ----
@@ -263,19 +263,15 @@ const fetchMangas = async () => {
   }
 };
 
-/** サムネイル付きの漫画について詳細APIから1ページ目URLを取得する */
+/** 全漫画のサムネイルをbase64 APIから並列で取得する（404は無視） */
 const loadThumbnails = async () => {
-  const targets = mangas.value.filter((m) => m.thumbnail_key);
-  // 並列リクエストして取得
   await Promise.all(
-    targets.map(async (manga) => {
+    mangas.value.map(async (manga) => {
       try {
-        const detail = await mangaApi.getMangaById(manga.id);
-        if (detail.page_urls.length > 0) {
-          thumbnailUrls.value[manga.id] = detail.page_urls[0];
-        }
+        const data = await mangaApi.getMangaThumbnail(manga.id);
+        thumbnailUrls.value[manga.id] = data.thumbnail;
       } catch {
-        // サムネイル取得失敗は無視（プレースホルダーを表示）
+        // サムネイル未設定は無視（プレースホルダーを表示）
       }
     }),
   );

@@ -260,6 +260,13 @@
 			"when": 1772670832128,
 			"tag": "0036_feature_tags_for_movie_manga",
 			"breakpoints": true
+		},
+		{
+			"idx": 37,
+			"version": "7",
+			"when": 1772698974559,
+			"tag": "0037_feature_thumbnail",
+			"breakpoints": true
 		}
 	]
 }

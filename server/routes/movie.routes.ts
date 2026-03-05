@@ -2,6 +2,7 @@ import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as movieController from "../controllers/movie/movie.controller.js";
 import * as movieTagController from "../controllers/movie/movieTag.controller.js";
+import * as movieThumbnailController from "../controllers/movie/movieThumbnail.controller.js";
 
 const router = Router();
 
@@ -24,6 +25,20 @@ router.post("/:id/tags", asyncHandler(movieTagController.attachTagToMovie));
 router.delete(
 	"/:id/tags/:tagId",
 	asyncHandler(movieTagController.detachTagFromMovie),
+);
+
+// 動画別サムネイル管理
+router.get(
+	"/:id/thumbnail",
+	asyncHandler(movieThumbnailController.getMovieThumbnail),
+);
+router.post(
+	"/:id/thumbnail",
+	asyncHandler(movieThumbnailController.upsertMovieThumbnail),
+);
+router.delete(
+	"/:id/thumbnail",
+	asyncHandler(movieThumbnailController.deleteMovieThumbnail),
 );
 
 export default router;

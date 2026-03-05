@@ -7,8 +7,6 @@ export const movieCreateBodySchema = z.object({
 	r2_key: z.string().min(1),
 	// 動画の長さ（秒）省略可
 	duration_sec: z.number().int().positive().optional().nullable(),
-	// サムネイル画像のR2キー（省略可）
-	thumbnail_key: z.string().optional().nullable(),
 	// 隠しフラグ（認証後のみ表示、デフォルト: false）
 	hidden: z.boolean().optional().default(false),
 	// スーパーシークレットフラグ（専用暗証番号での認証後のみ表示、デフォルト: false）
@@ -20,7 +18,6 @@ export const movieUpdateBodySchema = z.object({
 	title: z.string().min(1).optional(),
 	r2_key: z.string().min(1).optional(),
 	duration_sec: z.number().int().positive().optional().nullable(),
-	thumbnail_key: z.string().optional().nullable(),
 	hidden: z.boolean().optional(),
 	super_secret: z.boolean().optional(),
 });

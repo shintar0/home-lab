@@ -3,11 +3,9 @@ import { z } from "zod";
 /** 漫画登録のリクエストボディスキーマ */
 export const mangaCreateBodySchema = z.object({
 	title: z.string().min(1),
-	// R2上のフォルダパス（例: manga/12345/）
+	// R2上のフォルダパス（例: manga/uuid/）
 	r2_prefix: z.string().min(1),
 	page_count: z.number().int().positive(),
-	// サムネイル画像のR2キー（省略可）
-	thumbnail_key: z.string().optional().nullable(),
 	// 隠しフラグ（認証後のみ表示、デフォルト: false）
 	hidden: z.boolean().optional().default(false),
 	// スーパーシークレットフラグ（専用暗証番号での認証後のみ表示、デフォルト: false）
@@ -19,7 +17,6 @@ export const mangaUpdateBodySchema = z.object({
 	title: z.string().min(1).optional(),
 	r2_prefix: z.string().min(1).optional(),
 	page_count: z.number().int().positive().optional(),
-	thumbnail_key: z.string().optional().nullable(),
 	hidden: z.boolean().optional(),
 	super_secret: z.boolean().optional(),
 });

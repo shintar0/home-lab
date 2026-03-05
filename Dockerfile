@@ -25,6 +25,10 @@ RUN pnpm build
 # ========================================
 FROM node:20-slim AS production
 
+# ffmpeg をインストール（動画サムネイル抽出用）
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
 # pnpm をインストール
 RUN npm install -g pnpm
 

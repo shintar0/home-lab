@@ -1,4 +1,9 @@
-import { mangaMangaTags, mangas, mangaTags } from "../db/schema/manga";
+import {
+	mangaMangaTags,
+	mangaThumbnails,
+	mangas,
+	mangaTags,
+} from "../db/schema/manga";
 
 /**
  * 漫画メタデータ（schema: manga, table: mangas）
@@ -6,11 +11,13 @@ import { mangaMangaTags, mangas, mangaTags } from "../db/schema/manga";
  * @property title - 漫画タイトル
  * @property r2_prefix - R2上のフォルダパス
  * @property page_count - 総ページ数
- * @property thumbnail_key - サムネイル画像のR2キー
  * @property created_at - 作成日時
  * @property updated_at - 更新日時
  */
 export type Manga = typeof mangas.$inferSelect;
+
+/** 漫画サムネイル（schema: manga, table: manga_thumbnails） */
+export type MangaThumbnail = typeof mangaThumbnails.$inferSelect;
 
 /** 漫画タグ（schema: manga, table: tags） */
 export type MangaTag = typeof mangaTags.$inferSelect;

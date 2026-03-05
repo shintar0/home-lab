@@ -105,3 +105,42 @@ export const getPutPresignedUrl = (
 		}),
 		{ expiresIn },
 	);
+
+/**
+ * R2から指定キーのオブジェクトをBufferとして取得する（サーバー内部処理用）
+ * @param key R2上のオブジェクトキー
+ * @returns オブジェクトのバイナリデータ
+ */
+export const getObjectAsBuffer = async (key: string): Promise<Buffer> => {
+	const response = await r2.send(
+		new GetObjectCommand({
+			Bucket: process.env.R2_BUCKET ?? "",
+			Key: key,
+		}),
+	);
+	if (!response.Body) {
+		throw new Error(`R2 object not found: ${key}`);
+	}
+	const bytes = await response.Body.transformToByteArray();
+	return Buffer.from(bytes);
+};
+
+/**
+ * サーバー内部からアクセス可能な署名付きGET URLを生成する（ffmpegなどサーバー側処理用）
+ * 内部エンドポイント（R2_ENDPOINT）を使用するため、コンテナ内から直接アクセスできる
+ * @param key R2上のオブジェクトキー
+ * @param expiresIn URLの有効期限（秒）、デフォルト5分
+ * @returns サーバー内部からアクセス可能な署名付きURL
+ */
+export const getInternalPresignedUrl = (
+	key: string,
+	expiresIn = 300,
+): Promise<string> =>
+	getSignedUrl(
+		r2,
+		new GetObjectCommand({
+			Bucket: process.env.R2_BUCKET ?? "",
+			Key: key,
+		}),
+		{ expiresIn },
+	);

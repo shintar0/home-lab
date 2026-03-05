@@ -127,7 +127,6 @@ export const createMovie = async (
 			title: body.title,
 			r2_key: body.r2_key,
 			duration_sec: body.duration_sec ?? null,
-			thumbnail_key: body.thumbnail_key ?? null,
 			hidden: body.hidden ?? false,
 			super_secret: body.super_secret ?? false,
 		})

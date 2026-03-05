@@ -11,9 +11,9 @@ ENV LANG=ja_JP.UTF-8
 ENV LANGUAGE=ja_JP:en
 ENV LC_ALL=ja_JP.UTF-8
 
-# PostgreSQL 17 クライアントをインストール
+# PostgreSQL 17 クライアント・動画サムネイル生成用のffmpegをインストール
 RUN apt-get update && \
-    apt-get install -y wget gnupg && \
+    apt-get install -y wget gnupg ffmpeg && \
     wget -q https://www.postgresql.org/media/keys/ACCC4CF8.asc -O - | apt-key add - && \
     echo "deb http://apt.postgresql.org/pub/repos/apt/ bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list && \
     apt-get update && \

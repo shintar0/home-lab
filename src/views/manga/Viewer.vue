@@ -7,7 +7,15 @@
         戻る
       </RouterLink>
       <span class="text-sm font-medium truncate max-w-xs">{{ manga?.title }}</span>
-      <span class="text-sm text-white/60 shrink-0">{{ currentPage }} / {{ manga?.page_count }}</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- サムネイル設定ボタン -->
+        <button class="btn btn-ghost btn-xs text-white/60 hover:text-white" :disabled="thumbnailSaving"
+          title="このページをサムネイルに設定" @click="setThumbnail">
+          <span v-if="thumbnailSaving" class="loading loading-spinner loading-xs"></span>
+          <span v-else class="material-symbols-outlined text-sm">photo_camera</span>
+        </button>
+        <span class="text-sm text-white/60">{{ currentPage }} / {{ manga?.page_count }}</span>
+      </div>
     </div>
 
     <!-- ローディング -->
@@ -55,6 +63,8 @@ const manga = ref<MangaDetail | null>(null);
 const pageUrls = ref<string[]>([]);
 const currentPage = ref(1);
 const loading = ref(true);
+/** サムネイル設定中フラグ */
+const thumbnailSaving = ref(false);
 /** Swiperに渡すモジュール（キーボード操作を有効化） */
 const swiperModules = [Keyboard];
 
@@ -72,5 +82,16 @@ onMounted(async () => {
 /** スライド変更時にページ番号を更新 */
 const onSlideChange = (swiper: { activeIndex: number }) => {
   currentPage.value = swiper.activeIndex + 1;
+};
+
+/** 現在表示中のページをサムネイルとして保存する */
+const setThumbnail = async () => {
+  if (!manga.value || thumbnailSaving.value) return;
+  thumbnailSaving.value = true;
+  try {
+    await mangaApi.upsertMangaThumbnail(manga.value.id, currentPage.value);
+  } finally {
+    thumbnailSaving.value = false;
+  }
 };
 </script>

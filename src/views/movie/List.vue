@@ -69,7 +69,9 @@
         <!-- サムネイル（クリックで再生ページへ） -->
         <RouterLink :to="`/movie/${movie.id}`">
           <figure class="aspect-video bg-base-200 overflow-hidden rounded-t-2xl">
-            <div class="w-full h-full flex items-center justify-center text-base-content/30 relative">
+            <img v-if="thumbnailUrls[movie.id]" :src="thumbnailUrls[movie.id]" :alt="movie.title"
+              class="w-full h-full object-cover" />
+            <div v-else class="w-full h-full flex items-center justify-center text-base-content/30 relative">
               <span class="material-symbols-outlined text-5xl">play_circle</span>
             </div>
           </figure>
@@ -207,6 +209,8 @@ import type { MovieTag, MovieWithTags } from "../../../types/movie";
 const movies = ref<MovieWithTags[]>([]);
 const loading = ref(true);
 const saving = ref(false);
+/** サムネイルのbase64データURI（movie_idをキーとする） */
+const thumbnailUrls = ref<Record<number, string>>({});
 
 // ---- 隠しモード / スーパーシークレットモード ----
 const showHiddenMode = ref(false);
@@ -252,11 +256,27 @@ function handleAuthSuccess(mode: "hidden" | "super_secret") {
 
 const fetchMovies = async () => {
   loading.value = true;
+  thumbnailUrls.value = {};
   try {
     movies.value = await movieApi.getMovies(showHiddenMode.value, showSuperSecretMode.value, selectedTagId.value ?? undefined);
+    await loadThumbnails();
   } finally {
     loading.value = false;
   }
+};
+
+/** 全動画のサムネイルをbase64 APIから並列で取得する（404は無視） */
+const loadThumbnails = async () => {
+  await Promise.all(
+    movies.value.map(async (movie) => {
+      try {
+        const data = await movieApi.getMovieThumbnail(movie.id);
+        thumbnailUrls.value[movie.id] = data.thumbnail;
+      } catch {
+        // サムネイル未設定は無視（プレースホルダーを表示）
+      }
+    }),
+  );
 };
 
 /** 秒数を時:分:秒形式にフォーマット */
