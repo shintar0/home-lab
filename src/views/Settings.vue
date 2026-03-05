@@ -90,11 +90,11 @@
 
         <div class="divider my-0" />
 
-        <!-- 隠しコンテンツパスワードの設定・変更 -->
-        <div>
+        <!-- 隠しコンテンツパスワードの設定・変更（App Name の長押し or ダブルクリックで表示） -->
+        <div v-if="showPasswordSection">
           <div class="flex items-center justify-between mb-1">
             <span class="font-medium text-sm flex items-center gap-1">
-              <!-- ダブルクリック or 長押しでスーパーシークレットエリアを開く -->
+              <!-- ダブルクリック or 長押しで TOP SECRET エリアを開く -->
               <span class="material-symbols-outlined text-sm cursor-pointer select-none transition-colors"
                 :class="showSuperSecretSection ? 'text-error' : 'text-base-content'"
                 :title="showSuperSecretSection ? 'TOP SECRETエリアを閉じる' : '長押しまたはダブルクリックでTOP SECRET設定'"
@@ -171,7 +171,12 @@
             <span class="font-semibold">{{ appVersion }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-600">App Name</span>
+            <span class="text-gray-600 cursor-pointer select-none"
+              :title="showPasswordSection ? '隠しパスワード設定を閉じる' : '長押しまたはダブルクリックで隠しパスワード設定'"
+              @dblclick="handlePasswordSectionActivate" @mousedown="handlePasswordSectionLongPressStart"
+              @mouseup="handlePasswordSectionLongPressEnd" @mouseleave="handlePasswordSectionLongPressEnd"
+              @touchstart.prevent="handlePasswordSectionLongPressStart" @touchend="handlePasswordSectionLongPressEnd"
+              @touchcancel="handlePasswordSectionLongPressEnd">App Name</span>
             <span class="font-semibold">{{ appName }}</span>
           </div>
           <div class="divider my-2"></div>
@@ -244,6 +249,7 @@ const currentSettingsPassword = ref("");
 const isPasswordSetupLoading = ref(false);
 
 // TOP SECRET暗証番号設定エリアの表示制御
+const showPasswordSection = ref(false);
 const showSuperSecretSection = ref(false);
 const superSecretPasswordConfigured = ref(false);
 const newSuperSecretPassword = ref("");
@@ -359,7 +365,31 @@ const handleSetSuperSecretPassword = async () => {
   }
 };
 
-/** 隠しコンテンツパスワードアイコンのダブルクリック or 長押しで TOP SECRET エリアをトグル */
+/** 隠しコンテンツパスワードセクションのトグル */
+const handlePasswordSectionActivate = () => {
+  showPasswordSection.value = !showPasswordSection.value;
+  // セクションを閉じたらTOP SECRETも閉じる
+  if (!showPasswordSection.value) showSuperSecretSection.value = false;
+};
+
+let passwordSectionLongPressTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** 隠しコンテンツパスワード 長押し開始（600ms で発火） */
+const handlePasswordSectionLongPressStart = () => {
+  passwordSectionLongPressTimer = setTimeout(() => {
+    handlePasswordSectionActivate();
+  }, 600);
+};
+
+/** 隠しコンテンツパスワード 長押しキャンセル */
+const handlePasswordSectionLongPressEnd = () => {
+  if (passwordSectionLongPressTimer !== null) {
+    clearTimeout(passwordSectionLongPressTimer);
+    passwordSectionLongPressTimer = null;
+  }
+};
+
+/** App Name ラベルのダブルクリック or 長押しで TOP SECRET エリアをトグル */
 const handleSuperSecretIconActivate = () => {
   showSuperSecretSection.value = !showSuperSecretSection.value;
 };
