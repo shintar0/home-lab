@@ -26,8 +26,16 @@ router.use("/health", healthRoutes);
 router.use("/notify", notifyRoutes);
 
 // GET 以外（CUD）のリクエストにはセッション認証を要求する
+// ただしパスワード検証エンドポイントはパスワード自体が認証手段のため免除する
+const SESSION_AUTH_EXEMPTED_PATHS = [
+	"/common/settings-password/verify",
+	"/common/super-secret-password/verify",
+];
 router.use((req, res, next) => {
 	if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+		if (SESSION_AUTH_EXEMPTED_PATHS.some((p) => req.path === p)) {
+			return next();
+		}
 		return sessionAuth(req, res, next);
 	}
 	next();
