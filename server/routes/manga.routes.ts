@@ -1,8 +1,14 @@
 import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as mangaController from "../controllers/manga/manga.controller.js";
+import * as mangaTagController from "../controllers/manga/mangaTag.controller.js";
 
 const router = Router();
+
+// タグ全体管理（/tags は /:id より前に登録してルートの衝突を防ぐ）
+router.get("/tags", asyncHandler(mangaTagController.getAllMangaTags));
+router.post("/tags", asyncHandler(mangaTagController.createMangaTag));
+router.delete("/tags/:tagId", asyncHandler(mangaTagController.deleteMangaTag));
 
 router.get("/", asyncHandler(mangaController.getAllMangas));
 router.get("/:id", asyncHandler(mangaController.getMangaById));
@@ -11,5 +17,13 @@ router.post("/", asyncHandler(mangaController.createManga));
 router.post("/presign", asyncHandler(mangaController.presignMangaUpload));
 router.put("/:id", asyncHandler(mangaController.updateManga));
 router.delete("/:id", asyncHandler(mangaController.deleteManga));
+
+// 漫画別タグ管理
+router.get("/:id/tags", asyncHandler(mangaTagController.getMangaTagsByMangaId));
+router.post("/:id/tags", asyncHandler(mangaTagController.attachTagToManga));
+router.delete(
+	"/:id/tags/:tagId",
+	asyncHandler(mangaTagController.detachTagFromManga),
+);
 
 export default router;

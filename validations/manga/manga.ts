@@ -36,6 +36,11 @@ export const mangaQuerySchema = z.object({
 		.string()
 		.optional()
 		.transform((v) => v === "true"),
+	// tag_id=X のとき指定タグが付いた漫画のみ返す
+	tag_id: z
+		.string()
+		.optional()
+		.transform((v) => (v ? Number(v) : undefined)),
 });
 
 export type MangaCreateInput = z.infer<typeof mangaCreateBodySchema>;

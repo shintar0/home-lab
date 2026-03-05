@@ -1,6 +1,11 @@
-import { and, eq } from "drizzle-orm";
-import { movies } from "../../../db/schema/movie.js";
-import type { Movie, MovieDetail } from "../../../types/movie.js";
+import { and, eq, inArray } from "drizzle-orm";
+import { movieMovieTags, movies, movieTags } from "../../../db/schema/movie.js";
+import type {
+	Movie,
+	MovieDetail,
+	MovieTag,
+	MovieWithTags,
+} from "../../../types/movie.js";
 import type {
 	MovieCreateInput,
 	MovieUpdateInput,
@@ -9,29 +14,79 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
 import { deleteObject, getPresignedUrl } from "../../lib/r2.js";
 
 /**
- * [一覧取得] 動画一覧を作成日順で取得（hidden/super_secret フラグで表示コンテンツを切り替え）
+ * [一覧取得] 動画一覧をタグ込みで取得（hidden/super_secret/tag_id でフィルタリング）
  * @param hidden true のとき隠し動画のみ返す
  * @param superSecret true のときスーパーシークレット動画のみ返す
+ * @param tagId 指定時はそのタグが付いた動画のみ返す
  * @param db Drizzle ORMのDBインスタンス
- * @returns 動画の配列
+ * @returns タグ付き動画の配列
  */
 export const getMovies = async (
 	hidden: boolean,
 	superSecret: boolean,
 	db: typeof import("../../db.js").db,
-): Promise<Movie[]> => {
+	tagId?: number,
+): Promise<MovieWithTags[]> => {
 	// super_secret=true の場合はスーパーシークレット動画のみ、
 	// hidden=true の場合は隠し動画のみ、それ以外は通常動画
-	const condition = superSecret
+	const visibilityCondition = superSecret
 		? eq(movies.super_secret, true)
 		: hidden
 			? eq(movies.hidden, true)
 			: and(eq(movies.hidden, false), eq(movies.super_secret, false));
-	return await db
-		.select()
-		.from(movies)
-		.where(condition)
-		.orderBy(movies.created_at);
+
+	let movieRows: Movie[];
+	if (tagId !== undefined) {
+		// タグIDでフィルタリング：movie_tags との INNER JOIN で絞り込む
+		const joined = await db
+			.selectDistinct({ movie: movies })
+			.from(movies)
+			.innerJoin(
+				movieMovieTags,
+				and(
+					eq(movieMovieTags.movie_id, movies.id),
+					eq(movieMovieTags.tag_id, tagId),
+				),
+			)
+			.where(visibilityCondition)
+			.orderBy(movies.created_at);
+		movieRows = joined.map((r) => r.movie);
+	} else {
+		movieRows = await db
+			.select()
+			.from(movies)
+			.where(visibilityCondition)
+			.orderBy(movies.created_at);
+	}
+
+	if (movieRows.length === 0) {
+		return [];
+	}
+
+	// 取得した動画に紐づくタグを一括取得してマージする
+	const movieIds = movieRows.map((m) => m.id);
+	const tagRows = await db
+		.select({
+			movie_id: movieMovieTags.movie_id,
+			tag: movieTags,
+		})
+		.from(movieMovieTags)
+		.innerJoin(movieTags, eq(movieMovieTags.tag_id, movieTags.id))
+		.where(inArray(movieMovieTags.movie_id, movieIds))
+		.orderBy(movieTags.name);
+
+	// movie_id をキーにタグをグループ化する
+	const tagsByMovieId = new Map<number, MovieTag[]>();
+	for (const row of tagRows) {
+		const list = tagsByMovieId.get(row.movie_id) ?? [];
+		list.push(row.tag);
+		tagsByMovieId.set(row.movie_id, list);
+	}
+
+	return movieRows.map((m) => ({
+		...m,
+		tags: tagsByMovieId.get(m.id) ?? [],
+	}));
 };
 
 /**

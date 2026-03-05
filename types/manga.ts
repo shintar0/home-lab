@@ -1,4 +1,4 @@
-import { mangas } from "../db/schema/manga";
+import { mangaMangaTags, mangas, mangaTags } from "../db/schema/manga";
 
 /**
  * 漫画メタデータ（schema: manga, table: mangas）
@@ -11,6 +11,18 @@ import { mangas } from "../db/schema/manga";
  * @property updated_at - 更新日時
  */
 export type Manga = typeof mangas.$inferSelect;
+
+/** 漫画タグ（schema: manga, table: tags） */
+export type MangaTag = typeof mangaTags.$inferSelect;
+
+/** 漫画チタグ中間テーブル（schema: manga, table: manga_tags） */
+export type MangaMangaTag = typeof mangaMangaTags.$inferSelect;
+
+/** タグ付き漫画（一覧取得のレスポンス用） */
+export interface MangaWithTags extends Manga {
+	/** 紐付けられたタグ一覧 */
+	tags: MangaTag[];
+}
 
 /** 漫画詳細レスポンス（ページの署名付きURLリストを含む） */
 export interface MangaDetail extends Manga {

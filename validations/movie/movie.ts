@@ -37,6 +37,11 @@ export const movieQuerySchema = z.object({
 		.string()
 		.optional()
 		.transform((v) => v === "true"),
+	// tag_id=X のとき指定タグが付いた動画のみ返す
+	tag_id: z
+		.string()
+		.optional()
+		.transform((v) => (v ? Number(v) : undefined)),
 });
 
 export type MovieCreateInput = z.infer<typeof movieCreateBodySchema>;

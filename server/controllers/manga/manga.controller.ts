@@ -15,7 +15,8 @@ import * as mangaService from "../../services/manga/manga.service.js";
  * GET /api/manga - 漫画一覧を取得
  * ?hidden=true のとき隠し漫画のみ返す（デフォルト: 通常漫画）
  * ?super_secret=true のときスーパーシークレット漫画のみ返す
- * @returns 漫画の配列
+ * ?tag_id=X のとき指定タグが付いた漫画のみ返す
+ * @returns タグ付き漫画の配列
  */
 export const getAllMangas = async (
 	req: Request,
@@ -29,6 +30,7 @@ export const getAllMangas = async (
 		query.data.hidden,
 		query.data.super_secret,
 		db,
+		query.data.tag_id,
 	);
 	res.json(result);
 };

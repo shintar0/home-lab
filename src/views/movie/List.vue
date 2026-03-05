@@ -13,11 +13,41 @@
         動画
         <span v-if="showHiddenMode" class="badge badge-warning badge-sm font-normal">SECRET</span>
       </h1>
-      <RouterLink :to="showHiddenMode ? '/movie/upload?hidden=true' : '/movie/upload'"
-        class="btn btn-primary btn-sm gap-1">
-        <span class="material-symbols-outlined text-base">upload</span>
-        アップロード
-      </RouterLink>
+      <!-- アイコンのみボタン群（sm以上） -->
+      <div class="hidden sm:flex items-center gap-2">
+        <button class="btn btn-ghost btn-sm" title="タグ管理" @click="openTagManageModal">
+          <span class="material-symbols-outlined text-base">label</span>
+        </button>
+        <RouterLink :to="showHiddenMode ? '/movie/upload?hidden=true' : '/movie/upload'"
+          class="btn btn-primary btn-sm gap-1">
+          <span class="material-symbols-outlined text-base">upload</span>
+          アップロード
+        </RouterLink>
+      </div>
+      <!-- sm未満はドロップダウン -->
+      <div class="dropdown dropdown-end sm:hidden">
+        <button tabindex="0" class="btn btn-ghost btn-sm">
+          <span class="material-symbols-outlined">more_vert</span>
+        </button>
+        <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-50 w-40 p-1 shadow">
+          <li><a @click="openTagManageModal">
+              <span class="material-symbols-outlined text-sm">label</span>タグ管理
+            </a></li>
+          <li>
+            <RouterLink :to="showHiddenMode ? '/movie/upload?hidden=true' : '/movie/upload'">
+              <span class="material-symbols-outlined text-sm">upload</span>アップロード
+            </RouterLink>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- タグフィルター -->
+    <div v-if="allTags.length > 0" class="flex flex-wrap gap-1">
+      <button v-for="tag in allTags" :key="tag.id" class="badge badge-sm cursor-pointer transition-colors"
+        :class="selectedTagId === tag.id ? 'badge-primary' : 'badge-outline'" @click="toggleTagFilter(tag.id)">
+        {{ tag.name }}
+      </button>
     </div>
 
     <!-- ローディング -->
@@ -51,8 +81,17 @@
               {{ formatDuration(movie.duration_sec) }}
             </p>
           </RouterLink>
+          <!-- 付けられたタグ一覧 -->
+          <div v-if="movie.tags.length > 0" class="flex flex-wrap gap-1 mt-1">
+            <span v-for="tag in movie.tags" :key="tag.id" class="badge badge-xs badge-primary badge-outline">
+              {{ tag.name }}
+            </span>
+          </div>
           <!-- 操作ボタン -->
           <div class="flex justify-end gap-1 border-t border-base-200 pt-2 mt-1">
+            <button class="btn btn-ghost btn-xs" title="タグを編集" @click="openTagModal(movie)">
+              <span class="material-symbols-outlined text-sm">label</span>
+            </button>
             <button class="btn btn-ghost btn-xs" title="タイトルを編集" @click="openEditModal(movie)">
               <span class="material-symbols-outlined text-sm">edit</span>
             </button>
@@ -104,6 +143,58 @@
     </div>
     <form method="dialog" class="modal-backdrop"><button @click="closeDeleteModal">close</button></form>
   </dialog>
+
+  <!-- タグ付けモーダル -->
+  <dialog ref="tagModalRef" class="modal">
+    <div class="modal-box">
+      <h3 class="font-bold text-lg mb-4">タグを編集ﾚ{{ tagTarget?.title }}</h3>
+      <div v-if="allTags.length === 0" class="text-sm text-base-content/50">
+        タグがありません。「タグ管理」から作成してください。
+      </div>
+      <div v-else class="flex flex-wrap gap-2">
+        <button v-for="tag in allTags" :key="tag.id" class="badge badge-md cursor-pointer transition-colors"
+          :class="tagTargetTagIds.has(tag.id) ? 'badge-primary' : 'badge-outline'" :disabled="tagSaving"
+          @click="toggleTagOnMovie(tag.id)">
+          {{ tag.name }}
+        </button>
+      </div>
+      <div class="modal-action">
+        <button class="btn btn-ghost" @click="closeTagModal">閉じる</button>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button @click="closeTagModal">close</button></form>
+  </dialog>
+
+  <!-- タグ管理モーダル -->
+  <dialog ref="tagManageModalRef" class="modal">
+    <div class="modal-box">
+      <h3 class="font-bold text-lg mb-4">タグ管理</h3>
+      <!-- 新規タグ作成 -->
+      <div class="flex gap-2 mb-4">
+        <input v-model="newTagName" type="text" placeholder="新しいタグ名" class="input input-bordered input-sm flex-1"
+          @keydown.enter="executeCreateTag" />
+        <button class="btn btn-primary btn-sm" :disabled="!newTagName.trim() || tagSaving" @click="executeCreateTag">
+          <span v-if="tagSaving" class="loading loading-spinner loading-xs"></span>
+          追加
+        </button>
+      </div>
+      <!-- タグ一覧 -->
+      <div v-if="allTags.length === 0" class="text-sm text-base-content/50">タグがありません</div>
+      <ul v-else class="space-y-1">
+        <li v-for="tag in allTags" :key="tag.id"
+          class="flex items-center justify-between py-1 border-b border-base-200">
+          <span class="text-sm">{{ tag.name }}</span>
+          <button class="btn btn-ghost btn-xs text-error" :disabled="tagSaving" @click="executeDeleteTag(tag.id)">
+            <span class="material-symbols-outlined text-sm">delete</span>
+          </button>
+        </li>
+      </ul>
+      <div class="modal-action">
+        <button class="btn btn-ghost" @click="closeTagManageModal">閉じる</button>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button @click="closeTagManageModal">close</button></form>
+  </dialog>
 </template>
 
 <script setup lang="ts">
@@ -111,9 +202,9 @@ import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import * as movieApi from "../../api/movie";
 import HiddenPasswordModal from "../../components/HiddenPasswordModal.vue";
-import type { Movie } from "../../../types/movie";
+import type { MovieTag, MovieWithTags } from "../../../types/movie";
 
-const movies = ref<Movie[]>([]);
+const movies = ref<MovieWithTags[]>([]);
 const loading = ref(true);
 const saving = ref(false);
 
@@ -162,7 +253,7 @@ function handleAuthSuccess(mode: "hidden" | "super_secret") {
 const fetchMovies = async () => {
   loading.value = true;
   try {
-    movies.value = await movieApi.getMovies(showHiddenMode.value, showSuperSecretMode.value);
+    movies.value = await movieApi.getMovies(showHiddenMode.value, showSuperSecretMode.value, selectedTagId.value ?? undefined);
   } finally {
     loading.value = false;
   }
@@ -179,14 +270,17 @@ const formatDuration = (sec: number): string => {
   return `${m}:${String(s).padStart(2, "0")}`;
 };
 
-onMounted(fetchMovies);
+onMounted(async () => {
+  await fetchTags();
+  await fetchMovies();
+});
 
 // ---- 編集 ----
 const editModalRef = ref<HTMLDialogElement | null>(null);
-const editTarget = ref<Movie | null>(null);
+const editTarget = ref<MovieWithTags | null>(null);
 const editTitle = ref("");
 
-const openEditModal = (movie: Movie) => {
+const openEditModal = (movie: MovieWithTags) => {
   editTarget.value = movie;
   editTitle.value = movie.title;
   editModalRef.value?.showModal();
@@ -212,9 +306,9 @@ const executeEdit = async () => {
 
 // ---- 削除 ----
 const deleteModalRef = ref<HTMLDialogElement | null>(null);
-const deleteTarget = ref<Movie | null>(null);
+const deleteTarget = ref<MovieWithTags | null>(null);
 
-const openDeleteModal = (movie: Movie) => {
+const openDeleteModal = (movie: MovieWithTags) => {
   deleteTarget.value = movie;
   deleteModalRef.value?.showModal();
 };
@@ -233,6 +327,118 @@ const executeDelete = async () => {
     closeDeleteModal();
   } finally {
     saving.value = false;
+  }
+};
+
+// ---- タグフィルター ----
+const allTags = ref<MovieTag[]>([]);
+const selectedTagId = ref<number | null>(null);
+
+/** 全タグを取得 */
+const fetchTags = async () => {
+  allTags.value = await movieApi.getMovieTags();
+};
+
+/** タグフィルターをトグル（同じタグを再度クリックすると解除） */
+const toggleTagFilter = (tagId: number) => {
+  selectedTagId.value = selectedTagId.value === tagId ? null : tagId;
+  fetchMovies();
+};
+
+// ---- タグ付けモーダル ----
+const tagModalRef = ref<HTMLDialogElement | null>(null);
+const tagTarget = ref<MovieWithTags | null>(null);
+/** タグ付けモーダル内で現在選択中のタグIDセット */
+const tagTargetTagIds = ref<Set<number>>(new Set());
+const tagSaving = ref(false);
+
+const openTagModal = (movie: MovieWithTags) => {
+  tagTarget.value = movie;
+  tagTargetTagIds.value = new Set(movie.tags.map((t) => t.id));
+  tagModalRef.value?.showModal();
+};
+
+const closeTagModal = () => {
+  tagModalRef.value?.close();
+  tagTarget.value = null;
+};
+
+/** タグ付けモーダルでタグをトグル */
+const toggleTagOnMovie = async (tagId: number) => {
+  if (!tagTarget.value || tagSaving.value) return;
+  tagSaving.value = true;
+  try {
+    if (tagTargetTagIds.value.has(tagId)) {
+      // タグを外す
+      await movieApi.detachTagFromMovie(tagTarget.value.id, tagId);
+      tagTargetTagIds.value.delete(tagId);
+    } else {
+      // タグを付ける
+      await movieApi.attachTagToMovie(tagTarget.value.id, tagId);
+      tagTargetTagIds.value.add(tagId);
+    }
+    // 一覧側のタグも更新する
+    const tag = allTags.value.find((t) => t.id === tagId);
+    const idx = movies.value.findIndex((m) => m.id === tagTarget.value!.id);
+    if (idx !== -1 && tag) {
+      const currentTags = movies.value[idx].tags;
+      movies.value[idx] = {
+        ...movies.value[idx],
+        tags: tagTargetTagIds.value.has(tagId)
+          ? [...currentTags, tag].sort((a, b) => a.name.localeCompare(b.name))
+          : currentTags.filter((t) => t.id !== tagId),
+      };
+    }
+  } finally {
+    tagSaving.value = false;
+  }
+};
+
+// ---- タグ管理モーダル ----
+const tagManageModalRef = ref<HTMLDialogElement | null>(null);
+const newTagName = ref("");
+
+const openTagManageModal = () => {
+  newTagName.value = "";
+  tagManageModalRef.value?.showModal();
+};
+
+const closeTagManageModal = () => {
+  tagManageModalRef.value?.close();
+};
+
+/** タグを新規作成 */
+const executeCreateTag = async () => {
+  if (!newTagName.value.trim() || tagSaving.value) return;
+  tagSaving.value = true;
+  try {
+    const created = await movieApi.createMovieTag(newTagName.value.trim());
+    allTags.value = [...allTags.value, created].sort((a, b) => a.name.localeCompare(b.name));
+    newTagName.value = "";
+  } finally {
+    tagSaving.value = false;
+  }
+};
+
+/** タグを削除 */
+const executeDeleteTag = async (tagId: number) => {
+  if (tagSaving.value) return;
+  tagSaving.value = true;
+  try {
+    await movieApi.deleteMovieTag(tagId);
+    allTags.value = allTags.value.filter((t) => t.id !== tagId);
+    // タグ削除後は各動画のタグを更新
+    movies.value = movies.value.map((m) => ({
+      ...m,
+      tags: m.tags.filter((t) => t.id !== tagId),
+    }));
+    // フィルターが削除タグなら解除
+    if (selectedTagId.value === tagId) {
+      selectedTagId.value = null;
+      await fetchMovies();
+    }
+  } finally {
+    tagSaving.value = false;
   }
 };
 </script>

@@ -2,7 +2,7 @@ import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { mangas } from "../../../db/schema/manga.js";
+import { mangaMangaTags, mangas, mangaTags } from "../../../db/schema/manga.js";
 import { db } from "../../db.js";
 import * as r2 from "../../lib/r2.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
@@ -46,6 +46,8 @@ const baseManga = {
 
 describe("manga.manga.controller", () => {
 	beforeEach(async () => {
+		await db.delete(mangaMangaTags);
+		await db.delete(mangaTags);
 		await db.delete(mangas);
 	});
 
@@ -78,6 +80,8 @@ describe("manga.manga.controller", () => {
 			// hidden=falseかつsuper_secret=falseのものだけ返ること
 			expect(res.body.length).toBe(2);
 			expect(res.body[0].title).toBe("漫画A");
+			// tagsフィールドが含まれること
+			expect(res.body[0].tags).toEqual([]);
 		});
 
 		it("hidden=true のとき隠し漫画のみ返す", async () => {
@@ -110,6 +114,31 @@ describe("manga.manga.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(1);
 			expect(res.body[0].title).toBe("TOP SECRET漫画");
+		});
+
+		it("tag_idでフィルタリングした場合は当該タグの漫画のみ返す", async () => {
+			const inserted = await db
+				.insert(mangas)
+				.values([
+					{ title: "漫画A", r2_prefix: "manga/a/", page_count: 1 },
+					{ title: "漫画B", r2_prefix: "manga/b/", page_count: 1 },
+				])
+				.returning();
+			const [tag] = await db
+				.insert(mangaTags)
+				.values({ name: "タグY" })
+				.returning();
+			// 漫画Aにタグを付ける
+			await db
+				.insert(mangaMangaTags)
+				.values({ manga_id: inserted[0].id, tag_id: tag.id });
+
+			const res = await request(app).get(`/api/manga?tag_id=${tag.id}`);
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(1);
+			expect(res.body[0].title).toBe("漫画A");
+			expect(res.body[0].tags.length).toBe(1);
+			expect(res.body[0].tags[0].name).toBe("タグY");
 		});
 	});
 

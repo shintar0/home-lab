@@ -1,4 +1,4 @@
-import type { Manga, MangaDetail } from "../../types/manga";
+import type { MangaDetail, MangaTag, MangaWithTags } from "../../types/manga";
 import { request } from "./client";
 
 /** 漫画登録リクエスト */
@@ -21,22 +21,29 @@ export interface MangaUpdateBody {
 	thumbnail_key?: string | null;
 }
 
-/** 漫画一覧を取得（hidden=true のとき隠し漫画のみ，superSecret=true のときスーパーシークレットのみ） */
+/** 漫画一覧を取得（hidden=true のとき隠し漫画のみ，superSecret=true のときスーパーシークレットのみ、tag_id指定時はタグフィルタリング） */
 export const getMangas = (
 	hidden = false,
 	superSecret = false,
-): Promise<Manga[]> =>
-	request<Manga[]>("/manga", {
-		params: { hidden: String(hidden), super_secret: String(superSecret) },
-	});
+	tagId?: number,
+): Promise<MangaWithTags[]> => {
+	const params: Record<string, string> = {
+		hidden: String(hidden),
+		super_secret: String(superSecret),
+	};
+	if (tagId !== undefined) {
+		params.tag_id = String(tagId);
+	}
+	return request<MangaWithTags[]>("/manga", { params });
+};
 
 /** 漫画詳細（page_urlsを含む）を取得 */
 export const getMangaById = (id: number): Promise<MangaDetail> =>
 	request<MangaDetail>(`/manga/${id}`);
 
 /** 漫画を新規登録 */
-export const createManga = (body: MangaCreateBody): Promise<Manga> =>
-	request<Manga>("/manga", {
+export const createManga = (body: MangaCreateBody): Promise<MangaWithTags> =>
+	request<MangaWithTags>("/manga", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
@@ -46,8 +53,8 @@ export const createManga = (body: MangaCreateBody): Promise<Manga> =>
 export const updateManga = (
 	id: number,
 	body: MangaUpdateBody,
-): Promise<Manga> =>
-	request<Manga>(`/manga/${id}`, {
+): Promise<MangaWithTags> =>
+	request<MangaWithTags>(`/manga/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
@@ -67,3 +74,39 @@ export const presignMangaUpload = (
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ r2_prefix, page_count }),
 	});
+
+// ---- タグ操作 ----
+
+/** 全タグ一覧を取得 */
+export const getMangaTags = (): Promise<MangaTag[]> =>
+	request<MangaTag[]>("/manga/tags");
+
+/** タグを新規作成 */
+export const createMangaTag = (name: string): Promise<MangaTag> =>
+	request<MangaTag>("/manga/tags", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ name }),
+	});
+
+/** タグを削除 */
+export const deleteMangaTag = (tagId: number): Promise<void> =>
+	request<void>(`/manga/tags/${tagId}`, { method: "DELETE" });
+
+/** 漫画にタグを付ける */
+export const attachTagToManga = (
+	mangaId: number,
+	tagId: number,
+): Promise<unknown> =>
+	request<unknown>(`/manga/${mangaId}/tags`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ tag_id: tagId }),
+	});
+
+/** 漫画からタグを外す */
+export const detachTagFromManga = (
+	mangaId: number,
+	tagId: number,
+): Promise<void> =>
+	request<void>(`/manga/${mangaId}/tags/${tagId}`, { method: "DELETE" });

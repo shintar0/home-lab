@@ -1,4 +1,4 @@
-import type { Movie, MovieDetail } from "../../types/movie";
+import type { MovieDetail, MovieTag, MovieWithTags } from "../../types/movie";
 import { request } from "./client";
 
 /** 動画登録リクエスト */
@@ -21,22 +21,29 @@ export interface MovieUpdateBody {
 	thumbnail_key?: string | null;
 }
 
-/** 動画一覧を取得（hidden=true のとき隠し動画のみ、superSecret=true のときスーパーシークレットのみ） */
+/** 動画一覧を取得（hidden=true のとき隠し動画のみ、superSecret=true のときスーパーシークレットのみ、tag_id指定時はタグフィルタリング） */
 export const getMovies = (
 	hidden = false,
 	superSecret = false,
-): Promise<Movie[]> =>
-	request<Movie[]>("/movie", {
-		params: { hidden: String(hidden), super_secret: String(superSecret) },
-	});
+	tagId?: number,
+): Promise<MovieWithTags[]> => {
+	const params: Record<string, string> = {
+		hidden: String(hidden),
+		super_secret: String(superSecret),
+	};
+	if (tagId !== undefined) {
+		params.tag_id = String(tagId);
+	}
+	return request<MovieWithTags[]>("/movie", { params });
+};
 
 /** 動画詳細（play_urlを含む）を取得 */
 export const getMovieById = (id: number): Promise<MovieDetail> =>
 	request<MovieDetail>(`/movie/${id}`);
 
 /** 動画を新規登録 */
-export const createMovie = (body: MovieCreateBody): Promise<Movie> =>
-	request<Movie>("/movie", {
+export const createMovie = (body: MovieCreateBody): Promise<MovieWithTags> =>
+	request<MovieWithTags>("/movie", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
@@ -46,8 +53,8 @@ export const createMovie = (body: MovieCreateBody): Promise<Movie> =>
 export const updateMovie = (
 	id: number,
 	body: MovieUpdateBody,
-): Promise<Movie> =>
-	request<Movie>(`/movie/${id}`, {
+): Promise<MovieWithTags> =>
+	request<MovieWithTags>(`/movie/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
@@ -64,3 +71,39 @@ export const presignMovieUpload = (r2_key: string): Promise<{ url: string }> =>
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ r2_key }),
 	});
+
+// ---- タグ操作 ----
+
+/** 全タグ一覧を取得 */
+export const getMovieTags = (): Promise<MovieTag[]> =>
+	request<MovieTag[]>("/movie/tags");
+
+/** タグを新規作成 */
+export const createMovieTag = (name: string): Promise<MovieTag> =>
+	request<MovieTag>("/movie/tags", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ name }),
+	});
+
+/** タグを削除 */
+export const deleteMovieTag = (tagId: number): Promise<void> =>
+	request<void>(`/movie/tags/${tagId}`, { method: "DELETE" });
+
+/** 動画にタグを付ける */
+export const attachTagToMovie = (
+	movieId: number,
+	tagId: number,
+): Promise<unknown> =>
+	request<unknown>(`/movie/${movieId}/tags`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ tag_id: tagId }),
+	});
+
+/** 動画からタグを外す */
+export const detachTagFromMovie = (
+	movieId: number,
+	tagId: number,
+): Promise<void> =>
+	request<void>(`/movie/${movieId}/tags/${tagId}`, { method: "DELETE" });

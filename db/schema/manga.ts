@@ -5,6 +5,7 @@ import {
 	serial,
 	text,
 	timestamp,
+	unique,
 	varchar,
 } from "drizzle-orm/pg-core";
 
@@ -35,3 +36,34 @@ export const mangas = mangaSchema.table("mangas", {
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
+
+/** 漫画タグテーブル（タグ名はschema内でユニーク） */
+export const mangaTags = mangaSchema.table(
+	"tags",
+	{
+		id: serial("id").primaryKey(),
+		name: varchar("name", { length: 50 }).notNull(),
+		created_at: timestamp("created_at").notNull().defaultNow(),
+		updated_at: timestamp("updated_at").notNull().defaultNow(),
+	},
+	(t) => [unique().on(t.name)],
+);
+
+/** 漫画とタグの中間テーブル */
+export const mangaMangaTags = mangaSchema.table(
+	"manga_tags",
+	{
+		id: serial("id").primaryKey(),
+		// 紐付け先の漫画ID
+		manga_id: integer("manga_id")
+			.references(() => mangas.id, { onDelete: "cascade" })
+			.notNull(),
+		// 紐付けるタグID
+		tag_id: integer("tag_id")
+			.references(() => mangaTags.id, { onDelete: "cascade" })
+			.notNull(),
+		created_at: timestamp("created_at").notNull().defaultNow(),
+		updated_at: timestamp("updated_at").notNull().defaultNow(),
+	},
+	(t) => [unique().on(t.manga_id, t.tag_id)],
+);

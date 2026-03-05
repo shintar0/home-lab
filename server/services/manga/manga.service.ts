@@ -1,6 +1,11 @@
-import { and, eq } from "drizzle-orm";
-import { mangas } from "../../../db/schema/manga.js";
-import type { Manga, MangaDetail } from "../../../types/manga.js";
+import { and, eq, inArray } from "drizzle-orm";
+import { mangaMangaTags, mangas, mangaTags } from "../../../db/schema/manga.js";
+import type {
+	Manga,
+	MangaDetail,
+	MangaTag,
+	MangaWithTags,
+} from "../../../types/manga.js";
 import type {
 	MangaCreateInput,
 	MangaUpdateInput,
@@ -9,29 +14,79 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
 import { deleteObjects, getPresignedUrl } from "../../lib/r2.js";
 
 /**
- * [一覧取得] 漫画一覧を作成日順で取得（hidden/super_secret フラグで表示コンテンツを切り替え）
+ * [一覧取得] 漫画一覧をタグ込みで取得（hidden/super_secret/tag_id でフィルタリング）
  * @param hidden true のとき隠し漫画のみ返す
  * @param superSecret true のときスーパーシークレット漫画のみ返す
+ * @param tagId 指定時はそのタグが付いた漫画のみ返す
  * @param db Drizzle ORMのDBインスタンス
- * @returns 漫画の配列
+ * @returns タグ付き漫画の配列
  */
 export const getMangas = async (
 	hidden: boolean,
 	superSecret: boolean,
 	db: typeof import("../../db.js").db,
-): Promise<Manga[]> => {
+	tagId?: number,
+): Promise<MangaWithTags[]> => {
 	// super_secret=true の場合はスーパーシークレット漫画のみ、
 	// hidden=true の場合は隠し漫画のみ、それ以外は通常漫画
-	const condition = superSecret
+	const visibilityCondition = superSecret
 		? eq(mangas.super_secret, true)
 		: hidden
 			? eq(mangas.hidden, true)
 			: and(eq(mangas.hidden, false), eq(mangas.super_secret, false));
-	return await db
-		.select()
-		.from(mangas)
-		.where(condition)
-		.orderBy(mangas.created_at);
+
+	let mangaRows: Manga[];
+	if (tagId !== undefined) {
+		// タグIDでフィルタリング：manga_tags との INNER JOIN で絞り込む
+		const joined = await db
+			.selectDistinct({ manga: mangas })
+			.from(mangas)
+			.innerJoin(
+				mangaMangaTags,
+				and(
+					eq(mangaMangaTags.manga_id, mangas.id),
+					eq(mangaMangaTags.tag_id, tagId),
+				),
+			)
+			.where(visibilityCondition)
+			.orderBy(mangas.created_at);
+		mangaRows = joined.map((r) => r.manga);
+	} else {
+		mangaRows = await db
+			.select()
+			.from(mangas)
+			.where(visibilityCondition)
+			.orderBy(mangas.created_at);
+	}
+
+	if (mangaRows.length === 0) {
+		return [];
+	}
+
+	// 取得した漫画に紐づくタグを一括取得してマージする
+	const mangaIds = mangaRows.map((m) => m.id);
+	const tagRows = await db
+		.select({
+			manga_id: mangaMangaTags.manga_id,
+			tag: mangaTags,
+		})
+		.from(mangaMangaTags)
+		.innerJoin(mangaTags, eq(mangaMangaTags.tag_id, mangaTags.id))
+		.where(inArray(mangaMangaTags.manga_id, mangaIds))
+		.orderBy(mangaTags.name);
+
+	// manga_id をキーにタグをグループ化する
+	const tagsByMangaId = new Map<number, MangaTag[]>();
+	for (const row of tagRows) {
+		const list = tagsByMangaId.get(row.manga_id) ?? [];
+		list.push(row.tag);
+		tagsByMangaId.set(row.manga_id, list);
+	}
+
+	return mangaRows.map((m) => ({
+		...m,
+		tags: tagsByMangaId.get(m.id) ?? [],
+	}));
 };
 
 /**

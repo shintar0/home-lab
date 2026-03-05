@@ -253,6 +253,13 @@
 			"when": 1772610470944,
 			"tag": "0035_add_super_secret_to_manga_movie",
 			"breakpoints": true
+		},
+		{
+			"idx": 36,
+			"version": "7",
+			"when": 1772670832128,
+			"tag": "0036_feature_tags_for_movie_manga",
+			"breakpoints": true
 		}
 	]
 }

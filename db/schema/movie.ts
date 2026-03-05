@@ -5,6 +5,7 @@ import {
 	serial,
 	text,
 	timestamp,
+	unique,
 	varchar,
 } from "drizzle-orm/pg-core";
 
@@ -35,3 +36,34 @@ export const movies = movieSchema.table("movies", {
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
+
+/** 動画タグテーブル（タグ名はschema内でユニーク） */
+export const movieTags = movieSchema.table(
+	"tags",
+	{
+		id: serial("id").primaryKey(),
+		name: varchar("name", { length: 50 }).notNull(),
+		created_at: timestamp("created_at").notNull().defaultNow(),
+		updated_at: timestamp("updated_at").notNull().defaultNow(),
+	},
+	(t) => [unique().on(t.name)],
+);
+
+/** 動画とタグの中間テーブル */
+export const movieMovieTags = movieSchema.table(
+	"movie_tags",
+	{
+		id: serial("id").primaryKey(),
+		// 紐付け先の動画ID
+		movie_id: integer("movie_id")
+			.references(() => movies.id, { onDelete: "cascade" })
+			.notNull(),
+		// 紐付けるタグID
+		tag_id: integer("tag_id")
+			.references(() => movieTags.id, { onDelete: "cascade" })
+			.notNull(),
+		created_at: timestamp("created_at").notNull().defaultNow(),
+		updated_at: timestamp("updated_at").notNull().defaultNow(),
+	},
+	(t) => [unique().on(t.movie_id, t.tag_id)],
+);

@@ -1,0 +1,130 @@
+import type { Request, Response } from "express";
+import { z } from "zod";
+import {
+	movieTagAttachBodySchema,
+	movieTagCreateBodySchema,
+} from "../../../validations/movie/tag.js";
+import { idParamSchema } from "../../../validations/util.js";
+import { db } from "../../db.js";
+import { BadRequestError } from "../../errors/BadRequestError.js";
+import * as movieTagService from "../../services/movie/movieTag.service.js";
+
+/** :id と :tagId を両方持つルートパラメータスキーマ */
+const idAndTagIdParamSchema = z.object({
+	id: z.coerce.number().int().positive(),
+	tagId: z.coerce.number().int().positive(),
+});
+
+/** タグIDのみのルートパラメータスキーマ */
+const tagIdParamSchema = z.object({
+	tagId: z.coerce.number().int().positive(),
+});
+
+/**
+ * GET /api/movie/tags - 全動画タグを取得
+ * @returns タグの配列
+ */
+export const getAllMovieTags = async (
+	_: Request,
+	res: Response,
+): Promise<void> => {
+	const result = await movieTagService.getMovieTags(db);
+	res.json(result);
+};
+
+/**
+ * POST /api/movie/tags - 動画タグを新規作成
+ * @throws {BadRequestError} 無効なリクエストボディの場合
+ * @returns 作成されたタグ
+ */
+export const createMovieTag = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const body = movieTagCreateBodySchema.safeParse(req.body);
+	if (!body.success) {
+		throw new BadRequestError("Invalid tag data");
+	}
+	const tag = await movieTagService.createMovieTag(body.data.name, db);
+	res.status(201).json(tag);
+};
+
+/**
+ * DELETE /api/movie/tags/:tagId - 動画タグを削除
+ * @throws {BadRequestError} 無効なIDパラメータの場合
+ * @throws {NotFoundError} タグが見つからない場合
+ */
+export const deleteMovieTag = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const params = tagIdParamSchema.safeParse(req.params);
+	if (!params.success) {
+		throw new BadRequestError("Invalid tag ID parameter");
+	}
+	await movieTagService.deleteMovieTag(params.data.tagId, db);
+	res.status(204).send();
+};
+
+/**
+ * GET /api/movie/:id/tags - 指定動画のタグ一覧を取得
+ * @throws {BadRequestError} 無効なIDパラメータの場合
+ * @returns タグの配列
+ */
+export const getMovieTagsByMovieId = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const params = idParamSchema.safeParse(req.params);
+	if (!params.success) {
+		throw new BadRequestError("Invalid ID parameter");
+	}
+	const tags = await movieTagService.getTagsByMovieId(params.data.id, db);
+	res.json(tags);
+};
+
+/**
+ * POST /api/movie/:id/tags - 動画にタグを付ける
+ * @throws {BadRequestError} 無効なIDパラメータまたはリクエストボディの場合
+ * @returns 作成された紐付けレコード
+ */
+export const attachTagToMovie = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const params = idParamSchema.safeParse(req.params);
+	if (!params.success) {
+		throw new BadRequestError("Invalid ID parameter");
+	}
+	const body = movieTagAttachBodySchema.safeParse(req.body);
+	if (!body.success) {
+		throw new BadRequestError("Invalid tag data");
+	}
+	const relation = await movieTagService.attachTagToMovie(
+		params.data.id,
+		body.data.tag_id,
+		db,
+	);
+	res.status(201).json(relation);
+};
+
+/**
+ * DELETE /api/movie/:id/tags/:tagId - 動画からタグを外す
+ * @throws {BadRequestError} 無効なIDパラメータの場合
+ * @throws {NotFoundError} 紐付けが見つからない場合
+ */
+export const detachTagFromMovie = async (
+	req: Request,
+	res: Response,
+): Promise<void> => {
+	const params = idAndTagIdParamSchema.safeParse(req.params);
+	if (!params.success) {
+		throw new BadRequestError("Invalid ID parameter");
+	}
+	await movieTagService.detachTagFromMovie(
+		params.data.id,
+		params.data.tagId,
+		db,
+	);
+	res.status(204).send();
+};

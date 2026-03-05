@@ -2,7 +2,7 @@ import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { movies } from "../../../db/schema/movie.js";
+import { movieMovieTags, movies, movieTags } from "../../../db/schema/movie.js";
 import { db } from "../../db.js";
 import * as r2 from "../../lib/r2.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
@@ -46,6 +46,8 @@ const baseMovie = {
 
 describe("movie.movie.controller", () => {
 	beforeEach(async () => {
+		await db.delete(movieMovieTags);
+		await db.delete(movieTags);
 		await db.delete(movies);
 	});
 
@@ -68,6 +70,8 @@ describe("movie.movie.controller", () => {
 			// hidden=falseかつsuper_secret=falseのものだけ返ること
 			expect(res.body.length).toBe(2);
 			expect(res.body[0].title).toBe("動画A");
+			// tagsフィールドが含まれること
+			expect(res.body[0].tags).toEqual([]);
 		});
 
 		it("hidden=true のとき隠し動画のみ返す", async () => {
@@ -90,6 +94,31 @@ describe("movie.movie.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(1);
 			expect(res.body[0].title).toBe("TOP SECRET動画");
+		});
+
+		it("tag_idでフィルタリングした場合は当該タグの動画のみ返す", async () => {
+			const inserted = await db
+				.insert(movies)
+				.values([
+					{ title: "動画A", r2_key: "movie/a.mp4" },
+					{ title: "動画B", r2_key: "movie/b.mp4" },
+				])
+				.returning();
+			const [tag] = await db
+				.insert(movieTags)
+				.values({ name: "タグX" })
+				.returning();
+			// 動画Aにタグを付ける
+			await db
+				.insert(movieMovieTags)
+				.values({ movie_id: inserted[0].id, tag_id: tag.id });
+
+			const res = await request(app).get(`/api/movie?tag_id=${tag.id}`);
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(1);
+			expect(res.body[0].title).toBe("動画A");
+			expect(res.body[0].tags.length).toBe(1);
+			expect(res.body[0].tags[0].name).toBe("タグX");
 		});
 	});
 
