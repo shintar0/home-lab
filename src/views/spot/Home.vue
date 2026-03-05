@@ -103,7 +103,7 @@
                         <!-- タグ -->
                         <div v-if="spot.tags && spot.tags.length > 0" class="flex flex-wrap gap-1">
                             <span v-for="tag in spot.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                                }}</span>
+                            }}</span>
                         </div>
                         <!-- 評価（訪問済みのみ） -->
                         <div v-if="spot.visited && spot.rating" class="flex items-center gap-0.5">
@@ -145,9 +145,16 @@
             </div>
 
             <!-- 住所 -->
-            <div v-if="selectedSpot.address" class="flex items-start gap-2 text-sm mb-2">
+            <div v-if="selectedSpot.address || (selectedSpot.lat && selectedSpot.lng)"
+                class="flex items-start gap-2 text-sm mb-2">
                 <span class="material-symbols-outlined text-base text-base-content/60 mt-0.5">location_on</span>
-                <span>{{ selectedSpot.address }}</span>
+                <span class="flex-1">{{ selectedSpot.address ?? '' }}</span>
+                <!-- Googleマップで開く -->
+                <button v-if="selectedSpot.lat && selectedSpot.lng"
+                    class="btn btn-xs btn-ghost text-primary px-1 shrink-0 mt-0.5" title="Googleマップで開く"
+                    @click.stop="openGoogleMaps(selectedSpot.lat!, selectedSpot.lng!, selectedSpot.name)">
+                    <span class="material-symbols-outlined text-base">map</span>
+                </button>
             </div>
 
             <!-- URL（行きたい or 行った） -->
@@ -247,7 +254,7 @@
                         <button type="button" class="btn btn-xs" :class="pickingLocation ? 'btn-error' : 'btn-outline'"
                             @click="togglePickLocation">
                             <span class="material-symbols-outlined text-xs">{{ pickingLocation ? 'close' : 'my_location'
-                                }}</span>
+                            }}</span>
                             {{ pickingLocation ? 'キャンセル' : '地図で指定' }}
                         </button>
                     </div>
@@ -489,6 +496,20 @@ async function fetchSpots() {
         allSpots.value = await spotApi.getSpots();
     } finally {
         loading.value = false;
+    }
+}
+
+// ---- Googleマップ遷移 ----
+function openGoogleMaps(lat: number, lng: number, name?: string | null) {
+    const ua = navigator.userAgent;
+    const query = name ? encodeURIComponent(name) : `${lat},${lng}`;
+    if (/Android/i.test(ua)) {
+        // Androidはgeo:スキームでネイティブマップアプリを起動（名前付き）
+        const label = name ? encodeURIComponent(name) : "";
+        location.href = `geo:${lat},${lng}?q=${lat},${lng}(${label})`;
+    } else {
+        // iOS(Universal Links)やPCはスポット名で検索して遷移
+        window.open(`https://www.google.com/maps/search/?api=1&query=${query}&center=${lat},${lng}`, "_blank", "noopener,noreferrer");
     }
 }
 
