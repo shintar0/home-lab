@@ -189,8 +189,7 @@ describe("notify.controller", () => {
 			});
 
 			it("マイルストーンに該当しない子供のみ → executed:false", async () => {
-				// 生後2日: targetDays・targetMonths のいずれにも含まれない
-				// （getElapsedMonths は日にちを考慮しないため、今月内の誕生日を使う）
+				// 生後2日: targetDays に含まれず、かつ誕生日当日でもないため月数通知も発火しない
 				await db.insert(children).values({
 					name: "テスト次郎",
 					birth_date: birthdateBeforeDays(2),

@@ -113,7 +113,11 @@ export const executeGrowthJob = async (): Promise<DailyJobResult> => {
 			};
 		}
 		const monthsSinceBirth = getElapsedMonths(child.birth_date);
-		if (targetMonths.includes(monthsSinceBirth)) {
+		// 毎月誕生日と同じ日にちのときのみ通知（同月内での重複発火を防ぐ）
+		const today = new Date();
+		const isMonthlyAnniversaryDay =
+			today.getDate() === child.birth_date.getDate();
+		if (targetMonths.includes(monthsSinceBirth) && isMonthlyAnniversaryDay) {
 			const text = `🎉 ${child.name}${honorificTitle}は生後${monthsSinceBirth}ヶ月です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
 			await postToSlack(text);
 			return {
