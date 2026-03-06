@@ -27,9 +27,9 @@ const isProduction = process.env.NODE_ENV === "production";
 
 app.use(express.json());
 
-// HTTPリクエストログ（Morgan）
+// HTTPリクエストログ（Morgan）: メソッド・パス・ステータス・レスポンスタイムのみ
 app.use(
-	morgan("combined", {
+	morgan(":method :url :status :response-time ms", {
 		stream: {
 			write: (message: string) => logger.info(message.trim()),
 		},
