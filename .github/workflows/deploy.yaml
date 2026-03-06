@@ -36,9 +36,8 @@ jobs:
           POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
           POSTGRES_SSL: ${{ secrets.POSTGRES_SSL }}
 
-      - name: Install flyctl
-        run: curl -L https://fly.io/install.sh | sh && echo "$HOME/.fly/bin" >> $GITHUB_PATH
-
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      
       - name: Deploy
         run: fly deploy --ha=false --remote-only
         env:
