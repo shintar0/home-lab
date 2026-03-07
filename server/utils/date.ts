@@ -36,25 +36,6 @@ export const getElapsedDays = (
 };
 
 /**
- * 特定の日にちからの経過月数を取得するユーティリティ関数
- * 当月内でまだ誕生日の日を迎えていない場合は1を引いて、完全に経過した月数を返す
- */
-export const getElapsedMonths = (
-	fromDate: Date,
-	toDate: Date = new Date(),
-): number => {
-	const fromYear = fromDate.getFullYear();
-	const fromMonth = fromDate.getMonth();
-	const fromDay = fromDate.getDate();
-	const toYear = toDate.getFullYear();
-	const toMonth = toDate.getMonth();
-	const toDay = toDate.getDate();
-	const months = (toYear - fromYear) * 12 + (toMonth - fromMonth);
-	// 当月内でまだ誕生日の日を迎えていない場合は完全な1ヶ月に達していない
-	return toDay < fromDay ? months - 1 : months;
-};
-
-/**
  * 今日が（年齢で）誕生日か取得する関数
  * @param birthDate 生年月日
  * @param today 年齢を計算する基準日（省略時は現在日付）
@@ -86,4 +67,38 @@ export const getAge = (birthDate: Date, today: Date = new Date()): number => {
 		age--;
 	}
 	return age;
+};
+
+/**
+ * 今日が月齢での誕生日か取得する関数
+ * @param birthDate 生年月日
+ * @param today 月齢を計算する基準日（省略時は現在日付）
+ * @returns 今日が月齢での誕生日ならtrue、そうでなければfalse
+ */
+export const isMonthlyAnniversary = (
+	birthDate: Date,
+	today: Date = new Date(),
+): boolean => {
+	// 同じ日であれば月齢の誕生日とみなす（例: 1月15日生まれなら毎月15日が月齢の誕生日）
+	return birthDate.getDate() === today.getDate();
+};
+
+/**
+ * 月齢を取得する関数
+ * @param birthDate 生年月日
+ * @param today 月齢を計算する基準日（省略時は現在日付）
+ * @returns 月齢（整数、当月内でまだ誕生日の日を迎えていない場合は1を引いて、完全に経過した月数を返す）
+ */
+export const getMonthlyAge = (
+	birthDate: Date,
+	today: Date = new Date(),
+): number => {
+	let months = (today.getFullYear() - birthDate.getFullYear()) * 12;
+	months += today.getMonth() - birthDate.getMonth();
+
+	// 今月の誕生日を迎えていない場合は1を引く
+	if (today.getDate() < birthDate.getDate()) {
+		months--;
+	}
+	return months;
 };

@@ -5,8 +5,9 @@ import { getChildren } from "../../services/growth/children.service.js";
 import {
 	getAge,
 	getElapsedDays,
-	getElapsedMonths,
+	getMonthlyAge,
 	isBirthday,
+	isMonthlyAnniversary,
 	isSecondMonday,
 } from "../../utils/date.js";
 
@@ -117,22 +118,23 @@ export const executeGrowthJob = async (): Promise<DailyJobResult> => {
 			};
 		}
 		// 月齢: 生後何ヶ月かを計算して祝福対象か判定
-		const monthsSinceBirth = getElapsedMonths(child.birth_date);
-		// 毎月誕生日と同じ日にちのときのみ通知（同月内での重複発火を防ぐ）
-		const today = new Date();
-		const isMonthlyAnniversaryDay =
-			today.getDate() === child.birth_date.getDate();
-		if (targetMonths.includes(monthsSinceBirth) && isMonthlyAnniversaryDay) {
-			const text = `🎉 ${child.name}${honorificTitle}は生後${monthsSinceBirth}ヶ月です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
-			await postToSlack(text);
-			return {
-				job: "growth",
-				executed: true,
-				message: `${child.name}の生後${monthsSinceBirth}ヶ月を通知しました`,
-			};
+		const isMonthlyAnniversaryDay = isMonthlyAnniversary(child.birth_date);
+		if (isMonthlyAnniversaryDay) {
+			const monthlyAge = getMonthlyAge(child.birth_date);
+			// 祝福対象の月齢か判定
+			if (targetMonths.includes(monthlyAge)) {
+				const text = `🎉 ${child.name}${honorificTitle}は生後${monthlyAge}ヶ月です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
+				await postToSlack(text);
+				return {
+					job: "growth",
+					executed: true,
+					message: `${child.name}の生後${monthlyAge}ヶ月を通知しました`,
+				};
+			}
 		}
 		// 日齢: 生後何日かを計算して祝福対象か判定
 		const daysSinceBirth = getElapsedDays(child.birth_date);
+		// 祝福対象の日齢か判定
 		if (targetDays.includes(daysSinceBirth)) {
 			const text = `🎉 ${child.name}${honorificTitle}は生後${daysSinceBirth}日です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
 			await postToSlack(text);
