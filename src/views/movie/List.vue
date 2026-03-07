@@ -5,13 +5,15 @@
       <h1 class="text-2xl font-bold flex items-center gap-2">
         <!-- ダブルクリック or 長押しで隠しモードを起動 -->
         <span class="material-symbols-outlined cursor-pointer select-none transition-colors"
-          :class="showHiddenMode ? 'text-warning' : 'text-primary'"
-          :title="showHiddenMode ? '隠しモード中（もう一度ダブルクリック or 長押しで終了）' : ''" @dblclick="handleIconActivate"
-          @mousedown="handleLongPressStart" @mouseup="handleLongPressEnd" @mouseleave="handleLongPressEnd"
-          @touchstart.prevent="handleLongPressStart" @touchend="handleLongPressEnd" @touchcancel="handleLongPressEnd">{{
-            showHiddenMode ? 'lock_open' : 'movie' }}</span>
+          :class="showSuperSecretMode ? 'text-error' : showHiddenMode ? 'text-warning' : 'text-primary'"
+          :title="showSuperSecretMode ? 'TOP SECRETモード中（もう一度ダブルクリック or 長押しで終了）' : showHiddenMode ? '隠しモード中（もう一度ダブルクリック or 長押しで終了）' : ''"
+          @dblclick="handleIconActivate" @mousedown="handleLongPressStart" @mouseup="handleLongPressEnd"
+          @mouseleave="handleLongPressEnd" @touchstart.prevent="handleLongPressStart" @touchend="handleLongPressEnd"
+          @touchcancel="handleLongPressEnd">{{
+            showSuperSecretMode ? 'enhanced_encryption' : showHiddenMode ? 'lock_open' : 'movie' }}</span>
         動画
-        <span v-if="showHiddenMode" class="badge badge-warning badge-sm font-normal">SECRET</span>
+        <span v-if="showSuperSecretMode" class="badge badge-error badge-sm font-normal">SUPER SECRET</span>
+        <span v-else-if="showHiddenMode" class="badge badge-warning badge-sm font-normal">SECRET</span>
       </h1>
       <!-- アイコンのみボタン群（sm以上） -->
       <div class="hidden sm:flex items-center gap-2">
