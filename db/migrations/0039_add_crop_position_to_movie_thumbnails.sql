@@ -1,0 +1,1 @@
+ALTER TABLE "movie"."movie_thumbnails" ADD COLUMN "crop_position" varchar(10) DEFAULT 'center' NOT NULL;

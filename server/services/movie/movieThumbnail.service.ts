@@ -34,11 +34,15 @@ export const getMovieThumbnail = async (
 	return rows[0];
 };
 
+/** サムネイルの余白入れ方向（pillarbox=左右余白／letterbox=上下余白） */
+export type CropPosition = "pillarbox" | "letterbox";
+
 /**
- * [生成・保存] 指定秒数のフレームをWebPに変換してDBへupsertする
- * ffmpegで指定秒のフレームを抽出し、幅320pxに縮小後base64として保存する
+ * [生成・保存] 指定秒数のフレームを320×180px WebPに変換してDBへupsertする
+ * ffmpegで指定秒のフレームを抽出し、16:9（320×180px）にクロップ後base64として保存する
  * @param movieId 動画ID
  * @param sourceSec サムネイルとして使用する秒数（小数点対応）
+ * @param cropPosition 縦方向のクロップ基準位置（top/center/bottom）
  * @param db Drizzle ORMのDBインスタンス
  * @returns 保存されたサムネイルレコード
  * @throws {NotFoundError} 動画が見つからない場合
@@ -46,6 +50,7 @@ export const getMovieThumbnail = async (
 export const upsertMovieThumbnail = async (
 	movieId: number,
 	sourceSec: number,
+	cropPosition: CropPosition,
 	db: typeof import("../../db.js").db,
 ): Promise<MovieThumbnail> => {
 	// 動画の存在確認とR2キー取得
@@ -78,9 +83,17 @@ export const upsertMovieThumbnail = async (
 			tmpPath,
 		]);
 
-		// sharp で幅320px・WebP・quality0.6 に変換してbase64化
+		// sharp で 320×180px（16:9）に変換してWebP quality60 に変換してbase64化
+		// fit: "contain" + 黒背景で元のアスペクト比を崩さずに余白を埋める
+		// pillarbox: 動画が16:9より縦長の場合に左右に黒帯が入る
+		// letterbox: 動画が16:9より横長の場合に上下に黒帯が入る
 		const webpBuffer = await sharp(tmpPath)
-			.resize({ width: 320, withoutEnlargement: true })
+			.resize({
+				width: 320,
+				height: 180,
+				fit: "contain",
+				background: { r: 0, g: 0, b: 0, alpha: 1 },
+			})
 			.webp({ quality: 60 })
 			.toBuffer();
 		const base64 = webpBuffer.toString("base64");
@@ -93,12 +106,14 @@ export const upsertMovieThumbnail = async (
 				movie_id: movieId,
 				thumbnail,
 				source_sec: sourceSec,
+				crop_position: cropPosition,
 			})
 			.onConflictDoUpdate({
 				target: movieThumbnails.movie_id,
 				set: {
 					thumbnail,
 					source_sec: sourceSec,
+					crop_position: cropPosition,
 					updated_at: new Date(),
 				},
 			})

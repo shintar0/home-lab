@@ -45,6 +45,7 @@ export const upsertMovieThumbnail = async (
 	const result = await thumbnailService.upsertMovieThumbnail(
 		params.data.id,
 		body.data.source_sec,
+		body.data.crop_position,
 		db,
 	);
 	res.status(201).json(result);

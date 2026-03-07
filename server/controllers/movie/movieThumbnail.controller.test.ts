@@ -101,7 +101,7 @@ describe("movie.movieThumbnail.controller", () => {
 	});
 
 	describe("POST /api/movie/:id/thumbnail", () => {
-		it("サムネイルを新規生成して201を返す", async () => {
+		it("サムネイルを新規生成して201を返す（crop_position省略時はpillarboxがデフォルト）", async () => {
 			const res = await request(app)
 				.post(`/api/movie/${movieId}/thumbnail`)
 				.send({ source_sec: 15.5 });
@@ -110,20 +110,41 @@ describe("movie.movieThumbnail.controller", () => {
 			// 小数点の秒数が保持されること
 			expect(res.body.source_sec).toBeCloseTo(15.5);
 			expect(res.body.thumbnail).toContain("data:image/webp;base64,");
+			// デフォルトは pillarbox
+			expect(res.body.crop_position).toBe("pillarbox");
+		});
+
+		it.each([
+			"pillarbox",
+			"letterbox",
+		] as const)("crop_position=%sを指定して201を返す", async (cropPosition) => {
+			const res = await request(app)
+				.post(`/api/movie/${movieId}/thumbnail`)
+				.send({ source_sec: 5, crop_position: cropPosition });
+			expect(res.status).toBe(201);
+			expect(res.body.crop_position).toBe(cropPosition);
+		});
+
+		it("無効なcrop_positionで400を返す", async () => {
+			const res = await request(app)
+				.post(`/api/movie/${movieId}/thumbnail`)
+				.send({ source_sec: 5, crop_position: "middle" });
+			expect(res.status).toBe(400);
 		});
 
 		it("サムネイルを上書き（upsert）して201を返す", async () => {
-			// 1回目：10秒で設定
+			// 1回目：10秒・pillarbox で設定
 			await request(app)
 				.post(`/api/movie/${movieId}/thumbnail`)
-				.send({ source_sec: 10 });
+				.send({ source_sec: 10, crop_position: "pillarbox" });
 
-			// 2回目：30秒で上書き
+			// 2回目：30秒・letterbox で上書き
 			const res = await request(app)
 				.post(`/api/movie/${movieId}/thumbnail`)
-				.send({ source_sec: 30 });
+				.send({ source_sec: 30, crop_position: "letterbox" });
 			expect(res.status).toBe(201);
 			expect(res.body.source_sec).toBeCloseTo(30);
+			expect(res.body.crop_position).toBe("letterbox");
 		});
 
 		it("source_sec未指定で400を返す", async () => {

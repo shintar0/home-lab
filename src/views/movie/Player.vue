@@ -8,8 +8,8 @@
       </RouterLink>
       <span class="text-sm font-medium truncate max-w-xs">{{ movie?.title }}</span>
       <!-- サムネイル設定ボタン -->
-      <button v-if="!loading" class="btn btn-ghost btn-sm text-white/60 hover:text-white w-16"
-        title="サムネイルを設定" @click="openThumbnailModal">
+      <button v-if="!loading" class="btn btn-ghost btn-sm text-white/60 hover:text-white w-16" title="サムネイルを設定"
+        @click="openThumbnailModal">
         <span class="material-symbols-outlined text-sm">photo_camera</span>
       </button>
       <div v-else class="w-16"></div>
@@ -23,12 +23,8 @@
     <!-- Video.jsプレイヤー -->
     <div v-else class="flex-1 flex flex-col items-center justify-center p-4">
       <div class="w-full max-w-4xl">
-        <video
-          ref="videoRef"
-          class="video-js vjs-default-skin vjs-big-play-centered w-full"
-          controls
-          preload="auto"
-        ></video>
+        <video ref="videoRef" class="video-js vjs-default-skin vjs-big-play-centered w-full" controls
+          preload="auto"></video>
       </div>
     </div>
   </div>
@@ -46,30 +42,30 @@
               {{ movie?.duration_sec ? `最大 ${movie.duration_sec}秒` : '' }}
             </span>
           </div>
-          <input
-            v-model.number="thumbnailSourceSec"
-            type="range"
-            class="range range-primary range-sm"
-            :min="0"
-            :max="movie?.duration_sec ?? 600"
-            step="0.5"
-          />
+          <input v-model.number="thumbnailSourceSec" type="range" class="range range-primary range-sm" :min="0"
+            :max="movie?.duration_sec ?? 600" step="0.5" />
         </label>
         <!-- 秒数直接入力 -->
         <label class="form-control w-full">
           <div class="label"><span class="label-text">秒数を直接入力</span></div>
           <div class="flex items-center gap-2">
-            <input
-              v-model.number="thumbnailSourceSec"
-              type="number"
-              class="input input-bordered input-sm w-28"
-              :min="0"
-              :max="movie?.duration_sec ?? undefined"
-              step="0.5"
-            />
+            <input v-model.number="thumbnailSourceSec" type="number" class="input input-bordered input-sm w-28" :min="0"
+              :max="movie?.duration_sec ?? undefined" step="0.5" />
             <span class="text-sm text-base-content/60">秒</span>
           </div>
         </label>
+        <!-- 余白の入れ方向 -->
+        <div class="form-control w-full">
+          <div class="label"><span class="label-text">余白の入れ方向</span></div>
+          <div class="join w-full">
+            <button type="button" class="join-item btn btn-sm flex-1"
+              :class="thumbnailCropPosition === 'pillarbox' ? 'btn-primary' : 'btn-outline'"
+              @click="thumbnailCropPosition = 'pillarbox'">左右余白</button>
+            <button type="button" class="join-item btn btn-sm flex-1"
+              :class="thumbnailCropPosition === 'letterbox' ? 'btn-primary' : 'btn-outline'"
+              @click="thumbnailCropPosition = 'letterbox'">上下余白</button>
+          </div>
+        </div>
       </div>
       <div class="modal-action">
         <button class="btn btn-ghost" :disabled="thumbnailSaving" @click="closeThumbnailModal">キャンセル</button>
@@ -102,6 +98,7 @@ let player: Player | null = null;
 // ---- サムネイル設定モーダル ----
 const thumbnailModalRef = ref<HTMLDialogElement | null>(null);
 const thumbnailSourceSec = ref(0);
+const thumbnailCropPosition = ref<"pillarbox" | "letterbox">("pillarbox");
 const thumbnailSaving = ref(false);
 
 onMounted(async () => {
@@ -139,6 +136,7 @@ const openThumbnailModal = () => {
   // Video.js プレイヤーの現在位置を取得できる場合はそれをデフォルト値にする
   const currentTime = player?.currentTime() ?? 0;
   thumbnailSourceSec.value = Math.round(currentTime * 10) / 10;
+  thumbnailCropPosition.value = "pillarbox";
   thumbnailModalRef.value?.showModal();
 };
 
@@ -151,7 +149,7 @@ const executeThumbnail = async () => {
   if (!movie.value || thumbnailSaving.value) return;
   thumbnailSaving.value = true;
   try {
-    await movieApi.upsertMovieThumbnail(movie.value.id, thumbnailSourceSec.value);
+    await movieApi.upsertMovieThumbnail(movie.value.id, thumbnailSourceSec.value, thumbnailCropPosition.value);
     closeThumbnailModal();
   } finally {
     thumbnailSaving.value = false;

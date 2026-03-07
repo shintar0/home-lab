@@ -45,11 +45,16 @@ export const movieThumbnails = movieSchema.table("movie_thumbnails", {
 		.notNull()
 		.unique(),
 
-	// base64エンコードされたWebP画像（幅320px, quality 0.6）
+	// base64エンコードされたWebP画像（320×180px WebP, quality 60）
 	thumbnail: text("thumbnail").notNull(),
 
 	// 何秒地点から生成したか（小数点対応）
 	source_sec: real("source_sec").notNull(),
+
+	// 余白の入れ方（pillarbox=左右余白、letterbox=上下余白）
+	crop_position: varchar("crop_position", { length: 10 })
+		.notNull()
+		.default("pillarbox"),
 
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),

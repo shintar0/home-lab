@@ -117,15 +117,16 @@ export const detachTagFromMovie = (
 export const getMovieThumbnail = (movieId: number): Promise<MovieThumbnail> =>
 	request<MovieThumbnail>(`/movie/${movieId}/thumbnail`);
 
-/** 動画のサムネイルを生成・保存（指定秒のフレームをffmpegで抽出してWebP変換） */
+/** 動画のサムネイルを生成・保存（指定秒のフレームをffmpegで抽出して320×180px WebP変換） */
 export const upsertMovieThumbnail = (
 	movieId: number,
 	source_sec: number,
+	crop_position: "pillarbox" | "letterbox",
 ): Promise<MovieThumbnail> =>
 	request<MovieThumbnail>(`/movie/${movieId}/thumbnail`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ source_sec }),
+		body: JSON.stringify({ source_sec, crop_position }),
 	});
 
 /** 動画のサムネイルを削除 */

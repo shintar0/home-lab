@@ -274,6 +274,13 @@
 			"when": 1772850994982,
 			"tag": "0038_add_golf_score_details",
 			"breakpoints": true
+		},
+		{
+			"idx": 39,
+			"version": "7",
+			"when": 1772883598697,
+			"tag": "0039_add_crop_position_to_movie_thumbnails",
+			"breakpoints": true
 		}
 	]
 }
