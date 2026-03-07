@@ -91,6 +91,50 @@ describe("golf.rounds.controller", () => {
 			expect(res.body[1].course_ids).toBeDefined();
 		});
 
+		it("スコア未入力の場合 total_score/total_putters が null", async () => {
+			await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: new Date().toISOString(),
+					course_ids: [testCourseId1],
+				});
+			const res = await request(app).get("/api/golf/rounds");
+			expect(res.status).toBe(200);
+			expect(res.body[0].total_score).toBeNull();
+			expect(res.body[0].total_putters).toBeNull();
+		});
+
+		it("スコア入力済みの場合 total_score/total_putters が合計値", async () => {
+			// ラウンドとホールを作成
+			const createRes = await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: new Date().toISOString(),
+					course_ids: [testCourseId1],
+				});
+			const roundId: number = createRes.body.id;
+
+			const holeRows = await db
+				.insert(holes)
+				.values([
+					{ course_id: testCourseId1, hole_number: 1, par: 4 },
+					{ course_id: testCourseId1, hole_number: 2, par: 3 },
+				])
+				.returning();
+			await db.insert(scores).values([
+				{ round_id: roundId, hole_id: holeRows[0].id, strokes: 5, putters: 2 },
+				{ round_id: roundId, hole_id: holeRows[1].id, strokes: 4, putters: 3 },
+			]);
+
+			const res = await request(app).get("/api/golf/rounds");
+			expect(res.status).toBe(200);
+			const target = (
+				res.body as { id: number; total_score: number; total_putters: number }[]
+			).find((r) => r.id === roundId);
+			expect(target?.total_score).toBe(9);
+			expect(target?.total_putters).toBe(5);
+		});
+
 		it("プレー日の降順で並んでいる", async () => {
 			await request(app)
 				.post("/api/golf/rounds")

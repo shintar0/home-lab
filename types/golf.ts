@@ -77,9 +77,13 @@ export type Scores = typeof scores.$inferSelect;
 /**
  * ラウンドとコース情報を含むレスポンス型
  * @property course_ids - ラウンドでプレイしたコースのIDリスト
+ * @property total_score - ラウンド合計打数（スコア未入力の場合はnull）
+ * @property total_putters - ラウンド合計パット数（スコア未入力の場合はnull）
  */
 export type RoundWithCourses = Rounds & {
 	course_ids: number[];
+	total_score: number | null;
+	total_putters: number | null;
 };
 
 /**

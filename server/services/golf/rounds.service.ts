@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import {
 	clubs,
 	courses,
@@ -25,12 +25,28 @@ export const getRounds = async (
 		.orderBy(desc(rounds.played_at));
 	const allRoundCourses = await db.select().from(roundCourses);
 
+	// ラウンドごとの合計打数・合計パット数を集計
+	const scoreSums = await db
+		.select({
+			round_id: scores.round_id,
+			total_score: sql<number>`CAST(sum(${scores.strokes}) AS INTEGER)`,
+			total_putters: sql<number>`CAST(sum(${scores.putters}) AS INTEGER)`,
+		})
+		.from(scores)
+		.groupBy(scores.round_id);
+
 	return allRounds.map((round) => {
 		const relatedCourses = allRoundCourses
 			.filter((rc) => rc.round_id === round.id)
 			.sort((a, b) => a.order - b.order)
 			.map((rc) => rc.course_id);
-		return { ...round, course_ids: relatedCourses };
+		const scoreSum = scoreSums.find((s) => s.round_id === round.id);
+		return {
+			...round,
+			course_ids: relatedCourses,
+			total_score: scoreSum?.total_score ?? null,
+			total_putters: scoreSum?.total_putters ?? null,
+		};
 	});
 };
 
@@ -165,7 +181,12 @@ export const createRound = async (
 		await db.insert(roundCourses).values(roundCourseValues);
 	}
 
-	return { ...createdRound, course_ids: newRound.course_ids };
+	return {
+		...createdRound,
+		course_ids: newRound.course_ids,
+		total_score: null,
+		total_putters: null,
+	};
 };
 
 /**
@@ -206,7 +227,12 @@ export const updateRound = async (
 		await db.insert(roundCourses).values(roundCourseValues);
 	}
 
-	return { ...updatedRound, course_ids: newRound.course_ids };
+	return {
+		...updatedRound,
+		course_ids: newRound.course_ids,
+		total_score: null,
+		total_putters: null,
+	};
 };
 
 /**

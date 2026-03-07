@@ -29,7 +29,13 @@
                     <div class="card-body p-4">
                         <h2 class="card-title text-base flex justify-between">
                             <span>{{ formatDate(round.played_at) }}</span>
-                            <!-- <span class="badge badge-outline text-xs">Score: {{ round.total_score }}</span> -->
+                            <!-- スコア / パット数（順位バッジ付き） -->
+                            <span v-if="round.total_score !== null"
+                                class="badge badge-outline text-xs font-mono tabular-nums"
+                                :class="getRank(round.id) ? rankBadgeClass[getRank(round.id)!] : ''">
+                                <span v-if="getRank(round.id)" class="mr-0.5">{{ rankLabel[getRank(round.id)!] }}</span>
+                                {{ round.total_score }} / {{ round.total_putters }}P
+                            </span>
                         </h2>
                         <div class="text-sm text-gray-600 dark:text-gray-400 mt-2">
                             <div class="font-bold mb-1">{{ getClubName(round) }}</div>
@@ -45,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRouter } from 'vue-router';
 import * as golfApi from "../../api/golf";
 import type { RoundWithCourses, Clubs, Courses } from "../../../types/golf";
@@ -61,6 +67,34 @@ const courses = ref<Courses[]>([]);
 
 // 日付フォーマット
 const formatDate = (d: string | Date) => new Date(d).toLocaleDateString();
+
+// スコア入力済みラウンドをスコア昇順（低いほど良い）でソートして上位3件のIDを保持
+const topRoundIds = computed(() => {
+    return rounds.value
+        .filter((r) => r.total_score !== null)
+        .sort((a, b) => (a.total_score as number) - (b.total_score as number))
+        .slice(0, 3)
+        .map((r) => r.id);
+});
+
+/** ラウンドの順位（1〜3、対象外は null） */
+const getRank = (roundId: number): 1 | 2 | 3 | null => {
+    const idx = topRoundIds.value.indexOf(roundId);
+    if (idx === -1) return null;
+    return (idx + 1) as 1 | 2 | 3;
+};
+
+const rankBadgeClass: Record<1 | 2 | 3, string> = {
+    1: "border-yellow-400 bg-yellow-400 text-yellow-900",
+    2: "border-gray-400 bg-gray-400 text-gray-900",
+    3: "border-amber-600 bg-amber-600 text-amber-50",
+};
+
+const rankLabel: Record<1 | 2 | 3, string> = {
+    1: "🥇",
+    2: "🥈",
+    3: "🥉",
+};
 
 // クラブ名取得ヘルパー
 const getClubName = (round: RoundWithCourses) => {
