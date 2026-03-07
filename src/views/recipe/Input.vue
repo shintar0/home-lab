@@ -48,10 +48,16 @@
                         <input type="text" v-model="menuInput" class="input input-bordered w-full"
                             placeholder="Search or enter new menu..." @focus="menuOpen = true" @blur="closeMenuDropdown"
                             @keydown.enter.prevent="selectOrAddMenu" />
-                        <ul v-if="menuOpen && filteredMenus.length > 0"
+                        <ul v-if="menuOpen && (filteredMenus.length > 0 || menuInput.trim().length > 0)"
                             class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
                             <li v-for="m in filteredMenus" :key="m.id">
                                 <a @mousedown="selectMenu(m)">{{ m.name }}</a>
+                            </li>
+                            <!-- 完全一致する既存メニューがない場合のみ新規作成候補を表示 -->
+                            <li
+                                v-if="menuInput.trim().length > 0 && !filteredMenus.some(m => m.name === menuInput.trim())">
+                                <a @mousedown="addNewMenu" class="text-primary font-bold">NEW: {{ menuInput.trim()
+                                }}</a>
                             </li>
                         </ul>
                     </div>
@@ -68,10 +74,16 @@
                         <input type="text" v-model="storeInput" class="input input-bordered w-full"
                             placeholder="Search or enter new store..." @focus="storeOpen = true"
                             @blur="closeStoreDropdown" @keydown.enter.prevent="selectOrAddStore" />
-                        <ul v-if="storeOpen && filteredStores.length > 0"
+                        <ul v-if="storeOpen && (filteredStores.length > 0 || storeInput.trim().length > 0)"
                             class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
                             <li v-for="s in filteredStores" :key="s.id">
                                 <a @mousedown="selectStore(s)">{{ s.name }}</a>
+                            </li>
+                            <!-- 完全一致する既存ストアがない場合のみ新規作成候補を表示 -->
+                            <li
+                                v-if="storeInput.trim().length > 0 && !filteredStores.some(s => s.name === storeInput.trim())">
+                                <a @mousedown="addNewStore" class="text-primary font-bold">NEW: {{ storeInput.trim()
+                                }}</a>
                             </li>
                         </ul>
                     </div>
@@ -172,17 +184,26 @@ const selectMenu = (m: Menus) => {
     menuOpen.value = false;
 };
 
+const addNewMenu = () => {
+    selectedMenu.value = {
+        id: -1,
+        name: menuInput.value.trim(),
+        created_at: new Date(),
+        updated_at: new Date(),
+    };
+    menuOpen.value = false;
+};
+
 const selectOrAddMenu = () => {
-    if (filteredMenus.value.length > 0) {
-        selectMenu(filteredMenus.value[0]);
-    } else if (menuInput.value.trim().length > 0) {
-        selectedMenu.value = {
-            id: -1,
-            name: menuInput.value,
-            created_at: new Date(),
-            updated_at: new Date(),
-        };
-        menuOpen.value = false;
+    const trimmed = menuInput.value.trim();
+    if (!trimmed) return;
+    // 完全一致する既存メニューがあればそちらを選択
+    const exact = filteredMenus.value.find((m) => m.name === trimmed);
+    if (exact) {
+        selectMenu(exact);
+    } else {
+        // 完全一致がなければ新規メニューとして扱う
+        addNewMenu();
     }
 };
 
@@ -214,20 +235,29 @@ const selectStore = (s: Stores) => {
     storeOpen.value = false;
 };
 
+const addNewStore = () => {
+    selectedStore.value = {
+        id: -1,
+        name: storeInput.value.trim(),
+        created_at: new Date(),
+        updated_at: new Date(),
+        address: null,
+        latitude: null,
+        longitude: null,
+    };
+    storeOpen.value = false;
+};
+
 const selectOrAddStore = () => {
-    if (filteredStores.value.length > 0) {
-        selectStore(filteredStores.value[0]);
-    } else if (storeInput.value.trim().length > 0) {
-        selectedStore.value = {
-            id: -1,
-            name: storeInput.value,
-            created_at: new Date(),
-            updated_at: new Date(),
-            address: null,
-            latitude: null,
-            longitude: null,
-        };
-        storeOpen.value = false;
+    const trimmed = storeInput.value.trim();
+    if (!trimmed) return;
+    // 完全一致する既存ストアがあればそちらを選択
+    const exact = filteredStores.value.find((s) => s.name === trimmed);
+    if (exact) {
+        selectStore(exact);
+    } else {
+        // 完全一致がなければ新規ストアとして扱う
+        addNewStore();
     }
 };
 
