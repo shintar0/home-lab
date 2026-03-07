@@ -102,16 +102,7 @@ export const executeGrowthJob = async (): Promise<DailyJobResult> => {
 	}
 	for (const child of children) {
 		const honorificTitle = child.sex === "male" ? "くん" : "ちゃん";
-		const daysSinceBirth = getElapsedDays(child.birth_date);
-		if (targetDays.includes(daysSinceBirth)) {
-			const text = `🎉 ${child.name}${honorificTitle}は生後${daysSinceBirth}日です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
-			await postToSlack(text);
-			return {
-				job: "growth",
-				executed: true,
-				message: `${child.name}の生後${daysSinceBirth}日を通知しました`,
-			};
-		}
+		// 月齢: 生後何ヶ月かを計算して祝福対象か判定
 		const monthsSinceBirth = getElapsedMonths(child.birth_date);
 		// 毎月誕生日と同じ日にちのときのみ通知（同月内での重複発火を防ぐ）
 		const today = new Date();
@@ -124,6 +115,17 @@ export const executeGrowthJob = async (): Promise<DailyJobResult> => {
 				job: "growth",
 				executed: true,
 				message: `${child.name}の生後${monthsSinceBirth}ヶ月を通知しました`,
+			};
+		}
+		// 日齢: 生後何日かを計算して祝福対象か判定
+		const daysSinceBirth = getElapsedDays(child.birth_date);
+		if (targetDays.includes(daysSinceBirth)) {
+			const text = `🎉 ${child.name}${honorificTitle}は生後${daysSinceBirth}日です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
+			await postToSlack(text);
+			return {
+				job: "growth",
+				executed: true,
+				message: `${child.name}の生後${daysSinceBirth}日を通知しました`,
 			};
 		}
 	}
