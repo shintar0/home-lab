@@ -1,38 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthentication } from "../utils/useAuthentication.js";
-import Authentication from "../views/Authentication.vue";
-import AnniversaryHome from "../views/anniversary/Home.vue";
-import AnniversaryInput from "../views/anniversary/Input.vue";
-import BookmarkHome from "../views/bookmark/Home.vue";
-import Documentation from "../views/Documentation.vue";
-import GolfDistanceNotes from "../views/golf/DistanceNotes.vue";
-import GolfHome from "../views/golf/Home.vue";
-import GolfInput from "../views/golf/Input.vue";
-import GolfMyClubs from "../views/golf/MyClubs.vue";
-import GolfPracticeNotes from "../views/golf/PracticeNotes.vue";
-import GolfScoreDetail from "../views/golf/ScoreDetail.vue";
-import GolfScores from "../views/golf/Scores.vue";
-import GrowthHome from "../views/growth/Home.vue";
-import Home from "../views/Home.vue";
-import MangaList from "../views/manga/List.vue";
-import MangaUpload from "../views/manga/Upload.vue";
-import MangaViewer from "../views/manga/Viewer.vue";
-import MoneyAnalysis from "../views/money/Analysis.vue";
-import MoneyAssets from "../views/money/Assets.vue";
-import MoneyCategories from "../views/money/Categories.vue";
-import MoneyHome from "../views/money/Home.vue";
-import MoneyRecords from "../views/money/Records.vue";
-import MovieList from "../views/movie/List.vue";
-import MoviePlayer from "../views/movie/Player.vue";
-import MovieUpload from "../views/movie/Upload.vue";
-import NoteHome from "../views/note/Home.vue";
-import PasswordHome from "../views/password/Home.vue";
-import RecipeHistory from "../views/recipe/History.vue";
-import RecipeHome from "../views/recipe/Home.vue";
-import RecipeInput from "../views/recipe/Input.vue";
-import Settings from "../views/Settings.vue";
-import SetupPasskey from "../views/SetupPasskey.vue";
-import SpotHome from "../views/spot/Home.vue";
 
 const router = createRouter({
 	history: createWebHistory(),
@@ -41,182 +8,182 @@ const router = createRouter({
 		{
 			path: "/authentication",
 			name: "authentication",
-			component: Authentication,
+			component: () => import("../views/Authentication.vue"),
 		},
 		// 初回パスキーセットアップページ
 		{
 			path: "/setup",
 			name: "setup",
-			component: SetupPasskey,
+			component: () => import("../views/SetupPasskey.vue"),
 		},
 		// ホーム
 		{
 			path: "/",
 			name: "home",
-			component: Home,
+			component: () => import("../views/Home.vue"),
 		},
 		// 家計簿機能
 		{
 			path: "/money",
 			name: "money",
-			component: MoneyHome,
+			component: () => import("../views/money/Home.vue"),
 		},
 		{
 			path: "/money/edit",
 			name: "money-edit",
-			component: MoneyRecords,
+			component: () => import("../views/money/Records.vue"),
 		},
 		{
 			path: "/money/assets",
 			name: "money-assets",
-			component: MoneyAssets,
+			component: () => import("../views/money/Assets.vue"),
 		},
 		{
 			path: "/money/analysis",
 			name: "money-analysis",
-			component: MoneyAnalysis,
+			component: () => import("../views/money/Analysis.vue"),
 		},
 		{
 			path: "/money/categories",
 			name: "money-categories",
-			component: MoneyCategories,
+			component: () => import("../views/money/Categories.vue"),
 		},
 		// ゴルフスコア管理機能
 		{
 			path: "/golf",
 			name: "golf",
-			component: GolfHome,
+			component: () => import("../views/golf/Home.vue"),
 		},
 		{
 			path: "/golf/input",
 			name: "golf-input",
-			component: GolfInput,
+			component: () => import("../views/golf/Input.vue"),
 		},
 		{
 			path: "/golf/scores",
 			name: "golf-scores",
-			component: GolfScores,
+			component: () => import("../views/golf/Scores.vue"),
 		},
 		{
 			path: "/golf/scores/:id",
 			name: "golf-score-detail",
-			component: GolfScoreDetail,
+			component: () => import("../views/golf/ScoreDetail.vue"),
 		},
 		{
 			path: "/golf/my-clubs",
 			name: "golf-my-clubs",
-			component: GolfMyClubs,
+			component: () => import("../views/golf/MyClubs.vue"),
 		},
 		{
 			path: "/golf/practice-notes",
 			name: "golf-practice-notes",
-			component: GolfPracticeNotes,
+			component: () => import("../views/golf/PracticeNotes.vue"),
 		},
 		{
 			path: "/golf/distance-notes",
 			name: "golf-distance-notes",
-			component: GolfDistanceNotes,
+			component: () => import("../views/golf/DistanceNotes.vue"),
 		},
 		// 子供の成長記録機能
 		{
 			path: "/growth",
 			name: "growth",
-			component: GrowthHome,
+			component: () => import("../views/growth/Home.vue"),
 		},
 		// レシピ・献立管理機能
 		{
 			path: "/recipe",
 			name: "recipe",
-			component: RecipeHome,
+			component: () => import("../views/recipe/Home.vue"),
 		},
 		{
 			path: "/recipe/input",
 			name: "recipe-input",
-			component: RecipeInput,
+			component: () => import("../views/recipe/Input.vue"),
 		},
 		{
 			path: "/recipe/history",
 			name: "recipe-history",
-			component: RecipeHistory,
+			component: () => import("../views/recipe/History.vue"),
 		},
 		// パスワード管理機能
 		{
 			path: "/password",
 			name: "password",
-			component: PasswordHome,
+			component: () => import("../views/password/Home.vue"),
 		},
 		// ノート・メモ機能
 		{
 			path: "/note",
 			name: "note",
-			component: NoteHome,
+			component: () => import("../views/note/Home.vue"),
 		},
 		// 記念日機能
 		{
 			path: "/anniversary",
 			name: "anniversary",
-			component: AnniversaryHome,
+			component: () => import("../views/anniversary/Home.vue"),
 		},
 		{
 			path: "/anniversary/input",
 			name: "anniversary-input",
-			component: AnniversaryInput,
+			component: () => import("../views/anniversary/Input.vue"),
 		},
 		// スポット管理機能
 		{
 			path: "/spot",
 			name: "spot",
-			component: SpotHome,
+			component: () => import("../views/spot/Home.vue"),
 		},
 		// ブックマーク機能
 		{
 			path: "/bookmark",
 			name: "bookmark",
-			component: BookmarkHome,
+			component: () => import("../views/bookmark/Home.vue"),
 		},
 		// 漫画ビューワー機能
 		{
 			path: "/manga",
 			name: "manga",
-			component: MangaList,
+			component: () => import("../views/manga/List.vue"),
 		},
 		{
 			path: "/manga/upload",
 			name: "manga-upload",
-			component: MangaUpload,
+			component: () => import("../views/manga/Upload.vue"),
 		},
 		{
 			path: "/manga/:id",
 			name: "manga-viewer",
-			component: MangaViewer,
+			component: () => import("../views/manga/Viewer.vue"),
 		},
 		// 動画プレイヤー機能
 		{
 			path: "/movie",
 			name: "movie",
-			component: MovieList,
+			component: () => import("../views/movie/List.vue"),
 		},
 		{
 			path: "/movie/upload",
 			name: "movie-upload",
-			component: MovieUpload,
+			component: () => import("../views/movie/Upload.vue"),
 		},
 		{
 			path: "/movie/:id",
 			name: "movie-player",
-			component: MoviePlayer,
+			component: () => import("../views/movie/Player.vue"),
 		},
 		// ドキュメント
 		{
 			path: "/documentation",
 			name: "documentation",
-			component: Documentation,
+			component: () => import("../views/Documentation.vue"),
 		},
 		// 設定
 		{
 			path: "/settings",
 			name: "settings",
-			component: Settings,
+			component: () => import("../views/Settings.vue"),
 		},
 	],
 });

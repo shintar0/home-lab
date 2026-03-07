@@ -36,6 +36,8 @@ export default defineConfig({
 	},
 	build: {
 		outDir: "dist-client",
+		// video.js を含む動画プレイヤーチャンクが 700kB 程度になるため閾値を引き上げる
+		chunkSizeWarningLimit: 750,
 	},
 	server: {
 		host: "0.0.0.0",
