@@ -31,5 +31,19 @@
 	"editor.codeActionsOnSave": {
 		"source.organizeImports.biome": "explicit",
 		"source.fixAll.biome": "explicit"
-	}
+	},
+	"github.copilot.chat.commitMessageGeneration.instructions": [
+		{
+			"text": "gitmojiを用いてください"
+		},
+		{
+			"text": "日本語で書いてください"
+		},
+		{
+			"text": "簡潔な修正の場合は変更内容をシンプルに説明"
+		},
+		{
+			"text": "複雑な修正の場合は、変更概要を１行目に記述し、３行目以降に内容を箇条書きで説明"
+		}
+	]
 }
