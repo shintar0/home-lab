@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import {
 	clubs,
 	courses,
@@ -18,7 +18,11 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
 export const getRounds = async (
 	db: typeof import("../../db").db,
 ): Promise<RoundWithCourses[]> => {
-	const allRounds = await db.select().from(rounds);
+	// プレー日の降順（新しいラウンドを先頭に表示）
+	const allRounds = await db
+		.select()
+		.from(rounds)
+		.orderBy(desc(rounds.played_at));
 	const allRoundCourses = await db.select().from(roundCourses);
 
 	return allRounds.map((round) => {

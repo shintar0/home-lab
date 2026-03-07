@@ -90,6 +90,34 @@ describe("golf.rounds.controller", () => {
 			expect(res.body[0].course_ids).toBeDefined();
 			expect(res.body[1].course_ids).toBeDefined();
 		});
+
+		it("プレー日の降順で並んでいる", async () => {
+			await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: "2025-01-01T09:00:00.000Z",
+					course_ids: [testCourseId1],
+				});
+			await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: "2025-03-01T09:00:00.000Z",
+					course_ids: [testCourseId1],
+				});
+			await request(app)
+				.post("/api/golf/rounds")
+				.send({
+					played_at: "2025-02-01T09:00:00.000Z",
+					course_ids: [testCourseId1],
+				});
+			const res = await request(app).get("/api/golf/rounds");
+			expect(res.status).toBe(200);
+			const dates = (res.body as { played_at: string }[]).map((r) =>
+				new Date(r.played_at).getTime(),
+			);
+			expect(dates[0]).toBeGreaterThan(dates[1]);
+			expect(dates[1]).toBeGreaterThan(dates[2]);
+		});
 	});
 
 	describe("GET /api/golf/rounds/:id", () => {
