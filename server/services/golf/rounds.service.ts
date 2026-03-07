@@ -82,8 +82,15 @@ export const getRoundById = async (
 			hole_id: holes.id,
 			hole_number: holes.hole_number,
 			par: holes.par,
+			yards: holes.yards,
 			strokes: scores.strokes,
 			putters: scores.putters,
+			tee_shot_club: scores.tee_shot_club,
+			tee_shot_direction: scores.tee_shot_direction,
+			tee_shot_result: scores.tee_shot_result,
+			ob: scores.ob,
+			bunker: scores.bunker,
+			penalty: scores.penalty,
 			course_id: holes.course_id,
 		})
 		.from(scores)
@@ -97,8 +104,15 @@ export const getRoundById = async (
 				id: s.hole_id,
 				hole_number: s.hole_number,
 				par: s.par,
+				yards: s.yards,
 				strokes: s.strokes,
 				putters: s.putters,
+				tee_shot_club: s.tee_shot_club,
+				tee_shot_direction: s.tee_shot_direction,
+				tee_shot_result: s.tee_shot_result,
+				ob: s.ob,
+				bunker: s.bunker,
+				penalty: s.penalty,
 			}))
 			.sort((a, b) => a.hole_number - b.hole_number);
 

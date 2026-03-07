@@ -42,6 +42,7 @@ export const holes = golfSchema.table("holes", {
 		.notNull(),
 	hole_number: integer("hole_number").notNull(),
 	par: integer("par").notNull(),
+	yards: integer("yards"),
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -77,6 +78,14 @@ export const scores = golfSchema.table("scores", {
 		.notNull(),
 	strokes: integer("strokes").notNull(),
 	putters: integer("putters").notNull(),
+	tee_shot_club: text("tee_shot_club"),
+	// 打球方向: ミドル/ロング='左'|'FW'|'右', ショート='オーバー'|'左'|'ワンオン'|'右'|'ショート'
+	tee_shot_direction: text("tee_shot_direction"),
+	// 当たり: 'シャンク'|'スライス'|'ストレート'|'天ぷら'|'トップ'|'チーピン'|'プッシュアウト'
+	tee_shot_result: text("tee_shot_result"),
+	ob: integer("ob"),
+	bunker: integer("bunker"),
+	penalty: integer("penalty"),
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });

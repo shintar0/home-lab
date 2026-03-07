@@ -21,12 +21,26 @@ const course2Holes = ref<Holes[]>([]);
 
 // Scores Data
 const course1Pars = ref(new Array(9).fill(4));
+const course1Yards = ref<(number | undefined)[]>(new Array(9).fill(undefined));
 const course1Scores = ref(new Array(9).fill(undefined));
 const course1Putts = ref(new Array(9).fill(undefined));
+const course1TeeClubs = ref<string[]>(new Array(9).fill(''));
+const course1TeeDirs = ref<(string | null)[]>(new Array(9).fill(null));
+const course1TeeResults = ref<(string | null)[]>(new Array(9).fill(null));
+const course1Obs = ref<number[]>(new Array(9).fill(0));
+const course1Bunkers = ref<number[]>(new Array(9).fill(0));
+const course1Penalties = ref<number[]>(new Array(9).fill(0));
 
 const course2Pars = ref(new Array(9).fill(4));
+const course2Yards = ref<(number | undefined)[]>(new Array(9).fill(undefined));
 const course2Scores = ref(new Array(9).fill(undefined));
 const course2Putts = ref(new Array(9).fill(undefined));
+const course2TeeClubs = ref<string[]>(new Array(9).fill(''));
+const course2TeeDirs = ref<(string | null)[]>(new Array(9).fill(null));
+const course2TeeResults = ref<(string | null)[]>(new Array(9).fill(null));
+const course2Obs = ref<number[]>(new Array(9).fill(0));
+const course2Bunkers = ref<number[]>(new Array(9).fill(0));
+const course2Penalties = ref<number[]>(new Array(9).fill(0));
 
 const newClubName = ref("");
 const newClubAddress = ref("");
@@ -65,10 +79,11 @@ watch(selectedCourseId1, async (newId) => {
             // Sort by hole number just in case
             holes.sort((a, b) => a.hole_number - b.hole_number);
             course1Holes.value = holes;
-            // Set pars
+            // Set pars and yards
             holes.forEach((h, i) => {
                 if (i < 9) {
                     course1Pars.value[i] = h.par;
+                    course1Yards.value[i] = h.yards ?? undefined;
                 }
             });
         } catch (e) {
@@ -89,6 +104,7 @@ watch(selectedCourseId2, async (newId) => {
             holes.forEach((h, i) => {
                 if (i < 9) {
                     course2Pars.value[i] = h.par;
+                    course2Yards.value[i] = h.yards ?? undefined;
                 }
             });
         } catch (e) {
@@ -129,6 +145,12 @@ const save = async () => {
                         hole_id: hole.id,
                         strokes: Number(strokes),
                         putters: Number(putts || 0),
+                        tee_shot_club: course1TeeClubs.value[i] || undefined,
+                        tee_shot_direction: course1TeeDirs.value[i] ?? undefined,
+                        tee_shot_result: course1TeeResults.value[i] ?? undefined,
+                        ob: course1Obs.value[i] || undefined,
+                        bunker: course1Bunkers.value[i] || undefined,
+                        penalty: course1Penalties.value[i] || undefined,
                     });
                 }
             }
@@ -146,6 +168,12 @@ const save = async () => {
                             hole_id: hole.id,
                             strokes: Number(strokes),
                             putters: Number(putts || 0),
+                            tee_shot_club: course2TeeClubs.value[i] || undefined,
+                            tee_shot_direction: course2TeeDirs.value[i] ?? undefined,
+                            tee_shot_result: course2TeeResults.value[i] ?? undefined,
+                            ob: course2Obs.value[i] || undefined,
+                            bunker: course2Bunkers.value[i] || undefined,
+                            penalty: course2Penalties.value[i] || undefined,
                         });
                     }
                 }
@@ -158,7 +186,8 @@ const save = async () => {
                 course_id: selectedCourseId1.value,
                 pars: course1Pars.value.map((par, i) => ({
                     hole_number: i + 1,
-                    par: Number(par)
+                    par: Number(par),
+                    yards: course1Yards.value[i] != null ? Number(course1Yards.value[i]) : undefined,
                 }))
             }
         ];
@@ -169,7 +198,8 @@ const save = async () => {
                 course_id: selectedCourseId2.value,
                 pars: course2Pars.value.map((par, i) => ({
                     hole_number: i + 1,
-                    par: Number(par)
+                    par: Number(par),
+                    yards: course2Yards.value[i] != null ? Number(course2Yards.value[i]) : undefined,
                 }))
             });
         }
@@ -323,9 +353,16 @@ onMounted(() => {
                     <thead>
                         <tr>
                             <th>Hole</th>
+                            <th>Yards</th>
                             <th>Par</th>
                             <th>Score</th>
                             <th>Putts</th>
+                            <th>Club</th>
+                            <th>方向</th>
+                            <th>当たり</th>
+                            <th>OB</th>
+                            <th>Bkr</th>
+                            <th>Pen</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -335,12 +372,61 @@ onMounted(() => {
                         </tr>
                         <tr v-for="i in 9" :key="'c1-h' + i">
                             <td>{{ i }}</td>
+                            <td><input type="number" class="input input-xs input-bordered w-14 text-center"
+                                    v-model.number="course1Yards[i - 1]" placeholder="—" /></td>
                             <td><input type="number" class="input input-xs input-bordered w-12 text-center"
                                     placeholder="4" v-model.number="course1Pars[i - 1]" /></td>
                             <td><input type="number" class="input input-xs input-bordered w-12 text-center"
                                     v-model.number="course1Scores[i - 1]"></td>
                             <td><input type="number" class="input input-xs input-bordered w-12 text-center"
                                     v-model.number="course1Putts[i - 1]"></td>
+                            <td><input type="text" class="input input-xs input-bordered w-14 text-center"
+                                    v-model="course1TeeClubs[i - 1]" placeholder="1W" /></td>
+                            <td>
+                                <!-- par=3(ショートホール)と4/5(ミドル/ロング)で選択肢を分ける -->
+                                <select class="select select-xs select-bordered w-16" v-model="course1TeeDirs[i - 1]">
+                                    <option :value="null">—</option>
+                                    <template v-if="course1Pars[i - 1] === 3">
+                                        <option value="オーバー">↑オーバー</option>
+                                        <option value="左">←左</option>
+                                        <option value="ワンオン">○1on</option>
+                                        <option value="右">→右</option>
+                                        <option value="ショート">↓ショート</option>
+                                    </template>
+                                    <template v-else>
+                                        <option value="左">←左</option>
+                                        <option value="FW">FW</option>
+                                        <option value="右">→右</option>
+                                    </template>
+                                </select>
+                            </td>
+                            <td>
+                                <select class="select select-xs select-bordered w-32"
+                                    v-model="course1TeeResults[i - 1]">
+                                    <option :value="null">—</option>
+                                    <option value="ストレート">〇ストレート</option>
+                                    <option value="ドロー">◐ドロー</option>
+                                    <option value="フェード">◑フェード</option>
+                                    <option value="フック">↰フック</option>
+                                    <option value="スライス">↱スライス</option>
+                                    <option value="引っ掛け">↖引っ掛け</option>
+                                    <option value="プッシュアウト">↗プッシュアウト</option>
+                                    <option value="チーピン">←チーピン</option>
+                                    <option value="プッシュスライス">→プッシュスライス</option>
+                                    <option value="シャンク">×シャンク</option>
+                                    <option value="テンプラ">⇈テンプラ</option>
+                                    <option value="トップ">⇊トップ</option>
+                                </select>
+                            </td>
+                            <td><input type="number" min="0" max="9"
+                                    class="input input-xs input-bordered w-10 text-center"
+                                    v-model.number="course1Obs[i - 1]" /></td>
+                            <td><input type="number" min="0" max="9"
+                                    class="input input-xs input-bordered w-10 text-center"
+                                    v-model.number="course1Bunkers[i - 1]" /></td>
+                            <td><input type="number" min="0" max="9"
+                                    class="input input-xs input-bordered w-10 text-center"
+                                    v-model.number="course1Penalties[i - 1]" /></td>
                         </tr>
 
                         <!-- Course 2 Holes -->
@@ -350,12 +436,62 @@ onMounted(() => {
                             </tr>
                             <tr v-for="i in 9" :key="'c2-h' + i">
                                 <td>{{ i + 9 }}</td>
+                                <td><input type="number" class="input input-xs input-bordered w-14 text-center"
+                                        v-model.number="course2Yards[i - 1]" placeholder="—" /></td>
                                 <td><input type="number" class="input input-xs input-bordered w-12 text-center"
                                         placeholder="4" v-model.number="course2Pars[i - 1]" /></td>
                                 <td><input type="number" class="input input-xs input-bordered w-12 text-center"
                                         v-model.number="course2Scores[i - 1]"></td>
                                 <td><input type="number" class="input input-xs input-bordered w-12 text-center"
                                         v-model.number="course2Putts[i - 1]"></td>
+                                <td><input type="text" class="input input-xs input-bordered w-14 text-center"
+                                        v-model="course2TeeClubs[i - 1]" placeholder="1W" /></td>
+                                <td>
+                                    <!-- par=3(ショートホール)と4/5(ミドル/ロング)で選択肢を分ける -->
+                                    <select class="select select-xs select-bordered w-16"
+                                        v-model="course2TeeDirs[i - 1]">
+                                        <option :value="null">—</option>
+                                        <template v-if="course2Pars[i - 1] === 3">
+                                            <option value="オーバー">↑オーバー</option>
+                                            <option value="左">←左</option>
+                                            <option value="ワンオン">○1on</option>
+                                            <option value="右">→右</option>
+                                            <option value="ショート">↓ショート</option>
+                                        </template>
+                                        <template v-else>
+                                            <option value="左">←左</option>
+                                            <option value="FW">FW</option>
+                                            <option value="右">→右</option>
+                                        </template>
+                                    </select>
+                                </td>
+                                <td>
+                                    <select class="select select-xs select-bordered w-32"
+                                        v-model="course2TeeResults[i - 1]">
+                                        <option :value="null">—</option>
+                                        <option value="ストレート">〇ストレート</option>
+                                        <option value="ドロー">◐ドロー</option>
+                                        <option value="フェード">◑フェード</option>
+                                        <option value="フック">↰フック</option>
+                                        <option value="スライス">↱スライス</option>
+                                        <option value="引っ掛け">↖引っ掛け</option>
+                                        <option value="プッシュアウト">↗プッシュアウト</option>
+                                        <option value="チーピン">←チーピン</option>
+                                        <option value="プッシュスライス">→プッシュスライス</option>
+                                        <option value="シャンク">×シャンク</option>
+                                        <option value="テンプラ">⇈テンプラ</option>
+                                        <option value="トップ">⇊トップ</option>
+                                    </select>
+                                </td>
+                                <td><input type="number" min="0" max="9"
+                                        class="input input-xs input-bordered w-10 text-center"
+                                        v-model.number="course2Obs[i - 1]" /></td>
+                                <td><input type="number" min="0" max="9"
+                                        class="input input-xs input-bordered w-10 text-center"
+                                        v-model.number="course2Bunkers[i - 1]" /></td>
+                                <td><input type="number" min="0" max="9"
+                                        class="input input-xs input-bordered w-10 text-center"
+                                        v-model.number="course2Penalties[i - 1]" /></td>
                             </tr>
                         </template>
                     </tbody>

@@ -40,10 +40,15 @@ export const getHoleById = async (
  * @returns 作成されたホール
  */
 export const createHole = async (
-	newHole: Omit<Holes, "id" | "created_at" | "updated_at">,
+	newHole: Omit<Holes, "id" | "created_at" | "updated_at" | "yards"> & {
+		yards?: number | null;
+	},
 	db: typeof import("../../db").db,
 ): Promise<Holes> => {
-	const result = await db.insert(holes).values(newHole).returning();
+	const result = await db
+		.insert(holes)
+		.values({ ...newHole, yards: newHole.yards ?? null })
+		.returning();
 	return result[0];
 };
 
@@ -56,7 +61,9 @@ export const createHole = async (
  */
 export const updateHole = async (
 	id: number,
-	newHole: Omit<Holes, "id" | "created_at" | "updated_at">,
+	newHole: Omit<Holes, "id" | "created_at" | "updated_at" | "yards"> & {
+		yards?: number | null;
+	},
 	db: typeof import("../../db").db,
 ): Promise<Holes> => {
 	const result = await db
@@ -65,6 +72,7 @@ export const updateHole = async (
 			course_id: newHole.course_id,
 			hole_number: newHole.hole_number,
 			par: newHole.par,
+			yards: newHole.yards,
 			updated_at: new Date(),
 		})
 		.where(eq(holes.id, id))

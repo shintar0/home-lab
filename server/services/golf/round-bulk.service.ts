@@ -76,12 +76,16 @@ export const createRoundBulk = async (
 			}
 			courseIds.push(courseInput.course_id);
 
-			// Parの更新がある場合
+			// Parとヤードの更新がある場合
 			if (courseInput.pars && courseInput.pars.length > 0) {
 				for (const parUpdate of courseInput.pars) {
 					await db
 						.update(holes)
-						.set({ par: parUpdate.par, updated_at: new Date() })
+						.set({
+							par: parUpdate.par,
+							yards: parUpdate.yards ?? null,
+							updated_at: new Date(),
+						})
 						.where(
 							and(
 								eq(holes.course_id, courseInput.course_id),
@@ -108,6 +112,7 @@ export const createRoundBulk = async (
 				course_id: newCourseId,
 				hole_number: h.hole_number,
 				par: h.par,
+				yards: h.yards ?? null,
 			}));
 			await db.insert(holes).values(holeValues);
 		}
@@ -136,6 +141,12 @@ export const createRoundBulk = async (
 			hole_id: s.hole_id,
 			strokes: s.strokes,
 			putters: s.putters,
+			tee_shot_club: s.tee_shot_club ?? null,
+			tee_shot_direction: s.tee_shot_direction ?? null,
+			tee_shot_result: s.tee_shot_result ?? null,
+			ob: s.ob ?? null,
+			bunker: s.bunker ?? null,
+			penalty: s.penalty ?? null,
 		}));
 		const insertedScores = await db
 			.insert(scores)
@@ -217,7 +228,11 @@ export const updateRoundBulk = async (
 				for (const parUpdate of courseInput.pars) {
 					await db
 						.update(holes)
-						.set({ par: parUpdate.par, updated_at: new Date() })
+						.set({
+							par: parUpdate.par,
+							yards: parUpdate.yards ?? null,
+							updated_at: new Date(),
+						})
 						.where(
 							and(
 								eq(holes.course_id, courseInput.course_id),
@@ -274,6 +289,12 @@ export const updateRoundBulk = async (
 			hole_id: s.hole_id,
 			strokes: s.strokes,
 			putters: s.putters,
+			tee_shot_club: s.tee_shot_club ?? null,
+			tee_shot_direction: s.tee_shot_direction ?? null,
+			tee_shot_result: s.tee_shot_result ?? null,
+			ob: s.ob ?? null,
+			bunker: s.bunker ?? null,
+			penalty: s.penalty ?? null,
 		}));
 		const insertedScores = await db
 			.insert(scores)

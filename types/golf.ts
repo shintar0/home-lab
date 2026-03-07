@@ -99,8 +99,15 @@ export type RoundDetail = {
 			id: number;
 			hole_number: number;
 			par: number;
+			yards: number | null;
 			strokes: number;
 			putters: number;
+			tee_shot_club: string | null;
+			tee_shot_direction: string | null;
+			tee_shot_result: string | null;
+			ob: number | null;
+			bunker: number | null;
+			penalty: number | null;
 		}[];
 	}[];
 };

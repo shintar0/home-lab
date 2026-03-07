@@ -12,6 +12,7 @@ import { z } from "zod";
 const newHoleSchema = z.object({
 	hole_number: z.number().int().positive().max(18),
 	par: z.number().int().min(3).max(6),
+	yards: z.number().int().min(0).optional(),
 });
 
 // 新規コース情報（ホール情報含む）
@@ -46,6 +47,14 @@ const scoreInputSchema = z.object({
 	hole_id: z.number().int().positive(),
 	strokes: z.number().int().positive(),
 	putters: z.number().int().min(0),
+	tee_shot_club: z.string().optional(),
+	// 打球方向: ミドル/ロング='左'|'FW'|'右', ショート='オーバー'|'左'|'ワンオン'|'右'|'ショート'
+	tee_shot_direction: z.string().optional(),
+	// 当たり: 'ストレート'|'ドロー'|'フェード'|'フック'|'スライス'|'引っ掛け'|'プッシュアウト'|'チーピン'|'プッシュスライス'|'シャンク'|'テンプラ'|'トップ'
+	tee_shot_result: z.string().optional(),
+	ob: z.number().int().min(0).optional(),
+	bunker: z.number().int().min(0).optional(),
+	penalty: z.number().int().min(0).optional(),
 });
 
 // ゴルフ場指定（既存 or 新規）

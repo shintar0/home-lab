@@ -44,10 +44,39 @@ export const getScoreById = async (
  * @returns 作成されたスコア
  */
 export const createScore = async (
-	newScore: Omit<Scores, "id" | "created_at" | "updated_at">,
+	newScore: Omit<
+		Scores,
+		| "id"
+		| "created_at"
+		| "updated_at"
+		| "tee_shot_club"
+		| "tee_shot_direction"
+		| "tee_shot_result"
+		| "ob"
+		| "bunker"
+		| "penalty"
+	> & {
+		tee_shot_club?: string | null;
+		tee_shot_direction?: string | null;
+		tee_shot_result?: string | null;
+		ob?: number | null;
+		bunker?: number | null;
+		penalty?: number | null;
+	},
 	db: typeof import("../../db").db,
 ): Promise<Scores> => {
-	const result = await db.insert(scores).values(newScore).returning();
+	const result = await db
+		.insert(scores)
+		.values({
+			...newScore,
+			tee_shot_club: newScore.tee_shot_club ?? null,
+			tee_shot_direction: newScore.tee_shot_direction ?? null,
+			tee_shot_result: newScore.tee_shot_result ?? null,
+			ob: newScore.ob ?? null,
+			bunker: newScore.bunker ?? null,
+			penalty: newScore.penalty ?? null,
+		})
+		.returning();
 	return result[0];
 };
 
@@ -60,7 +89,25 @@ export const createScore = async (
  */
 export const updateScore = async (
 	id: number,
-	newScore: Omit<Scores, "id" | "created_at" | "updated_at">,
+	newScore: Omit<
+		Scores,
+		| "id"
+		| "created_at"
+		| "updated_at"
+		| "tee_shot_club"
+		| "tee_shot_direction"
+		| "tee_shot_result"
+		| "ob"
+		| "bunker"
+		| "penalty"
+	> & {
+		tee_shot_club?: string | null;
+		tee_shot_direction?: string | null;
+		tee_shot_result?: string | null;
+		ob?: number | null;
+		bunker?: number | null;
+		penalty?: number | null;
+	},
 	db: typeof import("../../db").db,
 ): Promise<Scores> => {
 	const result = await db
@@ -70,6 +117,12 @@ export const updateScore = async (
 			hole_id: newScore.hole_id,
 			strokes: newScore.strokes,
 			putters: newScore.putters,
+			tee_shot_club: newScore.tee_shot_club ?? null,
+			tee_shot_direction: newScore.tee_shot_direction ?? null,
+			tee_shot_result: newScore.tee_shot_result ?? null,
+			ob: newScore.ob ?? null,
+			bunker: newScore.bunker,
+			penalty: newScore.penalty,
 			updated_at: new Date(),
 		})
 		.where(eq(scores.id, id))
