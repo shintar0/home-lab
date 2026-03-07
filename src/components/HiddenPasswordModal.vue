@@ -69,15 +69,15 @@ const handleVerify = async () => {
 
     try {
         // 両方のパスワードを並列で検証する
-        const [hiddenResult, superSecretResult] = await Promise.allSettled([
+        const [hiddenResult, superSecretResult] = await Promise.all([
             commonApi.verifySettingsPassword(password.value),
             commonApi.verifySuperSecretPassword(password.value),
         ]);
 
-        if (superSecretResult.status === "fulfilled") {
+        if (superSecretResult.match) {
             // スーパーシークレットパスワードが一致
             emit("success", "super_secret");
-        } else if (hiddenResult.status === "fulfilled") {
+        } else if (hiddenResult.match) {
             // 通常の隠しコンテンツパスワードが一致
             emit("success", "hidden");
         } else {

@@ -65,6 +65,7 @@ export const setupSuperSecretPassword = async (
 /**
  * POST /api/common/super-secret-password/verify
  * スーパーシークレットパスワードを検証する
+ * パスワード不一致時は 401 ではなく 200 { match: false } を返す（コンソールエラー回避）
  */
 export const verifySuperSecretPassword = async (
 	req: Request,
@@ -79,9 +80,5 @@ export const verifySuperSecretPassword = async (
 		db,
 		body.data.password,
 	);
-	if (!valid) {
-		throw new UnauthorizedError("Password is incorrect");
-	}
-
-	res.json({ success: true });
+	res.json({ match: valid });
 };

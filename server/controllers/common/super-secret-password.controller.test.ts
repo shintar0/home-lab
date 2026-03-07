@@ -132,10 +132,10 @@ describe("common.super-secret-password.controller", () => {
 				.post("/api/common/super-secret-password/verify")
 				.send({ password: "correctsecret" });
 			expect(res.status).toBe(200);
-			expect(res.body.success).toBe(true);
+			expect(res.body.match).toBe(true);
 		});
 
-		it("誤ったパスワードで 401 エラー", async () => {
+		it("誤ったパスワードで match:false を返す", async () => {
 			await request(app)
 				.post("/api/common/super-secret-password/setup")
 				.send({ password: "correctsecret" });
@@ -143,14 +143,16 @@ describe("common.super-secret-password.controller", () => {
 			const res = await request(app)
 				.post("/api/common/super-secret-password/verify")
 				.send({ password: "wrongsecret" });
-			expect(res.status).toBe(401);
+			expect(res.status).toBe(200);
+			expect(res.body.match).toBe(false);
 		});
 
-		it("パスワード未設定時に検証しようとすると 401 エラー", async () => {
+		it("パスワード未設定時に検証すると match:false を返す", async () => {
 			const res = await request(app)
 				.post("/api/common/super-secret-password/verify")
 				.send({ password: "anypassword" });
-			expect(res.status).toBe(401);
+			expect(res.status).toBe(200);
+			expect(res.body.match).toBe(false);
 		});
 
 		it("空のパスワードで 400 エラー", async () => {

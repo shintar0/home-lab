@@ -14,12 +14,12 @@ export const fetchSettingsPasswordStatus =
 
 /**
  * 設定パスワードを検証する
- * @throws パスワードが正しくない場合
+ * @returns match: true なら一致、false なら不一致
  */
 export const verifySettingsPassword = (
 	password: string,
-): Promise<{ success: boolean }> =>
-	request<{ success: boolean }>("/common/settings-password/verify", {
+): Promise<{ match: boolean }> =>
+	request<{ match: boolean }>("/common/settings-password/verify", {
 		method: "POST",
 		body: JSON.stringify({ password }),
 	});
@@ -57,12 +57,12 @@ export const fetchSuperSecretPasswordStatus =
 
 /**
  * スーパーシークレットパスワードを検証する
- * @throws パスワードが正しくない場合
+ * @returns match: true なら一致、false なら不一致
  */
 export const verifySuperSecretPassword = (
 	password: string,
-): Promise<{ success: boolean }> =>
-	request<{ success: boolean }>("/common/super-secret-password/verify", {
+): Promise<{ match: boolean }> =>
+	request<{ match: boolean }>("/common/super-secret-password/verify", {
 		method: "POST",
 		body: JSON.stringify({ password }),
 	});

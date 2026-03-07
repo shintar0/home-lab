@@ -62,6 +62,7 @@ export const setupSettingsPassword = async (
 /**
  * POST /api/common/settings-password/verify
  * 設定パスワードを検証する
+ * パスワード不一致時は 401 ではなく 200 { match: false } を返す（コンソールエラー回避）
  */
 export const verifySettingsPassword = async (
 	req: Request,
@@ -76,9 +77,5 @@ export const verifySettingsPassword = async (
 		db,
 		body.data.password,
 	);
-	if (!valid) {
-		throw new UnauthorizedError("Password is incorrect");
-	}
-
-	res.json({ success: true });
+	res.json({ match: valid });
 };
