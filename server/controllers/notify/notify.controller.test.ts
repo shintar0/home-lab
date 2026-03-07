@@ -139,6 +139,29 @@ describe("notify.controller", () => {
 				});
 			});
 
+			it("1歳の誕生日を迎える子供がいる場合 → Slack通知を送信", async () => {
+				await db.insert(children).values({
+					name: "テスト太郎",
+					birth_date: birthdateBeforeMonths(12),
+					sex: "male",
+				});
+				const res = await request(app).post("/api/notify/daily");
+				expect(res.status).toBe(200);
+				expect(res.body.results[2]).toMatchObject({
+					job: "growth",
+					executed: true,
+					message: "テスト太郎の1歳の誕生日を通知しました",
+				});
+				const growthCall = fetchMock.mock.calls.find((call) =>
+					JSON.parse(call[1].body).text.includes("1歳"),
+				);
+				expect(growthCall).toBeDefined();
+				if (!growthCall) return;
+				const body = JSON.parse(growthCall[1].body);
+				expect(body.text).toContain("テスト太郎");
+				expect(body.text).toContain("くん");
+			});
+
 			it("生後50日の子供（男）がいる場合 → Slack通知を送信", async () => {
 				await db.insert(children).values({
 					name: "テスト太郎",

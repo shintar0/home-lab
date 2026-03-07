@@ -3,8 +3,10 @@ import { InternalServerError } from "../../errors/InternalServerError.js";
 import { getTodayAnniversaryDays } from "../../services/anniversary/days.service.js";
 import { getChildren } from "../../services/growth/children.service.js";
 import {
+	getAge,
 	getElapsedDays,
 	getElapsedMonths,
+	isBirthday,
 	isSecondMonday,
 } from "../../utils/date.js";
 
@@ -102,6 +104,18 @@ export const executeGrowthJob = async (): Promise<DailyJobResult> => {
 	}
 	for (const child of children) {
 		const honorificTitle = child.sex === "male" ? "くん" : "ちゃん";
+		// 年齢: 誕生日通知
+		const isBirthDay = isBirthday(child.birth_date);
+		if (isBirthDay) {
+			const age = getAge(child.birth_date);
+			const text = `🎉 ${child.name}${honorificTitle}は${age}歳の誕生日です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
+			await postToSlack(text);
+			return {
+				job: "growth",
+				executed: true,
+				message: `${child.name}の${age}歳の誕生日を通知しました`,
+			};
+		}
 		// 月齢: 生後何ヶ月かを計算して祝福対象か判定
 		const monthsSinceBirth = getElapsedMonths(child.birth_date);
 		// 毎月誕生日と同じ日にちのときのみ通知（同月内での重複発火を防ぐ）
