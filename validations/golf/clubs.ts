@@ -21,4 +21,9 @@ export const clubContentSchema = createInsertSchema(clubs)
 			.number()
 			.nullish()
 			.transform((v) => v ?? null),
+		// visited は省略時 false をデフォルト値として扱う
+		visited: z
+			.boolean()
+			.optional()
+			.transform((v) => v ?? false),
 	});

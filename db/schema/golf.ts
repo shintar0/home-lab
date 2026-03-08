@@ -1,4 +1,5 @@
 import {
+	boolean,
 	date,
 	doublePrecision,
 	integer,
@@ -18,6 +19,8 @@ export const clubs = golfSchema.table("clubs", {
 	address: text("address"),
 	latitude: doublePrecision("latitude"),
 	longitude: doublePrecision("longitude"),
+	// 未訪問フラグ（true = 行った, false = まだ行っていない）
+	visited: boolean("visited").notNull().default(false),
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });

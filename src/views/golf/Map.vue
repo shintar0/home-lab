@@ -2,13 +2,19 @@
     <div class="space-y-4 pb-20">
         <!-- ヘッダー -->
         <div class="flex justify-between items-center">
-            <h1 class="text-2xl font-bold flex items-center gap-2">
-                <span class="material-symbols-outlined">sports_golf</span> Golf Map
-            </h1>
-            <div class="flex gap-2 items-center">
-                <router-link to="/golf" class="btn btn-ghost btn-sm" title="Golfトップへ戻る">
+            <div class="flex items-center gap-2">
+                <router-link to="/golf" class="btn btn-ghost btn-circle btn-sm" title="Golfトップへ戻る">
                     <span class="material-symbols-outlined">arrow_back</span>
                 </router-link>
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined">sports_golf</span> Golf Map
+                </h1>
+            </div>
+            <div class="flex gap-2 items-center">
+                <button class="btn btn-warning btn-sm gap-1" @click="wishlistModalRef?.showModal()" title="未訪問のゴルフ場を追加">
+                    <span class="material-symbols-outlined text-sm">add_location_alt</span>
+                    <span class="hidden sm:inline">未訪問追加</span>
+                </button>
             </div>
         </div>
 
@@ -37,16 +43,33 @@
                 </div>
             </div>
 
-            <!-- 座標未設定のゴルフ場 -->
+            <!-- 座標未設定（行ったゴルフ場） -->
             <div v-if="unlocatedClubs.length > 0" class="card bg-base-100 shadow border border-base-200">
                 <div class="card-body p-4">
                     <h2 class="card-title text-sm text-base-content/60 mb-2">
                         <span class="material-symbols-outlined text-base">location_off</span>
-                        位置未設定のゴルフ場
+                        位置未設定のゴルフ場（行った）
                     </h2>
                     <div class="flex flex-wrap gap-2">
                         <button v-for="club in unlocatedClubs" :key="club.id" class="btn btn-outline btn-sm gap-1"
                             @click="startPicking(club)">
+                            <span class="material-symbols-outlined text-sm">add_location</span>
+                            {{ club.name }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 座標未設定（未訪問ゴルフ場） -->
+            <div v-if="unlocatedUnvisitedClubs.length > 0" class="card bg-base-100 shadow border border-warning/30">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-sm text-warning mb-2">
+                        <span class="material-symbols-outlined text-base">location_off</span>
+                        位置未設定のゴルフ場（未訪問）
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button v-for="club in unlocatedUnvisitedClubs" :key="club.id"
+                            class="btn btn-warning btn-outline btn-sm gap-1" @click="startPicking(club)">
                             <span class="material-symbols-outlined text-sm">add_location</span>
                             {{ club.name }}
                         </button>
@@ -63,11 +86,17 @@
                     {{ selectedClub.name }}
                 </h3>
                 <div class="mt-2 space-y-1 text-sm">
+                    <div v-if="!selectedClub.visited && !visitedClubIds.has(selectedClub.id)"
+                        class="badge badge-warning gap-1">
+                        <span class="material-symbols-outlined text-xs">location_off</span>
+                        未訪問
+                    </div>
                     <div v-if="selectedClub.address" class="flex items-start gap-1 text-base-content/70">
                         <span class="material-symbols-outlined text-sm mt-0.5">location_on</span>
                         {{ selectedClub.address }}
                     </div>
-                    <div class="flex items-center gap-1 text-base-content/70">
+                    <div v-if="selectedClub.visited || visitedClubIds.has(selectedClub.id)"
+                        class="flex items-center gap-1 text-base-content/70">
                         <span class="material-symbols-outlined text-sm">flag</span>
                         {{ roundCountByClub(selectedClub.id) }} ラウンド
                     </div>
@@ -87,7 +116,52 @@
                         <span class="material-symbols-outlined text-sm">edit_location</span>
                         位置を{{ selectedClub.latitude ? '修正' : '設定' }}
                     </button>
+                    <button v-if="!selectedClub.visited && !visitedClubIds.has(selectedClub.id)"
+                        class="btn btn-sm btn-error btn-outline gap-1" @click="deleteUnvisitedClub(selectedClub)">
+                        <span class="material-symbols-outlined text-sm">delete</span>
+                        削除
+                    </button>
                     <button class="btn btn-sm btn-ghost ml-auto" @click="detailModalRef?.close()">閉じる</button>
+                </div>
+            </div>
+            <form method="dialog" class="modal-backdrop"><button>close</button></form>
+        </dialog>
+
+        <!-- 行きたいゴルフ場の追加モーダル -->
+        <dialog ref="wishlistModalRef" class="modal">
+            <div class="modal-box max-w-sm">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <span class="material-symbols-outlined text-warning">add_location_alt</span>
+                    未訪問のゴルフ場を追加
+                </h3>
+                <div class="mt-4 space-y-3">
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">ゴルフ場名 <span class="text-error">*</span></span>
+                        </label>
+                        <input type="text" class="input input-bordered" placeholder="例: ○○カントリークラブ"
+                            v-model="wishlistForm.name" @keydown.enter="saveUnvisitedClub" />
+                    </div>
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">住所（任意）</span>
+                        </label>
+                        <input type="text" class="input input-bordered" placeholder="例: 神奈川県○○市..."
+                            v-model="wishlistForm.address" />
+                    </div>
+                    <p class="text-xs text-base-content/50">
+                        <span class="material-symbols-outlined text-xs align-middle">info</span>
+                        追加後に地図をクリックして位置を設定できます（行ったらラウンド登録で行ったゴルフ場に変わります）
+                    </p>
+                </div>
+                <div class="modal-action">
+                    <button class="btn btn-warning gap-1" :disabled="!wishlistForm.name.trim() || savingWishlist"
+                        @click="saveUnvisitedClub">
+                        <span class="loading loading-spinner loading-xs" v-if="savingWishlist"></span>
+                        <span class="material-symbols-outlined text-sm" v-else>add_location_alt</span>
+                        追加
+                    </button>
+                    <button class="btn btn-ghost" @click="wishlistModalRef?.close()">キャンセル</button>
                 </div>
             </div>
             <form method="dialog" class="modal-backdrop"><button>close</button></form>
@@ -118,6 +192,11 @@ const mapContainer = ref<HTMLElement | null>(null);
 let map: L.Map | null = null;
 const markers = new Map<number, L.Marker>();
 
+// ---- 行きたいリスト追加フォーム ----
+const wishlistModalRef = ref<HTMLDialogElement | null>(null);
+const wishlistForm = ref({ name: "", address: "" });
+const savingWishlist = ref(false);
+
 // ---- ラウンドを持つクラブIDの集合 ----
 const visitedClubIds = computed<Set<number>>(() => {
     const courseIdToClubId = new Map<number, number>(
@@ -133,14 +212,24 @@ const visitedClubIds = computed<Set<number>>(() => {
     return ids;
 });
 
-// 行ったゴルフ場（ラウンド記録あり）
+// 行ったゴルフ場（ラウンド記録あり、または手動で visited=true にしたクラブ）
 const visitedClubs = computed(() =>
-    allClubs.value.filter((c) => visitedClubIds.value.has(c.id)),
+    allClubs.value.filter((c) => visitedClubIds.value.has(c.id) || c.visited),
+);
+
+// 未訪問ゴルフ場（ラウンド記録なし、かつ visited=false）
+const unvisitedClubs = computed(() =>
+    allClubs.value.filter((c) => !c.visited && !visitedClubIds.value.has(c.id)),
 );
 
 // 行ったゴルフ場のうち座標未設定のもの
 const unlocatedClubs = computed(() =>
     visitedClubs.value.filter((c) => c.latitude == null || c.longitude == null),
+);
+
+// 未訪問ゴルフ場のうち座標未設定のもの
+const unlocatedUnvisitedClubs = computed(() =>
+    unvisitedClubs.value.filter((c) => c.latitude == null || c.longitude == null),
 );
 
 // クラブIDに対するラウンド数
@@ -153,7 +242,7 @@ const roundCountByClub = (clubId: number): number => {
     ).length;
 };
 
-// ---- ピンアイコン ----
+// ---- ピンアイコン（行ったゴルフ場: 緑） ----
 function createGolfPinIcon(): L.DivIcon {
     return L.divIcon({
         className: "",
@@ -180,7 +269,32 @@ function createGolfPinIcon(): L.DivIcon {
     });
 }
 
-// ---- 地図初期化 ----
+// ---- ピンアイコン（未訪問ゴルフ場: アンバー） ----
+function createUnvisitedPinIcon(): L.DivIcon {
+    return L.divIcon({
+        className: "",
+        html: `
+      <div style="
+        width:36px; height:42px; position:relative;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
+      ">
+        <svg viewBox="0 0 36 42" fill="#d97706" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z"/>
+          <circle cx="18" cy="18" r="10" fill="white" opacity="0.9"/>
+        </svg>
+        <span class="material-symbols-outlined" style="
+          position:absolute; top:6px; left:50%;
+          transform: translateX(-50%);
+          font-size:16px; color:#d97706;
+          font-variation-settings: 'FILL' 1;
+        ">star</span>
+      </div>
+    `,
+        iconSize: [36, 42],
+        iconAnchor: [18, 42],
+        popupAnchor: [0, -42],
+    });
+}
 function initMap() {
     if (!mapContainer.value || map) return;
 
@@ -218,13 +332,26 @@ function updateMarkers() {
             markers.set(club.id, marker);
         });
 
-    // 座標ありのクラブが複数あればそこに fitBounds
-    const located = visitedClubs.value.filter(
+    // 未訪問クラブのマーカーを追加（アンバー色のピン）
+    unvisitedClubs.value
+        .filter((c) => c.latitude != null && c.longitude != null)
+        .forEach((club) => {
+            const marker = L.marker([club.latitude!, club.longitude!], {
+                icon: createUnvisitedPinIcon(),
+            })
+                .addTo(map!)
+                .bindTooltip(`未訪問: ${club.name}`, { permanent: false, direction: "top" })
+                .on("click", () => openDetail(club));
+            markers.set(club.id, marker);
+        });
+
+    // 座標ありの全クラブ（visited + wishlist）に fitBounds
+    const allLocated = allClubs.value.filter(
         (c) => c.latitude != null && c.longitude != null,
     );
-    if (located.length > 0 && map) {
+    if (allLocated.length > 0 && map) {
         const bounds = L.latLngBounds(
-            located.map((c) => [c.latitude!, c.longitude!] as [number, number]),
+            allLocated.map((c) => [c.latitude!, c.longitude!] as [number, number]),
         );
         map.fitBounds(bounds, { padding: [48, 48], maxZoom: 13 });
     }
@@ -282,6 +409,34 @@ function openGoogleMaps(lat: number, lng: number, name?: string | null) {
         "_blank",
         "noopener,noreferrer",
     );
+}
+
+// ---- wishlistクラブの追加・削除 ----
+async function saveUnvisitedClub() {
+    if (!wishlistForm.value.name.trim() || savingWishlist.value) return;
+    savingWishlist.value = true;
+    try {
+        const newClub = await golfApi.createClub({
+            name: wishlistForm.value.name.trim(),
+            address: wishlistForm.value.address || undefined,
+            // visited はデフォルト false（未訪問）なので明示しない
+        });
+        allClubs.value = [...allClubs.value, newClub];
+        wishlistModalRef.value?.close();
+        wishlistForm.value = { name: "", address: "" };
+        updateMarkers();
+        // 追加後すぐに位置設定モードへ
+        startPicking(newClub);
+    } finally {
+        savingWishlist.value = false;
+    }
+}
+
+async function deleteUnvisitedClub(club: Clubs) {
+    await golfApi.deleteClub(club.id);
+    allClubs.value = allClubs.value.filter((c) => c.id !== club.id);
+    detailModalRef.value?.close();
+    updateMarkers();
 }
 
 // ---- データ取得 ----

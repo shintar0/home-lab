@@ -48,6 +48,7 @@ export const getClubs = async (): Promise<Clubs[]> => {
 export const createClub = async (data: {
 	name: string;
 	address?: string;
+	visited?: boolean;
 }): Promise<Clubs> => {
 	return request<Clubs>("/golf/clubs", {
 		method: "POST",
@@ -69,12 +70,22 @@ export const updateClub = async (
 		address?: string | null;
 		latitude?: number | null;
 		longitude?: number | null;
+		visited?: boolean;
 	},
 ): Promise<Clubs> => {
 	return request<Clubs>(`/golf/clubs/${id}`, {
 		method: "PUT",
 		body: JSON.stringify(data),
 	});
+};
+
+/**
+ * ゴルフ場の削除
+ *
+ * @param id 削除するゴルフ場ID
+ */
+export const deleteClub = async (id: number): Promise<void> => {
+	await request<void>(`/golf/clubs/${id}`, { method: "DELETE" });
 };
 
 /**

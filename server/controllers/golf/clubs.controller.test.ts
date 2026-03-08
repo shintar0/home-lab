@@ -90,6 +90,22 @@ describe("golf.clubs.controller", () => {
 			expect(res.body.name).toBe("New Club");
 		});
 
+		it("visited=true で未訪問フラグを立てて作成できる", async () => {
+			const res = await request(app)
+				.post("/api/golf/clubs")
+				.send({ name: "Wishlist Club", visited: false });
+			expect(res.status).toBe(201);
+			expect(res.body.visited).toBe(false);
+		});
+
+		it("visited 省略時は false がデフォルトになる", async () => {
+			const res = await request(app)
+				.post("/api/golf/clubs")
+				.send({ name: "Default Visited Club" });
+			expect(res.status).toBe(201);
+			expect(res.body.visited).toBe(false);
+		});
+
 		it("新規作成できる（最低限のフィールド）", async () => {
 			const res = await request(app)
 				.post("/api/golf/clubs")
@@ -115,6 +131,18 @@ describe("golf.clubs.controller", () => {
 				.send({ name: "Updated", address: "Kyoto" });
 			expect(res.status).toBe(200);
 			expect(res.body.name).toBe("Updated");
+		});
+
+		it("visited フラグを true に更新できる", async () => {
+			const rows = await db
+				.insert(clubs)
+				.values({ name: "Unvisited Club", visited: false })
+				.returning();
+			const res = await request(app)
+				.put(`/api/golf/clubs/${rows[0].id}`)
+				.send({ name: "Unvisited Club", visited: true });
+			expect(res.status).toBe(200);
+			expect(res.body.visited).toBe(true);
 		});
 
 		it("存在しないID → 404", async () => {

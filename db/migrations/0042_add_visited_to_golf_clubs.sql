@@ -1,0 +1,1 @@
+ALTER TABLE "golf"."clubs" ADD COLUMN "visited" boolean DEFAULT false NOT NULL;

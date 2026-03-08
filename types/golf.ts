@@ -17,6 +17,7 @@ import {
  * @property address - 住所
  * @property latitude - 緯度
  * @property longitude - 経度
+ * @property visited - 訪問済みフラグ（Not Null、デフォルトfalse）
  * @property created_at - 作成日時
  * @property updated_at - 更新日時
  */

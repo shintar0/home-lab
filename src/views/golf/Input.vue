@@ -231,6 +231,8 @@ const saveClub = async () => {
         const newClub = await golfApi.createClub({
             name: newClubName.value,
             address: newClubAddress.value || undefined,
+            // スコア入力時は訪問済みとする
+            visited: true,
         });
         await fetchClubs();
         selectedClubId.value = newClub.id;

@@ -66,6 +66,7 @@ export const updateClub = async (
 			address: newClub.address,
 			latitude: newClub.latitude,
 			longitude: newClub.longitude,
+			visited: newClub.visited,
 			updated_at: new Date(),
 		})
 		.where(eq(clubs.id, id))
