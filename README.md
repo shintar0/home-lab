@@ -18,20 +18,24 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Database-3ECF8E?logo=supabase)
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-Storage-F6821F?logo=cloudflare)
 
-![top-image](public/sample/20260227-image.png)
+![top-image](public/sample/20260309-image.png)
 
 ## Feature
 
 - Anniversary: 記念日管理
+- Authentication: 顔認証
+- Bookmark: ブックマーク
 - Golf: ゴルフスコア管理
 - Growth: 成長曲線
+- Mahjong: 麻雀スコア管理
 - Manga: 漫画
 - Money: 家計簿管理
 - Movie: 動画
+- Note: メモ
+- Notify: 通知機能
 - Recipe: レシピ管理
 - Password: パスワード管理
-- Note: メモ機能
-- Notify: 通知機能
+- Spot: スポット管理
 
 ## Directories & Files
 
