@@ -34,6 +34,17 @@
 				</div>
 			</router-link>
 
+			<!-- Bookmark Section -->
+			<router-link to="/bookmark"
+				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-orange-400 hover:shadow-orange-200/20 transition-shadow cursor-pointer">
+				<div class="card-body">
+					<h2 class="card-title text-orange-500 flex items-center gap-2">
+						<span class="material-symbols-outlined">bookmark</span> Bookmark
+					</h2>
+					<p class="text-sm text-base-content/60">Webページのブックマーク管理</p>
+				</div>
+			</router-link>
+
 			<!-- Golf Section -->
 			<router-link to="/golf"
 				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-success hover:shadow-success/20 transition-shadow cursor-pointer">
@@ -100,6 +111,17 @@
 				</div>
 			</router-link>
 
+			<!-- Manga Section -->
+			<router-link to="/manga"
+				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-purple-400 hover:shadow-purple-200/20 transition-shadow cursor-pointer">
+				<div class="card-body">
+					<h2 class="card-title text-purple-500 flex items-center gap-2">
+						<span class="material-symbols-outlined">auto_stories</span> Manga
+					</h2>
+					<p class="text-sm text-base-content/60">漫画の管理・閲覧</p>
+				</div>
+			</router-link>
+
 			<!-- Money Section -->
 			<router-link to="/money"
 				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-primary hover:shadow-primary/20 transition-shadow cursor-pointer">
@@ -137,6 +159,17 @@
 				</div>
 			</router-link>
 
+			<!-- Movie Section -->
+			<router-link to="/movie"
+				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-red-400 hover:shadow-red-200/20 transition-shadow cursor-pointer">
+				<div class="card-body">
+					<h2 class="card-title text-red-500 flex items-center gap-2">
+						<span class="material-symbols-outlined">movie</span> Movie
+					</h2>
+					<p class="text-sm text-base-content/60">動画の管理・再生</p>
+				</div>
+			</router-link>
+
 			<!-- Note Section -->
 			<router-link to="/note"
 				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-secondary hover:shadow-secondary/20 transition-shadow cursor-pointer">
@@ -145,6 +178,17 @@
 						<span class="material-symbols-outlined">edit_note</span> Note
 					</h2>
 					<p class="text-sm text-base-content/60">Markdownで書けるノート・メモ帳</p>
+				</div>
+			</router-link>
+
+			<!-- Password Section -->
+			<router-link to="/password"
+				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-warning hover:shadow-warning/20 transition-shadow cursor-pointer">
+				<div class="card-body">
+					<h2 class="card-title text-warning flex items-center gap-2">
+						<span class="material-symbols-outlined">lock</span> Password
+					</h2>
+					<p class="text-sm text-base-content/60">パスワードの安全な管理</p>
 				</div>
 			</router-link>
 
@@ -184,6 +228,17 @@
 						<router-link to="/recipe" class="btn btn-sm btn-outline mt-2" @click.stop>Manage
 							Recipes</router-link>
 					</div>
+				</div>
+			</router-link>
+
+			<!-- Spot Section -->
+			<router-link to="/spot"
+				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-teal-400 hover:shadow-teal-200/20 transition-shadow cursor-pointer">
+				<div class="card-body">
+					<h2 class="card-title text-teal-500 flex items-center gap-2">
+						<span class="material-symbols-outlined">map</span> Spot
+					</h2>
+					<p class="text-sm text-base-content/60">お気に入りスポットの管理</p>
 				</div>
 			</router-link>
 
