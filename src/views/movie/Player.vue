@@ -34,17 +34,6 @@
     <div class="modal-box">
       <h3 class="font-bold text-lg mb-4">サムネイルを設定</h3>
       <div class="space-y-4">
-        <!-- 秒数スライダー -->
-        <label class="form-control w-full">
-          <div class="label">
-            <span class="label-text">フレーム位置（秒）</span>
-            <span class="label-text-alt text-base-content/60">
-              {{ movie?.duration_sec ? `最大 ${movie.duration_sec}秒` : '' }}
-            </span>
-          </div>
-          <input v-model.number="thumbnailSourceSec" type="range" class="range range-primary range-sm" :min="0"
-            :max="movie?.duration_sec ?? 600" step="0.5" />
-        </label>
         <!-- 秒数直接入力 -->
         <label class="form-control w-full">
           <div class="label"><span class="label-text">秒数を直接入力</span></div>
