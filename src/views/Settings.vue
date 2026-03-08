@@ -221,11 +221,14 @@
 import { nextTick, onMounted, ref } from "vue";
 import * as authApi from "../api/authentication.js";
 import * as commonApi from "../api/common.js";
+import { useTheme } from "../utils/useTheme.js";
 import pkg from "../../package.json";
 
 const appVersion = pkg.version;
 const appName = pkg.name;
 const appDescription = pkg.description;
+
+const { loadAndApplyTheme } = useTheme();
 
 const selectedTheme = ref("light");
 
@@ -410,22 +413,9 @@ const handleSuperSecretLongPressEnd = () => {
 };
 
 const loadSettings = async () => {
-  try {
-    // 設定をAPIから取得
-    const response = await fetch("/api/common/settings");
-    const settings = await response.json();
-
-    // テーマを適用（レスポンスは Settings[] 配列なので key で検索）
-    const themeSetting = settings.find(
-      (s: { key: string; value: string | null }) => s.key === "theme",
-    );
-    if (themeSetting?.value) {
-      selectedTheme.value = themeSetting.value;
-      document.documentElement.setAttribute("data-theme", themeSetting.value);
-    }
-  } catch (error) {
-    console.error("Failed to load settings:", error);
-  }
+  // テーマを composable 経由でロード・適用し、選択状態にも反映する
+  const applied = await loadAndApplyTheme();
+  if (applied) selectedTheme.value = applied;
 };
 
 const changeTheme = async () => {

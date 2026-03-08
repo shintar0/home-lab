@@ -57,9 +57,18 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted } from "vue";
 import { useRouter } from "vue-router";
+import { useTheme } from "./utils/useTheme.js";
 
 const router = useRouter();
+const { loadAndApplyTheme } = useTheme();
+
+// 認証済みで初回ロードされたタイミングでテーマを適用する
+//（Settings.vue を開かなくても保存済みテーマが反映される）
+onMounted(() => {
+  loadAndApplyTheme();
+});
 
 // モバイルでサイドバーのリンクをタップした後にドロワーを閉じる
 // lg ブレークポイント（1024px）以上はすでに常時表示なので何もしない
