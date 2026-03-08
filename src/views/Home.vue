@@ -3,7 +3,8 @@
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
 			<!-- Anniversary Section -->
-			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+			<router-link to="/anniversary"
+				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-pink-400 hover:shadow-pink-200/20 transition-shadow cursor-pointer">
 				<div class="card-body">
 					<h2 class="card-title text-pink-500 flex items-center gap-2">
 						<span class="material-symbols-outlined">celebration</span> Anniversary
@@ -27,13 +28,15 @@
 					</div>
 					<div v-else class="text-center py-4">
 						<p class="text-gray-500">記念日が登録されていません。</p>
-						<router-link to="/anniversary" class="btn btn-sm btn-outline mt-2">Anniversaryへ</router-link>
+						<router-link to="/anniversary" class="btn btn-sm btn-outline mt-2"
+							@click.stop>Anniversaryへ</router-link>
 					</div>
 				</div>
-			</div>
+			</router-link>
 
 			<!-- Golf Section -->
-			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+			<router-link to="/golf"
+				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-success hover:shadow-success/20 transition-shadow cursor-pointer">
 				<div class="card-body">
 					<h2 class="card-title text-success flex items-center gap-2">
 						<span class="material-symbols-outlined">sports_golf</span> Golf
@@ -55,13 +58,14 @@
 					</div>
 					<div v-else class="text-center py-4">
 						<p class="text-gray-500">No score records found.</p>
-						<router-link to="/golf" class="btn btn-sm btn-outline mt-2">Go to Golf</router-link>
+						<router-link to="/golf" class="btn btn-sm btn-outline mt-2" @click.stop>Go to Golf</router-link>
 					</div>
 				</div>
-			</div>
+			</router-link>
 
 			<!-- Growth Section -->
-			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+			<router-link to="/growth"
+				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-secondary hover:shadow-secondary/20 transition-shadow cursor-pointer">
 				<div class="card-body">
 					<h2 class="card-title text-secondary flex items-center gap-2">
 						<span class="material-symbols-outlined">child_care</span> Growth
@@ -90,13 +94,15 @@
 					</div>
 					<div v-else class="text-center py-4">
 						<p class="text-gray-500">No growth records found.</p>
-						<router-link to="/growth" class="btn btn-sm btn-outline mt-2">Record Growth</router-link>
+						<router-link to="/growth" class="btn btn-sm btn-outline mt-2" @click.stop>Record
+							Growth</router-link>
 					</div>
 				</div>
-			</div>
+			</router-link>
 
 			<!-- Money Section -->
-			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+			<router-link to="/money"
+				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-primary hover:shadow-primary/20 transition-shadow cursor-pointer">
 				<div class="card-body">
 					<h2 class="card-title text-primary flex items-center gap-2">
 						<span class="material-symbols-outlined">payments</span> Money
@@ -125,30 +131,30 @@
 					</div>
 					<div v-else class="text-center py-4">
 						<p class="text-gray-500">No data for this month.</p>
-						<router-link to="/money" class="btn btn-sm btn-outline mt-2">Enter Data</router-link>
+						<router-link to="/money" class="btn btn-sm btn-outline mt-2" @click.stop>Enter
+							Data</router-link>
 					</div>
 				</div>
-			</div>
+			</router-link>
 
 			<!-- Note Section -->
-			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+			<router-link to="/note"
+				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-secondary hover:shadow-secondary/20 transition-shadow cursor-pointer">
 				<div class="card-body">
 					<h2 class="card-title text-secondary flex items-center gap-2">
 						<span class="material-symbols-outlined">edit_note</span> Note
 					</h2>
 					<p class="text-sm text-base-content/60">Markdownで書けるノート・メモ帳</p>
-					<div class="card-actions mt-2">
-						<router-link to="/note" class="btn btn-sm btn-secondary">Open Note</router-link>
-					</div>
 				</div>
-			</div>
+			</router-link>
 
 			<!-- Recipe Section -->
-			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+			<router-link to="/recipe"
+				class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-accent hover:shadow-accent/20 transition-shadow cursor-pointer">
 				<div class="card-body">
 					<h2 class="card-title text-accent flex items-center gap-2">
 						<span class="material-symbols-outlined">restaurant</span> Recipe Recommend
-						<button class="btn btn-ghost btn-xs ml-auto" :disabled="recipeLoading" @click="fetchRecipe"
+						<button class="btn btn-ghost btn-xs ml-auto" :disabled="recipeLoading" @click.stop="fetchRecipe"
 							title="Reload">
 							<span class="material-symbols-outlined text-base"
 								:class="{ 'animate-spin': recipeLoading }">refresh</span>
@@ -175,10 +181,11 @@
 					</div>
 					<div v-else class="text-center py-4">
 						<p class="text-gray-500">No recommendations available.</p>
-						<router-link to="/recipe" class="btn btn-sm btn-outline mt-2">Manage Recipes</router-link>
+						<router-link to="/recipe" class="btn btn-sm btn-outline mt-2" @click.stop>Manage
+							Recipes</router-link>
 					</div>
 				</div>
-			</div>
+			</router-link>
 
 		</div>
 	</div>
