@@ -90,7 +90,7 @@
 
         <div class="divider my-0" />
 
-        <!-- 隠しコンテンツパスワードの設定・変更（App Name の長押し or ダブルクリックで表示） -->
+        <!-- シークレットパスワードの設定・変更（App Name の長押し or ダブルクリックで表示） -->
         <div v-if="showPasswordSection">
           <div class="flex items-center justify-between mb-1">
             <span class="font-medium text-sm flex items-center gap-1">
@@ -102,25 +102,25 @@
                 @mouseup="handleSuperSecretLongPressEnd" @mouseleave="handleSuperSecretLongPressEnd"
                 @touchstart.prevent="handleSuperSecretLongPressStart" @touchend="handleSuperSecretLongPressEnd"
                 @touchcancel="handleSuperSecretLongPressEnd">lock</span>
-              隠しコンテンツパスワード
+              DEVELOPER ZONE - Hidden Content Password
             </span>
             <span v-if="settingsPasswordConfigured" class="badge badge-success badge-sm">設定済み</span>
             <span v-else class="badge badge-warning badge-sm">未設定</span>
           </div>
           <p class="text-xs text-base-content/50 mb-2">
-            漫画・動画・ブックマークの隠しコンテンツを表示する際に使用するパスワードです。
+            This password is used to show developer content. Enter the password to unlock.
           </p>
           <!-- 変更時は現在のパスワードも入力 -->
           <div v-if="settingsPasswordConfigured" class="mb-2">
-            <input v-model="currentSettingsPassword" type="password" placeholder="現在のパスワード"
+            <input v-model="currentSettingsPassword" type="password" placeholder="Enter current password"
               class="input input-bordered input-sm w-full" />
           </div>
           <div class="flex gap-2">
-            <input v-model="newSettingsPassword" type="password" placeholder="新しいパスワード（4 文字以上）"
+            <input v-model="newSettingsPassword" type="password" placeholder="Enter new password (4 characters or more)"
               class="input input-bordered input-sm flex-1" />
             <button class="btn btn-sm btn-outline" :disabled="isPasswordSetupLoading || newSettingsPassword.length < 4"
               @click="handleSetSettingsPassword">
-              {{ settingsPasswordConfigured ? '変更' : '設定' }}
+              {{ settingsPasswordConfigured ? 'Change' : 'Set' }}
             </button>
           </div>
         </div>
@@ -130,25 +130,26 @@
           <div class="flex items-center justify-between">
             <span class="font-medium text-sm flex items-center gap-2 text-error">
               <span class="material-symbols-outlined text-sm">lock</span>
-              TOP SECRET 暗証番号
+              TOP SECRET Password
             </span>
-            <span v-if="superSecretPasswordConfigured" class="badge badge-error badge-sm">設定済み</span>
-            <span v-else class="badge badge-outline badge-sm">未設定</span>
+            <span v-if="superSecretPasswordConfigured" class="badge badge-error badge-sm">Set</span>
+            <span v-else class="badge badge-outline badge-sm">Not Set</span>
           </div>
           <p class="text-xs text-base-content/50">
-            漫画・動画のTOP SECRETコンテンツを表示する際に使用する専用の暗証番号です。
+            This password is used to show TOP SECRET content. Enter the password to unlock.
           </p>
           <div v-if="superSecretPasswordConfigured" class="mb-1">
-            <input v-model="currentSuperSecretPassword" type="password" placeholder="現在のTOP SECRET暗証番号"
+            <input v-model="currentSuperSecretPassword" type="password" placeholder="Enter current TOP SECRET password"
               class="input input-bordered input-sm w-full" />
           </div>
           <div class="flex gap-2">
-            <input v-model="newSuperSecretPassword" type="password" placeholder="数字4桁以上"
+            <input v-model="newSuperSecretPassword" type="password"
+              placeholder="Enter new TOP SECRET password (4 digits or more)"
               class="input input-bordered input-sm flex-1" />
             <button class="btn btn-sm btn-error btn-outline"
               :disabled="isSuperSecretPasswordSetupLoading || newSuperSecretPassword.length < 4"
               @click="handleSetSuperSecretPassword">
-              {{ superSecretPasswordConfigured ? '変更' : '設定' }}
+              {{ superSecretPasswordConfigured ? 'Change' : 'Set' }}
             </button>
           </div>
         </div>
@@ -245,7 +246,7 @@ const isAuthLoading = ref(false);
 const authMessage = ref("");
 const authMessageType = ref<"success" | "error">("success");
 
-// 隠しコンテンツパスワード
+// シークレットパスワード
 const settingsPasswordConfigured = ref(false);
 const newSettingsPassword = ref("");
 const currentSettingsPassword = ref("");
@@ -340,7 +341,7 @@ const handleSetSettingsPassword = async () => {
     newSettingsPassword.value = "";
     currentSettingsPassword.value = "";
     settingsPasswordConfigured.value = true;
-    showMessage("隠しコンテンツパスワードを設定しました", "success");
+    showMessage("シークレットパスワードを設定しました", "success");
   } catch (err) {
     showMessage(err instanceof Error ? err.message : "設定に失敗しました", "error");
   } finally {
@@ -368,7 +369,7 @@ const handleSetSuperSecretPassword = async () => {
   }
 };
 
-/** 隠しコンテンツパスワードセクションのトグル */
+/** シークレットパスワードセクションのトグル */
 const handlePasswordSectionActivate = () => {
   showPasswordSection.value = !showPasswordSection.value;
   // セクションを閉じたらTOP SECRETも閉じる
@@ -377,14 +378,14 @@ const handlePasswordSectionActivate = () => {
 
 let passwordSectionLongPressTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** 隠しコンテンツパスワード 長押し開始（600ms で発火） */
+/** シークレットパスワード 長押し開始（600ms で発火） */
 const handlePasswordSectionLongPressStart = () => {
   passwordSectionLongPressTimer = setTimeout(() => {
     handlePasswordSectionActivate();
   }, 600);
 };
 
-/** 隠しコンテンツパスワード 長押しキャンセル */
+/** シークレットパスワード 長押しキャンセル */
 const handlePasswordSectionLongPressEnd = () => {
   if (passwordSectionLongPressTimer !== null) {
     clearTimeout(passwordSectionLongPressTimer);

@@ -4,9 +4,9 @@
             <!-- ヘッダー -->
             <div class="flex flex-col items-center gap-3 mb-6">
                 <span class="material-symbols-outlined text-5xl text-warning">lock</span>
-                <h3 class="font-bold text-lg">隠しコンテンツ</h3>
+                <h3 class="font-bold text-lg">DEVELOPER ZONE</h3>
                 <p class="text-sm text-base-content/60 text-center">
-                    パスワードを入力して隠しコンテンツを表示します
+                    Shows developer content. Enter the password to unlock.
                 </p>
             </div>
 
@@ -18,14 +18,14 @@
 
             <!-- パスワード入力 -->
             <div class="space-y-3">
-                <input ref="inputRef" v-model="password" type="password" placeholder="パスワードを入力"
+                <input ref="inputRef" v-model="password" type="password" placeholder="Enter password"
                     class="input input-bordered w-full" :disabled="isLoading" @keyup.enter="handleVerify" />
                 <button class="btn btn-warning w-full" :disabled="isLoading || password.length === 0"
                     @click="handleVerify">
                     <span v-if="isLoading" class="loading loading-spinner loading-sm" />
                     <template v-else>
                         <span class="material-symbols-outlined">lock_open</span>
-                        解除
+                        Unlock
                     </template>
                 </button>
             </div>
@@ -33,7 +33,7 @@
             <!-- キャンセルボタン -->
             <div class="modal-action mt-4 justify-center">
                 <button class="btn btn-ghost btn-sm" @click="emit('cancel')">
-                    キャンセル
+                    Cancel
                 </button>
             </div>
         </div>
@@ -78,7 +78,7 @@ const handleVerify = async () => {
             // スーパーシークレットパスワードが一致
             emit("success", "super_secret");
         } else if (hiddenResult.match) {
-            // 通常の隠しコンテンツパスワードが一致
+            // 通常のシークレットパスワードが一致
             emit("success", "hidden");
         } else {
             password.value = "";
