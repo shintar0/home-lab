@@ -27,6 +27,7 @@ export const getGolfSummary = async (
 	if (targetRounds.length === 0) {
 		return {
 			best: null,
+			latest: null,
 			average_strokes: null,
 			average_putters: null,
 			round_count: 0,
@@ -50,6 +51,7 @@ export const getGolfSummary = async (
 	if (scoresByRound.length === 0) {
 		return {
 			best: null,
+			latest: null,
 			average_strokes: null,
 			average_putters: null,
 			round_count: 0,
@@ -119,6 +121,11 @@ export const getGolfSummary = async (
 		curr.total_strokes < prev.total_strokes ? curr : prev,
 	);
 
+	// 直近スコアを検索（played_at最大）
+	const latest = roundScoreInfos.reduce((prev, curr) =>
+		curr.played_at > prev.played_at ? curr : prev,
+	);
+
 	// 平均を計算
 	const totalStrokes = roundScoreInfos.reduce(
 		(sum, r) => sum + r.total_strokes,
@@ -138,6 +145,14 @@ export const getGolfSummary = async (
 			course_names: best.course_names,
 			total_strokes: best.total_strokes,
 			total_putters: best.total_putters,
+		},
+		latest: {
+			round_id: latest.round_id,
+			played_at: latest.played_at,
+			club_name: latest.club_name,
+			course_names: latest.course_names,
+			total_strokes: latest.total_strokes,
+			total_putters: latest.total_putters,
 		},
 		average_strokes: Math.round((totalStrokes / roundCount) * 10) / 10,
 		average_putters: Math.round((totalPutters / roundCount) * 10) / 10,

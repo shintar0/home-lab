@@ -55,6 +55,7 @@ describe("golf.summary.service", () => {
 				db,
 			);
 			expect(result.best).toBeNull();
+			expect(result.latest).toBeNull();
 			expect(result.average_strokes).toBeNull();
 			expect(result.average_putters).toBeNull();
 			expect(result.round_count).toBe(0);
@@ -78,6 +79,7 @@ describe("golf.summary.service", () => {
 				db,
 			);
 			expect(result.best).toBeNull();
+			expect(result.latest).toBeNull();
 			expect(result.round_count).toBe(0);
 		});
 
@@ -112,6 +114,10 @@ describe("golf.summary.service", () => {
 			expect(result.best?.total_putters).toBe(18); // 2 * 9
 			expect(result.best?.club_name).toBe("Test Club");
 			expect(result.best?.course_names).toBe("Test Course");
+			// 1ラウンドのみなので latest も同じラウンド
+			expect(result.latest).not.toBeNull();
+			expect(result.latest?.total_strokes).toBe(45);
+			expect(result.latest?.total_putters).toBe(18);
 			expect(result.average_strokes).toBe(45);
 			expect(result.average_putters).toBe(18);
 			expect(result.round_count).toBe(1);
@@ -163,6 +169,10 @@ describe("golf.summary.service", () => {
 			// ベストスコアはラウンド1
 			expect(result.best?.total_strokes).toBe(36); // 4 * 9
 			expect(result.best?.total_putters).toBe(18); // 2 * 9
+
+			// 直近スコアはラウンド2（played_atが新しい）
+			expect(result.latest?.total_strokes).toBe(54); // 6 * 9
+			expect(result.latest?.total_putters).toBe(27); // 3 * 9
 
 			// 平均: (36 + 54) / 2 = 45, (18 + 27) / 2 = 22.5
 			expect(result.average_strokes).toBe(45);

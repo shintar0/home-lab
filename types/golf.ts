@@ -125,12 +125,27 @@ export type RoundDetail = {
  * @param best.course_names - コース名（複数の場合はカンマ区切り）
  * @param best.total_strokes - 総ストローク数
  * @param best.total_putters - 総パット数
+ * @param latest - 直近スコア情報（ラウンドがない場合はnull）
+ * @param latest.round_id - ラウンドID
+ * @param latest.played_at - プレイ日
+ * @param latest.club_name - ゴルフ場名
+ * @param latest.course_names - コース名（複数の場合はカンマ区切り）
+ * @param latest.total_strokes - 総ストローク数
+ * @param latest.total_putters - 総パット数
  * @param average_strokes - 平均スコア（ラウンドがない場合はnull）
  * @param average_putters - 平均パット数（ラウンドがない場合はnull）
  * @param round_count - 対象ラウンド数
  */
 export type GolfSummary = {
 	best: {
+		round_id: number;
+		played_at: Date;
+		club_name: string;
+		course_names: string;
+		total_strokes: number;
+		total_putters: number;
+	} | null;
+	latest: {
 		round_id: number;
 		played_at: Date;
 		club_name: string;
