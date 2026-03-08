@@ -6,12 +6,12 @@ import { dayGenres, days } from "../../../db/schema/anniversary.js";
 import { children } from "../../../db/schema/growth.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
-import { sendDailyNotification } from "./notify.controller.js";
+import { sendDaily0900Notification } from "./notify.controller.js";
 
 // Controller のみ登録したミニマムな Express アプリ
 const app = express();
 app.use(express.json());
-app.post("/api/notify/daily", asyncHandler(sendDailyNotification));
+app.post("/api/notify/daily/0900", asyncHandler(sendDaily0900Notification));
 app.use(errorHandler);
 
 describe("notify.controller", () => {
@@ -54,9 +54,9 @@ describe("notify.controller", () => {
 		return d;
 	};
 
-	describe("POST /api/notify/daily", () => {
+	describe("POST /api/notify/daily/0900", () => {
 		it("3ジョブの結果が配列で返る", async () => {
-			const res = await request(app).post("/api/notify/daily");
+			const res = await request(app).post("/api/notify/daily/0900");
 			expect(res.status).toBe(200);
 			expect(res.body.results).toHaveLength(3);
 			// 順序の確認
@@ -66,7 +66,7 @@ describe("notify.controller", () => {
 		});
 
 		it("今日の記念日がない場合 → anniversary は executed:false でSlackは呼ばない", async () => {
-			const res = await request(app).post("/api/notify/daily");
+			const res = await request(app).post("/api/notify/daily/0900");
 			expect(res.status).toBe(200);
 			expect(res.body.results[0]).toEqual({
 				job: "anniversary",
@@ -81,7 +81,7 @@ describe("notify.controller", () => {
 			const todayDate = new Date().toISOString().split("T")[0];
 			await db.insert(days).values({ date: todayDate, name: "テスト記念日" });
 
-			const res = await request(app).post("/api/notify/daily");
+			const res = await request(app).post("/api/notify/daily/0900");
 			expect(res.status).toBe(200);
 			expect(res.body.results[0]).toEqual({
 				job: "anniversary",
@@ -100,7 +100,7 @@ describe("notify.controller", () => {
 				{ date: todayDate, name: "記念日B" },
 			]);
 
-			const res = await request(app).post("/api/notify/daily");
+			const res = await request(app).post("/api/notify/daily/0900");
 			expect(res.status).toBe(200);
 			expect(res.body.results[0].executed).toBe(true);
 			expect(res.body.results[0].message).toBe("2件の記念日を通知しました");
@@ -115,7 +115,7 @@ describe("notify.controller", () => {
 			const todayDate = new Date().toISOString().split("T")[0];
 			await db.insert(days).values({ date: todayDate, name: "記念日" });
 
-			const res = await request(app).post("/api/notify/daily");
+			const res = await request(app).post("/api/notify/daily/0900");
 			expect(res.status).toBe(500);
 		});
 
@@ -124,13 +124,13 @@ describe("notify.controller", () => {
 			const todayDate = new Date().toISOString().split("T")[0];
 			await db.insert(days).values({ date: todayDate, name: "記念日" });
 
-			const res = await request(app).post("/api/notify/daily");
+			const res = await request(app).post("/api/notify/daily/0900");
 			expect(res.status).toBe(500);
 		});
 
 		describe("growthジョブ", () => {
 			it("子供データがない場合 → executed:false でSlackは呼ばない", async () => {
-				const res = await request(app).post("/api/notify/daily");
+				const res = await request(app).post("/api/notify/daily/0900");
 				expect(res.status).toBe(200);
 				expect(res.body.results[2]).toEqual({
 					job: "growth",
@@ -145,7 +145,7 @@ describe("notify.controller", () => {
 					birth_date: birthdateBeforeMonths(12),
 					sex: "male",
 				});
-				const res = await request(app).post("/api/notify/daily");
+				const res = await request(app).post("/api/notify/daily/0900");
 				expect(res.status).toBe(200);
 				expect(res.body.results[2]).toMatchObject({
 					job: "growth",
@@ -169,7 +169,7 @@ describe("notify.controller", () => {
 					sex: "male",
 				});
 
-				const res = await request(app).post("/api/notify/daily");
+				const res = await request(app).post("/api/notify/daily/0900");
 				expect(res.status).toBe(200);
 				expect(res.body.results[2]).toMatchObject({
 					job: "growth",
@@ -194,7 +194,7 @@ describe("notify.controller", () => {
 					sex: "female",
 				});
 
-				const res = await request(app).post("/api/notify/daily");
+				const res = await request(app).post("/api/notify/daily/0900");
 				expect(res.status).toBe(200);
 				expect(res.body.results[2]).toMatchObject({
 					job: "growth",
@@ -219,7 +219,7 @@ describe("notify.controller", () => {
 					sex: "male",
 				});
 
-				const res = await request(app).post("/api/notify/daily");
+				const res = await request(app).post("/api/notify/daily/0900");
 				expect(res.status).toBe(200);
 				expect(res.body.results[2]).toEqual({
 					job: "growth",
@@ -243,7 +243,7 @@ describe("notify.controller", () => {
 					},
 				]);
 
-				const res = await request(app).post("/api/notify/daily");
+				const res = await request(app).post("/api/notify/daily/0900");
 				expect(res.status).toBe(200);
 				expect(res.body.results[2].executed).toBe(true);
 				expect(res.body.results[2].message).toContain("対象の子");

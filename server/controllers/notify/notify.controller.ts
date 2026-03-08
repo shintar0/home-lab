@@ -7,10 +7,10 @@ import {
 } from "../../services/notify/notify.service.js";
 
 /**
- * POST /api/notify/daily - 毎日9:00に実行する日次通知処理
+ * POST /api/notify/daily/0900 - 毎日9:00に実行する日次通知処理
  * 複数のジョブを順次実行し、各結果をログとして返す
  */
-export const sendDailyNotification = async (
+export const sendDaily0900Notification = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
