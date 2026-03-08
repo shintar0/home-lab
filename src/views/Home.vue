@@ -41,7 +41,11 @@
 					<h2 class="card-title text-orange-500 flex items-center gap-2">
 						<span class="material-symbols-outlined">bookmark</span> Bookmark
 					</h2>
-					<p class="text-sm text-base-content/60">Webページのブックマーク管理</p>
+					<div v-if="countsLoading" class="skeleton h-8 w-24"></div>
+					<div v-else class="stat px-0 py-1">
+						<div class="stat-value text-orange-500 text-3xl">{{ counts?.bookmark ?? 0 }}</div>
+						<div class="stat-desc">件のブックマーク</div>
+					</div>
 				</div>
 			</router-link>
 
@@ -158,7 +162,11 @@
 					<h2 class="card-title text-purple-500 flex items-center gap-2">
 						<span class="material-symbols-outlined">auto_stories</span> Manga
 					</h2>
-					<p class="text-sm text-base-content/60">漫画の管理・閲覧</p>
+					<div v-if="countsLoading" class="skeleton h-8 w-24"></div>
+					<div v-else class="stat px-0 py-1">
+						<div class="stat-value text-purple-500 text-3xl">{{ counts?.manga ?? 0 }}</div>
+						<div class="stat-desc">件の漫画</div>
+					</div>
 				</div>
 			</router-link>
 
@@ -206,7 +214,11 @@
 					<h2 class="card-title text-red-500 flex items-center gap-2">
 						<span class="material-symbols-outlined">movie</span> Movie
 					</h2>
-					<p class="text-sm text-base-content/60">動画の管理・再生</p>
+					<div v-if="countsLoading" class="skeleton h-8 w-24"></div>
+					<div v-else class="stat px-0 py-1">
+						<div class="stat-value text-red-500 text-3xl">{{ counts?.movie ?? 0 }}</div>
+						<div class="stat-desc">件の動画</div>
+					</div>
 				</div>
 			</router-link>
 
@@ -217,7 +229,11 @@
 					<h2 class="card-title text-secondary flex items-center gap-2">
 						<span class="material-symbols-outlined">edit_note</span> Note
 					</h2>
-					<p class="text-sm text-base-content/60">Markdownで書けるノート・メモ帳</p>
+					<div v-if="countsLoading" class="skeleton h-8 w-24"></div>
+					<div v-else class="stat px-0 py-1">
+						<div class="stat-value text-secondary text-3xl">{{ counts?.note ?? 0 }}</div>
+						<div class="stat-desc">件のノート</div>
+					</div>
 				</div>
 			</router-link>
 
@@ -228,7 +244,11 @@
 					<h2 class="card-title text-warning flex items-center gap-2">
 						<span class="material-symbols-outlined">lock</span> Password
 					</h2>
-					<p class="text-sm text-base-content/60">パスワードの安全な管理</p>
+					<div v-if="countsLoading" class="skeleton h-8 w-24"></div>
+					<div v-else class="stat px-0 py-1">
+						<div class="stat-value text-warning text-3xl">{{ counts?.password ?? 0 }}</div>
+						<div class="stat-desc">件のパスワード</div>
+					</div>
 				</div>
 			</router-link>
 
@@ -278,7 +298,11 @@
 					<h2 class="card-title text-teal-500 flex items-center gap-2">
 						<span class="material-symbols-outlined">map</span> Spot
 					</h2>
-					<p class="text-sm text-base-content/60">お気に入りスポットの管理</p>
+					<div v-if="countsLoading" class="skeleton h-8 w-24"></div>
+					<div v-else class="stat px-0 py-1">
+						<div class="stat-value text-teal-500 text-3xl">{{ counts?.spot ?? 0 }}</div>
+						<div class="stat-desc">件のスポット</div>
+					</div>
 				</div>
 			</router-link>
 
@@ -294,6 +318,8 @@ import * as growthApi from "../api/growth";
 import * as recipeApi from "../api/recipe";
 import * as anniversaryApi from "../api/anniversary";
 import * as mahjongApi from "../api/mahjong";
+import { getHomeCounts } from "../api/home";
+import type { HomeCounts } from "../../types/home";
 import type { GolfSummary } from "../../types/golf";
 import type { RandomRecommendation } from "../../types/recipe";
 import type { Children } from "../../types/growth";
@@ -380,6 +406,12 @@ const anniversaryData = ref<NextAnniversary>([]);
  */
 const mahjongLoading = ref(true);
 const mahjongData = ref<MatchWithPlayers | null>(null);
+
+/**
+ * HOMEカード件数データ（BOOKMARK/MANGA/MOVIE/PASSWORD/NOTE/SPOT）
+ */
+const countsLoading = ref(true);
+const counts = ref<HomeCounts | null>(null);
 
 // upcoming_date（YYYY-MM-DD）を「MM月DD日」形式に変換
 const formatUpcomingDate = (dateStr: string): string => {
@@ -529,6 +561,18 @@ onMounted(async () => {
 		}
 	};
 
-	await Promise.all([fetchMoney(), fetchGolf(), fetchGrowth(), fetchRecipe(), fetchAnniversary(), fetchMahjong()]);
+	// HOMEカード件数データの取得
+	const fetchCounts = async () => {
+		try {
+			countsLoading.value = true;
+			counts.value = await getHomeCounts();
+		} catch (e) {
+			console.error("Failed to fetch home counts", e);
+		} finally {
+			countsLoading.value = false;
+		}
+	};
+
+	await Promise.all([fetchMoney(), fetchGolf(), fetchGrowth(), fetchRecipe(), fetchAnniversary(), fetchMahjong(), fetchCounts()]);
 });
 </script>

@@ -152,6 +152,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "🏠 home",
+					include: ["server/**/home/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });
