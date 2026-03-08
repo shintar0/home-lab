@@ -144,6 +144,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "🀄 mahjong",
+					include: ["server/**/mahjong/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });

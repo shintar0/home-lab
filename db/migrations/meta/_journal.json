@@ -281,6 +281,20 @@
 			"when": 1772883598697,
 			"tag": "0039_add_crop_position_to_movie_thumbnails",
 			"breakpoints": true
+		},
+		{
+			"idx": 40,
+			"version": "7",
+			"when": 1772955793155,
+			"tag": "0040_mahjong_feature",
+			"breakpoints": true
+		},
+		{
+			"idx": 41,
+			"version": "7",
+			"when": 1772964174387,
+			"tag": "0041_move_chip_to_match_players",
+			"breakpoints": true
 		}
 	]
 }

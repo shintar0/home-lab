@@ -48,6 +48,32 @@ const router = createRouter({
 			name: "money-categories",
 			component: () => import("../views/money/Categories.vue"),
 		},
+		// 麻雀スコア管理機能
+		{
+			path: "/mahjong",
+			name: "mahjong",
+			component: () => import("../views/mahjong/Home.vue"),
+		},
+		{
+			path: "/mahjong/players",
+			name: "mahjong-players",
+			component: () => import("../views/mahjong/Players.vue"),
+		},
+		{
+			path: "/mahjong/input",
+			name: "mahjong-input",
+			component: () => import("../views/mahjong/Input.vue"),
+		},
+		{
+			path: "/mahjong/input/:id",
+			name: "mahjong-input-edit",
+			component: () => import("../views/mahjong/Input.vue"),
+		},
+		{
+			path: "/mahjong/:id",
+			name: "mahjong-detail",
+			component: () => import("../views/mahjong/Detail.vue"),
+		},
 		// ゴルフスコア管理機能
 		{
 			path: "/golf",

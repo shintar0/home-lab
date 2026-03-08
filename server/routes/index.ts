@@ -7,6 +7,7 @@ import commonRoutes from "./common.routes.js";
 import golfRoutes from "./golf.routes.js";
 import growthRoutes from "./growth.routes.js";
 import healthRoutes from "./health.routes.js";
+import mahjongRoutes from "./mahjong.routes.js";
 import mangaRoutes from "./manga.routes.js";
 import moneyRoutes from "./money.routes.js";
 import movieRoutes from "./movie.routes.js";
@@ -45,6 +46,7 @@ router.use((req, res, next) => {
 router.use("/common", commonRoutes);
 router.use("/golf", golfRoutes);
 router.use("/growth", growthRoutes);
+router.use("/mahjong", mahjongRoutes);
 router.use("/money", moneyRoutes);
 router.use("/passwords", passwordRoutes);
 router.use("/recipe", recipeRoutes);
