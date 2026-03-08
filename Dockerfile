@@ -46,9 +46,6 @@ RUN pnpm install --frozen-lockfile --prod --ignore-scripts
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/dist-client ./dist-client
 
-# ログ出力ディレクトリを作成
-RUN mkdir -p logs
-
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV TZ=Asia/Tokyo

@@ -58,7 +58,6 @@
     - `db.md`: DBの基本設計
     - `deploy.md`: デプロイ方法
     - `web.md`: WEBの基本設計
-- `logs/`: ログ
 - `node_modules/`: 依存パッケージ（pnpm管理）
 - `public/`: ファビコン・Web App Manifestなどのフロント静的ファイル
 - `server/`: Expressのコード

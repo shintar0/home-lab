@@ -18,8 +18,7 @@ coverage/
 # 個人開発なので.envはprodのみgit対象外とする
 .env.prod
 
-# Logs
-logs/
+
 *.log
 npm-debug.log*
 pnpm-debug.log*
