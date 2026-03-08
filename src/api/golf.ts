@@ -56,6 +56,28 @@ export const createClub = async (data: {
 };
 
 /**
+ * ゴルフ場の更新（緯度経度・住所を編集できる）
+ *
+ * @param id ゴルフ場ID
+ * @param data 更新データ
+ * @returns 更新されたゴルフ場
+ */
+export const updateClub = async (
+	id: number,
+	data: {
+		name: string;
+		address?: string | null;
+		latitude?: number | null;
+		longitude?: number | null;
+	},
+): Promise<Clubs> => {
+	return request<Clubs>(`/golf/clubs/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
  * コースの作成
  *
  * @param data コースデータ

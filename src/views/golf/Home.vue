@@ -7,6 +7,9 @@
       <div class="flex gap-2 items-center">
         <!-- サブメニュー（スマホではドロップダウン、PC では横並び） -->
         <div class="hidden sm:flex gap-2">
+          <router-link to="/golf/map" class="btn btn-ghost btn-sm" title="コースマップ">
+            <span class="material-symbols-outlined">map</span>
+          </router-link>
           <router-link to="/golf/my-clubs" class="btn btn-ghost btn-sm" title="My Clubs">
             <span class="material-symbols-outlined">golf_course</span>
           </router-link>
@@ -27,6 +30,11 @@
           </button>
           <ul tabindex="0"
             class="dropdown-content menu bg-base-100 rounded-box shadow border border-base-200 z-10 w-40 p-2 gap-1">
+            <li>
+              <router-link to="/golf/map" class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm">map</span>コースマップ
+              </router-link>
+            </li>
             <li>
               <router-link to="/golf/my-clubs" class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-sm">golf_course</span>My Clubs

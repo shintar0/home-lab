@@ -86,6 +86,11 @@ const router = createRouter({
 			component: () => import("../views/golf/Input.vue"),
 		},
 		{
+			path: "/golf/map",
+			name: "golf-map",
+			component: () => import("../views/golf/Map.vue"),
+		},
+		{
 			path: "/golf/scores",
 			name: "golf-scores",
 			component: () => import("../views/golf/Scores.vue"),
