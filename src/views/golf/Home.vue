@@ -62,42 +62,54 @@
     <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
       <!-- Best Score -->
-      <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+      <router-link v-if="summary && summary.best" :to="`/golf/scores/${summary.best.round_id}`"
+        class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-success hover:shadow-success/20 transition-shadow cursor-pointer">
         <div class="card-body">
           <h2 class="card-title text-success flex items-center gap-2">
             <span class="material-symbols-outlined">emoji_events</span> Best Score
           </h2>
-          <div v-if="summary && summary.best">
-            <div class="stat p-0">
-              <div class="stat-value text-4xl text-success">{{ summary.best.total_strokes }}</div>
-              <div class="stat-desc text-sm mt-1">
-                Putts: {{ summary.best.total_putters }}<br />
-                {{ formatDate(summary.best.played_at) }}<br />
-                {{ summary.best.club_name }}
-              </div>
+          <div class="stat p-0">
+            <div class="stat-value text-4xl text-success">{{ summary.best.total_strokes }}</div>
+            <div class="stat-desc text-sm mt-1">
+              Putts: {{ summary.best.total_putters }}<br />
+              {{ formatDate(summary.best.played_at) }}<br />
+              {{ summary.best.club_name }}
             </div>
           </div>
-          <div v-else class="text-gray-500 py-4">No rounds recorded yet.</div>
+        </div>
+      </router-link>
+      <div v-else class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+        <div class="card-body">
+          <h2 class="card-title text-success flex items-center gap-2">
+            <span class="material-symbols-outlined">emoji_events</span> Best Score
+          </h2>
+          <div class="text-gray-500 py-4">No rounds recorded yet.</div>
         </div>
       </div>
 
       <!-- Latest Score -->
-      <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+      <router-link v-if="summary && summary.latest" :to="`/golf/scores/${summary.latest.round_id}`"
+        class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-primary hover:shadow-primary/20 transition-shadow cursor-pointer">
         <div class="card-body">
           <h2 class="card-title flex items-center gap-2">
             <span class="material-symbols-outlined">schedule</span> Latest Score
           </h2>
-          <div v-if="summary && summary.latest">
-            <div class="stat p-0">
-              <div class="stat-value text-4xl">{{ summary.latest.total_strokes }}</div>
-              <div class="stat-desc text-sm mt-1">
-                Putts: {{ summary.latest.total_putters }}<br />
-                {{ formatDate(summary.latest.played_at) }}<br />
-                {{ summary.latest.club_name }}
-              </div>
+          <div class="stat p-0">
+            <div class="stat-value text-4xl">{{ summary.latest.total_strokes }}</div>
+            <div class="stat-desc text-sm mt-1">
+              Putts: {{ summary.latest.total_putters }}<br />
+              {{ formatDate(summary.latest.played_at) }}<br />
+              {{ summary.latest.club_name }}
             </div>
           </div>
-          <div v-else class="text-gray-500 py-4">No rounds recorded yet.</div>
+        </div>
+      </router-link>
+      <div v-else class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+        <div class="card-body">
+          <h2 class="card-title flex items-center gap-2">
+            <span class="material-symbols-outlined">schedule</span> Latest Score
+          </h2>
+          <div class="text-gray-500 py-4">No rounds recorded yet.</div>
         </div>
       </div>
 
