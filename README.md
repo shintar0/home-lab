@@ -51,8 +51,8 @@
     - `migrations/`: Drizzle Kitが自動生成するマイグレーションSQL
     - `schema/`: DBのスキーマ・テーブル定義
     - `seeds/`: 初期データ・マスタデータのSQL
-- `dist/`: サーバ側の成果物（tscが自動生成）
-- `dist-client/`: フロント側の成果物（viteが自動生成）
+- `dist-backend/`: サーバ側の成果物（tscが自動生成）
+- `dist-frontend/`: フロント側の成果物（viteが自動生成）
 - `docs/`: ドキュメント
     - `api.md`: APIの基本設計
     - `db.md`: DBの基本設計

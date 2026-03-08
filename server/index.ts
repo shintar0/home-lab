@@ -38,7 +38,7 @@ app.use(
 
 // 本番環境では静的ファイルを配信
 if (isProduction) {
-	const distPath = join(__dirname, "..", "..", "dist-client");
+	const distPath = join(__dirname, "..", "..", "dist-frontend");
 	app.use(express.static(distPath));
 }
 
@@ -51,7 +51,7 @@ app.use(errorHandler);
 // 本番環境ではSPAのフォールバック
 if (isProduction) {
 	app.get("*", (_: Request, res: Response) => {
-		const distPath = join(__dirname, "..", "..", "dist-client", "index.html");
+		const distPath = join(__dirname, "..", "..", "dist-frontend", "index.html");
 		res.sendFile(distPath);
 	});
 }

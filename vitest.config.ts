@@ -12,8 +12,8 @@ export default defineConfig({
 			reporter: ["text", "json", "html"],
 			exclude: [
 				"node_modules/**",
-				"dist/**",
-				"dist-client/**",
+				"dist-backend/**",
+				"dist-frontend/**",
 				"src/**", // フロントエンドコード
 				"**/*.config.{js,ts}",
 				"**/*.d.ts",

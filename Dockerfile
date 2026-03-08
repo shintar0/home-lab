@@ -17,7 +17,7 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 # ソースコードをコピー
 COPY . .
 
-# フロントエンド（→ dist-client/）とバックエンド（→ dist/）をビルド
+# フロントエンド（→ dist-frontend/）とバックエンド（→ dist-backend/）をビルド
 RUN pnpm build
 
 # ========================================
@@ -41,10 +41,10 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --prod --ignore-scripts
 
 # ビルド成果物をコピー
-# dist/server/index.js が dist-client/ を ../../dist-client として参照するため、
+# dist-backend/server/index.js が dist-frontend/ を ../../dist-frontend として参照するため、
 # 両者をワークディレクトリ直下に配置する
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/dist-client ./dist-client
+COPY --from=builder /app/dist-backend ./dist-backend
+COPY --from=builder /app/dist-frontend ./dist-frontend
 
 ENV NODE_ENV=production
 ENV PORT=3000
@@ -52,4 +52,4 @@ ENV TZ=Asia/Tokyo
 
 EXPOSE 3000
 
-CMD ["node", "dist/server/index.js"]
+CMD ["node", "dist-backend/server/index.js"]

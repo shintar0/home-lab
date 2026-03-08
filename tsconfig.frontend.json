@@ -25,7 +25,7 @@
 		"src/**/*.vue",
 		"types/**/*.ts"
 	],
-	"exclude": ["server/**/*", "dist/**/*", "node_modules", "coverage"],
+	"exclude": ["server/**/*", "dist-backend/**/*", "node_modules", "coverage"],
 	"references": [
 		{
 			"path": "./tsconfig.node.json"

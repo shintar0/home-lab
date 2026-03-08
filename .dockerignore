@@ -2,8 +2,8 @@
 node_modules/
 
 # ビルド成果物（ビルドステージで生成する）
-dist/
-dist-client/
+dist-backend/
+dist-frontend/
 
 # 開発・ローカル環境用ファイル
 .env*
