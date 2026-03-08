@@ -13,4 +13,9 @@ router.post(
 	asyncHandler(notifyController.sendDaily0900Notification),
 );
 
+router.post(
+	"/daily/1200",
+	asyncHandler(notifyController.sendDaily1200Notification),
+);
+
 export default router;

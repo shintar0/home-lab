@@ -1,0 +1,16 @@
+name: Daily Notify at 12:00 JST
+
+on:
+  schedule:
+    - cron: '0 3 * * *'  # 毎日 UTC 3:00（JST 12:00）
+  workflow_dispatch:       # 手動実行も可能
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger daily 12:00 notification
+        run: |
+          curl -X POST https://home-lab.fly.dev/api/notify/daily/1200 \
+            -H "Authorization: Bearer ${{ secrets.NOTIFY_SECRET }}" \
+            -H "Content-Type: application/json"

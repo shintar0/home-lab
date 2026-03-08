@@ -2,6 +2,7 @@ import { db } from "../../db.js";
 import { InternalServerError } from "../../errors/InternalServerError.js";
 import { getTodayAnniversaryDays } from "../../services/anniversary/days.service.js";
 import { getChildren } from "../../services/growth/children.service.js";
+import { getRandomRecommendations } from "../../services/recipe/recommendation.service.js";
 import {
 	getAge,
 	getElapsedDays,
@@ -151,3 +152,35 @@ export const executeGrowthJob = async (): Promise<DailyJobResult> => {
 		message: "今日のお祝い対象はありません",
 	};
 };
+
+/**
+ * 晩御飯おすすめ通知ジョブ
+ * 1ヶ月以上食べていないメニューからランダムに最大5件選んで通知する
+ */
+export const executeDinnerRecommendationJob =
+	async (): Promise<DailyJobResult> => {
+		const recommendations = await getRandomRecommendations(db, 5);
+		if (recommendations.length === 0) {
+			return {
+				job: "dinnerRecommendation",
+				executed: false,
+				message: "おすすめできるメニューがありません",
+			};
+		}
+		const menuList = recommendations
+			.map((r, i) => {
+				const days =
+					r.days_since_last_ate !== null
+						? `${r.days_since_last_ate}日前に食べました`
+						: "未食";
+				return `${i + 1}. ${r.menu_name}（${days}）`;
+			})
+			.join("\n");
+		const text = `🍽️ 今夜のおすすめ晩御飯はこちら！\n${menuList}\n<https://home-lab.fly.dev/recipe|アプリを開く>`;
+		await postToSlack(text);
+		return {
+			job: "dinnerRecommendation",
+			executed: true,
+			message: `${recommendations.length}件の晩御飯おすすめを通知しました`,
+		};
+	};

@@ -55,3 +55,60 @@ export const getRandomRecommendation = async (
 		days_since_last_ate: daysSinceLastAte,
 	};
 };
+
+/**
+ * [複数ランダムおすすめ取得] 1ヶ月以上食べていないメニューからランダムで最大N件取得
+ * 重複なしで返す
+ * @param db Drizzle ORMのDBインスタンス
+ * @param count 取得件数（上限）
+ * @return ランダムおすすめメニューリスト（候補が少ない場合はその数だけ返す）
+ */
+export const getRandomRecommendations = async (
+	db: typeof import("../../db").db,
+	count: number,
+): Promise<NonNullable<RandomRecommendation>[]> => {
+	const today = new Date();
+	const oneMonthAgo = new Date(today);
+	oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+	const oneMonthAgoStr = oneMonthAgo.toISOString().split("T")[0];
+
+	const menuLastAte = await db
+		.select({
+			menu_id: menus.id,
+			menu_name: menus.name,
+			last_ate_date: sql<string | null>`max(${histories.ate_date})`,
+		})
+		.from(menus)
+		.leftJoin(histories, sql`${menus.id} = ${histories.menu_id}`)
+		.groupBy(menus.id, menus.name);
+
+	const candidates = menuLastAte.filter(
+		(m) => m.last_ate_date === null || m.last_ate_date <= oneMonthAgoStr,
+	);
+
+	if (candidates.length === 0) {
+		return [];
+	}
+
+	// Fisher-Yatesシャッフルで候補をランダムに並べ替えてから先頭N件を取得（重複なし保証）
+	const shuffled = [...candidates];
+	for (let i = shuffled.length - 1; i > 0; i--) {
+		const j = Math.floor(Math.random() * (i + 1));
+		[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+	}
+
+	return shuffled.slice(0, count).map((selected) => {
+		let daysSinceLastAte: number | null = null;
+		if (selected.last_ate_date) {
+			const lastAteDate = new Date(selected.last_ate_date);
+			const diffTime = today.getTime() - lastAteDate.getTime();
+			daysSinceLastAte = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+		}
+		return {
+			menu_id: selected.menu_id,
+			menu_name: selected.menu_name,
+			last_ate_date: selected.last_ate_date,
+			days_since_last_ate: daysSinceLastAte,
+		};
+	});
+};

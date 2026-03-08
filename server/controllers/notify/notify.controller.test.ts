@@ -4,14 +4,19 @@ import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dayGenres, days } from "../../../db/schema/anniversary.js";
 import { children } from "../../../db/schema/growth.js";
+import { histories, menus, stores } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
-import { sendDaily0900Notification } from "./notify.controller.js";
+import {
+	sendDaily0900Notification,
+	sendDaily1200Notification,
+} from "./notify.controller.js";
 
 // Controller のみ登録したミニマムな Express アプリ
 const app = express();
 app.use(express.json());
 app.post("/api/notify/daily/0900", asyncHandler(sendDaily0900Notification));
+app.post("/api/notify/daily/1200", asyncHandler(sendDaily1200Notification));
 app.use(errorHandler);
 
 describe("notify.controller", () => {
@@ -252,6 +257,69 @@ describe("notify.controller", () => {
 				);
 				expect(growthCalls).toHaveLength(1);
 			});
+		});
+	});
+
+	describe("POST /api/notify/daily/1200", () => {
+		beforeEach(async () => {
+			// レシピ関連テーブルをクリア（FK制約の順序に注意）
+			await db.delete(histories);
+			await db.delete(menus);
+			await db.delete(stores);
+		});
+
+		afterEach(async () => {
+			await db.delete(histories);
+			await db.delete(menus);
+			await db.delete(stores);
+		});
+
+		it("1ジョブの結果が配列で返る", async () => {
+			const res = await request(app).post("/api/notify/daily/1200");
+			expect(res.status).toBe(200);
+			expect(res.body.results).toHaveLength(1);
+			expect(res.body.results[0].job).toBe("dinnerRecommendation");
+		});
+
+		it("候補メニューがない場合 → executed:false でSlackは呼ばない", async () => {
+			const res = await request(app).post("/api/notify/daily/1200");
+			expect(res.status).toBe(200);
+			expect(res.body.results[0]).toEqual({
+				job: "dinnerRecommendation",
+				executed: false,
+				message: "おすすめできるメニューがありません",
+			});
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
+
+		it("おすすめメニューがある場合 → Slack通知を1回送信して executed:true", async () => {
+			await db.insert(menus).values([{ name: "カレーライス" }]);
+
+			const res = await request(app).post("/api/notify/daily/1200");
+			expect(res.status).toBe(200);
+			expect(res.body.results[0].executed).toBe(true);
+			expect(res.body.results[0].message).toBe(
+				"1件の晩御飯おすすめを通知しました",
+			);
+			expect(fetchMock).toHaveBeenCalledOnce();
+			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+			expect(body.text).toContain("カレーライス");
+		});
+
+		it("SLACK_WEBHOOK_URL が未設定の場合 → 500エラー", async () => {
+			delete process.env.SLACK_WEBHOOK_URL;
+			await db.insert(menus).values([{ name: "カレーライス" }]);
+
+			const res = await request(app).post("/api/notify/daily/1200");
+			expect(res.status).toBe(500);
+		});
+
+		it("Slack送信が失敗した場合 → 500エラー", async () => {
+			fetchMock.mockResolvedValue({ ok: false, status: 400 });
+			await db.insert(menus).values([{ name: "カレーライス" }]);
+
+			const res = await request(app).post("/api/notify/daily/1200");
+			expect(res.status).toBe(500);
 		});
 	});
 });
