@@ -12,6 +12,21 @@ import {
 	sendDaily1200Notification,
 } from "./notify.controller.js";
 
+// moneyジョブは実行日（第二月曜日）に依存するため、controllerテストでは常に未実行で固定する
+vi.mock("../../services/notify/notify.service.js", async () => {
+	const actual = await vi.importActual<
+		typeof import("../../services/notify/notify.service.js")
+	>("../../services/notify/notify.service.js");
+	return {
+		...actual,
+		executeMoneyJob: vi.fn().mockResolvedValue({
+			job: "money",
+			executed: false,
+			message: "今日は毎月第二月曜日ではありません",
+		}),
+	};
+});
+
 // Controller のみ登録したミニマムな Express アプリ
 const app = express();
 app.use(express.json());
