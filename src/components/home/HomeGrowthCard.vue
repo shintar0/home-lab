@@ -1,0 +1,57 @@
+<template>
+    <router-link to="/growth"
+        class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 hover:border-secondary hover:shadow-secondary/20 transition-shadow cursor-pointer">
+        <div class="card-body">
+            <h2 class="card-title text-secondary flex items-center gap-2">
+                <span class="material-symbols-outlined">child_care</span> Growth
+            </h2>
+            <div v-if="loading" class="skeleton h-32 w-full"></div>
+            <div v-else-if="data">
+                <div class="stat px-0">
+                    <div class="stat-title font-bold text-lg mb-2">{{ data.name }} ({{ data.age }})</div>
+                    <div class="flex gap-8 mt-2">
+                        <div>
+                            <div class="text-xs text-gray-500 uppercase">Height</div>
+                            <div class="text-2xl font-bold">{{ data.height }} <span
+                                    class="text-sm font-normal">cm</span></div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-500 uppercase">Weight</div>
+                            <div class="text-2xl font-bold">{{ data.weight }} <span
+                                    class="text-sm font-normal">kg</span></div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-4 text-right">
+                        Recorded on {{ formatDate(data.date) }}
+                    </div>
+                </div>
+            </div>
+            <div v-else class="text-center py-4">
+                <p class="text-gray-500">No growth records found.</p>
+                <router-link to="/growth" class="btn btn-sm btn-outline mt-2" @click.stop>Record Growth</router-link>
+            </div>
+        </div>
+    </router-link>
+</template>
+
+<script setup lang="ts">
+export type GrowthCardData = {
+    name: string;
+    age: string;
+    height: number;
+    weight: number;
+    date: Date;
+};
+
+defineProps<{
+    /** ローディング中フラグ */
+    loading: boolean;
+    /** 成長記録データ */
+    data: GrowthCardData | null;
+}>();
+
+const formatDate = (dateStr: string | Date | null | undefined) => {
+    if (!dateStr) return "";
+    return new Date(dateStr).toLocaleDateString("ja-JP");
+};
+</script>
