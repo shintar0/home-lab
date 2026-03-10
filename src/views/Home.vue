@@ -95,7 +95,8 @@ const golfData = ref<GolfSummary | null>(null);
 const growthLoading = ref(true);
 const growthData = ref<{
     name: string;
-    age: string;
+    /** 誕生日から今日までの日数 */
+    daysOld: number;
     height: number;
     weight: number;
     date: Date;
@@ -212,31 +213,18 @@ onMounted(async () => {
                 const child = children.find((c: Children) => c.id === latest.child_id);
 
                 if (child) {
-                    // 年齢の計算
+                    // 誕生日から今日までの日数を計算
                     const birth = new Date(child.birth_date);
-                    const recordDate = new Date(latest.record_date);
-
-                    let years = recordDate.getFullYear() - birth.getFullYear();
-                    let months = recordDate.getMonth() - birth.getMonth();
-                    let days = recordDate.getDate() - birth.getDate();
-
-                    if (days < 0) {
-                        months--;
-                        const prevMonth = new Date(
-                            recordDate.getFullYear(),
-                            recordDate.getMonth(),
-                            0,
-                        );
-                        days += prevMonth.getDate();
-                    }
-                    if (months < 0) {
-                        years--;
-                        months += 12;
-                    }
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    birth.setHours(0, 0, 0, 0);
+                    const daysOld = Math.floor(
+                        (today.getTime() - birth.getTime()) / (1000 * 60 * 60 * 24),
+                    );
 
                     growthData.value = {
                         name: child.name,
-                        age: `${years}歳${months}ヶ月${days}日`,
+                        daysOld,
                         height: Number(latest.height),
                         weight: Number(latest.weight),
                         date: latest.record_date,

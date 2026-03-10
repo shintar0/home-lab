@@ -8,8 +8,10 @@
             <div v-if="loading" class="skeleton h-32 w-full"></div>
             <div v-else-if="data">
                 <div class="stat px-0">
-                    <div class="stat-title font-bold text-lg mb-2">{{ data.name }} ({{ data.age }})</div>
-                    <div class="flex gap-8 mt-2">
+                    <div class="stat-title font-bold text-lg">{{ data.name }}</div>
+                    <div class="text-sm text-base-content/60 mb-3">生後 {{ data.daysOld }} 日</div>
+                    <div class="text-xs text-gray-500 mb-2">{{ formatDate(data.date) }} 時点</div>
+                    <div class="flex gap-8">
                         <div>
                             <div class="text-xs text-gray-500 uppercase">Height</div>
                             <div class="text-2xl font-bold">{{ data.height }} <span
@@ -20,9 +22,6 @@
                             <div class="text-2xl font-bold">{{ data.weight }} <span
                                     class="text-sm font-normal">kg</span></div>
                         </div>
-                    </div>
-                    <div class="text-xs text-gray-400 mt-4 text-right">
-                        Recorded on {{ formatDate(data.date) }}
                     </div>
                 </div>
             </div>
@@ -37,7 +36,8 @@
 <script setup lang="ts">
 export type GrowthCardData = {
     name: string;
-    age: string;
+    /** 誕生日から今日までの日数 */
+    daysOld: number;
     height: number;
     weight: number;
     date: Date;
