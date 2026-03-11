@@ -52,18 +52,22 @@ export const getRecordById = async (
 };
 
 /**
- * [作成・更新] レコードをupsert（year+monthで判定）
+ * [作成・更新] レコードをupsert（year+month+category_idで判定）
  */
 export const upsertRecord = async (
 	newRecord: Omit<Records, "id" | "created_at" | "updated_at">,
 	db: typeof import("../../db").db,
 ): Promise<Records> => {
-	// 既存レコードをyear+monthで検索
+	// 既存レコードをyear+month+category_idで検索（カテゴリーごとに独立したレコード）
 	const existing = await db
 		.select()
 		.from(records)
 		.where(
-			and(eq(records.year, newRecord.year), eq(records.month, newRecord.month)),
+			and(
+				eq(records.year, newRecord.year),
+				eq(records.month, newRecord.month),
+				eq(records.category_id, newRecord.category_id),
+			),
 		)
 		.limit(1);
 

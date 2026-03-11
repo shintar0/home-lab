@@ -165,7 +165,7 @@ const sortedGroups = computed(() => {
 });
 
 const getCategoriesByGroup = (groupId: number) => {
-	return categories.value.filter((c) => c.group_id === groupId);
+	return categories.value.filter((c) => c.group_id === groupId && c.enabled);
 };
 
 const changeMonth = (diff: number) => {

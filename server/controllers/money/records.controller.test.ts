@@ -143,6 +143,20 @@ describe("money.records.controller", () => {
 	});
 
 	describe("PUT /api/money/records (upsert)", () => {
+		let testCategoryId2: number;
+
+		beforeEach(async () => {
+			// 2つ目のカテゴリを作成（同月に複数カテゴリのテスト用）
+			const categoryRows = await db
+				.insert(categories)
+				.values({
+					name: "Dinner",
+					group_id: (await db.select().from(categoryGroups))[0].id,
+				})
+				.returning();
+			testCategoryId2 = categoryRows[0].id;
+		});
+
 		it("新規作成できる", async () => {
 			const res = await request(app).put("/api/money/records").send({
 				category_id: testCategoryId,
@@ -155,7 +169,7 @@ describe("money.records.controller", () => {
 			expect(res.body.amount).toBe(1000);
 		});
 
-		it("同じyear+monthに対して更新できる", async () => {
+		it("同じyear+month+category_idに対して更新できる", async () => {
 			// 最初に作成
 			await request(app).put("/api/money/records").send({
 				category_id: testCategoryId,
@@ -164,7 +178,7 @@ describe("money.records.controller", () => {
 				month: 1,
 			});
 
-			// 同じyear+monthで更新
+			// 同じyear+month+category_idで更新
 			const res = await request(app).put("/api/money/records").send({
 				category_id: testCategoryId,
 				amount: 2000,
@@ -178,6 +192,34 @@ describe("money.records.controller", () => {
 			// 1件のみ存在することを確認
 			const all = await request(app).get("/api/money/records");
 			expect(all.body.length).toBe(1);
+		});
+
+		it("同じyear+monthでも異なるcategory_idは独立したレコードになる", async () => {
+			// カテゴリー1を保存
+			await request(app).put("/api/money/records").send({
+				category_id: testCategoryId,
+				amount: 1000,
+				year: 2024,
+				month: 1,
+			});
+
+			// 同月の別カテゴリーを保存
+			const res = await request(app).put("/api/money/records").send({
+				category_id: testCategoryId2,
+				amount: 5000,
+				year: 2024,
+				month: 1,
+			});
+
+			expect(res.status).toBe(200);
+			expect(res.body.amount).toBe(5000);
+			expect(res.body.category_id).toBe(testCategoryId2);
+
+			// 2件が独立して存在することを確認
+			const all = await request(app).get("/api/money/records");
+			expect(all.body.length).toBe(2);
+			const amounts = all.body.map((r: { amount: number }) => r.amount).sort();
+			expect(amounts).toEqual([1000, 5000]);
 		});
 
 		it("不正なデータ → 400", async () => {
