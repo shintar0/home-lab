@@ -34,8 +34,8 @@
 
 		<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-			<!-- Left Column: Assets & Memo -->
-			<div class="lg:col-span-1 space-y-6">
+			<!-- Left Column: Assets & Memo（スクロール時も常に表示） -->
+			<div class="lg:col-span-1 space-y-6 lg:sticky lg:top-4 lg:self-start">
 				<!-- Assets Input -->
 				<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
 					<div class="card-body">
