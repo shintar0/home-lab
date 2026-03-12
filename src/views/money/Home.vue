@@ -124,10 +124,23 @@
 			<!-- Categories Chart -->
 			<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
 				<div class="card-body">
-					<h2 class="card-title text-base mb-4">Categories Breakdown</h2>
+					<h2 class="card-title text-base">Categories Breakdown</h2>
+					<!-- 収入/支出タブ -->
+					<div role="tablist" class="tabs tabs-border">
+						<button role="tab" class="tab"
+							:class="breakdownTab === 'expense' ? 'tab-active text-error' : ''"
+							@click="breakdownTab = 'expense'">
+							Expense
+						</button>
+						<button role="tab" class="tab"
+							:class="breakdownTab === 'income' ? 'tab-active text-success' : ''"
+							@click="breakdownTab = 'income'">
+							Income
+						</button>
+					</div>
 					<div class="h-96 relative">
-						<Bar v-if="chartData.labels && chartData.labels.length > 0" :data="chartData"
-							:options="chartOptions" />
+						<Bar v-if="filteredChartData.labels && filteredChartData.labels.length > 0"
+							:data="filteredChartData" :options="chartOptions" />
 						<div v-else class="flex h-full items-center justify-center text-gray-500">
 							No category records.
 						</div>
@@ -171,6 +184,7 @@ ChartJS.register(
 const loading = ref(true);
 const currentYear = ref(new Date().getFullYear());
 const currentMonth = ref(new Date().getMonth() + 1);
+const breakdownTab = ref<"expense" | "income">("expense");
 
 const assetsData = ref<(Assets & { total: number }) | null>(null);
 const summary = ref({ income: 0, expense: 0, balance: 0 });
@@ -178,45 +192,29 @@ const records = ref<MoneyRecords[]>([]);
 const categories = ref<Categories[]>([]);
 const groups = ref<CategoryGroups[]>([]);
 
-// チャートデータ生成
-const chartData = computed(() => {
-	// Merge records with categories
-	// const dataMap = new Map<string, number>();
-	// const bgColors: string[] = [];
+// タブに応じてチャートデータを絞り込む
+const filteredChartData = computed(() => {
+	const merged = records.value
+		.map((r) => {
+			const cat = categories.value.find((c) => c.id === r.category_id);
+			const grp = cat ? groups.value.find((g) => g.id === cat.group_id) : null;
+			return {
+				...r,
+				categoryName: cat?.name || "Unknown",
+				type: grp?.type || "expense",
+			};
+		})
+		.filter((item) => item.type === breakdownTab.value)
+		.sort((a, b) => b.amount - a.amount);
 
-	// Sort: Income first, then Expense
-	// Group by category name
-	const merged = records.value.map((r) => {
-		const cat = categories.value.find((c) => c.id === r.category_id);
-		const grp = cat ? groups.value.find((g) => g.id === cat.group_id) : null;
-		return {
-			...r,
-			categoryName: cat?.name || "Unknown",
-			groupName: grp?.name || "Unknown",
-			type: grp?.type || "expense", // default expense
-		};
-	});
-
-	// 金額の降順でソート
-	merged.sort((a, b) => b.amount - a.amount);
-
-	const labels: string[] = [];
-	const data: number[] = [];
-	const colors: string[] = [];
-
-	merged.forEach((item) => {
-		labels.push(item.categoryName);
-		data.push(item.amount);
-		colors.push(item.type === "income" ? "#36D399" : "#F87272"); // success : error
-	});
-
+	const color = breakdownTab.value === "income" ? "#36D399" : "#F87272";
 	return {
-		labels,
+		labels: merged.map((item) => item.categoryName),
 		datasets: [
 			{
 				label: "Amount",
-				data,
-				backgroundColor: colors,
+				data: merged.map((item) => item.amount),
+				backgroundColor: color,
 				borderRadius: 4,
 			},
 		],

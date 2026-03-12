@@ -57,7 +57,21 @@
             <!-- Categories Table -->
             <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
                 <div class="card-body">
-                    <h2 class="card-title text-base mb-4">Category Detail</h2>
+                    <h2 class="card-title text-base">Category Detail</h2>
+
+                    <!-- 収入/支出タブ -->
+                    <div role="tablist" class="tabs tabs-border">
+                        <button role="tab" class="tab"
+                            :class="categoryTab === 'expense' ? 'tab-active text-error' : ''"
+                            @click="categoryTab = 'expense'">
+                            Expense
+                        </button>
+                        <button role="tab" class="tab"
+                            :class="categoryTab === 'income' ? 'tab-active text-success' : ''"
+                            @click="categoryTab = 'income'">
+                            Income
+                        </button>
+                    </div>
 
                     <div class="overflow-x-auto">
                         <table class="table table-sm">
@@ -66,12 +80,12 @@
                                     <th>Category</th>
                                     <th>Group</th>
                                     <th class="text-right">Amount</th>
-                                    <th class="text-right">Budget</th>
+                                    <th class="text-right" v-if="categoryTab === 'expense'">Budget</th>
                                     <th class="text-right">%</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="item in tableData" :key="item.id" class="hover">
+                                <tr v-for="item in filteredTableData" :key="item.id" class="hover">
                                     <td>
                                         <div class="flex items-center gap-2">
                                             <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: item.color }">
@@ -84,8 +98,8 @@
                                         :class="item.type === 'income' ? 'text-success' : ''">
                                         {{ item.type === 'expense' ? '-' : '+' }}{{ formatCurrency(item.amount) }}
                                     </td>
-                                    <td class="text-right">
-                                        <template v-if="item.type === 'expense' && item.budget != null">
+                                    <td class="text-right" v-if="categoryTab === 'expense'">
+                                        <template v-if="item.budget != null">
                                             <div class="flex flex-col items-end gap-1">
                                                 <span class="font-mono text-xs text-gray-500">¥{{ formatCurrency(item.budget) }}</span>
                                                 <div class="w-20 h-1.5 bg-base-300 rounded-full overflow-hidden">
@@ -105,8 +119,8 @@
                                         {{ item.percentage }}%
                                     </td>
                                 </tr>
-                                <tr v-if="tableData.length === 0">
-                                    <td colspan="5" class="text-center text-gray-500 py-4">No records found.</td>
+                                <tr v-if="filteredTableData.length === 0">
+                                    <td :colspan="categoryTab === 'expense' ? 5 : 4" class="text-center text-gray-500 py-4">No records found.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -134,6 +148,7 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 const loading = ref(true);
 const currentYear = ref(new Date().getFullYear());
 const currentMonth = ref(new Date().getMonth() + 1);
+const categoryTab = ref<"expense" | "income">("expense");
 
 const records = ref<MoneyRecords[]>([]);
 const categories = ref<Categories[]>([]);
@@ -216,6 +231,10 @@ const tableData = computed(() => {
 		};
 	});
 });
+
+const filteredTableData = computed(() =>
+	tableData.value.filter((d) => d.type === categoryTab.value),
+);
 
 const chartOptions = {
 	responsive: true,
