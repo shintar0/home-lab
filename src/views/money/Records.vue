@@ -104,6 +104,10 @@
 								<span class="badge badge-sm"
 									:class="group.type === 'income' ? 'badge-success' : 'badge-error'">{{ group.type
 									}}</span>
+								<span class="ml-auto text-base font-bold"
+									:class="group.type === 'income' ? 'text-success' : 'text-error'">
+									¥{{ getGroupTotal(group.id).toLocaleString() }}
+								</span>
 							</div>
 							<div class="collapse-content bg-base-100 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
 								<div v-for="cat in getCategoriesByGroup(group.id)" :key="cat.id"
@@ -171,6 +175,14 @@ const sortedGroups = computed(() => {
 
 const getCategoriesByGroup = (groupId: number) => {
 	return categories.value.filter((c) => c.group_id === groupId && c.enabled);
+};
+
+// グループごとの入力合計額を算出
+const getGroupTotal = (groupId: number) => {
+	return getCategoriesByGroup(groupId).reduce(
+		(sum, cat) => sum + (Number(recordsInput.value[cat.id]) || 0),
+		0,
+	);
 };
 
 const changeMonth = (diff: number) => {
