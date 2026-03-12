@@ -13,107 +13,93 @@
 
 バックエンド (Express) がフロントエンド (Vue) の静的ファイルも配信する構成。
 
-## CD
+---
 
-基本的には[GitHub Actions](.github/workflows/deploy.yaml)で自動デプロイ
+## 通常リリース（GitHub Actions による自動デプロイ）
 
-## 1. 事前準備
+`v*` タグの push をトリガーに GitHub Actions が自動で以下を実行する。
 
-### インストール
+1. DB マイグレーション（`pnpm db:migrate:ci`）
+2. Fly.io へのデプロイ（`flyctl deploy --ha=false --remote-only`）
 
-> 一度実施すればOKですでに実施済み
+### 手順
 
-必要なツールの`Fly.io CLI`は[.devcontainer/Dockerfile](.devcontainer/Dockerfile)でインストール済み
+1. `package.json` の `version` を更新する
+2. `pnpm release` を実行する
 
-### ログイン
+```bash
+# package.json の version を変更してから実行
+pnpm release
+```
+
+`pnpm release` は [scripts/release.sh](../scripts/release.sh) を実行し、以下を自動で行う。
+
+- `git add -A` → `git commit -m "🔖 v{version}"` → `git push origin main`
+- `git tag v{version}` → `git push origin v{version}`
+
+タグの push をトリガーに [.github/workflows/deploy.yaml](../.github/workflows/deploy.yaml) が起動し、デプロイが完了する。
+
+---
+
+## 手動リリース（hotfix など GitHub Actions を使わないローカルデプロイ）
+
+GitHub Actions を経由せず、ローカルから直接デプロイする手順。
+
+### 事前準備（初回のみ）
+
+#### Fly.io CLI ログイン
+
+`.devcontainer/Dockerfile` に Fly.io CLI がインストール済み。
 
 ```bash
 fly auth login
 ```
 
-## 2. Supabase の設定（DB）
-
-### 接続情報の記載
-
-> 一度実施すればOKですでに実施済み
-
-[.env.prod](.env.prod)に接続情報を記載済み
-
-- Supabase への接続は SSL が必須（検証スキップ）。`server/db.ts` は `NODE_ENV=production` のとき自動で SSL を有効化する。
-- Supabase への接続は IPV4 にするため、 Direct connection ではなく Session pooler にする必要あり。
-
-### マイグレーションの実行
-
-```bash
-pnpm db:migrate:prod
-```
-
-## 3. Fly.io の設定（API + WEB）
-
-### アプリの作成
-
-> 一度実施すればOKですでに実施済み
-
-```bash
-node@7dfa74c7c9ca:/workspace$ fly apps create home-lab
-$ automatically selected personal organization: Matsui Shintaro
-$ New app created: home-lab
-```
-
-### Secrets（環境変数）の設定
-
-> 一度実施すればOKですでに実施済み
+#### Secrets（環境変数）の設定
 
 DB 接続情報などの機密情報は `flyctl secrets` で登録する。
 
 ```bash
-node@7dfa74c7c9ca:/workspace$ flyctl secrets set \
+flyctl secrets set \
   POSTGRES_HOST="<session-pooler-host>" \
   POSTGRES_PORT="5432" \
   POSTGRES_USER="<supabase-user>" \
   POSTGRES_PASSWORD="<your-password>" \
   POSTGRES_DB="postgres" \
   POSTGRES_SSL="true"
-Secrets are staged for the first deployment
 ```
 
 > `NODE_ENV=production` と `PORT=3000` は `fly.toml` の `[env]` セクションに記載済みのため secrets 登録不要。
 
-## 4. デプロイ
+登録済み secrets の確認：
 
 ```bash
-# ソースコードを Fly.io のリモートビルダーに送信してデプロイ
-# --remote-only により、ローカルに Docker が不要
-# --ha=false: 「High Availability（高可用性）」の拒否
-# 内部で実行されるのは: fly deploy --ha=false --remote-only
+fly secrets list --app home-lab
+```
+
+### 手順
+
+1. DB マイグレーションを実行する（スキーマ変更がある場合のみ）
+
+```bash
+pnpm db:migrate:prod
+```
+
+2. Fly.io にデプロイする
+
+```bash
 pnpm deploy:prod
 ```
 
 デプロイが成功すると `https://home-lab.fly.dev` でアクセス可能になる。
 
-## 5. 動作確認
+### 動作確認
 
 ```bash
 # ヘルスチェック
-curl https://<your-app-name>.fly.dev/api/health
+curl https://home-lab.fly.dev/api/health
 # => {"status":"ok"}
 
 # ログの確認
 fly logs
-```
-
-## 6. 再デプロイ（更新時）
-
-```bash
-pnpm deploy:prod
-```
-
-マイグレーションが必要な場合は先にローカルから実行する（手順 2 参照）。
-
-## その他
-
-fly.ioに登録したsecretsを取得するコマンド
-
-```bash
-fly secrets list --app home-lab
 ```

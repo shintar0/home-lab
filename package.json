@@ -32,7 +32,8 @@
 		"typecheck": "vue-tsc -p tsconfig.frontend.json --noEmit && tsc -p tsconfig.backend.json --noEmit",
 		"typecheck:frontend": "vue-tsc -p tsconfig.frontend.json --noEmit",
 		"typecheck:backend": "tsc -p tsconfig.backend.json --noEmit",
-		"prepare": "lefthook install"
+		"prepare": "lefthook install",
+		"release": "bash scripts/release.sh"
 	},
 	"dependencies": {
 		"@aws-sdk/client-s3": "^3.1000.0",
