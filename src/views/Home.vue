@@ -80,7 +80,11 @@ const moneyData = ref<{
 } | null>(null);
 const currentMonthStr = computed(() => {
     const d = new Date();
-    return `${d.getFullYear()}/${d.getMonth() + 1}`;
+    // 先月の年月を算出
+    const month = d.getMonth(); // getMonth()は0始まりなので、そのまま使うと先月になる
+    const year = month === 0 ? d.getFullYear() - 1 : d.getFullYear();
+    const lastMonth = month === 0 ? 12 : month;
+    return `${year}/${lastMonth}`;
 });
 
 /**
@@ -143,16 +147,19 @@ onMounted(async () => {
     const now = new Date();
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth() + 1;
+    // 先月の年月を算出
+    const lastMonth = currentMonth === 1 ? 12 : currentMonth - 1;
+    const lastMonthYear = currentMonth === 1 ? currentYear - 1 : currentYear;
 
-    // 家計簿データの取得
+    // 家計簿データの取得（先月分）
     const fetchMoney = async () => {
         try {
             moneyLoading.value = true;
             const assets = await moneyApi.getAssets({
-                start_year: currentYear,
-                start_month: currentMonth,
-                end_year: currentYear,
-                end_month: currentMonth,
+                start_year: lastMonthYear,
+                start_month: lastMonth,
+                end_year: lastMonthYear,
+                end_month: lastMonth,
             });
 
             if (assets && assets.length > 0) {
