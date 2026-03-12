@@ -7,19 +7,52 @@ MSG="🔖 ${TAG}"
 
 echo "Releasing ${TAG}..."
 
-echo "1/5 Adding all changes to git..."
+# package.json の version 変更以外の差分がないか確認
+CHANGED_FILES=$(git diff --name-only HEAD)
+STAGED_FILES=$(git diff --cached --name-only)
+UNTRACKED_FILES=$(git ls-files --others --exclude-standard)
+
+ALL_CHANGED=$(printf "%s\n%s\n%s" "$CHANGED_FILES" "$STAGED_FILES" "$UNTRACKED_FILES" | grep -v '^$' | sort -u)
+
+# package.json 以外に変更があればエラー
+echo "1/8 Checking for uncommitted changes..."
+NON_PACKAGE_CHANGES=$(echo "$ALL_CHANGED" | grep -v '^package\.json$' || true)
+if [ -n "$NON_PACKAGE_CHANGES" ]; then
+  echo "Error: package.json 以外に未コミットの変更があります:"
+  echo "$NON_PACKAGE_CHANGES"
+  echo "リリース前にすべての変更をコミット・スタッシュするか、不要なファイルを削除してください。"
+  exit 1
+fi
+
+# package.json の変更が version のみか確認
+echo "2/8 Checking that package.json changes only include version bump..."
+PACKAGE_DIFF=$(git diff HEAD -- package.json)
+if [ -z "$PACKAGE_DIFF" ]; then
+  PACKAGE_DIFF=$(git diff --cached -- package.json)
+fi
+
+# version 以外の行（+/- で始まる差分行）が含まれていないか確認
+echo "3/8 Verifying that package.json changes only include version bump..."
+NON_VERSION_DIFF=$(echo "$PACKAGE_DIFF" | grep -E '^[+-]' | grep -Ev '^[+-]{3}' | grep -v '"version"' || true)
+if [ -n "$NON_VERSION_DIFF" ]; then
+  echo "Error: package.json に version 以外の変更が含まれています:"
+  echo "$NON_VERSION_DIFF"
+  exit 1
+fi
+
+echo "4/8 Adding all changes to git..."
 git add -A
 
-echo "2/5 Committing changes with message: ${MSG}"
+echo "5/8 Committing changes with message: ${MSG}"
 git commit -m "${MSG}"
 
-echo "3/5 Pushing changes to origin main..."
+echo "6/8 Pushing changes to origin main..."
 git push origin main
 
-echo "4/5 Creating git tag ${TAG}..."
+echo "7/8 Creating git tag ${TAG}..."
 git tag "${TAG}"
 
-echo "5/5 Pushing git tag ${TAG} to origin..."
+echo "8/8 Pushing git tag ${TAG} to origin..."
 git push origin "${TAG}"
 
 echo "Released ${TAG}"
