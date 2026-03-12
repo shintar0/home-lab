@@ -323,8 +323,9 @@ const saveAll = async () => {
 		// Check for changed or new non-zero values
 		for (const catIdStr in recordsInput.value) {
 			const catId = Number(catIdStr);
-			const val = recordsInput.value[catId];
-			const orig = originalRecordsInput.value[catId];
+			// 空文字列や未入力は 0 として扱う
+			const val = Number(recordsInput.value[catId]) || 0;
+			const orig = Number(originalRecordsInput.value[catId]) || 0;
 
 			if (val !== orig) {
 				// Value changed
