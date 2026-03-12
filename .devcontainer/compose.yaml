@@ -11,6 +11,11 @@ services:
     ports:
       - "10111:3000"
       - "10110:5173"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      test-postgres:
+        condition: service_healthy
   postgres:
     container_name: home-lab-postgres-vsc
     image: postgres:17
@@ -22,6 +27,11 @@ services:
       - postgres-data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   test-postgres: # 自動テスト用
     container_name: home-lab-test-postgres-vsc
     image: postgres:17
@@ -31,6 +41,11 @@ services:
       POSTGRES_DB: test_db
     ports:
       - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test_user -d test_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   minio: # dev用ストレージ（Cloudflare R2の代替）
     container_name: home-lab-minio-vsc
     image: minio/minio:latest

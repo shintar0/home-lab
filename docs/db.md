@@ -20,10 +20,17 @@ PostgreSQLを使用したRDB設計です。第三正規化まで実施し、デ�
 
 ```bash
 ## DEV
-psql -U postgres -d postgres -h postgres
+PGPASSWORD=postgres psql -U postgres -d postgres -h postgres
 ## TEST
-psql -U test_user -d test_db -h test-postgres
+PGPASSWORD=test_password psql -U test_user -d test_db -h test-postgres
 ```
+
+> **NOTE**: PostgreSQLのDockerイメージは `POSTGRES_PASSWORD` をデータディレクトリの**初回初期化時のみ**使用します。
+> ボリュームにデータが残っている状態でDevContainerをRebuildしてもパスワードは更新されません。
+> パスワード認証に失敗した場合は、ホスト側から以下でリセットしてください（Unixソケット経由のため認証不要）：
+> ```bash
+> docker exec home-lab-postgres-vsc psql -U postgres -c "ALTER USER postgres WITH PASSWORD 'postgres';"
+> ```
 
 ### テーブル一覧表示
 
