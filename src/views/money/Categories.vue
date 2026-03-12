@@ -46,11 +46,14 @@
             </div>
         </div>
 
-        <div v-if="loading" class="flex justify-center p-8">
-            <span class="loading loading-spinner loading-lg text-primary"></span>
-        </div>
+        <!-- Teleport で body 直下に配置することで、drawer の transform による fixed ズレを回避 -->
+        <Teleport to="body">
+            <div v-if="loading" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
+                <span class="loading loading-spinner loading-lg text-primary"></span>
+            </div>
+        </Teleport>
 
-        <div v-else class="space-y-6">
+        <div class="space-y-6">
             <!-- グループ表示順管理（weight降順） -->
             <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
                 <div class="card-body space-y-3">

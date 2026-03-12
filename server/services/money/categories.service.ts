@@ -10,7 +10,11 @@ type Categories = typeof categories.$inferSelect;
 export const getCategories = async (
 	db: typeof import("../../db").db,
 ): Promise<Categories[]> => {
-	return await db.select().from(categories).orderBy(desc(categories.weight));
+	// enabled 降順（有効を先に）→ weight 降順 で並べる
+	return await db
+		.select()
+		.from(categories)
+		.orderBy(desc(categories.enabled), desc(categories.weight));
 };
 
 /**

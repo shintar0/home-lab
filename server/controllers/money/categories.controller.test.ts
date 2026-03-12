@@ -68,6 +68,22 @@ describe("money.categories.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
 		});
+
+		it("disabled カテゴリは enabled カテゴリより後に並ぶ", async () => {
+			// Breakfast は weight が最大だが disabled なので後ろに来るはず
+			await db.insert(categories).values([
+				{ name: "Breakfast", group_id: testGroupId, enabled: 0, weight: 99 },
+				{ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 },
+				{ name: "Dinner", group_id: testGroupId, enabled: 1, weight: 2 },
+			]);
+			const res = await request(app).get("/api/money/categories");
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(3);
+			// 有効なカテゴリが先、無効なカテゴリが末尾
+			expect(res.body[0].name).toBe("Dinner");
+			expect(res.body[1].name).toBe("Lunch");
+			expect(res.body[2].name).toBe("Breakfast");
+		});
 	});
 
 	describe("GET /api/money/categories/:id", () => {
