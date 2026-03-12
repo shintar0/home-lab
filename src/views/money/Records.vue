@@ -25,11 +25,14 @@
 			</button>
 		</div>
 
-		<div v-if="loading" class="flex justify-center p-8">
-			<span class="loading loading-spinner loading-lg text-primary"></span>
-		</div>
+		<!-- Teleport で body 直下に配置することで、drawer の transform による fixed ズレを回避 -->
+		<Teleport to="body">
+			<div v-if="loading" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
+				<span class="loading loading-spinner loading-lg text-primary"></span>
+			</div>
+		</Teleport>
 
-		<div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+		<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
 			<!-- Left Column: Assets & Memo -->
 			<div class="lg:col-span-1 space-y-6">
@@ -95,7 +98,7 @@
 						<!-- Group by Category Group -->
 						<div v-for="group in sortedGroups" :key="group.id"
 							class="collapse collapse-arrow bg-base-200 mb-2">
-							<input type="checkbox" :checked="true" />
+							<input type="checkbox" v-model="openGroups[group.id]" />
 							<div class="collapse-title text-lg font-medium flex items-center gap-2">
 								<span :style="{ color: group.color }">{{ group.name }}</span>
 								<span class="badge badge-sm"
@@ -141,6 +144,8 @@ const currentMonth = ref(new Date().getMonth() + 1);
 
 const categories = ref<Categories[]>([]);
 const groups = ref<CategoryGroups[]>([]);
+// グループIDをキーとした開閉状態（true: 開, false: 閉）
+const openGroups = ref<Record<number, boolean>>({});
 
 // Inputs
 const assetsInput = ref({
@@ -180,6 +185,8 @@ const changeMonth = (diff: number) => {
 	}
 	currentYear.value = y;
 	currentMonth.value = m;
+	// 月変更時は開閉状態をリセットして全グループを開く
+	openGroups.value = {};
 	fetchData();
 };
 
@@ -219,6 +226,13 @@ const fetchData = async () => {
 
 		categories.value = catsRes;
 		groups.value = groupsRes;
+
+		// 未登録のグループはデフォルトで開いた状態にする（既存の開閉状態は維持）
+		groupsRes.forEach((g) => {
+			if (!(g.id in openGroups.value)) {
+				openGroups.value[g.id] = true;
+			}
+		});
 
 		// Assets
 		if (assetsRes.length > 0) {
