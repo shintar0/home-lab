@@ -156,7 +156,7 @@ export const createItemCategory = async (
 	data: Omit<ItemCategories, "id" | "created_at" | "updated_at">,
 ): Promise<ItemCategories> => {
 	return request<ItemCategories>("/money/item-categories", {
-		method: "POST",
+		method: "PUT",
 		body: JSON.stringify(data),
 	});
 };
