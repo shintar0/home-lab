@@ -48,31 +48,6 @@
         </Teleport>
 
         <div class="space-y-6">
-            <!-- グループ表示順管理（weight降順） -->
-            <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
-                <div class="card-body space-y-3">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <h2 class="card-title text-base">Group Order</h2>
-                            <p class="text-xs text-gray-500 mt-0.5">値が大きいほど上位に表示</p>
-                        </div>
-                        <button class="btn btn-sm btn-primary" :disabled="groupWeightSaving"
-                            @click="saveAllGroupWeights">
-                            <span v-if="groupWeightSaving" class="loading loading-spinner loading-xs"></span>
-                            Save Order
-                        </button>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <label v-for="group in groups" :key="group.id"
-                            class="flex items-center gap-1.5 border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-1.5 bg-base-200">
-                            <span class="text-sm font-medium whitespace-nowrap">{{ group.name }}</span>
-                            <input type="number" class="input input-bordered input-xs w-16 text-center"
-                                v-model.number="groupWeights[group.id]" />
-                        </label>
-                    </div>
-                </div>
-            </div>
-
             <div class="grid gap-6 lg:grid-cols-2">
                 <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
                     <div class="card-body space-y-4">
@@ -92,7 +67,7 @@
                                     <tr>
                                         <th>Category</th>
                                         <th>Group</th>
-                                        <th>Weight</th>
+                                        <th>Budget</th>
                                         <th>Enabled</th>
                                         <th></th>
                                     </tr>
@@ -101,7 +76,7 @@
                                     <tr v-for="cat in filteredCategories" :key="cat.id">
                                         <td class="font-semibold">{{ cat.name }}</td>
                                         <td>{{ getGroupName(cat.group_id) }}</td>
-                                        <td class="text-sm text-gray-500">{{ cat.weight }}</td>
+                                        <td class="text-sm text-gray-500">{{ cat.budget != null ? `¥${cat.budget.toLocaleString()}` : '-' }}</td>
                                         <td>
                                             <span :class="[
                                                 'badge',
@@ -149,9 +124,10 @@
                             </div>
 
                             <div class="form-control">
-                                <label class="label"><span class="label-text">Weight</span></label>
-                                <input type="number" class="input input-bordered w-full"
-                                    v-model.number="categoryForm.weight" />
+                                <label class="label"><span class="label-text">Monthly Budget (¥)</span></label>
+                                <input type="number" class="input input-bordered w-full" min="0"
+                                    v-model.number="categoryForm.budget" placeholder="e.g. 30000" />
+                                <p class="text-xs text-gray-500 mt-1">未設定の場合は空欄のままにしてください</p>
                             </div>
 
                             <div class="flex flex-wrap gap-2 justify-end">
@@ -266,8 +242,10 @@
                     </div>
 
                     <div class="form-control">
-                        <label class="label"><span class="label-text">Weight</span></label>
-                        <input type="number" class="input input-bordered w-full" v-model.number="categoryForm.weight" />
+                        <label class="label"><span class="label-text">Monthly Budget (¥)</span></label>
+                        <input type="number" class="input input-bordered w-full" min="0"
+                            v-model.number="categoryForm.budget" placeholder="e.g. 30000" />
+                        <p class="text-xs text-gray-500 mt-1">未設定の場合は空欄のままにしてください</p>
                     </div>
 
                     <div class="modal-action">
@@ -300,10 +278,6 @@ const searchDebounceTimer = ref<ReturnType<typeof setTimeout> | null>(null);
 const loading = ref(true);
 const categories = ref<Categories[]>([]);
 const groups = ref<CategoryGroups[]>([]);
-// グループのweight入力管理（groupId → weightのマッピング）
-const groupWeights = ref<Record<number, number>>({});
-// 保存中フラグ（一括保存）
-const groupWeightSaving = ref<boolean>(false);
 const categoryFilterGroupId = ref<number | null>(null);
 const categoryEditMode = ref(false);
 const categorySaving = ref(false);
@@ -312,7 +286,7 @@ const categoryForm = ref({
     name: "",
     group_id: null as number | null,
     enabled: 1,
-    weight: 0,
+    budget: null as number | null,
 });
 
 const itemSearchTerm = ref("");
@@ -358,7 +332,7 @@ const populateDefaults = () => {
         name: "",
         group_id: groups.value[0]?.id ?? null,
         enabled: 1,
-        weight: 0,
+        budget: null,
     };
     categoryEditMode.value = false;
 };
@@ -374,8 +348,6 @@ const fetchData = async () => {
         ]);
         categories.value = cats;
         groups.value = grps;
-        // グループのweight入力マップを初期化（新得データで上書き）
-        groupWeights.value = Object.fromEntries(grps.map((g) => [g.id, g.weight]));
         if (!categoryForm.value.group_id) {
             categoryForm.value.group_id = grps[0]?.id ?? null;
         }
@@ -399,7 +371,7 @@ const saveCategory = async () => {
             name: categoryForm.value.name.trim(),
             group_id: categoryForm.value.group_id,
             enabled: Number(categoryForm.value.enabled),
-            weight: categoryForm.value.weight,
+            budget: categoryForm.value.budget ?? null,
         };
         if (categoryEditMode.value && categoryForm.value.id) {
             // 編集モードでは更新APIを呼び出してモーダルを閉じる
@@ -423,7 +395,7 @@ const prepareEdit = (category: Categories) => {
         name: category.name,
         group_id: category.group_id,
         enabled: category.enabled,
-        weight: category.weight,
+        budget: category.budget ?? null,
     };
     categoryEditMode.value = true;
     // モーダルを表示してユーザーが変化に気づけるようにする
@@ -437,29 +409,7 @@ const closeEditModal = () => {
     populateDefaults();
 };
 
-// グループのweightをまとめて保存する
-const saveAllGroupWeights = async () => {
-    groupWeightSaving.value = true;
-    try {
-        await Promise.all(
-            groups.value.map((group) =>
-                moneyApi.updateCategoryGroup(group.id, {
-                    name: group.name,
-                    type: group.type,
-                    color: group.color,
-                    material_icon_name: group.material_icon_name,
-                    enabled: group.enabled,
-                    weight: groupWeights.value[group.id] ?? 0,
-                }),
-            ),
-        );
-        await fetchData();
-    } catch (error) {
-        console.error(error);
-    } finally {
-        groupWeightSaving.value = false;
-    }
-};
+// グループのweightをまとめて保存する処理は廃止（weightカラム削除のため）
 
 const toggleEnabled = async (category: Categories) => {
     try {
@@ -467,7 +417,7 @@ const toggleEnabled = async (category: Categories) => {
             name: category.name,
             group_id: category.group_id,
             enabled: category.enabled ? 0 : 1,
-            weight: category.weight,
+            budget: category.budget ?? null,
         });
         await fetchData();
     } catch (error) {

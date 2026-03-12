@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { categoryGroups } from "../../../db/schema/money.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
@@ -10,10 +10,11 @@ type CategoryGroups = typeof categoryGroups.$inferSelect;
 export const getCategoryGroups = async (
 	db: typeof import("../../db").db,
 ): Promise<CategoryGroups[]> => {
+	// 名前昇順で並べる
 	return await db
 		.select()
 		.from(categoryGroups)
-		.orderBy(desc(categoryGroups.weight));
+		.orderBy(asc(categoryGroups.name));
 };
 
 /**

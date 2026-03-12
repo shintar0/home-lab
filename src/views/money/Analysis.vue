@@ -66,6 +66,7 @@
                                     <th>Category</th>
                                     <th>Group</th>
                                     <th class="text-right">Amount</th>
+                                    <th class="text-right">Budget</th>
                                     <th class="text-right">%</th>
                                 </tr>
                             </thead>
@@ -83,12 +84,29 @@
                                         :class="item.type === 'income' ? 'text-success' : ''">
                                         {{ item.type === 'expense' ? '-' : '+' }}{{ formatCurrency(item.amount) }}
                                     </td>
+                                    <td class="text-right">
+                                        <template v-if="item.type === 'expense' && item.budget != null">
+                                            <div class="flex flex-col items-end gap-1">
+                                                <span class="font-mono text-xs text-gray-500">¥{{ formatCurrency(item.budget) }}</span>
+                                                <div class="w-20 h-1.5 bg-base-300 rounded-full overflow-hidden">
+                                                    <div class="h-full rounded-full transition-all"
+                                                        :class="item.amount > item.budget ? 'bg-error' : 'bg-success'"
+                                                        :style="{ width: `${Math.min((item.amount / item.budget) * 100, 100)}%` }">
+                                                    </div>
+                                                </div>
+                                                <span class="text-xs" :class="item.amount > item.budget ? 'text-error' : 'text-gray-500'">
+                                                    {{ ((item.amount / item.budget) * 100).toFixed(0) }}%
+                                                </span>
+                                            </div>
+                                        </template>
+                                        <span v-else class="text-gray-400 text-xs">-</span>
+                                    </td>
                                     <td class="text-right text-gray-500 text-xs">
                                         {{ item.percentage }}%
                                     </td>
                                 </tr>
                                 <tr v-if="tableData.length === 0">
-                                    <td colspan="4" class="text-center text-gray-500 py-4">No records found.</td>
+                                    <td colspan="5" class="text-center text-gray-500 py-4">No records found.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -153,6 +171,7 @@ const processedData = computed(() => {
 				groupName: grp?.name || "Unknown",
 				type: grp?.type || "expense",
 				color: grp?.color || "#ccc",
+				budget: cat?.budget ?? null,
 			};
 		})
 		.sort((a, b) => b.amount - a.amount);

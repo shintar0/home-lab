@@ -13,9 +13,5 @@ export const categoryContentSchema = createInsertSchema(categories)
 			.number()
 			.optional()
 			.transform((v) => v ?? 1),
-		weight: z
-			.number()
-			.int()
-			.optional()
-			.transform((v) => v ?? 0),
+		budget: z.number().int().nullable().optional().default(null),
 	});

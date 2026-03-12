@@ -17,7 +17,6 @@ export const categoryGroups = moneySchema.table("category_groups", {
 	color: text("color").notNull(), // e.g., '#FF5733'
 	material_icon_name: text("material_icon_name").notNull(), // e.g., 'shopping_cart'
 	enabled: integer("enabled").notNull().default(1), // 1: enabled, 0: disabled
-	weight: integer("weight").notNull().default(0), // 表示順（降順）
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -30,7 +29,7 @@ export const categories = moneySchema.table("categories", {
 		.references(() => categoryGroups.id)
 		.notNull(),
 	enabled: integer("enabled").notNull().default(1), // 1: enabled, 0: disabled
-	weight: integer("weight").notNull().default(0), // 表示順（降順）
+	budget: integer("budget"), // 月間予算（null: 未設定）
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });

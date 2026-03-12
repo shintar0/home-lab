@@ -169,12 +169,11 @@ const recordsInput = ref<Record<number, number>>({});
 const originalRecordsInput = ref<Record<number, number>>({});
 
 const sortedGroups = computed(() => {
-	// weight 降順でソートし、weight が同じ場合は type (income 優先) で安定ソート
-	return [...groups.value].sort((a, b) => {
-		if (b.weight !== a.weight) return b.weight - a.weight;
-		if (a.type !== b.type) return a.type === "income" ? -1 : 1;
-		return a.id - b.id;
-	});
+        // type (income 優先) → name 昇順 でソート
+        return [...groups.value].sort((a, b) => {
+                if (a.type !== b.type) return a.type === "income" ? -1 : 1;
+                return a.name.localeCompare(b.name);
+        });
 });
 
 const getCategoriesByGroup = (groupId: number) => {

@@ -53,19 +53,18 @@ describe("money.category-groups.controller", () => {
 					type: "expense",
 					color: "#FF5733",
 					material_icon_name: "restaurant",
-					weight: 2,
 				},
 				{
 					name: "Salary",
 					type: "income",
 					color: "#33FF57",
 					material_icon_name: "work",
-					weight: 1,
 				},
 			]);
 			const res = await request(app).get("/api/money/category-groups");
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
+			// name 昇順で並ぶ
 			expect(res.body[0].name).toBe("Food");
 			expect(res.body[1].name).toBe("Salary");
 		});
@@ -80,7 +79,6 @@ describe("money.category-groups.controller", () => {
 					type: "expense",
 					color: "#FF5733",
 					material_icon_name: "restaurant",
-					weight: 1,
 				})
 				.returning();
 			const id = rows[0].id;
@@ -109,7 +107,6 @@ describe("money.category-groups.controller", () => {
 				color: "#FF5733",
 				material_icon_name: "restaurant",
 				enabled: 1,
-				weight: 1,
 			});
 
 			expect(res.status).toBe(201);
@@ -134,7 +131,6 @@ describe("money.category-groups.controller", () => {
 					type: "expense",
 					color: "#FF5733",
 					material_icon_name: "restaurant",
-					weight: 1,
 				})
 				.returning();
 			const id = rows[0].id;
@@ -147,7 +143,6 @@ describe("money.category-groups.controller", () => {
 					color: "#FF5733",
 					material_icon_name: "restaurant",
 					enabled: 1,
-					weight: 1,
 				});
 
 			expect(res.status).toBe(200);
@@ -163,7 +158,6 @@ describe("money.category-groups.controller", () => {
 					color: "#FF5733",
 					material_icon_name: "restaurant",
 					enabled: 1,
-					weight: 1,
 				});
 
 			expect(res.status).toBe(404);
@@ -178,7 +172,6 @@ describe("money.category-groups.controller", () => {
 					color: "#FF5733",
 					material_icon_name: "restaurant",
 					enabled: 1,
-					weight: 1,
 				});
 
 			expect(res.status).toBe(400);
@@ -202,7 +195,6 @@ describe("money.category-groups.controller", () => {
 					type: "expense",
 					color: "#FF5733",
 					material_icon_name: "restaurant",
-					weight: 1,
 				})
 				.returning();
 			const id = rows[0].id;

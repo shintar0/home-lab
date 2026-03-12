@@ -61,8 +61,8 @@ describe("money.categories.controller", () => {
 
 		it("カテゴリ一覧を返す", async () => {
 			await db.insert(categories).values([
-				{ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 },
-				{ name: "Dinner", group_id: testGroupId, enabled: 1, weight: 2 },
+				{ name: "Lunch", group_id: testGroupId, enabled: 1, budget: 10000 },
+				{ name: "Dinner", group_id: testGroupId, enabled: 1, budget: 20000 },
 			]);
 			const res = await request(app).get("/api/money/categories");
 			expect(res.status).toBe(200);
@@ -70,11 +70,11 @@ describe("money.categories.controller", () => {
 		});
 
 		it("disabled カテゴリは enabled カテゴリより後に並ぶ", async () => {
-			// Breakfast は weight が最大だが disabled なので後ろに来るはず
+			// Breakfastは budget が最大だが disabled なので後ろに来るはず
 			await db.insert(categories).values([
-				{ name: "Breakfast", group_id: testGroupId, enabled: 0, weight: 99 },
-				{ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 },
-				{ name: "Dinner", group_id: testGroupId, enabled: 1, weight: 2 },
+				{ name: "Breakfast", group_id: testGroupId, enabled: 0, budget: 50000 },
+				{ name: "Lunch", group_id: testGroupId, enabled: 1, budget: 10000 },
+				{ name: "Dinner", group_id: testGroupId, enabled: 1, budget: 20000 },
 			]);
 			const res = await request(app).get("/api/money/categories");
 			expect(res.status).toBe(200);
@@ -90,7 +90,12 @@ describe("money.categories.controller", () => {
 		it("指定IDのカテゴリを返す", async () => {
 			const rows = await db
 				.insert(categories)
-				.values({ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 })
+				.values({
+					name: "Lunch",
+					group_id: testGroupId,
+					enabled: 1,
+					budget: 10000,
+				})
 				.returning();
 			const id = rows[0].id;
 
@@ -116,7 +121,7 @@ describe("money.categories.controller", () => {
 				name: "Lunch",
 				group_id: testGroupId,
 				enabled: 1,
-				weight: 1,
+				budget: 10000,
 			});
 
 			expect(res.status).toBe(201);
@@ -136,7 +141,12 @@ describe("money.categories.controller", () => {
 		it("更新できる", async () => {
 			const rows = await db
 				.insert(categories)
-				.values({ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 })
+				.values({
+					name: "Lunch",
+					group_id: testGroupId,
+					enabled: 1,
+					budget: 10000,
+				})
 				.returning();
 			const id = rows[0].id;
 
@@ -144,7 +154,7 @@ describe("money.categories.controller", () => {
 				name: "Updated Lunch",
 				group_id: testGroupId,
 				enabled: 1,
-				weight: 1,
+				budget: 15000,
 			});
 
 			expect(res.status).toBe(200);
@@ -156,7 +166,7 @@ describe("money.categories.controller", () => {
 				name: "Lunch",
 				group_id: testGroupId,
 				enabled: 1,
-				weight: 1,
+				budget: 10000,
 			});
 
 			expect(res.status).toBe(404);
@@ -167,7 +177,7 @@ describe("money.categories.controller", () => {
 				name: "Lunch",
 				group_id: testGroupId,
 				enabled: 1,
-				weight: 1,
+				budget: 10000,
 			});
 
 			expect(res.status).toBe(400);
@@ -186,7 +196,12 @@ describe("money.categories.controller", () => {
 		it("削除できる", async () => {
 			const rows = await db
 				.insert(categories)
-				.values({ name: "Lunch", group_id: testGroupId, enabled: 1, weight: 1 })
+				.values({
+					name: "Lunch",
+					group_id: testGroupId,
+					enabled: 1,
+					budget: 10000,
+				})
 				.returning();
 			const id = rows[0].id;
 

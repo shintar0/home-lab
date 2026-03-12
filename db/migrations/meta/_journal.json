@@ -302,6 +302,13 @@
 			"when": 1773006848852,
 			"tag": "0042_add_visited_to_golf_clubs",
 			"breakpoints": true
+		},
+		{
+			"idx": 43,
+			"version": "7",
+			"when": 1773309201844,
+			"tag": "0043_remove_weight_add_budget_to_money_categories",
+			"breakpoints": true
 		}
 	]
 }
