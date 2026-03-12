@@ -42,7 +42,7 @@
 						</li>
 					</ul>
 				</div>
-				<router-link to="/money/edit" class="btn btn-primary btn-sm">
+				<router-link :to="{ path: '/money/edit', query: { year: currentYear, month: currentMonth } }" class="btn btn-primary btn-sm">
 					<span class="material-symbols-outlined text-sm">edit</span> Input / Edit
 				</router-link>
 			</div>
@@ -92,7 +92,7 @@
 					<div v-else class="alert alert-warning text-sm">
 						<span class="material-symbols-outlined">warning</span>
 						<span>No asset data for this month.</span>
-						<router-link to="/money/edit" class="link">Input now</router-link>
+								<router-link :to="{ path: '/money/edit', query: { year: currentYear, month: currentMonth } }" class="link">Input now</router-link>
 					</div>
 				</div>
 			</div>

@@ -133,6 +133,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
+import { useRoute } from "vue-router";
 import { request } from "../../api/client"; // Need raw request for PUT
 import * as moneyApi from "../../api/money";
 import type {
@@ -141,10 +142,13 @@ import type {
 	MoneyRecords,
 } from "../../../types/money";
 
+const route = useRoute();
 const loading = ref(true);
 const saving = ref(false);
-const currentYear = ref(new Date().getFullYear());
-const currentMonth = ref(new Date().getMonth() + 1);
+// クエリパラメータで年月が指定されていればそれを使用し、なければ現在日時を使用する
+const now = new Date();
+const currentYear = ref(route.query.year ? Number(route.query.year) : now.getFullYear());
+const currentMonth = ref(route.query.month ? Number(route.query.month) : now.getMonth() + 1);
 
 const categories = ref<Categories[]>([]);
 const groups = ref<CategoryGroups[]>([]);
