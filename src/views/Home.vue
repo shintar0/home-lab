@@ -77,6 +77,8 @@ const moneyData = ref<{
     cashRate: string;
     investmentRate: string;
     pointsRate: string;
+    lastMonthIncome: number;
+    lastMonthExpense: number;
 } | null>(null);
 const currentMonthStr = computed(() => {
     const d = new Date();
@@ -155,12 +157,32 @@ onMounted(async () => {
     const fetchMoney = async () => {
         try {
             moneyLoading.value = true;
-            const assets = await moneyApi.getAssets({
-                start_year: lastMonthYear,
-                start_month: lastMonth,
-                end_year: lastMonthYear,
-                end_month: lastMonth,
-            });
+            const [assets, recordsRes, catsRes, groupsRes] = await Promise.all([
+                moneyApi.getAssets({
+                    start_year: lastMonthYear,
+                    start_month: lastMonth,
+                    end_year: lastMonthYear,
+                    end_month: lastMonth,
+                }),
+                moneyApi.getRecords({
+                    start_year: lastMonthYear,
+                    start_month: lastMonth,
+                    end_year: lastMonthYear,
+                    end_month: lastMonth,
+                }),
+                moneyApi.getCategories(),
+                moneyApi.getCategoryGroups(),
+            ]);
+
+            // 先月の収入・支出を集計
+            let lastMonthIncome = 0;
+            let lastMonthExpense = 0;
+            for (const r of recordsRes) {
+                const cat = catsRes.find((c) => c.id === r.category_id);
+                const grp = cat ? groupsRes.find((g) => g.id === cat.group_id) : null;
+                if (grp?.type === "income") lastMonthIncome += r.amount;
+                else if (grp?.type === "expense") lastMonthExpense += r.amount;
+            }
 
             if (assets && assets.length > 0) {
                 const asset = assets[0];
@@ -178,6 +200,8 @@ onMounted(async () => {
                     cashRate: total ? ((cash / total) * 100).toFixed(1) : "0",
                     investmentRate: total ? ((investment / total) * 100).toFixed(1) : "0",
                     pointsRate: total ? ((points / total) * 100).toFixed(1) : "0",
+                    lastMonthIncome,
+                    lastMonthExpense,
                 };
             }
         } catch (e) {
