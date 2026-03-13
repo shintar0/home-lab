@@ -428,7 +428,7 @@ const saveCategory = async () => {
             closeEditModal();
         } else {
             await moneyApi.createCategory(payload);
-            populateDefaults();
+            closeEditModal();
         }
         await refreshData();
     } catch (error) {
