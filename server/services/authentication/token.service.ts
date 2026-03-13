@@ -1,7 +1,7 @@
 import { jwtVerify, SignJWT } from "jose";
 
 /** 認証セッションの有効期間（ミリ秒） */
-const SESSION_DURATION_MS = 30 * 60 * 1000; // 30 分
+const SESSION_DURATION_MS = 8 * 60 * 60 * 1000; // 8 時間
 
 /** JWT の署名シークレットを取得 */
 const getSecret = (): Uint8Array => {
@@ -19,7 +19,7 @@ const getSecret = (): Uint8Array => {
 
 /**
  * 認証成功後にセッショントークン（JWT）を発行する
- * 有効期間は 30 分
+ * 有効期間は 8 時間
  */
 export const issueSessionToken = async (): Promise<string> => {
 	const secret = getSecret();
