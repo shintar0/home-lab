@@ -1,5 +1,5 @@
 <template>
-    <div class="space-y-6 pb-20">
+    <div class="space-y-6 pb-24">
         <div class="flex justify-between items-center">
             <h1 class="text-2xl font-bold flex items-center gap-2">
                 <router-link to="/money" class="btn btn-ghost btn-circle btn-sm" title="Back to overview">
@@ -9,7 +9,6 @@
                 Category Manager
             </h1>
             <div class="flex gap-2 items-center">
-                <!-- サブメニュー（スマホではドロップダウン、PC では横並び） -->
                 <div class="hidden sm:flex gap-2">
                     <router-link to="/money/edit" class="btn btn-ghost btn-sm" title="Records">
                         <span class="material-symbols-outlined">edit</span>
@@ -18,7 +17,6 @@
                         <span class="material-symbols-outlined">pie_chart</span>
                     </router-link>
                 </div>
-                <!-- スマホ用ドロップダウン -->
                 <div class="dropdown dropdown-end sm:hidden">
                     <button tabindex="0" class="btn btn-ghost btn-sm">
                         <span class="material-symbols-outlined">more_vert</span>
@@ -40,260 +38,210 @@
             </div>
         </div>
 
-        <!-- Teleport で body 直下に配置することで、drawer の transform による fixed ズレを回避 -->
         <Teleport to="body">
             <div v-if="loading" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
                 <span class="loading loading-spinner loading-lg text-primary"></span>
             </div>
         </Teleport>
 
-        <div class="space-y-6">
-            <!-- グループ予算管理セクション -->
-            <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
-                <div class="card-body space-y-4">
-                    <h2 class="card-title text-base">Group Budgets</h2>
-                    <div class="overflow-x-auto">
-                        <table class="table w-full">
-                            <thead>
-                                <tr>
-                                    <th>Group</th>
-                                    <th>Type</th>
-                                    <th>Monthly Budget (¥)</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="group in sortedGroupsForBudget" :key="group.id">
-                                    <td>
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: group.color }">
-                                            </div>
-                                            {{ group.name }}
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span :class="group.type === 'income' ? 'text-success' : 'text-error'">{{
-                                            group.type }}</span>
-                                    </td>
-                                    <td>
-                                        <template v-if="groupBudgetEditId === group.id">
-                                            <div class="flex items-center gap-1">
-                                                <input type="number" class="input input-xs input-bordered w-28" min="0"
-                                                    v-model.number="groupBudgetEditValue" placeholder="e.g. 50000" />
-                                                <button class="btn btn-xs btn-primary" :disabled="groupBudgetSaving"
-                                                    @click="saveGroupBudget(group)">
-                                                    <span v-if="groupBudgetSaving"
-                                                        class="loading loading-spinner loading-xs"></span>
-                                                    Save
-                                                </button>
-                                                <button class="btn btn-xs btn-ghost"
-                                                    @click="groupBudgetEditId = null">Cancel</button>
-                                            </div>
-                                        </template>
-                                        <span v-else class="text-sm">
-                                            {{ group.budget != null ? `¥${group.budget.toLocaleString()}` : '-' }}
-                                        </span>
-                                    </td>
-                                    <td class="text-right">
-                                        <button class="btn btn-xs btn-ghost"
-                                            @click="startEditGroupBudget(group)">Edit</button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+        <!-- タブ -->
+        <div role="tablist" class="tabs tabs-lifted">
+            <button role="tab" class="tab gap-1"
+                :class="activeTab === 'categories' ? 'tab-active [--tab-bg:oklch(var(--b1))] font-bold' : ''"
+                @click="activeTab = 'categories'">
+                <span class="material-symbols-outlined text-sm">category</span>Categories
+            </button>
+            <button role="tab" class="tab gap-1"
+                :class="activeTab === 'budgets' ? 'tab-active [--tab-bg:oklch(var(--b1))] font-bold' : ''"
+                @click="activeTab = 'budgets'">
+                <span class="material-symbols-outlined text-sm">savings</span>Budgets
+            </button>
+            <button role="tab" class="tab gap-1"
+                :class="activeTab === 'items' ? 'tab-active [--tab-bg:oklch(var(--b1))] font-bold' : ''"
+                @click="activeTab = 'items'">
+                <span class="material-symbols-outlined text-sm">label</span>Item Tags
+            </button>
+        </div>
+
+        <!-- ========== Categories タブ ========== -->
+        <div v-if="activeTab === 'categories'" class="space-y-4">
+            <!-- グループ別セクション -->
+            <div v-for="group in groupsWithCategories" :key="group.id"
+                class="card bg-base-100 shadow border border-base-200">
+                <div class="card-body p-4 space-y-3">
+                    <!-- グループヘッダー -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full flex-shrink-0" :style="{ backgroundColor: group.color }">
+                            </div>
+                            <span class="font-bold">{{ group.name }}</span>
+                            <span class="badge badge-sm"
+                                :class="group.type === 'income' ? 'badge-success' : 'badge-error'">
+                                {{ group.type }}
+                            </span>
+                        </div>
+                        <button class="btn btn-xs btn-ghost gap-1" @click="openCreateModal(group.id)">
+                            <span class="material-symbols-outlined text-sm">add</span>Add
+                        </button>
                     </div>
-                </div>
-            </div>
 
-            <div class="grid gap-6 lg:grid-cols-2">
-                <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
-                    <div class="card-body space-y-4">
-                        <div class="flex justify-between items-center">
-                            <h2 class="card-title text-base">Category Management</h2>
-                            <select class="select select-sm" v-model.number="categoryFilterGroupId">
-                                <option :value="null">All groups</option>
-                                <option v-for="group in groups" :key="group.id" :value="group.id">
-                                    {{ group.name }}
-                                </option>
-                            </select>
-                        </div>
-
-                        <div v-if="filteredCategories.length > 0" class="overflow-x-auto">
-                            <table class="table w-full">
-                                <thead>
-                                    <tr>
-                                        <th>Category</th>
-                                        <th>Group</th>
-                                        <th>Enabled</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="cat in filteredCategories" :key="cat.id">
-                                        <td class="font-semibold">{{ cat.name }}</td>
-                                        <td>{{ getGroupName(cat.group_id) }}</td>
-                                        <td>
-                                            <span :class="[
-                                                'badge',
-                                                cat.enabled ? 'badge-success' : 'badge-outline',
-                                            ]">
-                                                {{ cat.enabled ? 'Enabled' : 'Disabled' }}
-                                            </span>
-                                        </td>
-                                        <td class="text-right space-x-2">
-                                            <button class="btn btn-xs btn-ghost" @click="prepareEdit(cat)">Edit</button>
-                                            <button class="btn btn-xs btn-ghost" @click="toggleEnabled(cat)">
-                                                {{ cat.enabled ? 'Disable' : 'Enable' }}
-                                            </button>
-                                            <button class="btn btn-xs btn-error"
-                                                @click="deleteCategory(cat)">Delete</button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div v-else class="text-sm text-gray-500">No categories yet. Create one below.</div>
-
-                        <div class="divider"></div>
-
-                        <form class="space-y-4" @submit.prevent="saveCategory">
-                            <div class="form-control">
-                                <label class="label"><span class="label-text">Category Name</span></label>
-                                <input type="text" class="input input-bordered w-full" v-model="categoryForm.name"
-                                    placeholder="e.g. Groceries" required />
-                            </div>
-
-                            <div class="form-control">
-                                <label class="label"><span class="label-text">Group</span></label>
-                                <select class="select select-bordered" v-model.number="categoryForm.group_id" required>
-                                    <option v-for="group in groups" :key="group.id" :value="group.id">
-                                        {{ group.name }}
-                                    </option>
-                                </select>
-                            </div>
-
-                            <div class="form-control flex items-center gap-2">
-                                <input type="checkbox" class="toggle" :true-value="1" :false-value="0"
-                                    v-model="categoryForm.enabled" />
-                                <span class="text-sm text-gray-500">Enabled</span>
-                            </div>
-
-                            <div class="flex flex-wrap gap-2 justify-end">
-                                <button class="btn btn-primary btn-sm" :disabled="categorySaving">
-                                    <span v-if="categorySaving" class="loading loading-spinner loading-xs"></span>
-                                    Create
+                    <!-- カテゴリチップ一覧 -->
+                    <div v-if="group.categories.length > 0" class="flex flex-wrap gap-2">
+                        <div v-for="cat in group.categories" :key="cat.id"
+                            class="flex items-center gap-1 px-3 py-1.5 rounded-full text-sm border transition-opacity"
+                            :class="cat.enabled ? 'border-base-300 bg-base-200' : 'border-base-300 bg-base-100 opacity-40'">
+                            <span>{{ cat.name }}</span>
+                            <div class="flex items-center gap-0.5 ml-1">
+                                <button class="btn btn-ghost btn-xs btn-circle" @click="prepareEdit(cat)" title="Edit">
+                                    <span class="material-symbols-outlined text-xs">edit</span>
+                                </button>
+                                <button class="btn btn-ghost btn-xs btn-circle" @click="toggleEnabled(cat)"
+                                    :title="cat.enabled ? 'Disable' : 'Enable'">
+                                    <span class="material-symbols-outlined text-xs">
+                                        {{ cat.enabled ? 'toggle_on' : 'toggle_off' }}
+                                    </span>
+                                </button>
+                                <button class="btn btn-ghost btn-xs btn-circle text-error" @click="deleteCategory(cat)"
+                                    title="Delete">
+                                    <span class="material-symbols-outlined text-xs">delete</span>
                                 </button>
                             </div>
-                        </form>
-                    </div>
-                </div>
-
-                <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
-                    <div class="card-body space-y-4">
-                        <h2 class="card-title text-base">Item Category Search</h2>
-                        <form class="grid gap-4 md:grid-cols-2" @submit.prevent="fetchItemCategories">
-                            <div class="form-control">
-                                <label class="label"><span class="label-text">Item name</span></label>
-                                <input type="text" class="input input-bordered w-full" v-model="itemSearchTerm"
-                                    placeholder="Search by item..." />
-                            </div>
-                            <div class="form-control">
-                                <label class="label"><span class="label-text">Category filter</span></label>
-                                <select class="select select-bordered" v-model.number="itemSearchCategoryId">
-                                    <option :value="null">All categories</option>
-                                    <option v-for="cat in categories" :key="cat.id" :value="cat.id">
-                                        {{ cat.name }}
-                                    </option>
-                                </select>
-                            </div>
-                            <div class="form-control md:col-span-2">
-                                <button class="btn btn-primary btn-block" type="submit">Search</button>
-                            </div>
-                        </form>
-
-                        <div v-if="itemLoading" class="flex justify-center py-6">
-                            <span class="loading loading-spinner loading-lg text-primary"></span>
                         </div>
-                        <div v-else-if="itemSearchResults.length > 0" class="space-y-3">
-                            <div v-for="item in itemSearchResults" :key="item.id"
-                                class="border border-gray-200 dark:border-gray-700 rounded-lg p-3 flex items-center justify-between">
-                                <div>
-                                    <div class="font-semibold">{{ item.name }}</div>
-                                    <div class="text-xs text-gray-500">
-                                        Category: {{ getCategoryName(item.category_id) }}
-                                        <br />
-                                        Group: {{ getGroupName(item.category_group_id) }}
-                                    </div>
-                                </div>
-                                <button class="btn btn-xs btn-error"
-                                    @click="deleteItemCategory(item.id)">Delete</button>
-                            </div>
-                        </div>
-                        <div v-else class="text-sm text-gray-500">No items matched the search.</div>
-
-                        <div class="divider"></div>
-
-                        <form class="space-y-4" @submit.prevent="saveItemCategory">
-                            <div class="form-control">
-                                <label class="label"><span class="label-text">Item name</span></label>
-                                <input type="text" class="input input-bordered w-full" v-model="itemForm.name"
-                                    placeholder="e.g. Milk" required />
-                            </div>
-
-                            <div class="form-control">
-                                <label class="label"><span class="label-text">Assign to category</span></label>
-                                <select class="select select-bordered" v-model.number="itemForm.category_id" required>
-                                    <option value="" disabled>Choose category</option>
-                                    <option v-for="cat in categories" :key="cat.id" :value="cat.id">
-                                        {{ cat.name }}
-                                    </option>
-                                </select>
-                            </div>
-
-                            <div class="flex justify-end">
-                                <button class="btn btn-primary btn-sm" :disabled="itemSaving">
-                                    <span v-if="itemSaving" class="loading loading-spinner loading-xs"></span>
-                                    Add Item
-                                </button>
-                            </div>
-                        </form>
                     </div>
+                    <p v-else class="text-xs text-gray-400">カテゴリがありません</p>
                 </div>
-
             </div>
         </div>
 
-        <!-- カテゴリ編集モーダル -->
-        <dialog ref="editDialogRef" class="modal">
-            <div class="modal-box">
-                <h3 class="font-bold text-lg mb-4">Edit Category</h3>
-                <form class="space-y-4" @submit.prevent="saveCategory">
-                    <div class="form-control">
-                        <label class="label"><span class="label-text">Category Name</span></label>
-                        <input type="text" class="input input-bordered w-full" v-model="categoryForm.name"
-                            placeholder="e.g. Groceries" required />
+        <!-- ========== Budgets タブ ========== -->
+        <div v-if="activeTab === 'budgets'" class="space-y-3">
+            <div v-for="group in sortedGroupsForBudget" :key="group.id"
+                class="card bg-base-100 shadow border border-base-200">
+                <div class="card-body p-4">
+                    <div class="flex items-center justify-between gap-4 flex-wrap">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full flex-shrink-0" :style="{ backgroundColor: group.color }">
+                            </div>
+                            <span class="font-bold">{{ group.name }}</span>
+                            <span class="badge badge-sm"
+                                :class="group.type === 'income' ? 'badge-success' : 'badge-error'">
+                                {{ group.type }}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2 flex-1 justify-end">
+                            <template v-if="groupBudgetEditId === group.id">
+                                <input type="number" class="input input-sm input-bordered w-32" min="0"
+                                    v-model.number="groupBudgetEditValue" placeholder="e.g. 50000" />
+                                <button class="btn btn-sm btn-primary" :disabled="groupBudgetSaving"
+                                    @click="saveGroupBudget(group)">
+                                    <span v-if="groupBudgetSaving"
+                                        class="loading loading-spinner loading-xs"></span>Save
+                                </button>
+                                <button class="btn btn-sm btn-ghost" @click="groupBudgetEditId = null">Cancel</button>
+                            </template>
+                            <template v-else>
+                                <span class="font-mono text-sm">
+                                    {{ group.budget != null ? `¥${group.budget.toLocaleString()}` : '未設定' }}
+                                </span>
+                                <button class="btn btn-xs btn-ghost" @click="startEditGroupBudget(group)">
+                                    <span class="material-symbols-outlined text-sm">edit</span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
+                </div>
+            </div>
+        </div>
 
-                    <div class="form-control">
-                        <label class="label"><span class="label-text">Group</span></label>
-                        <select class="select select-bordered" v-model.number="categoryForm.group_id" required>
-                            <option v-for="group in groups" :key="group.id" :value="group.id">
-                                {{ group.name }}
-                            </option>
+        <!-- ========== Item Tags タブ ========== -->
+        <div v-if="activeTab === 'items'" class="space-y-4">
+            <!-- 検索 -->
+            <div class="card bg-base-100 shadow border border-base-200">
+                <div class="card-body p-4 space-y-3">
+                    <h2 class="font-bold text-sm">品目検索</h2>
+                    <div class="flex gap-2 flex-wrap">
+                        <input type="text" class="input input-sm input-bordered flex-1 min-w-40"
+                            v-model="itemSearchTerm" placeholder="品目名で検索..." />
+                        <select class="select select-sm select-bordered flex-1 min-w-40"
+                            v-model.number="itemSearchCategoryId">
+                            <option :value="null">全カテゴリ</option>
+                            <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
                         </select>
                     </div>
 
-                    <div class="form-control flex items-center gap-2">
-                        <input type="checkbox" class="toggle" :true-value="1" :false-value="0"
-                            v-model="categoryForm.enabled" />
-                        <span class="text-sm text-gray-500">Enabled</span>
+                    <div v-if="itemLoading" class="flex justify-center py-4">
+                        <span class="loading loading-spinner loading-md text-primary"></span>
                     </div>
+                    <div v-else-if="itemSearchResults.length > 0" class="flex flex-wrap gap-2">
+                        <div v-for="item in itemSearchResults" :key="item.id"
+                            class="flex items-center gap-1 px-3 py-1.5 rounded-full text-sm bg-base-200 border border-base-300">
+                            <span>{{ item.name }}</span>
+                            <span class="text-xs text-gray-400 ml-1">→ {{ getCategoryName(item.category_id) }}</span>
+                            <button class="btn btn-ghost btn-xs btn-circle text-error ml-1"
+                                @click="deleteItemCategory(item.id)">
+                                <span class="material-symbols-outlined text-xs">close</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p v-else class="text-xs text-gray-400">該当する品目がありません</p>
+                </div>
+            </div>
 
+            <!-- 追加フォーム -->
+            <div class="card bg-base-100 shadow border border-base-200">
+                <div class="card-body p-4 space-y-3">
+                    <h2 class="font-bold text-sm">品目タグを追加</h2>
+                    <form class="flex gap-2 flex-wrap items-end" @submit.prevent="saveItemCategory">
+                        <div class="form-control flex-1 min-w-40">
+                            <label class="label py-0.5"><span class="label-text text-xs">品目名</span></label>
+                            <input type="text" class="input input-sm input-bordered" v-model="itemForm.name"
+                                placeholder="e.g. Milk" required />
+                        </div>
+                        <div class="form-control flex-1 min-w-40">
+                            <label class="label py-0.5"><span class="label-text text-xs">カテゴリ</span></label>
+                            <select class="select select-sm select-bordered" v-model.number="itemForm.category_id"
+                                required>
+                                <option value="" disabled>選択してください</option>
+                                <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary btn-sm" :disabled="itemSaving">
+                            <span v-if="itemSaving" class="loading loading-spinner loading-xs"></span>
+                            <span class="material-symbols-outlined text-sm">add</span>追加
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- カテゴリ作成・編集モーダル -->
+        <dialog ref="editDialogRef" class="modal">
+            <div class="modal-box max-w-sm">
+                <h3 class="font-bold text-lg mb-4">
+                    {{ categoryEditMode ? 'カテゴリを編集' : 'カテゴリを作成' }}
+                </h3>
+                <form class="space-y-4" @submit.prevent="saveCategory">
+                    <div class="form-control">
+                        <label class="label"><span class="label-text">カテゴリ名</span></label>
+                        <input type="text" class="input input-bordered w-full" v-model="categoryForm.name"
+                            placeholder="e.g. Groceries" required />
+                    </div>
+                    <div class="form-control">
+                        <label class="label"><span class="label-text">グループ</span></label>
+                        <select class="select select-bordered" v-model.number="categoryForm.group_id" required>
+                            <option v-for="group in groups" :key="group.id" :value="group.id">{{ group.name }}</option>
+                        </select>
+                    </div>
+                    <div class="form-control flex flex-row items-center gap-3">
+                        <input type="checkbox" class="toggle toggle-sm" :true-value="1" :false-value="0"
+                            v-model="categoryForm.enabled" />
+                        <span class="label-text">有効</span>
+                    </div>
                     <div class="modal-action">
-                        <button type="button" class="btn btn-ghost btn-sm" @click="closeEditModal">Cancel</button>
+                        <button type="button" class="btn btn-ghost btn-sm" @click="closeEditModal">キャンセル</button>
                         <button class="btn btn-primary btn-sm" :disabled="categorySaving">
                             <span v-if="categorySaving" class="loading loading-spinner loading-xs"></span>
-                            Update
+                            {{ categoryEditMode ? '更新' : '作成' }}
                         </button>
                     </div>
                 </form>
@@ -317,9 +265,9 @@ import type {
 const editDialogRef = ref<HTMLDialogElement | null>(null);
 const searchDebounceTimer = ref<ReturnType<typeof setTimeout> | null>(null);
 const loading = ref(true);
+const activeTab = ref<"categories" | "budgets" | "items">("categories");
 const categories = ref<Categories[]>([]);
 const groups = ref<CategoryGroups[]>([]);
-const categoryFilterGroupId = ref<number | null>(null);
 const categoryEditMode = ref(false);
 const categorySaving = ref(false);
 const categoryForm = ref({
@@ -358,15 +306,17 @@ const sortedGroupsForBudget = computed(() => {
     });
 });
 
-const filteredCategories = computed(() => {
-    if (!categoryFilterGroupId.value) return categories.value;
-    return categories.value.filter((cat) => cat.group_id === categoryFilterGroupId.value);
-});
-
-const groupMap = computed(() => {
-    const map = new Map<number, CategoryGroups>();
-    groups.value.forEach((group) => map.set(group.id, group));
-    return map;
+// グループごとにカテゴリをまとめたリスト（expense → income、グループ名昇順）
+const groupsWithCategories = computed(() => {
+    return [...groups.value]
+        .sort((a, b) => {
+            if (a.type !== b.type) return a.type === "expense" ? -1 : 1;
+            return a.name.localeCompare(b.name);
+        })
+        .map((g) => ({
+            ...g,
+            categories: categories.value.filter((c) => c.group_id === g.id),
+        }));
 });
 
 const categoryMap = computed(() => {
@@ -374,11 +324,6 @@ const categoryMap = computed(() => {
     categories.value.forEach((cat) => map.set(cat.id, cat));
     return map;
 });
-
-const getGroupName = (groupId: number | null) => {
-    if (!groupId) return "-";
-    return groupMap.value.get(groupId)?.name ?? "-";
-};
 
 const getCategoryName = (categoryId: number | null) => {
     if (!categoryId) return "-";
@@ -393,6 +338,19 @@ const populateDefaults = () => {
         enabled: 1,
     };
     categoryEditMode.value = false;
+};
+
+const openCreateModal = (groupId: number) => {
+    categoryForm.value = {
+        id: null,
+        name: "",
+        group_id: groupId,
+        enabled: 1,
+    };
+    categoryEditMode.value = false;
+    nextTick(() => {
+        editDialogRef.value?.showModal();
+    });
 };
 
 populateDefaults();
