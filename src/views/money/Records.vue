@@ -89,6 +89,22 @@
 
 			<!-- Right Column: Records (Categories) -->
 			<div class="lg:col-span-2">
+				<!-- 収入・支出 合計サマリー -->
+				<div class="grid grid-cols-2 gap-3 mb-4">
+					<div class="card bg-success/10 border border-success/20">
+						<div class="card-body p-3">
+							<p class="text-xs text-success font-semibold">収入 合計</p>
+							<p class="text-xl font-bold font-mono text-success">+¥{{ totalIncome.toLocaleString() }}</p>
+						</div>
+					</div>
+					<div class="card bg-error/10 border border-error/20">
+						<div class="card-body p-3">
+							<p class="text-xs text-error font-semibold">支出 合計</p>
+							<p class="text-xl font-bold font-mono text-error">-¥{{ totalExpense.toLocaleString() }}</p>
+						</div>
+					</div>
+				</div>
+
 				<div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
 					<div class="card-body">
 						<h2 class="card-title text-base flex items-center gap-2 mb-4">
@@ -169,11 +185,11 @@ const recordsInput = ref<Record<number, number>>({});
 const originalRecordsInput = ref<Record<number, number>>({});
 
 const sortedGroups = computed(() => {
-        // type (income 優先) → name 昇順 でソート
-        return [...groups.value].sort((a, b) => {
-                if (a.type !== b.type) return a.type === "income" ? -1 : 1;
-                return a.name.localeCompare(b.name);
-        });
+	// type (income 優先) → name 昇順 でソート
+	return [...groups.value].sort((a, b) => {
+		if (a.type !== b.type) return a.type === "income" ? -1 : 1;
+		return a.name.localeCompare(b.name);
+	});
 });
 
 const getCategoriesByGroup = (groupId: number) => {
@@ -187,6 +203,18 @@ const getGroupTotal = (groupId: number) => {
 		0,
 	);
 };
+
+// 収入・支出の合計を算出
+const totalIncome = computed(() =>
+	groups.value
+		.filter((g) => g.type === "income")
+		.reduce((sum, g) => sum + getGroupTotal(g.id), 0),
+);
+const totalExpense = computed(() =>
+	groups.value
+		.filter((g) => g.type === "expense")
+		.reduce((sum, g) => sum + getGroupTotal(g.id), 0),
+);
 
 const changeMonth = (diff: number) => {
 	let y = currentYear.value;
