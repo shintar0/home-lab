@@ -115,6 +115,22 @@
 
         <!-- ========== Budgets タブ ========== -->
         <div v-if="activeTab === 'budgets'" class="space-y-3">
+            <!-- 合計予算サマリー -->
+            <div class="grid grid-cols-2 gap-3">
+                <div v-if="hasExpenseBudget" class="card bg-error/10 border border-error/20">
+                    <div class="card-body p-3">
+                        <p class="text-xs text-error font-semibold">支出 合計予算</p>
+                        <p class="text-lg font-bold font-mono text-error">¥{{ totalExpenseBudget.toLocaleString() }}</p>
+                    </div>
+                </div>
+                <div v-if="hasIncomeBudget" class="card bg-success/10 border border-success/20">
+                    <div class="card-body p-3">
+                        <p class="text-xs text-success font-semibold">収入 合計予算</p>
+                        <p class="text-lg font-bold font-mono text-success">¥{{ totalIncomeBudget.toLocaleString() }}
+                        </p>
+                    </div>
+                </div>
+            </div>
             <div v-for="group in sortedGroupsForBudget" :key="group.id"
                 class="card bg-base-100 shadow border border-base-200">
                 <div class="card-body p-4">
@@ -305,6 +321,24 @@ const sortedGroupsForBudget = computed(() => {
         return b.budget - a.budget;
     });
 });
+
+// 支出・収入それぞれの合計予算（budgetが設定されているグループのみ集計）
+const totalExpenseBudget = computed(() =>
+    groups.value
+        .filter((g) => g.type === 'expense' && g.budget != null)
+        .reduce((sum, g) => sum + (g.budget as number), 0),
+);
+const totalIncomeBudget = computed(() =>
+    groups.value
+        .filter((g) => g.type === 'income' && g.budget != null)
+        .reduce((sum, g) => sum + (g.budget as number), 0),
+);
+const hasExpenseBudget = computed(() =>
+    groups.value.some((g) => g.type === 'expense' && g.budget != null),
+);
+const hasIncomeBudget = computed(() =>
+    groups.value.some((g) => g.type === 'income' && g.budget != null),
+);
 
 // グループごとにカテゴリをまとめたリスト（expense → income、グループ名昇順）
 const groupsWithCategories = computed(() => {
