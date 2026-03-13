@@ -101,10 +101,11 @@ const years = computed(() => {
     return ys;
 });
 
-const startYear = ref(currentYear);
+const currentMonth = new Date().getMonth() + 1;
+const startYear = ref(2024);
 const startMonth = ref(1);
 const endYear = ref(currentYear);
-const endMonth = ref(12);
+const endMonth = ref(currentMonth);
 
 const rawData = ref<Assets[]>([]);
 
