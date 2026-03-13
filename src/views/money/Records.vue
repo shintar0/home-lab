@@ -8,10 +8,20 @@
 				</router-link>
 				<span class="material-symbols-outlined">edit_note</span> Input / Edit
 			</h1>
-			<button class="btn btn-primary" :disabled="saving" @click="saveAll">
-				<span class="loading loading-spinner" v-if="saving"></span>
-				Save All
-			</button>
+			<div class="flex items-center gap-2">
+				<!-- ロック状態表示・切り替えボタン -->
+				<button class="btn btn-circle btn-sm" :class="isLocked ? 'btn-warning' : 'btn-ghost'"
+					:title="isLocked ? 'ロック中（クリックで解除）' : 'ロックする'"
+					@click="isLocked ? openUnlockDialog() : lockCurrentMonth()">
+					<span class="material-symbols-outlined text-lg">{{
+						isLocked ? 'lock' : 'lock_open'
+					}}</span>
+				</button>
+				<button class="btn btn-primary" :disabled="saving || isLocked" @click="saveAll">
+					<span class="loading loading-spinner" v-if="saving"></span>
+					Save All
+				</button>
+			</div>
 		</div>
 
 		<!-- Month Navigation -->
@@ -37,6 +47,29 @@
 			</div>
 		</Teleport>
 
+		<!-- ロック解除確認ダイアログ -->
+		<Teleport to="body">
+			<div v-if="showUnlockDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+				@click.self="showUnlockDialog = false">
+				<div class="card bg-base-100 shadow-2xl w-80">
+					<div class="card-body">
+						<h2 class="card-title flex items-center gap-2">
+							<span class="material-symbols-outlined text-warning">lock_open</span>
+							ロック解除
+						</h2>
+						<p class="text-sm text-base-content/70">このデータのロックを解除しますか？<br />解除すると再編集が可能になります。</p>
+						<div class="card-actions justify-end mt-2">
+							<button class="btn btn-ghost btn-sm" @click="showUnlockDialog = false">キャンセル</button>
+							<button class="btn btn-warning btn-sm" @click="unlockCurrentMonth">
+								<span class="loading loading-spinner loading-xs" v-if="locking"></span>
+								ロック解除
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</Teleport>
+
 		<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
 			<!-- Left Column: Assets & Memo（スクロール時も常に表示） -->
@@ -53,7 +86,7 @@
 								<span class="label-text">Cash</span>
 							</label>
 							<input type="number" v-model.number="assetsInput.cash" class="input input-bordered w-full"
-								placeholder="0" />
+								placeholder="0" :disabled="isLocked" />
 						</div>
 
 						<div class="form-control w-full">
@@ -61,7 +94,7 @@
 								<span class="label-text">Investment</span>
 							</label>
 							<input type="number" v-model.number="assetsInput.investment"
-								class="input input-bordered w-full" placeholder="0" />
+								class="input input-bordered w-full" placeholder="0" :disabled="isLocked" />
 						</div>
 
 						<div class="form-control w-full">
@@ -69,7 +102,7 @@
 								<span class="label-text">Points</span>
 							</label>
 							<input type="number" v-model.number="assetsInput.points" class="input input-bordered w-full"
-								placeholder="0" />
+								placeholder="0" :disabled="isLocked" />
 						</div>
 
 						<div class="stat px-0 py-2">
@@ -87,7 +120,7 @@
 							<span class="material-symbols-outlined text-secondary">description</span> Monthly Memo
 						</h2>
 						<textarea v-model="memoInput" class="textarea textarea-bordered h-32"
-							placeholder="Memo for this month..."></textarea>
+							placeholder="Memo for this month..." :disabled="isLocked"></textarea>
 					</div>
 				</div>
 			</div>
@@ -138,7 +171,8 @@
 									</label>
 									<div class="relative">
 										<input type="number" v-model.number="recordsInput[cat.id]"
-											class="input input-bordered input-sm w-full pr-8" placeholder="0" />
+											class="input input-bordered input-sm w-full pr-8" placeholder="0"
+											:disabled="isLocked" />
 										<span class="absolute right-3 top-1 text-xs text-gray-400">¥</span>
 									</div>
 								</div>
@@ -166,6 +200,12 @@ import type {
 const route = useRoute();
 const loading = ref(true);
 const saving = ref(false);
+// ロック中状態
+const isLocked = ref(false);
+// ロック操作中状態
+const locking = ref(false);
+// ロック解除確認ダイアログの表示フラグ
+const showUnlockDialog = ref(false);
 // クエリパラメータで年月が指定されていればそれを使用し、なければ現在日時を使用する
 const now = new Date();
 const currentYear = ref(route.query.year ? Number(route.query.year) : now.getFullYear());
@@ -305,6 +345,9 @@ const fetchData = async () => {
 				investment: Number(a.investment) || 0,
 				points: Number(a.points) || 0,
 			};
+			isLocked.value = a.locked === 1;
+		} else {
+			isLocked.value = false;
 		}
 
 		// Memo
@@ -420,4 +463,40 @@ const saveAll = async () => {
 onMounted(() => {
 	fetchData();
 });
+
+/** ロック解除確認ダイアログを開く */
+const openUnlockDialog = () => {
+	showUnlockDialog.value = true;
+};
+
+/** 現在の月をロックする */
+const lockCurrentMonth = async () => {
+	if (locking.value) return;
+	locking.value = true;
+	try {
+		await moneyApi.lockMonth(currentYear.value, currentMonth.value, 1);
+		isLocked.value = true;
+	} catch (e) {
+		console.error(e);
+		alert("ロックに失敗しました。");
+	} finally {
+		locking.value = false;
+	}
+};
+
+/** 現在の月のロックを解除する */
+const unlockCurrentMonth = async () => {
+	if (locking.value) return;
+	locking.value = true;
+	try {
+		await moneyApi.lockMonth(currentYear.value, currentMonth.value, 0);
+		isLocked.value = false;
+		showUnlockDialog.value = false;
+	} catch (e) {
+		console.error(e);
+		alert("ロック解除に失敗しました。");
+	} finally {
+		locking.value = false;
+	}
+};
 </script>

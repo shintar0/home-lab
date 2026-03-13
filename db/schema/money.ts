@@ -65,6 +65,8 @@ export const assets = moneySchema.table("assets", {
 	cash: integer("cash").notNull(),
 	investment: integer("investment").notNull(),
 	points: integer("points").notNull(),
+	// 1: ロック済み（編集不可）, 0: 未ロック
+	locked: integer("locked").notNull().default(0),
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });

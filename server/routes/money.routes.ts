@@ -95,4 +95,7 @@ router.get("/assets/:id", asyncHandler(assetsController.getAssetById));
 router.put("/assets", asyncHandler(assetsController.upsertAsset));
 router.delete("/assets/:id", asyncHandler(assetsController.deleteAsset));
 
+// 月ロック切り替え
+router.put("/lock", asyncHandler(assetsController.lockMonth));
+
 export default router;

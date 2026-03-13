@@ -1,5 +1,6 @@
 import { and, between, eq, sql } from "drizzle-orm";
 import { assets } from "../../../db/schema/money.js";
+import { ForbiddenError } from "../../errors/ForbiddenError.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 type Assets = typeof assets.$inferSelect;
@@ -64,6 +65,10 @@ export const upsertAsset = async (
 		.limit(1);
 
 	if (existing.length > 0) {
+		// ロックされている月は更新不可
+		if (existing[0].locked === 1) {
+			throw new ForbiddenError("この月はロックされています。");
+		}
 		// 更新
 		const result = await db
 			.update(assets)
@@ -88,8 +93,66 @@ export const deleteAsset = async (
 	id: number,
 	db: typeof import("../../db").db,
 ): Promise<void> => {
-	const result = await db.delete(assets).where(eq(assets.id, id)).returning();
-	if (!result || result.length === 0) {
+	// 削除前にロック確認
+	const target = await db
+		.select()
+		.from(assets)
+		.where(eq(assets.id, id))
+		.limit(1);
+	if (!target[0]) {
 		throw new NotFoundError(`Asset with ID ${id} not found.`);
 	}
+	if (target[0].locked === 1) {
+		throw new ForbiddenError("この月はロックされています。");
+	}
+	await db.delete(assets).where(eq(assets.id, id));
+};
+
+/**
+ * [ロック確認] 指定年月がロックされているか確認
+ */
+export const isMonthLocked = async (
+	year: number,
+	month: number,
+	db: typeof import("../../db").db,
+): Promise<boolean> => {
+	const result = await db
+		.select({ locked: assets.locked })
+		.from(assets)
+		.where(and(eq(assets.year, year), eq(assets.month, month)))
+		.limit(1);
+	return result.length > 0 && result[0].locked === 1;
+};
+
+/**
+ * [ロック切り替え] 指定年月のロック状態を切り替える
+ * 資産レコードが未登録の場合は0で初期化して作成する
+ */
+export const lockMonth = async (
+	year: number,
+	month: number,
+	locked: number,
+	db: typeof import("../../db").db,
+): Promise<Assets> => {
+	const existing = await db
+		.select()
+		.from(assets)
+		.where(and(eq(assets.year, year), eq(assets.month, month)))
+		.limit(1);
+
+	if (existing.length > 0) {
+		const result = await db
+			.update(assets)
+			.set({ locked, updated_at: new Date() })
+			.where(eq(assets.id, existing[0].id))
+			.returning();
+		return result[0];
+	}
+
+	// 資産未登録の月をロックする場合は0で初期化して作成
+	const result = await db
+		.insert(assets)
+		.values({ year, month, cash: 0, investment: 0, points: 0, locked })
+		.returning();
+	return result[0];
 };

@@ -1,0 +1,1 @@
+ALTER TABLE "money"."assets" ADD COLUMN "locked" integer DEFAULT 0 NOT NULL;

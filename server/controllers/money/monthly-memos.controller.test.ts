@@ -166,4 +166,46 @@ describe("money.monthly-memos.controller", () => {
 			expect(res.status).toBe(400);
 		});
 	});
+
+	describe("ロック保護: ロック中の月は更新・削除不可", () => {
+		it("ロック中の月に PUT /monthly-memos → 403", async () => {
+			await db.insert(assets).values({
+				year: 2024,
+				month: 1,
+				cash: 0,
+				investment: 0,
+				points: 0,
+				locked: 1,
+			});
+
+			const res = await request(app).put("/api/money/monthly-memos").send({
+				year: 2024,
+				month: 1,
+				memo: "prohibited update",
+			});
+
+			expect(res.status).toBe(403);
+		});
+
+		it("ロック中の月のメモを DELETE → 403", async () => {
+			const rows = await db
+				.insert(monthlyMemos)
+				.values({ year: 2024, month: 1, memo: "January memo" })
+				.returning();
+
+			await db.insert(assets).values({
+				year: 2024,
+				month: 1,
+				cash: 0,
+				investment: 0,
+				points: 0,
+				locked: 1,
+			});
+
+			const res = await request(app).delete(
+				`/api/money/monthly-memos/${rows[0].id}`,
+			);
+			expect(res.status).toBe(403);
+		});
+	});
 });

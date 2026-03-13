@@ -1,6 +1,8 @@
 import { and, between, eq, sql } from "drizzle-orm";
 import { monthlyMemos } from "../../../db/schema/money.js";
+import { ForbiddenError } from "../../errors/ForbiddenError.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import { isMonthLocked } from "./assets.service.js";
 
 type MonthlyMemos = typeof monthlyMemos.$inferSelect;
 
@@ -60,6 +62,10 @@ export const upsertMonthlyMemo = async (
 	newMemo: Omit<MonthlyMemos, "id" | "created_at" | "updated_at">,
 	db: typeof import("../../db").db,
 ): Promise<MonthlyMemos> => {
+	// ロックされている月は更新不可
+	if (await isMonthLocked(newMemo.year, newMemo.month, db)) {
+		throw new ForbiddenError("この月はロックされています。");
+	}
 	// 既存レコードをyear+monthで検索
 	const existing = await db
 		.select()
@@ -97,11 +103,17 @@ export const deleteMonthlyMemo = async (
 	id: number,
 	db: typeof import("../../db").db,
 ): Promise<void> => {
-	const result = await db
-		.delete(monthlyMemos)
+	// 削除前にロック確認
+	const target = await db
+		.select()
+		.from(monthlyMemos)
 		.where(eq(monthlyMemos.id, id))
-		.returning();
-	if (!result || result.length === 0) {
+		.limit(1);
+	if (!target[0]) {
 		throw new NotFoundError(`Monthly memo with ID ${id} not found.`);
 	}
+	if (await isMonthLocked(target[0].year, target[0].month, db)) {
+		throw new ForbiddenError("この月はロックされています。");
+	}
+	await db.delete(monthlyMemos).where(eq(monthlyMemos.id, id));
 };

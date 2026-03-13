@@ -176,3 +176,21 @@ export const deleteItemCategory = async (id: number): Promise<void> => {
 		method: "DELETE",
 	});
 };
+
+/**
+ * 指定年月のロック状態を切り替える
+ * @param year 年
+ * @param month 月
+ * @param locked ロック状態（1: ロック, 0: 解除）
+ * @returns 更新された資産情報
+ */
+export const lockMonth = async (
+	year: number,
+	month: number,
+	locked: number,
+): Promise<Assets> => {
+	return request<Assets>("/money/lock", {
+		method: "PUT",
+		body: JSON.stringify({ year, month, locked }),
+	});
+};

@@ -264,4 +264,51 @@ describe("money.records.controller", () => {
 			expect(res.status).toBe(400);
 		});
 	});
+
+	describe("ロック保護: ロック中の月は更新・削除不可", () => {
+		it("ロック中の月に PUT /records → 403", async () => {
+			// 同月の資産をロック状態で登録
+			await db.insert(assets).values({
+				year: 2024,
+				month: 1,
+				cash: 0,
+				investment: 0,
+				points: 0,
+				locked: 1,
+			});
+
+			const res = await request(app).put("/api/money/records").send({
+				category_id: testCategoryId,
+				amount: 1000,
+				year: 2024,
+				month: 1,
+			});
+
+			expect(res.status).toBe(403);
+		});
+
+		it("ロック中の月のレコードを DELETE → 403", async () => {
+			const rows = await db
+				.insert(records)
+				.values({
+					category_id: testCategoryId,
+					amount: 1000,
+					year: 2024,
+					month: 1,
+				})
+				.returning();
+
+			await db.insert(assets).values({
+				year: 2024,
+				month: 1,
+				cash: 0,
+				investment: 0,
+				points: 0,
+				locked: 1,
+			});
+
+			const res = await request(app).delete(`/api/money/records/${rows[0].id}`);
+			expect(res.status).toBe(403);
+		});
+	});
 });

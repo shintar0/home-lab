@@ -1,6 +1,8 @@
 import { and, between, eq, sql } from "drizzle-orm";
 import { records } from "../../../db/schema/money.js";
+import { ForbiddenError } from "../../errors/ForbiddenError.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import { isMonthLocked } from "./assets.service.js";
 
 type Records = typeof records.$inferSelect;
 
@@ -58,6 +60,10 @@ export const upsertRecord = async (
 	newRecord: Omit<Records, "id" | "created_at" | "updated_at">,
 	db: typeof import("../../db").db,
 ): Promise<Records> => {
+	// ロックされている月は更新不可
+	if (await isMonthLocked(newRecord.year, newRecord.month, db)) {
+		throw new ForbiddenError("この月はロックされています。");
+	}
 	// 既存レコードをyear+month+category_idで検索（カテゴリーごとに独立したレコード）
 	const existing = await db
 		.select()
@@ -96,8 +102,17 @@ export const deleteRecord = async (
 	id: number,
 	db: typeof import("../../db").db,
 ): Promise<void> => {
-	const result = await db.delete(records).where(eq(records.id, id)).returning();
-	if (!result || result.length === 0) {
+	// 削除前にロック確認
+	const target = await db
+		.select()
+		.from(records)
+		.where(eq(records.id, id))
+		.limit(1);
+	if (!target[0]) {
 		throw new NotFoundError(`Record with ID ${id} not found.`);
 	}
+	if (await isMonthLocked(target[0].year, target[0].month, db)) {
+		throw new ForbiddenError("この月はロックされています。");
+	}
+	await db.delete(records).where(eq(records.id, id));
 };

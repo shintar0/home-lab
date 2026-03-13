@@ -1,5 +1,8 @@
 import type { Request, Response } from "express";
-import { assetContentSchema } from "../../../validations/money/assets.js";
+import {
+	assetContentSchema,
+	lockContentSchema,
+} from "../../../validations/money/assets.js";
 import {
 	idParamSchema,
 	yearMonthFilterParamsSchema,
@@ -73,4 +76,21 @@ export const deleteAsset = async (
 	}
 	await assetsService.deleteAsset(params.data.id, db);
 	res.status(204).send();
+};
+
+/**
+ * PUT /api/money/lock - 指定年月のロック状態を切り替える
+ */
+export const lockMonth = async (req: Request, res: Response): Promise<void> => {
+	const body = lockContentSchema.safeParse(req.body);
+	if (!body.success) {
+		throw new BadRequestError("Invalid lock data");
+	}
+	const asset = await assetsService.lockMonth(
+		body.data.year,
+		body.data.month,
+		body.data.locked,
+		db,
+	);
+	res.json(asset);
 };

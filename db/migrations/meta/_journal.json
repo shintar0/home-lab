@@ -316,6 +316,13 @@
 			"when": 1773367531654,
 			"tag": "0044_move_budget_to_category_groups",
 			"breakpoints": true
+		},
+		{
+			"idx": 45,
+			"version": "7",
+			"when": 1773444439532,
+			"tag": "0045_add_locked_to_money_assets",
+			"breakpoints": true
 		}
 	]
 }
