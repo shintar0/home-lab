@@ -107,10 +107,12 @@ describe("money.category-groups.controller", () => {
 				color: "#FF5733",
 				material_icon_name: "restaurant",
 				enabled: 1,
+				budget: 50000,
 			});
 
 			expect(res.status).toBe(201);
 			expect(res.body.name).toBe("Food");
+			expect(res.body.budget).toBe(50000);
 		});
 
 		it("不正なデータ → 400", async () => {
@@ -131,6 +133,7 @@ describe("money.category-groups.controller", () => {
 					type: "expense",
 					color: "#FF5733",
 					material_icon_name: "restaurant",
+					budget: 50000,
 				})
 				.returning();
 			const id = rows[0].id;
@@ -143,10 +146,12 @@ describe("money.category-groups.controller", () => {
 					color: "#FF5733",
 					material_icon_name: "restaurant",
 					enabled: 1,
+					budget: 60000,
 				});
 
 			expect(res.status).toBe(200);
 			expect(res.body.name).toBe("Updated Food");
+			expect(res.body.budget).toBe(60000);
 		});
 
 		it("存在しないID → 404", async () => {

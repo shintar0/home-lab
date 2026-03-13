@@ -13,5 +13,4 @@ export const categoryContentSchema = createInsertSchema(categories)
 			.number()
 			.optional()
 			.transform((v) => v ?? 1),
-		budget: z.number().int().nullable().optional().default(null),
 	});

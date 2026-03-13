@@ -48,6 +48,63 @@
         </Teleport>
 
         <div class="space-y-6">
+            <!-- グループ予算管理セクション -->
+            <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+                <div class="card-body space-y-4">
+                    <h2 class="card-title text-base">Group Budgets</h2>
+                    <div class="overflow-x-auto">
+                        <table class="table w-full">
+                            <thead>
+                                <tr>
+                                    <th>Group</th>
+                                    <th>Type</th>
+                                    <th>Monthly Budget (¥)</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="group in sortedGroupsForBudget" :key="group.id">
+                                    <td>
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: group.color }">
+                                            </div>
+                                            {{ group.name }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span :class="group.type === 'income' ? 'text-success' : 'text-error'">{{
+                                            group.type }}</span>
+                                    </td>
+                                    <td>
+                                        <template v-if="groupBudgetEditId === group.id">
+                                            <div class="flex items-center gap-1">
+                                                <input type="number" class="input input-xs input-bordered w-28" min="0"
+                                                    v-model.number="groupBudgetEditValue" placeholder="e.g. 50000" />
+                                                <button class="btn btn-xs btn-primary" :disabled="groupBudgetSaving"
+                                                    @click="saveGroupBudget(group)">
+                                                    <span v-if="groupBudgetSaving"
+                                                        class="loading loading-spinner loading-xs"></span>
+                                                    Save
+                                                </button>
+                                                <button class="btn btn-xs btn-ghost"
+                                                    @click="groupBudgetEditId = null">Cancel</button>
+                                            </div>
+                                        </template>
+                                        <span v-else class="text-sm">
+                                            {{ group.budget != null ? `¥${group.budget.toLocaleString()}` : '-' }}
+                                        </span>
+                                    </td>
+                                    <td class="text-right">
+                                        <button class="btn btn-xs btn-ghost"
+                                            @click="startEditGroupBudget(group)">Edit</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <div class="grid gap-6 lg:grid-cols-2">
                 <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
                     <div class="card-body space-y-4">
@@ -67,7 +124,6 @@
                                     <tr>
                                         <th>Category</th>
                                         <th>Group</th>
-                                        <th>Budget</th>
                                         <th>Enabled</th>
                                         <th></th>
                                     </tr>
@@ -76,7 +132,6 @@
                                     <tr v-for="cat in filteredCategories" :key="cat.id">
                                         <td class="font-semibold">{{ cat.name }}</td>
                                         <td>{{ getGroupName(cat.group_id) }}</td>
-                                        <td class="text-sm text-gray-500">{{ cat.budget != null ? `¥${cat.budget.toLocaleString()}` : '-' }}</td>
                                         <td>
                                             <span :class="[
                                                 'badge',
@@ -121,13 +176,6 @@
                                 <input type="checkbox" class="toggle" :true-value="1" :false-value="0"
                                     v-model="categoryForm.enabled" />
                                 <span class="text-sm text-gray-500">Enabled</span>
-                            </div>
-
-                            <div class="form-control">
-                                <label class="label"><span class="label-text">Monthly Budget (¥)</span></label>
-                                <input type="number" class="input input-bordered w-full" min="0"
-                                    v-model.number="categoryForm.budget" placeholder="e.g. 30000" />
-                                <p class="text-xs text-gray-500 mt-1">未設定の場合は空欄のままにしてください</p>
                             </div>
 
                             <div class="flex flex-wrap gap-2 justify-end">
@@ -241,13 +289,6 @@
                         <span class="text-sm text-gray-500">Enabled</span>
                     </div>
 
-                    <div class="form-control">
-                        <label class="label"><span class="label-text">Monthly Budget (¥)</span></label>
-                        <input type="number" class="input input-bordered w-full" min="0"
-                            v-model.number="categoryForm.budget" placeholder="e.g. 30000" />
-                        <p class="text-xs text-gray-500 mt-1">未設定の場合は空欄のままにしてください</p>
-                    </div>
-
                     <div class="modal-action">
                         <button type="button" class="btn btn-ghost btn-sm" @click="closeEditModal">Cancel</button>
                         <button class="btn btn-primary btn-sm" :disabled="categorySaving">
@@ -286,7 +327,6 @@ const categoryForm = ref({
     name: "",
     group_id: null as number | null,
     enabled: 1,
-    budget: null as number | null,
 });
 
 const itemSearchTerm = ref("");
@@ -297,6 +337,25 @@ const itemSaving = ref(false);
 const itemForm = ref({
     name: "",
     category_id: null as number | null,
+});
+
+const groupBudgetEditId = ref<number | null>(null);
+const groupBudgetEditValue = ref<number | null>(null);
+const groupBudgetSaving = ref(false);
+
+// 収入・支出のタイプ順、その中で予算高い順に並び替える
+const sortedGroupsForBudget = computed(() => {
+    return [...groups.value].sort((a, b) => {
+        if (a.type !== b.type) {
+            // expense → income の順にタイプを並べる
+            return a.type === 'expense' ? -1 : 1;
+        }
+        // 同じタイプ内では予算高い順（nullは末尾）
+        if (a.budget == null && b.budget == null) return 0;
+        if (a.budget == null) return 1;
+        if (b.budget == null) return -1;
+        return b.budget - a.budget;
+    });
 });
 
 const filteredCategories = computed(() => {
@@ -332,7 +391,6 @@ const populateDefaults = () => {
         name: "",
         group_id: groups.value[0]?.id ?? null,
         enabled: 1,
-        budget: null,
     };
     categoryEditMode.value = false;
 };
@@ -371,7 +429,6 @@ const saveCategory = async () => {
             name: categoryForm.value.name.trim(),
             group_id: categoryForm.value.group_id,
             enabled: Number(categoryForm.value.enabled),
-            budget: categoryForm.value.budget ?? null,
         };
         if (categoryEditMode.value && categoryForm.value.id) {
             // 編集モードでは更新APIを呼び出してモーダルを閉じる
@@ -395,7 +452,6 @@ const prepareEdit = (category: Categories) => {
         name: category.name,
         group_id: category.group_id,
         enabled: category.enabled,
-        budget: category.budget ?? null,
     };
     categoryEditMode.value = true;
     // モーダルを表示してユーザーが変化に気づけるようにする
@@ -411,13 +467,37 @@ const closeEditModal = () => {
 
 // グループのweightをまとめて保存する処理は廃止（weightカラム削除のため）
 
+const startEditGroupBudget = (group: CategoryGroups) => {
+    groupBudgetEditId.value = group.id;
+    groupBudgetEditValue.value = group.budget ?? null;
+};
+
+const saveGroupBudget = async (group: CategoryGroups) => {
+    groupBudgetSaving.value = true;
+    try {
+        await moneyApi.updateCategoryGroup(group.id, {
+            name: group.name,
+            type: group.type,
+            color: group.color,
+            material_icon_name: group.material_icon_name,
+            enabled: group.enabled,
+            budget: groupBudgetEditValue.value ?? null,
+        });
+        groupBudgetEditId.value = null;
+        await fetchData();
+    } catch (error) {
+        console.error(error);
+    } finally {
+        groupBudgetSaving.value = false;
+    }
+};
+
 const toggleEnabled = async (category: Categories) => {
     try {
         await moneyApi.updateCategory(category.id, {
             name: category.name,
             group_id: category.group_id,
             enabled: category.enabled ? 0 : 1,
-            budget: category.budget ?? null,
         });
         await fetchData();
     } catch (error) {

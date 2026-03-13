@@ -61,8 +61,8 @@ describe("money.categories.controller", () => {
 
 		it("カテゴリ一覧を返す", async () => {
 			await db.insert(categories).values([
-				{ name: "Lunch", group_id: testGroupId, enabled: 1, budget: 10000 },
-				{ name: "Dinner", group_id: testGroupId, enabled: 1, budget: 20000 },
+				{ name: "Lunch", group_id: testGroupId, enabled: 1 },
+				{ name: "Dinner", group_id: testGroupId, enabled: 1 },
 			]);
 			const res = await request(app).get("/api/money/categories");
 			expect(res.status).toBe(200);
@@ -70,16 +70,16 @@ describe("money.categories.controller", () => {
 		});
 
 		it("disabled カテゴリは enabled カテゴリより後に並ぶ", async () => {
-			// Breakfastは budget が最大だが disabled なので後ろに来るはず
+			// Breakfastは disabledなので後ろに来るはず
 			await db.insert(categories).values([
-				{ name: "Breakfast", group_id: testGroupId, enabled: 0, budget: 50000 },
-				{ name: "Lunch", group_id: testGroupId, enabled: 1, budget: 10000 },
-				{ name: "Dinner", group_id: testGroupId, enabled: 1, budget: 20000 },
+				{ name: "Breakfast", group_id: testGroupId, enabled: 0 },
+				{ name: "Lunch", group_id: testGroupId, enabled: 1 },
+				{ name: "Dinner", group_id: testGroupId, enabled: 1 },
 			]);
 			const res = await request(app).get("/api/money/categories");
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(3);
-			// 有効なカテゴリが先、無効なカテゴリが末尾
+			// 有効なカテゴリが先、名前昇順（D→L）、無効カテゴリが末尾
 			expect(res.body[0].name).toBe("Dinner");
 			expect(res.body[1].name).toBe("Lunch");
 			expect(res.body[2].name).toBe("Breakfast");
@@ -94,7 +94,6 @@ describe("money.categories.controller", () => {
 					name: "Lunch",
 					group_id: testGroupId,
 					enabled: 1,
-					budget: 10000,
 				})
 				.returning();
 			const id = rows[0].id;
@@ -121,7 +120,6 @@ describe("money.categories.controller", () => {
 				name: "Lunch",
 				group_id: testGroupId,
 				enabled: 1,
-				budget: 10000,
 			});
 
 			expect(res.status).toBe(201);
@@ -145,7 +143,6 @@ describe("money.categories.controller", () => {
 					name: "Lunch",
 					group_id: testGroupId,
 					enabled: 1,
-					budget: 10000,
 				})
 				.returning();
 			const id = rows[0].id;
@@ -154,7 +151,6 @@ describe("money.categories.controller", () => {
 				name: "Updated Lunch",
 				group_id: testGroupId,
 				enabled: 1,
-				budget: 15000,
 			});
 
 			expect(res.status).toBe(200);
@@ -166,7 +162,6 @@ describe("money.categories.controller", () => {
 				name: "Lunch",
 				group_id: testGroupId,
 				enabled: 1,
-				budget: 10000,
 			});
 
 			expect(res.status).toBe(404);
@@ -177,7 +172,6 @@ describe("money.categories.controller", () => {
 				name: "Lunch",
 				group_id: testGroupId,
 				enabled: 1,
-				budget: 10000,
 			});
 
 			expect(res.status).toBe(400);
@@ -200,7 +194,6 @@ describe("money.categories.controller", () => {
 					name: "Lunch",
 					group_id: testGroupId,
 					enabled: 1,
-					budget: 10000,
 				})
 				.returning();
 			const id = rows[0].id;
