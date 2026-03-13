@@ -41,7 +41,7 @@
                     </div>
                 </div>
                 <!-- 右側: 資産内訳円グラフ -->
-                <div class="w-44 h-44 flex-shrink-0">
+                <div class="w-28 h-28 sm:w-44 sm:h-44 flex-shrink-0">
                     <Pie :data="pieChartData" :options="pieOptions" />
                 </div>
             </div>
