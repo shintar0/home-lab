@@ -19,7 +19,12 @@
 			<button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(-1)">
 				<span class="material-symbols-outlined">chevron_left</span>
 			</button>
-			<div class="text-xl font-bold">{{ currentYear }} / {{ currentMonth }}</div>
+			<!-- クリックで showPicker() を呼び出し、年月ピッカーを確実に開く -->
+			<button class="text-xl font-bold px-2 hover:opacity-70 transition-opacity"
+				@click="monthInputRef?.showPicker()">{{ currentYear }} / {{ String(currentMonth).padStart(2, '0')
+				}}</button>
+			<input ref="monthInputRef" type="month" class="absolute opacity-0 pointer-events-none w-0 h-0"
+				:value="`${currentYear}-${String(currentMonth).padStart(2, '0')}`" @change="onMonthPicked" />
 			<button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(1)">
 				<span class="material-symbols-outlined">chevron_right</span>
 			</button>
@@ -165,6 +170,7 @@ const saving = ref(false);
 const now = new Date();
 const currentYear = ref(route.query.year ? Number(route.query.year) : now.getFullYear());
 const currentMonth = ref(route.query.month ? Number(route.query.month) : now.getMonth() + 1);
+const monthInputRef = ref<HTMLInputElement | null>(null);
 
 const categories = ref<Categories[]>([]);
 const groups = ref<CategoryGroups[]>([]);
@@ -215,6 +221,17 @@ const totalExpense = computed(() =>
 		.filter((g) => g.type === "expense")
 		.reduce((sum, g) => sum + getGroupTotal(g.id), 0),
 );
+
+// 年月ピッカーで直接選択した際に年月を更新する
+const onMonthPicked = (e: Event) => {
+	const val = (e.target as HTMLInputElement).value; // "YYYY-MM"
+	if (!val) return;
+	const [y, m] = val.split("-").map(Number);
+	currentYear.value = y;
+	currentMonth.value = m;
+	openGroups.value = {};
+	fetchData();
+};
 
 const changeMonth = (diff: number) => {
 	let y = currentYear.value;

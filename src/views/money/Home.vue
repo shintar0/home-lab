@@ -42,7 +42,8 @@
 						</li>
 					</ul>
 				</div>
-				<router-link :to="{ path: '/money/edit', query: { year: currentYear, month: currentMonth } }" class="btn btn-primary btn-sm">
+				<router-link :to="{ path: '/money/edit', query: { year: currentYear, month: currentMonth } }"
+					class="btn btn-primary btn-sm">
 					<span class="material-symbols-outlined text-sm">edit</span> Input / Edit
 				</router-link>
 			</div>
@@ -53,7 +54,12 @@
 			<button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(-1)">
 				<span class="material-symbols-outlined">chevron_left</span>
 			</button>
-			<div class="text-xl font-bold">{{ currentYear }} / {{ currentMonth }}</div>
+			<!-- クリックで showPicker() を呼び出し、年月ピッカーを確実に開く -->
+			<button class="text-xl font-bold px-2 hover:opacity-70 transition-opacity"
+				@click="monthInputRef?.showPicker()">{{ currentYear }} / {{ String(currentMonth).padStart(2, '0')
+				}}</button>
+			<input ref="monthInputRef" type="month" class="absolute opacity-0 pointer-events-none w-0 h-0"
+				:value="`${currentYear}-${String(currentMonth).padStart(2, '0')}`" @change="onMonthPicked" />
 			<button class="btn btn-circle btn-sm btn-ghost" @click="changeMonth(1)">
 				<span class="material-symbols-outlined">chevron_right</span>
 			</button>
@@ -92,7 +98,8 @@
 					<div v-else class="alert alert-warning text-sm">
 						<span class="material-symbols-outlined">warning</span>
 						<span>No asset data for this month.</span>
-								<router-link :to="{ path: '/money/edit', query: { year: currentYear, month: currentMonth } }" class="link">Input now</router-link>
+						<router-link :to="{ path: '/money/edit', query: { year: currentYear, month: currentMonth } }"
+							class="link">Input now</router-link>
 					</div>
 				</div>
 			</div>
@@ -184,6 +191,7 @@ ChartJS.register(
 const loading = ref(true);
 const currentYear = ref(new Date().getFullYear());
 const currentMonth = ref(new Date().getMonth() + 1);
+const monthInputRef = ref<HTMLInputElement | null>(null);
 const breakdownTab = ref<"expense" | "income">("expense");
 
 const assetsData = ref<(Assets & { total: number }) | null>(null);
@@ -237,6 +245,16 @@ const chartOptions = {
 const formatCurrency = (val: number | undefined) => {
 	if (val === undefined) return "0";
 	return val.toLocaleString();
+};
+
+// 年月ピッカーで直接選択した際に年月を更新する
+const onMonthPicked = (e: Event) => {
+	const val = (e.target as HTMLInputElement).value; // "YYYY-MM"
+	if (!val) return;
+	const [y, m] = val.split("-").map(Number);
+	currentYear.value = y;
+	currentMonth.value = m;
+	fetchData();
 };
 
 // 月の変更
