@@ -231,12 +231,10 @@ const recordsInput = ref<Record<number, number>>({});
 const originalRecordsInput = ref<Record<number, number>>({});
 
 const sortedGroups = computed(() => {
-	// expense → income の順で、各タイプ内は予算の多い順（未設定は末尾）
+	// expense → income の順で、各タイプ内は小計額の多い順
 	return [...groups.value].sort((a, b) => {
 		if (a.type !== b.type) return a.type === "expense" ? -1 : 1;
-		const aBudget = a.budget ?? -1;
-		const bBudget = b.budget ?? -1;
-		return bBudget - aBudget;
+		return getGroupTotal(b.id) - getGroupTotal(a.id);
 	});
 });
 
