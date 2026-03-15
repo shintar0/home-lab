@@ -172,6 +172,12 @@ const router = createRouter({
 			name: "bookmark",
 			component: () => import("../views/bookmark/Home.vue"),
 		},
+		// Web Share Target（SafariなどのOS共有シートから起動するハンドラー）
+		{
+			path: "/share-handler",
+			name: "share-handler",
+			component: () => import("../views/bookmark/ShareHandler.vue"),
+		},
 		// 漫画ビューワー機能
 		{
 			path: "/manga",
