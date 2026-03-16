@@ -1,8 +1,10 @@
 import type { Request, Response } from "express";
 import { InternalServerError } from "../../errors/InternalServerError.js";
+import logger from "../../logger.js";
 import {
 	executeAnniversaryJob,
 	executeDinnerRecommendationJob,
+	executeGmailNotificationJob,
 	executeGrowthJob,
 	executeMoneyJob,
 } from "../../services/notify/notify.service.js";
@@ -45,6 +47,22 @@ export const sendDaily1200Notification = async (
 	try {
 		const results = await Promise.all([executeDinnerRecommendationJob()]);
 		res.status(200).json({ results });
+	} catch (error) {
+		// 素のErrorはInternalServerErrorでラップしてメッセージを伝播させる
+		if (error instanceof InternalServerError) {
+			throw error;
+		}
+		if (error instanceof Error) {
+			throw new InternalServerError(error.message);
+		}
+		throw error;
+	}
+};
+
+export const sendMinutelyNotification = async (): Promise<void> => {
+	try {
+		const result = await Promise.all([executeGmailNotificationJob()]);
+		logger.info("Minutely notification job result:", result);
 	} catch (error) {
 		// 素のErrorはInternalServerErrorでラップしてメッセージを伝播させる
 		if (error instanceof InternalServerError) {

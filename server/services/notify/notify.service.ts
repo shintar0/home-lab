@@ -1,5 +1,6 @@
 import { db } from "../../db.js";
 import { InternalServerError } from "../../errors/InternalServerError.js";
+import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail.js";
 import { getTodayAnniversaryDays } from "../../services/anniversary/days.service.js";
 import { getChildren } from "../../services/growth/children.service.js";
 import { getRandomRecommendations } from "../../services/recipe/recommendation.service.js";
@@ -11,9 +12,13 @@ import {
 	isMonthlyAnniversary,
 	isSecondMonday,
 } from "../../utils/date.js";
+import {
+	getNotifiedMails,
+	insertNotifiedMail,
+} from "../mail/notifiedMail.service.js";
 
 /** 各ジョブの実行結果を表す型 */
-export type DailyJobResult = {
+export type NotifyJobResult = {
 	job: string;
 	executed: boolean;
 	message: string;
@@ -43,7 +48,7 @@ const postToSlack = async (text: string): Promise<void> => {
 /**
  * 記念日通知ジョブ
  */
-export const executeAnniversaryJob = async (): Promise<DailyJobResult> => {
+export const executeAnniversaryJob = async (): Promise<NotifyJobResult> => {
 	const todayAnniversaries = await getTodayAnniversaryDays(db);
 	if (todayAnniversaries.length === 0) {
 		return {
@@ -67,7 +72,7 @@ export const executeAnniversaryJob = async (): Promise<DailyJobResult> => {
 /**
  * 収支通知ジョブ
  */
-export const executeMoneyJob = async (): Promise<DailyJobResult> => {
+export const executeMoneyJob = async (): Promise<NotifyJobResult> => {
 	const today = new Date();
 	if (!isSecondMonday(today)) {
 		return {
@@ -88,7 +93,7 @@ export const executeMoneyJob = async (): Promise<DailyJobResult> => {
 /**
  * growth: 成長お祝いジョブ
  */
-export const executeGrowthJob = async (): Promise<DailyJobResult> => {
+export const executeGrowthJob = async (): Promise<NotifyJobResult> => {
 	// 祝福する日齢
 	const targetDays = [
 		50, 100, 150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 900, 1000,
@@ -158,7 +163,7 @@ export const executeGrowthJob = async (): Promise<DailyJobResult> => {
  * 1ヶ月以上食べていないメニューからランダムに最大5件選んで通知する
  */
 export const executeDinnerRecommendationJob =
-	async (): Promise<DailyJobResult> => {
+	async (): Promise<NotifyJobResult> => {
 		const recommendations = await getRandomRecommendations(db, 5);
 		if (recommendations.length === 0) {
 			return {
@@ -182,5 +187,57 @@ export const executeDinnerRecommendationJob =
 			job: "dinnerRecommendation",
 			executed: true,
 			message: `${recommendations.length}件の晩御飯おすすめを通知しました`,
+		};
+	};
+
+/**
+ * Gmail通知ジョブ-新着メールがある場合に通知する
+ */
+export const executeGmailNotificationJob =
+	async (): Promise<NotifyJobResult> => {
+		// 未読のメールを取得
+		const unreadMessages = await fetchUnreadMessages();
+		if (unreadMessages.length === 0) {
+			return {
+				job: "gmailNotification",
+				executed: false,
+				message: "未読メールはありません",
+			};
+		}
+		// DBに保存しているメールのIDとGmail APIから取得したメールのIDを比較して
+		const results = await Promise.all(
+			unreadMessages.map(async (msg) => {
+				// null を除外して undefined に統一する
+				const rows = await getNotifiedMails(db, msg.id ?? undefined);
+				return { msg, isNew: rows.length === 0 };
+			}),
+		);
+		// DBに存在しないメールがあれば新着メールとみなす
+		const newMails = results.filter((r) => r.isNew).map((r) => r.msg);
+		if (newMails.length === 0) {
+			return {
+				job: "gmailNotification",
+				executed: false,
+				message: "新着メールはありません",
+			};
+		}
+		// 新着メールがあれば詳細を取得し、Slackに通知する
+		for (const mail of newMails) {
+			// id が存在しないメールはスキップする（型上は null | undefined の可能性がある）
+			if (!mail.id) continue;
+			const detail = await fetchMessageDetail(mail.id);
+			const text = `📧 新着メールがあります！\n件名: ${detail.subject}\n送信者: ${detail.from}\n<https://home-lab.fly.dev/mail|アプリを開く>`;
+			await postToSlack(text);
+			// 通知済みとしてDBに保存（次回実行時に重複通知しないようにするため）
+			await insertNotifiedMail(db, {
+				message_id: mail.id,
+				from: detail.from,
+				subject: detail.subject,
+			});
+		}
+		return {
+			job: "gmailNotification",
+			executed: true,
+			message: `${newMails.length}件の新着メールを通知しました`,
 		};
 	};

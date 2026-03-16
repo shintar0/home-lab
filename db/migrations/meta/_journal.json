@@ -323,6 +323,13 @@
 			"when": 1773444439532,
 			"tag": "0045_add_locked_to_money_assets",
 			"breakpoints": true
+		},
+		{
+			"idx": 46,
+			"version": "7",
+			"when": 1773677372731,
+			"tag": "0046_feature_mail",
+			"breakpoints": true
 		}
 	]
 }

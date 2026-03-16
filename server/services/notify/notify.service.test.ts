@@ -1,10 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { notifiedMails } from "../../../db/schema/mail.js";
 import { histories, menus, stores } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
+import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail";
 import {
 	executeDinnerRecommendationJob,
+	executeGmailNotificationJob,
 	executeMoneyJob,
 } from "./notify.service.js";
+
+vi.mock("../../lib/gmail", () => ({
+	fetchUnreadMessages: vi.fn(),
+	fetchMessageDetail: vi.fn(),
+}));
 
 describe("notify.service", () => {
 	let fetchMock: ReturnType<typeof vi.fn>;
@@ -176,6 +184,102 @@ describe("notify.service", () => {
 
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("日前に食べました");
+		});
+	});
+
+	describe("executeGmailNotificationJob", () => {
+		beforeEach(async () => {
+			await db.delete(notifiedMails);
+		});
+
+		afterEach(async () => {
+			await db.delete(notifiedMails);
+		});
+		it("未読メールがない場合 → Slackを呼ばずに executed:false を返す", async () => {
+			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
+
+			const result = await executeGmailNotificationJob();
+
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: false,
+				message: "未読メールはありません",
+			});
+		});
+
+		it("未読メールはあるが新着メールではない場合 → Slackを呼ばずに executed:false を返す", async () => {
+			// ここではfetchUnreadMessagesをモックして未読メールがある状態を作る必要がある
+			vi.mocked(fetchUnreadMessages).mockResolvedValue([
+				{ id: "test-message-id", snippet: "Test email" },
+			]);
+			vi.mocked(fetchMessageDetail).mockResolvedValue({
+				id: "test-message-id",
+				subject: "New email",
+				from: "sender@example.com",
+			});
+			// DBにすでに通知済みのメールIDを保存しておく
+			await db.insert(notifiedMails).values({
+				message_id: "test-message-id",
+				notified_at: new Date(),
+				from: "sender@example.com",
+				subject: "New email",
+			});
+
+			const result = await executeGmailNotificationJob();
+
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: false,
+				message: "新着メールはありません",
+			});
+		});
+
+		it("新着未読メールがある場合 → Slack通知を送信して executed:true を返す", async () => {
+			vi.mocked(fetchUnreadMessages).mockResolvedValue([
+				{ id: "test-message-id", snippet: "Test email" },
+			]);
+			vi.mocked(fetchMessageDetail).mockResolvedValue({
+				id: "test-message-id",
+				subject: "New email",
+				from: "sender@example.com",
+			});
+
+			const result = await executeGmailNotificationJob();
+
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: true,
+				message: "1件の新着メールを通知しました",
+			});
+			expect(fetchMock).toHaveBeenCalledOnce();
+			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+			expect(body.text).toContain("New email");
+			expect(body.text).toContain("新着メールがあります");
+		});
+		it("新着未読メールが複数ある場合 → Slack通知を送信して executed:true を返す", async () => {
+			vi.mocked(fetchUnreadMessages).mockResolvedValue([
+				{ id: "test-message-id-1", snippet: "Test email 1" },
+				{ id: "test-message-id-2", snippet: "Test email 2" },
+			]);
+			vi.mocked(fetchMessageDetail).mockResolvedValue({
+				id: "test-message-id-1",
+				subject: "New email",
+				from: "sender@example.com",
+			});
+
+			const result = await executeGmailNotificationJob();
+
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: true,
+				message: "2件の新着メールを通知しました",
+			});
+			expect(fetchMock).toHaveBeenCalledTimes(2);
+			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+			expect(body.text).toContain("New email");
+			expect(body.text).toContain("新着メールがあります");
+			expect(body.text).toContain("件名: New email");
+			expect(body.text).toContain("送信者: sender@example.com");
 		});
 	});
 });

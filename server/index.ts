@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import express, { Request, Response } from "express";
 import morgan from "morgan";
+import { registerCrons } from "./cron/index.js";
 import logger from "./logger.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import apiRoutes from "./routes/index.js";
@@ -61,3 +62,6 @@ app.listen(PORT, () => {
 	logger.info(`Environment: ${isProduction ? "production" : "development"}`);
 	logger.info(`Version: ${version}`);
 });
+
+// cron
+registerCrons();
