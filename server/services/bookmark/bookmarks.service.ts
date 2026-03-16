@@ -130,25 +130,11 @@ export const deleteBookmark = async (
 export const fetchUrlMeta = async (
 	url: string,
 ): Promise<{ title: string | null; thumbnail_url: string | null }> => {
-	try {
-		const res = await fetch(url, {
-			headers: {
-				// 一般的なブラウザに近いUA・Accept を設定してボット検出を回避
-				"User-Agent":
-					"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-				Accept:
-					"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-				"Accept-Language": "ja,en-US;q=0.9,en;q=0.8",
-			},
-			redirect: "follow",
-			signal: AbortSignal.timeout(8000),
-		});
-		if (!res.ok) return { title: null, thumbnail_url: null };
-
-		const html = await res.text();
-		// リダイレクト後の最終URLを相対パス解決のベースとして使用
-		const baseUrl = res.url;
-
+	// HTML文字列からタイトル・サムネイルを解析する共通処理
+	const parseHtmlMeta = (
+		html: string,
+		baseUrl: string,
+	): { title: string | null; thumbnail_url: string | null } => {
 		// property=... content=... と content=... property=... の両属性順序に対応
 		const getMetaByProperty = (value: string): string | null =>
 			html.match(
@@ -205,13 +191,50 @@ export const fetchUrlMeta = async (
 		const videoPoster =
 			html.match(/<video\b[^>]+poster=["']([^"']+)["']/i)?.[1] ?? null;
 
-		// 優先2: <img src="..."> — data:URL や明示的に小さいサイズ（アイコン・トラッキングピクセル）は除外
-		const imgFallback = (() => {
+		// サイトのアイコン・ロゴ・ヘッダー画像をパスから除外する判定関数
+		const isSiteAsset = (src: string): boolean => {
+			const path = src.split("?")[0];
+			// ファイル名にサイト装飾系キーワードが含まれる
+			if (
+				/\/(icon|logo|header|banner|avatar|favicon|sprite|badge|button|arrow|bg|background)[^/]*\.[a-z]{2,5}$/i.test(
+					path,
+				)
+			)
+				return true;
+			// WordPress テーマ・一般的な UI アセットディレクトリ内の画像
+			// （コンテンツ画像は /uploads/ 等に置かれるため themes/ 以下はサイト装飾とみなす）
+			if (
+				/\/(?:wp-content\/)?themes?\/|\/(?:assets|static|dist)\/(?:img|images?)\//i.test(
+					path,
+				)
+			)
+				return true;
+			return false;
+		};
+
+		// 優先2: style="background-image: url(...)" — plyr 等の動画プレイヤーのポスター画像
+		// &quot; エンティティおよび通常の引用符の両形式に対応。
+		// html.match()（最初の1件のみ）では <style> ブロック内の CSS ルールが先に一致して
+		// インラインスタイルが取れないため、matchAll で全件走査しサイトアセットを除外して最初の有効 URL を返す
+		const bgImageFallback = (() => {
+			const bgRegex =
+				/background-image\s*:\s*url\(\s*(?:&quot;|["'])?([^"'&)\s]+)(?:&quot;|["'])?\s*\)/gi;
+			for (const m of html.matchAll(bgRegex)) {
+				const url = m[1];
+				if (url && !isSiteAsset(url)) return url;
+			}
+			return null;
+		})();
+
+		// <img> 候補を走査するヘルパー（共通フィルタ: data:URL・小サイズ・サイトアイコン等を除外）
+		const findImg = (predicate: (tag: string) => boolean): string | null => {
 			const imgTags = [...html.matchAll(/<img\b[^>]+>/gi)];
 			for (const m of imgTags) {
 				const tag = m[0];
+				if (!predicate(tag)) continue;
 				const src = tag.match(/\bsrc=["']([^"']+)["']/i)?.[1];
 				if (!src || src.startsWith("data:")) continue;
+				if (isSiteAsset(src)) continue;
 				const widthVal = tag.match(/\bwidth=["']?(\d+)/i)?.[1];
 				const heightVal = tag.match(/\bheight=["']?(\d+)/i)?.[1];
 				if (widthVal && Number(widthVal) < 100) continue;
@@ -219,20 +242,72 @@ export const fetchUrlMeta = async (
 				return src;
 			}
 			return null;
-		})();
+		};
+
+		// 優先3: <img loading="lazy" ...> — 遅延読込指定はコンテンツ画像である可能性が高い
+		//        （ロゴ・ナビアイコン等は通常 loading="lazy" を持たない）
+		const imgLazyFallback = findImg((tag) =>
+			/\bloading=["']lazy["']/i.test(tag),
+		);
+
+		// 優先4: <img src="..."> — その他すべての img（ロゴ等が候補になりうる最終手段）
+		const imgFallback = findImg(() => true);
 
 		const rawImage =
 			ogImageSecure ??
 			ogImage ??
 			twImage ??
-			appleTouchIcon ??
 			videoPoster ??
+			bgImageFallback ??
+			imgLazyFallback ??
 			imgFallback ??
+			// apple-touch-icon はサイトのホーム画面アイコンであり、コンテンツ画像が見つからない
+			// 場合の最終手段としてのみ使用する
+			appleTouchIcon ??
 			null;
 		// 相対パス・プロトコル省略URL（//cdn.example.com/img.jpg）を絶対URLに解決
 		const thumbnail_url = rawImage ? resolveUrl(rawImage, baseUrl) : null;
 
 		return { title, thumbnail_url };
+	};
+
+	const fetchHtml = async (timeoutMs: number) => {
+		const res = await fetch(url, {
+			headers: {
+				// 一般的なブラウザに近いUA・Accept を設定してボット検出を回避
+				"User-Agent":
+					"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+				Accept:
+					"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+				"Accept-Language": "ja,en-US;q=0.9,en;q=0.8",
+			},
+			redirect: "follow",
+			signal: AbortSignal.timeout(timeoutMs),
+		});
+		if (!res.ok) return null;
+		return { html: await res.text(), baseUrl: res.url };
+	};
+
+	try {
+		const first = await fetchHtml(8000);
+		if (!first) return { title: null, thumbnail_url: null };
+
+		const firstResult = parseHtmlMeta(first.html, first.baseUrl);
+		if (firstResult.thumbnail_url) return firstResult;
+
+		// サムネイルが取得できなかった場合、遅延後に再試行。
+		// JavaScript フレームワーク（Plyr 等）の SSR キャッシュ生成待ちや
+		// ストリーミングレスポンスの完了待ちに対応するための措置。
+		await new Promise<void>((resolve) => setTimeout(resolve, 700));
+		const second = await fetchHtml(5000);
+		if (!second) return firstResult;
+
+		const secondResult = parseHtmlMeta(second.html, second.baseUrl);
+		// タイトルは最初の取得結果を優先し、サムネイルは2回目で取れたものを使う
+		return {
+			title: firstResult.title ?? secondResult.title,
+			thumbnail_url: secondResult.thumbnail_url,
+		};
 	} catch {
 		// フェッチ失敗時は空で返す（任意なのでエラーにしない）
 		return { title: null, thumbnail_url: null };
