@@ -33,6 +33,7 @@
                             <th>Type</th>
                             <th>Store</th>
                             <th>Menu</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -40,21 +41,45 @@
                             <td>{{ formatDate(h.ate_date) }}</td>
                             <td>
                                 <span class="badge badge-sm" :class="getBadgeClass(h.meal_type)">{{ h.meal_type
-                                }}</span>
+                                    }}</span>
                             </td>
                             <td>
                                 <div class="font-bold">{{ getStoreName(h.store_id) }}</div>
                             </td>
                             <td>{{ getMenuName(h.menu_id) }}</td>
+                            <td>
+                                <button class="btn btn-ghost btn-xs text-error" @click="confirmDelete(h)">
+                                    <span class="material-symbols-outlined text-sm">delete</span>
+                                </button>
+                            </td>
                         </tr>
                         <tr v-if="histories.length === 0">
-                            <td colspan="4" class="text-center text-gray-500 py-4">No history for this month.</td>
+                            <td colspan="5" class="text-center text-gray-500 py-4">No history for this month.</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
+
+    <!-- 削除確認モーダル -->
+    <dialog ref="deleteModalRef" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg mb-2">履歴を削除</h3>
+            <p class="text-sm text-base-content/70">
+                {{ formatDate(deleteTarget?.ate_date ?? null) }}（{{ deleteTarget?.meal_type }}）<strong>{{
+                    getMenuName(deleteTarget?.menu_id ?? null) }}</strong> を削除しますか？この操作は元に戻せません。
+            </p>
+            <div class="modal-action">
+                <button class="btn btn-ghost" @click="closeDeleteModal">キャンセル</button>
+                <button class="btn btn-error" :disabled="deleting" @click="executeDelete">
+                    <span v-if="deleting" class="loading loading-spinner loading-xs"></span>
+                    削除
+                </button>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button @click="closeDeleteModal">close</button></form>
+    </dialog>
 </template>
 
 <script setup lang="ts">
@@ -69,6 +94,34 @@ const currentMonth = ref(new Date().getMonth() + 1);
 const histories = ref<Histories[]>([]);
 const menus = ref<Menus[]>([]);
 const stores = ref<Stores[]>([]);
+
+const deleteModalRef = ref<HTMLDialogElement | null>(null);
+const deleteTarget = ref<Histories | null>(null);
+const deleting = ref(false);
+
+const confirmDelete = (h: Histories) => {
+    deleteTarget.value = h;
+    deleteModalRef.value?.showModal();
+};
+
+const closeDeleteModal = () => {
+    deleteModalRef.value?.close();
+    deleteTarget.value = null;
+};
+
+const executeDelete = async () => {
+    if (!deleteTarget.value) return;
+    deleting.value = true;
+    try {
+        await recipeApi.deleteHistory(deleteTarget.value.id);
+        histories.value = histories.value.filter((h) => h.id !== deleteTarget.value!.id);
+        closeDeleteModal();
+    } catch (e) {
+        console.error(e);
+    } finally {
+        deleting.value = false;
+    }
+};
 
 const formatDate = (d: string | Date | null) =>
     d ? new Date(d).toLocaleDateString() : "";

@@ -94,3 +94,14 @@ export const createHistory = async (
 		body: JSON.stringify(data),
 	});
 };
+
+/**
+ * 食事履歴の削除
+ *
+ * @param id 削除対象の履歴ID
+ */
+export const deleteHistory = async (id: number): Promise<void> => {
+	return request<void>(`/recipe/histories/${id}`, {
+		method: "DELETE",
+	});
+};
