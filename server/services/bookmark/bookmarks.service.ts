@@ -199,8 +199,36 @@ export const fetchUrlMeta = async (
 				/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']apple-touch-icon["']/i,
 			)?.[1] ??
 			null;
+
+		// フォールバック: メタタグに画像がない場合、ページ内の動画・画像要素から候補を探す
+		// 優先1: <video poster="..."> — 動画の明示的なポスター画像
+		const videoPoster =
+			html.match(/<video\b[^>]+poster=["']([^"']+)["']/i)?.[1] ?? null;
+
+		// 優先2: <img src="..."> — data:URL や明示的に小さいサイズ（アイコン・トラッキングピクセル）は除外
+		const imgFallback = (() => {
+			const imgTags = [...html.matchAll(/<img\b[^>]+>/gi)];
+			for (const m of imgTags) {
+				const tag = m[0];
+				const src = tag.match(/\bsrc=["']([^"']+)["']/i)?.[1];
+				if (!src || src.startsWith("data:")) continue;
+				const widthVal = tag.match(/\bwidth=["']?(\d+)/i)?.[1];
+				const heightVal = tag.match(/\bheight=["']?(\d+)/i)?.[1];
+				if (widthVal && Number(widthVal) < 100) continue;
+				if (heightVal && Number(heightVal) < 100) continue;
+				return src;
+			}
+			return null;
+		})();
+
 		const rawImage =
-			ogImageSecure ?? ogImage ?? twImage ?? appleTouchIcon ?? null;
+			ogImageSecure ??
+			ogImage ??
+			twImage ??
+			appleTouchIcon ??
+			videoPoster ??
+			imgFallback ??
+			null;
 		// 相対パス・プロトコル省略URL（//cdn.example.com/img.jpg）を絶対URLに解決
 		const thumbnail_url = rawImage ? resolveUrl(rawImage, baseUrl) : null;
 
