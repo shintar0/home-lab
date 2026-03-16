@@ -27,7 +27,7 @@
         <!-- 空状態 -->
         <div v-else-if="bookmarks.length === 0" class="text-center text-base-content/50 py-12">
             <span class="material-symbols-outlined text-5xl block mb-2">{{ showHiddenMode ? 'lock' : 'bookmarks'
-            }}</span>
+                }}</span>
             {{ showHiddenMode ? '隠しブックマークがありません' : 'ブックマークがありません' }}
         </div>
 
@@ -38,7 +38,8 @@
                 <!-- サムネイル -->
                 <figure v-if="bookmark.thumbnail_url" class="h-36 overflow-hidden rounded-t-2xl bg-base-200">
                     <img :src="bookmark.thumbnail_url" :alt="bookmark.title ?? bookmark.url"
-                        class="w-full h-full object-cover" @error="onImageError" />
+                        :class="portraitThumbnails.has(bookmark.id) ? 'w-full h-full object-contain' : 'w-full h-full object-cover'"
+                        @load="onImageLoad($event, bookmark.id)" @error="onImageError" />
                 </figure>
                 <div class="card-body p-4 gap-2">
                     <!-- タイトル・URL -->
@@ -54,7 +55,7 @@
                     <!-- タグ -->
                     <div v-if="bookmark.tags && bookmark.tags.length > 0" class="flex flex-wrap gap-1">
                         <span v-for="tag in bookmark.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                        }}</span>
+                            }}</span>
                     </div>
                     <!-- アクション -->
                     <div class="flex justify-end gap-1 mt-1">
@@ -127,7 +128,7 @@
 
                 <!-- サムネイルプレビュー -->
                 <div v-if="form.thumbnail_url" class="rounded-lg overflow-hidden h-28 bg-base-200">
-                    <img :src="form.thumbnail_url" alt="サムネイル" class="w-full h-full object-cover"
+                    <img :src="form.thumbnail_url" alt="サムネイル" class="w-full h-full object-contain"
                         @error="form.thumbnail_url = null" />
                 </div>
 
@@ -176,6 +177,8 @@ const loading = ref(true);
 const saving = ref(false);
 const fetchingMeta = ref(false);
 const bookmarks = ref<Bookmark[]>([]);
+// 縦長サムネイルと判定されたブックマークIDのSet（ロード時に検出してobject-containに切り替え）
+const portraitThumbnails = reactive(new Set<number>());
 const editingBookmark = ref<Bookmark | null>(null);
 const tagInput = ref("");
 
@@ -342,6 +345,14 @@ function onThumbnailFileChange(e: Event) {
         form.thumbnail_url = reader.result as string;
     };
     reader.readAsDataURL(file);
+}
+
+// ---- サムネイルロード時に縦画像を検出してobject-containに切り替え ----
+function onImageLoad(e: Event, id: number) {
+    const img = e.target as HTMLImageElement;
+    if (img.naturalHeight > img.naturalWidth) {
+        portraitThumbnails.add(id);
+    }
 }
 
 // ---- サムネイル読み込みエラー時はimg要素ごと非表示 ----
