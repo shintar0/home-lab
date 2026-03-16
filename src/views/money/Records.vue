@@ -150,7 +150,7 @@
 						</h2>
 
 						<!-- Group by Category Group -->
-						<div v-for="group in sortedGroups" :key="group.id"
+						<div v-for="group in sortedGroups" :key="group.id" :ref="(el) => setGroupRef(group.id, el)"
 							class="collapse collapse-arrow bg-base-200 mb-2">
 							<input type="checkbox" v-model="openGroups[group.id]" />
 							<div class="collapse-title text-lg font-medium flex items-center gap-2">
@@ -172,7 +172,7 @@
 									<div class="relative">
 										<input type="number" v-model.number="recordsInput[cat.id]"
 											class="input input-bordered input-sm w-full pr-8" placeholder="0"
-											:disabled="isLocked" />
+											:disabled="isLocked" @blur="updateSortSnapshot(cat.id)" />
 										<span class="absolute right-3 top-1 text-xs text-gray-400">¥</span>
 									</div>
 								</div>
@@ -187,7 +187,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, computed, nextTick } from "vue";
 import { useRoute } from "vue-router";
 import { request } from "../../api/client"; // Need raw request for PUT
 import * as moneyApi from "../../api/money";
@@ -229,14 +229,44 @@ const memoId = ref<number | undefined>(undefined);
 // Key: category_id, Value: amount
 const recordsInput = ref<Record<number, number>>({});
 const originalRecordsInput = ref<Record<number, number>>({});
+// ソート用スナップショット（フォーカスが外れたときにのみ更新してグループの並び替えを確定する）
+const sortSnapshot = ref<Record<number, number>>({});
+// グループ要素への参照マップ（スクロール追従用）
+const groupRefs = ref<Record<number, HTMLElement>>({});
+
+const setGroupRef = (groupId: number, el: unknown) => {
+	if (el) {
+		groupRefs.value[groupId] = el as HTMLElement;
+	} else {
+		delete groupRefs.value[groupId];
+	}
+};
+
+const getGroupTotalFromSnapshot = (groupId: number) => {
+	return getCategoriesByGroup(groupId).reduce(
+		(sum, cat) => sum + (Number(sortSnapshot.value[cat.id]) || 0),
+		0,
+	);
+};
 
 const sortedGroups = computed(() => {
-	// expense → income の順で、各タイプ内は小計額の多い順
+	// expense → income の順で、各タイプ内はスナップショット時点の小計額の多い順
 	return [...groups.value].sort((a, b) => {
 		if (a.type !== b.type) return a.type === "expense" ? -1 : 1;
-		return getGroupTotal(b.id) - getGroupTotal(a.id);
+		return getGroupTotalFromSnapshot(b.id) - getGroupTotalFromSnapshot(a.id);
 	});
 });
+
+// フォーカスが外れたときにスナップショットを更新してソート順を確定し、編集中グループへスクロール追従する
+const updateSortSnapshot = (catId: number) => {
+	const groupId = categories.value.find((c) => c.id === catId)?.group_id;
+	sortSnapshot.value = { ...recordsInput.value };
+	if (groupId != null) {
+		nextTick(() => {
+			groupRefs.value[groupId]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+		});
+	}
+};
 
 const getCategoriesByGroup = (groupId: number) => {
 	return categories.value.filter((c) => c.group_id === groupId && c.enabled);
@@ -359,6 +389,8 @@ const fetchData = async () => {
 			recordsInput.value[r.category_id] = r.amount;
 			originalRecordsInput.value[r.category_id] = r.amount;
 		});
+		// データ読み込み後のスナップショットを初期化
+		sortSnapshot.value = { ...recordsInput.value };
 	} catch (e) {
 		console.error(e);
 	} finally {
