@@ -54,12 +54,16 @@ export const createBookmark = async (
 	meta: { title: string | null; thumbnail_url: string | null },
 	db: typeof import("../../db.js").db,
 ): Promise<Bookmark> => {
+	// body に title/thumbnail_url が指定されている場合はそれを優先（iOSのWeb Share Targetで
+	// ページタイトルが渡される場合など、クライアント側の情報がより正確なケースに対応）
+	const title = body.title ?? meta.title;
+	const thumbnail_url = body.thumbnail_url ?? meta.thumbnail_url;
 	const result = await db
 		.insert(bookmarks)
 		.values({
 			url: body.url,
-			title: meta.title,
-			thumbnail_url: meta.thumbnail_url,
+			title,
+			thumbnail_url,
 			tags: body.tags ?? null,
 			hidden: body.hidden ?? false,
 		})
@@ -129,44 +133,106 @@ export const fetchUrlMeta = async (
 	try {
 		const res = await fetch(url, {
 			headers: {
-				// 一般的なブラウザとして振る舞い、ブロックを回避
+				// 一般的なブラウザに近いUA・Accept を設定してボット検出を回避
 				"User-Agent":
-					"Mozilla/5.0 (compatible; Homelab-Bot/1.0; +https://github.com)",
+					"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+				Accept:
+					"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+				"Accept-Language": "ja,en-US;q=0.9,en;q=0.8",
 			},
-			signal: AbortSignal.timeout(5000),
+			redirect: "follow",
+			signal: AbortSignal.timeout(8000),
 		});
 		if (!res.ok) return { title: null, thumbnail_url: null };
 
 		const html = await res.text();
+		// リダイレクト後の最終URLを相対パス解決のベースとして使用
+		const baseUrl = res.url;
 
-		// og:title → <title> の優先順でタイトルを取得
-		const ogTitle =
+		// property=... content=... と content=... property=... の両属性順序に対応
+		const getMetaByProperty = (value: string): string | null =>
 			html.match(
-				/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i,
+				new RegExp(
+					`<meta[^>]+property=["']${value}["'][^>]+content=["']([^"']+)["']`,
+					"i",
+				),
 			)?.[1] ??
 			html.match(
-				/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i,
+				new RegExp(
+					`<meta[^>]+content=["']([^"']+)["'][^>]+property=["']${value}["']`,
+					"i",
+				),
 			)?.[1] ??
 			null;
+
+		const getMetaByName = (value: string): string | null =>
+			html.match(
+				new RegExp(
+					`<meta[^>]+name=["']${value}["'][^>]+content=["']([^"']+)["']`,
+					"i",
+				),
+			)?.[1] ??
+			html.match(
+				new RegExp(
+					`<meta[^>]+content=["']([^"']+)["'][^>]+name=["']${value}["']`,
+					"i",
+				),
+			)?.[1] ??
+			null;
+
+		// タイトル: og:title → twitter:title → <title> の優先順
+		const ogTitle = getMetaByProperty("og:title");
+		const twTitle = getMetaByName("twitter:title");
 		const titleTag = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1] ?? null;
-		const title = ogTitle ?? titleTag ?? null;
+		const rawTitle = ogTitle ?? twTitle ?? titleTag ?? null;
+		const title = rawTitle ? decodeHtmlEntities(rawTitle.trim()) : null;
 
-		// og:image からサムネイルを取得
-		const ogImage =
+		// 画像: og:image:secure_url → og:image → twitter:image → apple-touch-icon の優先順
+		const ogImageSecure = getMetaByProperty("og:image:secure_url");
+		const ogImage = getMetaByProperty("og:image");
+		const twImage = getMetaByName("twitter:image");
+		const appleTouchIcon =
 			html.match(
-				/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
+				/<link[^>]+rel=["']apple-touch-icon["'][^>]+href=["']([^"']+)["']/i,
 			)?.[1] ??
 			html.match(
-				/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
+				/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']apple-touch-icon["']/i,
 			)?.[1] ??
 			null;
+		const rawImage =
+			ogImageSecure ?? ogImage ?? twImage ?? appleTouchIcon ?? null;
+		// 相対パス・プロトコル省略URL（//cdn.example.com/img.jpg）を絶対URLに解決
+		const thumbnail_url = rawImage ? resolveUrl(rawImage, baseUrl) : null;
 
-		return {
-			title: title ? title.trim() : null,
-			thumbnail_url: ogImage ?? null,
-		};
+		return { title, thumbnail_url };
 	} catch {
 		// フェッチ失敗時は空で返す（任意なのでエラーにしない）
 		return { title: null, thumbnail_url: null };
 	}
 };
+
+/** HTMLエンティティを簡易デコード（タイトルに &amp; などが含まれる場合に対応） */
+function decodeHtmlEntities(text: string): string {
+	return text
+		.replace(/&amp;/g, "&")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/&quot;/g, '"')
+		.replace(/&#39;/g, "'")
+		.replace(/&nbsp;/g, " ")
+		.replace(/&#(\d+);/g, (_, code: string) =>
+			String.fromCharCode(Number(code)),
+		)
+		.replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
+			String.fromCharCode(parseInt(hex, 16)),
+		);
+}
+
+/** 相対URL・プロトコル省略URL（//cdn.example.com/img）を絶対URLに解決 */
+function resolveUrl(url: string, base: string): string {
+	try {
+		return new URL(url, base).href;
+	} catch {
+		return url;
+	}
+}

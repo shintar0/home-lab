@@ -98,19 +98,35 @@
                     </div>
                 </label>
 
-                <!-- タイトル（編集時のみ編集可、追加時は自動取得結果を表示） -->
+                <!-- タイトル -->
                 <label class="form-control w-full">
                     <div class="label py-1">
                         <span class="label-text">タイトル</span>
-                        <span v-if="!editingBookmark" class="label-text-alt text-base-content/50">URLから自動取得</span>
+                        <span v-if="!editingBookmark" class="label-text-alt text-base-content/50">URLから自動取得・編集可</span>
                     </div>
                     <input v-model="form.title" type="text" class="input input-bordered input-sm w-full"
-                        :placeholder="fetchingMeta ? '取得中...' : 'ページタイトル'" :readonly="!editingBookmark"
-                        :class="{ 'input-disabled': !editingBookmark }" />
+                        :placeholder="fetchingMeta ? '取得中...' : 'ページタイトル'" />
                 </label>
 
-                <!-- サムネイルプレビュー（新規作成時・自動取得後） -->
-                <div v-if="!editingBookmark && form.thumbnail_url" class="rounded-lg overflow-hidden h-28 bg-base-200">
+                <!-- サムネイルURL -->
+                <div class="form-control w-full">
+                    <div class="label py-1">
+                        <span class="label-text">サムネイルURL</span>
+                        <span v-if="!editingBookmark" class="label-text-alt text-base-content/50">URLから自動取得・編集可</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input v-model="form.thumbnail_url" type="text" class="input input-bordered input-sm flex-1"
+                            :placeholder="fetchingMeta ? '取得中...' : 'https://example.com/image.jpg'" />
+                        <!-- 画像ファイルを選択してbase64変換 -->
+                        <label class="btn btn-sm btn-outline" title="画像ファイルを選択">
+                            <span class="material-symbols-outlined text-sm">upload</span>
+                            <input type="file" accept="image/*" class="hidden" @change="onThumbnailFileChange" />
+                        </label>
+                    </div>
+                </div>
+
+                <!-- サムネイルプレビュー -->
+                <div v-if="form.thumbnail_url" class="rounded-lg overflow-hidden h-28 bg-base-200">
                     <img :src="form.thumbnail_url" alt="サムネイル" class="w-full h-full object-cover"
                         @error="form.thumbnail_url = null" />
                 </div>
@@ -298,6 +314,9 @@ async function handleSave() {
                 tags: form.tags.length > 0 ? form.tags : null,
                 // 隠しモード中に作成したブックマークはhiddenとして保存
                 hidden: showHiddenMode.value,
+                // autoFetchMetaで取得済みのタイトル・サムネイルをヒントとして渡す
+                title: form.title ?? null,
+                thumbnail_url: form.thumbnail_url ?? null,
             });
             bookmarks.value.unshift(created);
         }
@@ -312,6 +331,17 @@ async function handleDelete(id: number) {
     if (!confirm("このブックマークを削除しますか？")) return;
     await bookmarkApi.deleteBookmark(id);
     bookmarks.value = bookmarks.value.filter((b) => b.id !== id);
+}
+
+// ---- サムネイル画像ファイル選択 → base64変換 ----
+function onThumbnailFileChange(e: Event) {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        form.thumbnail_url = reader.result as string;
+    };
+    reader.readAsDataURL(file);
 }
 
 // ---- サムネイル読み込みエラー時はimg要素ごと非表示 ----

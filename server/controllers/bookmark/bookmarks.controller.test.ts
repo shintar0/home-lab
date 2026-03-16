@@ -156,6 +156,16 @@ describe("bookmark.bookmarks.controller", () => {
 			expect(res.body.hidden).toBe(true);
 		});
 
+		it("title hint を渡した場合はサーバー取得より優先される", async () => {
+			const res = await request(app).post("/api/bookmarks").send({
+				url: "https://example.com",
+				title: "クライアント提供タイトル",
+			});
+			expect(res.status).toBe(201);
+			// body.title がサーバー側の fetchUrlMeta 結果より優先される
+			expect(res.body.title).toBe("クライアント提供タイトル");
+		});
+
 		it("不正なBody → 400", async () => {
 			const res = await request(app)
 				.post("/api/bookmarks")

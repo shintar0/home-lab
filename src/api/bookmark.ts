@@ -7,6 +7,10 @@ export interface BookmarkCreateBody {
 	tags?: string[] | null;
 	/** 隠しブックマークとして作成するか（デフォルト: false） */
 	hidden?: boolean;
+	/** クライアント側で取得済みのタイトル（サーバー取得のフォールバック） */
+	title?: string | null;
+	/** クライアント側で取得済みのサムネイルURL（サーバー取得のフォールバック） */
+	thumbnail_url?: string | null;
 }
 
 /** ブックマーク更新リクエスト（タイトル・サムネイル・タグ・hidden 編集可） */

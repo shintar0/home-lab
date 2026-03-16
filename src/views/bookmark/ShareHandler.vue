@@ -20,8 +20,34 @@
                         @error="meta.thumbnail_url = null" />
                 </figure>
                 <div class="card-body p-4 gap-1">
-                    <p class="font-semibold text-sm line-clamp-2">{{ meta.title || sharedTitle || sharedUrl }}</p>
                     <p class="text-xs text-primary truncate">{{ sharedUrl }}</p>
+                </div>
+            </div>
+
+            <!-- タイトル編集 -->
+            <label class="form-control w-full">
+                <div class="label py-1">
+                    <span class="label-text">名前</span>
+                    <span class="label-text-alt text-base-content/50">自動取得・編集可</span>
+                </div>
+                <input v-model="meta.title" type="text" class="input input-bordered input-sm w-full"
+                    placeholder="ページタイトル" />
+            </label>
+
+            <!-- サムネイルURL編集 -->
+            <div class="form-control w-full">
+                <div class="label py-1">
+                    <span class="label-text">サムネイルURL</span>
+                    <span class="label-text-alt text-base-content/50">自動取得・編集可</span>
+                </div>
+                <div class="flex gap-2">
+                    <input v-model="meta.thumbnail_url" type="text" class="input input-bordered input-sm flex-1"
+                        placeholder="https://example.com/image.jpg" />
+                    <!-- 画像ファイルを選択してbase64変換 -->
+                    <label class="btn btn-sm btn-outline" title="画像ファイルを選択">
+                        <span class="material-symbols-outlined text-sm">upload</span>
+                        <input type="file" accept="image/*" class="hidden" @change="onThumbnailFileChange" />
+                    </label>
                 </div>
             </div>
 
@@ -139,6 +165,10 @@ async function handleSave() {
             url: sharedUrl,
             tags: tags.value.length > 0 ? tags.value : null,
             hidden: hidden.value,
+            // iOSのWeb Share Target経由でページタイトルが渡された場合や
+            // fetchMetaで取得済みの場合はそれを渡す（サーバー側のフォールバックとして利用）
+            title: meta.value.title ?? (sharedTitle || null),
+            thumbnail_url: meta.value.thumbnail_url ?? null,
         });
         // 保存後はブックマーク一覧へ遷移
         router.replace("/bookmark");
@@ -152,5 +182,16 @@ async function handleSave() {
 // ---- キャンセル ----
 function handleCancel() {
     router.replace("/bookmark");
+}
+
+// ---- サムネイル画像ファイル選択 → base64変換 ----
+function onThumbnailFileChange(e: Event) {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        meta.value.thumbnail_url = reader.result as string;
+    };
+    reader.readAsDataURL(file);
 }
 </script>
