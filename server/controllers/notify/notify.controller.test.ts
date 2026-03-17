@@ -1,16 +1,9 @@
-import express from "express";
-import asyncHandler from "express-async-handler";
-import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dayGenres, days } from "../../../db/schema/anniversary.js";
 import { children } from "../../../db/schema/growth.js";
 import { histories, menus, stores } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
-import { errorHandler } from "../../middlewares/errorHandler.js";
-import {
-	sendDaily0900Notification,
-	sendDaily1200Notification,
-} from "./notify.controller.js";
+import { runDaily0900Jobs, runDaily1200Jobs } from "./notify.controller.js";
 
 // moneyジョブは実行日（第二月曜日）に依存するため、controllerテストでは常に未実行で固定する
 vi.mock("../../services/notify/notify.service.js", async () => {
@@ -26,13 +19,6 @@ vi.mock("../../services/notify/notify.service.js", async () => {
 		}),
 	};
 });
-
-// Controller のみ登録したミニマムな Express アプリ
-const app = express();
-app.use(express.json());
-app.post("/api/notify/daily/0900", asyncHandler(sendDaily0900Notification));
-app.post("/api/notify/daily/1200", asyncHandler(sendDaily1200Notification));
-app.use(errorHandler);
 
 describe("notify.controller", () => {
 	const originalWebhookUrl = process.env.SLACK_WEBHOOK_URL;
@@ -74,21 +60,19 @@ describe("notify.controller", () => {
 		return d;
 	};
 
-	describe("POST /api/notify/daily/0900", () => {
+	describe("runDaily0900Jobs", () => {
 		it("3ジョブの結果が配列で返る", async () => {
-			const res = await request(app).post("/api/notify/daily/0900");
-			expect(res.status).toBe(200);
-			expect(res.body.results).toHaveLength(3);
+			const results = await runDaily0900Jobs();
+			expect(results).toHaveLength(3);
 			// 順序の確認
-			expect(res.body.results[0].job).toBe("anniversary");
-			expect(res.body.results[1].job).toBe("money");
-			expect(res.body.results[2].job).toBe("growth");
+			expect(results[0].job).toBe("anniversary");
+			expect(results[1].job).toBe("money");
+			expect(results[2].job).toBe("growth");
 		});
 
 		it("今日の記念日がない場合 → anniversary は executed:false でSlackは呼ばない", async () => {
-			const res = await request(app).post("/api/notify/daily/0900");
-			expect(res.status).toBe(200);
-			expect(res.body.results[0]).toEqual({
+			const results = await runDaily0900Jobs();
+			expect(results[0]).toEqual({
 				job: "anniversary",
 				executed: false,
 				message: "今日の記念日はありません",
@@ -101,9 +85,8 @@ describe("notify.controller", () => {
 			const todayDate = new Date().toISOString().split("T")[0];
 			await db.insert(days).values({ date: todayDate, name: "テスト記念日" });
 
-			const res = await request(app).post("/api/notify/daily/0900");
-			expect(res.status).toBe(200);
-			expect(res.body.results[0]).toEqual({
+			const results = await runDaily0900Jobs();
+			expect(results[0]).toEqual({
 				job: "anniversary",
 				executed: true,
 				message: "1件の記念日を通知しました",
@@ -120,39 +103,35 @@ describe("notify.controller", () => {
 				{ date: todayDate, name: "記念日B" },
 			]);
 
-			const res = await request(app).post("/api/notify/daily/0900");
-			expect(res.status).toBe(200);
-			expect(res.body.results[0].executed).toBe(true);
-			expect(res.body.results[0].message).toBe("2件の記念日を通知しました");
+			const results = await runDaily0900Jobs();
+			expect(results[0].executed).toBe(true);
+			expect(results[0].message).toBe("2件の記念日を通知しました");
 			expect(fetchMock).toHaveBeenCalledOnce();
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("記念日A");
 			expect(body.text).toContain("記念日B");
 		});
 
-		it("SLACK_WEBHOOK_URL が未設定の場合 → 500エラー", async () => {
+		it("SLACK_WEBHOOK_URL が未設定の場合 → エラーをthrow", async () => {
 			delete process.env.SLACK_WEBHOOK_URL;
 			const todayDate = new Date().toISOString().split("T")[0];
 			await db.insert(days).values({ date: todayDate, name: "記念日" });
 
-			const res = await request(app).post("/api/notify/daily/0900");
-			expect(res.status).toBe(500);
+			await expect(runDaily0900Jobs()).rejects.toThrow();
 		});
 
-		it("Slack送信が失敗した場合 → 500エラー", async () => {
+		it("Slack送信が失敗した場合 → エラーをthrow", async () => {
 			fetchMock.mockResolvedValue({ ok: false, status: 400 });
 			const todayDate = new Date().toISOString().split("T")[0];
 			await db.insert(days).values({ date: todayDate, name: "記念日" });
 
-			const res = await request(app).post("/api/notify/daily/0900");
-			expect(res.status).toBe(500);
+			await expect(runDaily0900Jobs()).rejects.toThrow();
 		});
 
 		describe("growthジョブ", () => {
 			it("子供データがない場合 → executed:false でSlackは呼ばない", async () => {
-				const res = await request(app).post("/api/notify/daily/0900");
-				expect(res.status).toBe(200);
-				expect(res.body.results[2]).toEqual({
+				const results = await runDaily0900Jobs();
+				expect(results[2]).toEqual({
 					job: "growth",
 					executed: false,
 					message: "子供のデータがありません",
@@ -165,9 +144,8 @@ describe("notify.controller", () => {
 					birth_date: birthdateBeforeMonths(12),
 					sex: "male",
 				});
-				const res = await request(app).post("/api/notify/daily/0900");
-				expect(res.status).toBe(200);
-				expect(res.body.results[2]).toMatchObject({
+				const results = await runDaily0900Jobs();
+				expect(results[2]).toMatchObject({
 					job: "growth",
 					executed: true,
 					message: "テスト太郎の1歳の誕生日を通知しました",
@@ -189,9 +167,8 @@ describe("notify.controller", () => {
 					sex: "male",
 				});
 
-				const res = await request(app).post("/api/notify/daily/0900");
-				expect(res.status).toBe(200);
-				expect(res.body.results[2]).toMatchObject({
+				const results = await runDaily0900Jobs();
+				expect(results[2]).toMatchObject({
 					job: "growth",
 					executed: true,
 					message: "テスト太郎の生後50日を通知しました",
@@ -214,9 +191,8 @@ describe("notify.controller", () => {
 					sex: "female",
 				});
 
-				const res = await request(app).post("/api/notify/daily/0900");
-				expect(res.status).toBe(200);
-				expect(res.body.results[2]).toMatchObject({
+				const results = await runDaily0900Jobs();
+				expect(results[2]).toMatchObject({
 					job: "growth",
 					executed: true,
 					message: "テスト花子の生後2ヶ月を通知しました",
@@ -239,9 +215,8 @@ describe("notify.controller", () => {
 					sex: "male",
 				});
 
-				const res = await request(app).post("/api/notify/daily/0900");
-				expect(res.status).toBe(200);
-				expect(res.body.results[2]).toEqual({
+				const results = await runDaily0900Jobs();
+				expect(results[2]).toEqual({
 					job: "growth",
 					executed: false,
 					message: "今日のお祝い対象はありません",
@@ -263,10 +238,9 @@ describe("notify.controller", () => {
 					},
 				]);
 
-				const res = await request(app).post("/api/notify/daily/0900");
-				expect(res.status).toBe(200);
-				expect(res.body.results[2].executed).toBe(true);
-				expect(res.body.results[2].message).toContain("対象の子");
+				const results = await runDaily0900Jobs();
+				expect(results[2].executed).toBe(true);
+				expect(results[2].message).toContain("対象の子");
 				const growthCalls = fetchMock.mock.calls.filter((call) =>
 					JSON.parse(call[1].body).text.includes("日"),
 				);
@@ -275,7 +249,7 @@ describe("notify.controller", () => {
 		});
 	});
 
-	describe("POST /api/notify/daily/1200", () => {
+	describe("runDaily1200Jobs", () => {
 		beforeEach(async () => {
 			// レシピ関連テーブルをクリア（FK制約の順序に注意）
 			await db.delete(histories);
@@ -290,16 +264,14 @@ describe("notify.controller", () => {
 		});
 
 		it("1ジョブの結果が配列で返る", async () => {
-			const res = await request(app).post("/api/notify/daily/1200");
-			expect(res.status).toBe(200);
-			expect(res.body.results).toHaveLength(1);
-			expect(res.body.results[0].job).toBe("dinnerRecommendation");
+			const results = await runDaily1200Jobs();
+			expect(results).toHaveLength(1);
+			expect(results[0].job).toBe("dinnerRecommendation");
 		});
 
 		it("候補メニューがない場合 → executed:false でSlackは呼ばない", async () => {
-			const res = await request(app).post("/api/notify/daily/1200");
-			expect(res.status).toBe(200);
-			expect(res.body.results[0]).toEqual({
+			const results = await runDaily1200Jobs();
+			expect(results[0]).toEqual({
 				job: "dinnerRecommendation",
 				executed: false,
 				message: "おすすめできるメニューがありません",
@@ -310,31 +282,26 @@ describe("notify.controller", () => {
 		it("おすすめメニューがある場合 → Slack通知を1回送信して executed:true", async () => {
 			await db.insert(menus).values([{ name: "カレーライス" }]);
 
-			const res = await request(app).post("/api/notify/daily/1200");
-			expect(res.status).toBe(200);
-			expect(res.body.results[0].executed).toBe(true);
-			expect(res.body.results[0].message).toBe(
-				"1件の晩御飯おすすめを通知しました",
-			);
+			const results = await runDaily1200Jobs();
+			expect(results[0].executed).toBe(true);
+			expect(results[0].message).toBe("1件の晩御飯おすすめを通知しました");
 			expect(fetchMock).toHaveBeenCalledOnce();
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("カレーライス");
 		});
 
-		it("SLACK_WEBHOOK_URL が未設定の場合 → 500エラー", async () => {
+		it("SLACK_WEBHOOK_URL が未設定の場合 → エラーをthrow", async () => {
 			delete process.env.SLACK_WEBHOOK_URL;
 			await db.insert(menus).values([{ name: "カレーライス" }]);
 
-			const res = await request(app).post("/api/notify/daily/1200");
-			expect(res.status).toBe(500);
+			await expect(runDaily1200Jobs()).rejects.toThrow();
 		});
 
-		it("Slack送信が失敗した場合 → 500エラー", async () => {
+		it("Slack送信が失敗した場合 → エラーをthrow", async () => {
 			fetchMock.mockResolvedValue({ ok: false, status: 400 });
 			await db.insert(menus).values([{ name: "カレーライス" }]);
 
-			const res = await request(app).post("/api/notify/daily/1200");
-			expect(res.status).toBe(500);
+			await expect(runDaily1200Jobs()).rejects.toThrow();
 		});
 	});
 });

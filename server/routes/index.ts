@@ -14,7 +14,6 @@ import mangaRoutes from "./manga.routes.js";
 import moneyRoutes from "./money.routes.js";
 import movieRoutes from "./movie.routes.js";
 import noteRoutes from "./note.routes.js";
-import notifyRoutes from "./notify.routes.js";
 import passwordRoutes from "./password.routes.js";
 import recipeRoutes from "./recipe.routes.js";
 import spotRoutes from "./spot.routes.js";
@@ -24,9 +23,6 @@ const router = Router();
 // 認証不要なルート（認証エンドポイント自体・ヘルスチェック）を先に登録
 router.use("/authentication", authenticationRoutes);
 router.use("/health", healthRoutes);
-
-// notify は専用の Bearer 認証ミドルウェアを持つため sessionAuth の外に置く
-router.use("/notify", notifyRoutes);
 
 // GET 以外（CUD）のリクエストにはセッション認証を要求する
 // ただしパスワード検証エンドポイントはパスワード自体が認証手段のため免除する
