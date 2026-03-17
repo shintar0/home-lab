@@ -4,31 +4,27 @@
             <h1 class="text-2xl font-bold flex items-center gap-2">
                 <span class="material-symbols-outlined">casino</span> Mahjong
             </h1>
-            <div class="flex gap-2 items-center">
-                <!-- サブメニュー（PC では横並び、スマホではドロップダウン） -->
-                <div class="hidden sm:flex gap-2">
-                    <router-link to="/mahjong/players" class="btn btn-ghost btn-sm" title="プレーヤー管理">
-                        <span class="material-symbols-outlined">group</span>
-                    </router-link>
-                </div>
-                <div class="dropdown dropdown-end sm:hidden">
-                    <button tabindex="0" class="btn btn-ghost btn-sm">
-                        <span class="material-symbols-outlined">more_vert</span>
-                    </button>
-                    <ul tabindex="0"
-                        class="dropdown-content menu bg-base-100 rounded-box shadow border border-base-200 z-10 w-44 p-2 gap-1">
-                        <li>
-                            <router-link to="/mahjong/players" class="flex items-center gap-2">
-                                <span class="material-symbols-outlined text-sm">group</span>プレーヤー管理
-                            </router-link>
-                        </li>
-                    </ul>
-                </div>
-                <router-link to="/mahjong/input" class="btn btn-primary btn-sm">
-                    <span class="material-symbols-outlined text-sm">add</span> 新規対局
-                </router-link>
-            </div>
+            <router-link to="/mahjong/input" class="btn btn-primary btn-sm">
+                <span class="material-symbols-outlined text-sm">add</span> 新規対局
+            </router-link>
         </div>
+
+        <!-- 機能カード一覧 -->
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <router-link to="/mahjong/players"
+                class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
+                <div class="card-body p-4 flex flex-row items-center gap-3">
+                    <span class="material-symbols-outlined text-3xl text-primary">group</span>
+                    <div>
+                        <p class="font-bold">Players</p>
+                        <p class="text-xs text-base-content/60">プレーヤー管理</p>
+                    </div>
+                </div>
+            </router-link>
+        </div>
+
+        <!-- 対局一覧 -->
+        <h2 class="font-bold text-base text-base-content/70">対局一覧</h2>
 
         <div v-if="loading" class="flex justify-center p-8">
             <span class="loading loading-spinner loading-lg text-primary"></span>

@@ -1,52 +1,48 @@
 <template>
 	<div class="space-y-6 pb-20">
-		<!-- Header / Summary -->
+		<!-- ヘッダー -->
 		<div class="flex justify-between items-center">
 			<h1 class="text-2xl font-bold flex items-center gap-2">
 				<span class="material-symbols-outlined">payments</span> Money
 			</h1>
-			<div class="flex gap-2 items-center">
-				<!-- サブメニュー（スマホではドロップダウン、PC では横並び） -->
-				<div class="hidden sm:flex gap-2">
-					<router-link to="/money/categories" class="btn btn-ghost btn-sm" title="Categories">
-						<span class="material-symbols-outlined">category</span>
-					</router-link>
-					<router-link to="/money/analysis" class="btn btn-ghost btn-sm" title="Analysis">
-						<span class="material-symbols-outlined">pie_chart</span>
-					</router-link>
-					<router-link to="/money/assets" class="btn btn-ghost btn-sm" title="Assets">
-						<span class="material-symbols-outlined">show_chart</span>
-					</router-link>
+			<router-link :to="{ path: '/money/edit', query: { year: currentYear, month: currentMonth } }"
+				class="btn btn-primary btn-sm">
+				<span class="material-symbols-outlined text-sm">edit</span> Input / Edit
+			</router-link>
+		</div>
+
+		<!-- 機能カード一覧 -->
+		<div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+			<router-link to="/money/analysis"
+				class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
+				<div class="card-body p-4 flex flex-row items-center gap-3">
+					<span class="material-symbols-outlined text-3xl text-primary">pie_chart</span>
+					<div>
+						<p class="font-bold">Analysis</p>
+						<p class="text-xs text-base-content/60">収支分析</p>
+					</div>
 				</div>
-				<!-- スマホ用ドロップダウン -->
-				<div class="dropdown dropdown-end sm:hidden">
-					<button tabindex="0" class="btn btn-ghost btn-sm">
-						<span class="material-symbols-outlined">more_vert</span>
-					</button>
-					<ul tabindex="0"
-						class="dropdown-content menu bg-base-100 rounded-box shadow border border-base-200 z-10 w-44 p-2 gap-1">
-						<li>
-							<router-link to="/money/categories" class="flex items-center gap-2">
-								<span class="material-symbols-outlined text-sm">category</span>Categories
-							</router-link>
-						</li>
-						<li>
-							<router-link to="/money/analysis" class="flex items-center gap-2">
-								<span class="material-symbols-outlined text-sm">pie_chart</span>Analysis
-							</router-link>
-						</li>
-						<li>
-							<router-link to="/money/assets" class="flex items-center gap-2">
-								<span class="material-symbols-outlined text-sm">show_chart</span>Assets
-							</router-link>
-						</li>
-					</ul>
+			</router-link>
+			<router-link to="/money/assets"
+				class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
+				<div class="card-body p-4 flex flex-row items-center gap-3">
+					<span class="material-symbols-outlined text-3xl text-primary">show_chart</span>
+					<div>
+						<p class="font-bold">Assets</p>
+						<p class="text-xs text-base-content/60">資産管理</p>
+					</div>
 				</div>
-				<router-link :to="{ path: '/money/edit', query: { year: currentYear, month: currentMonth } }"
-					class="btn btn-primary btn-sm">
-					<span class="material-symbols-outlined text-sm">edit</span> Input / Edit
-				</router-link>
-			</div>
+			</router-link>
+			<router-link to="/money/categories"
+				class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
+				<div class="card-body p-4 flex flex-row items-center gap-3">
+					<span class="material-symbols-outlined text-3xl text-primary">category</span>
+					<div>
+						<p class="font-bold">Categories</p>
+						<p class="text-xs text-base-content/60">カテゴリ管理</p>
+					</div>
+				</div>
+			</router-link>
 		</div>
 
 		<!-- Month Navigation -->

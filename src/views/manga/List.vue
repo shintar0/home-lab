@@ -3,6 +3,10 @@
     <!-- ヘッダー -->
     <div class="flex items-center justify-between">
       <h1 class="text-2xl font-bold flex items-center gap-2">
+        <!-- 戻る -->
+        <router-link to="/manga" class="btn btn-ghost btn-circle btn-sm">
+          <span class="material-symbols-outlined">arrow_back</span>
+        </router-link>
         <!-- ダブルクリック or 長押しで隠しモードを起動 -->
         <span class="material-symbols-outlined cursor-pointer select-none transition-colors"
           :class="showHiddenMode ? 'text-warning' : 'text-primary'"

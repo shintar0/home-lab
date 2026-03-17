@@ -2,7 +2,7 @@
   <div class="flex flex-col h-dvh bg-black">
     <!-- ヘッダー -->
     <div class="flex items-center justify-between px-4 py-2 bg-black/80 text-white z-10">
-      <RouterLink to="/manga" class="btn btn-ghost btn-sm text-white gap-1">
+      <RouterLink to="/manga/list" class="btn btn-ghost btn-sm text-white gap-1">
         <span class="material-symbols-outlined text-sm">arrow_back</span>
         戻る
       </RouterLink>
@@ -24,26 +24,11 @@
     </div>
 
     <!-- Swiperビューワー -->
-    <Swiper
-      v-else
-      class="flex-1 w-full"
-      :modules="swiperModules"
-      :keyboard="{ enabled: true }"
-      :initial-slide="0"
-      direction="horizontal"
-      @slide-change="onSlideChange"
-    >
-      <SwiperSlide
-        v-for="(url, index) in pageUrls"
-        :key="index"
-        class="flex items-center justify-center"
-      >
-        <img
-          :src="url"
-          :alt="`${manga?.title} ${index + 1}ページ`"
-          class="max-h-full max-w-full object-contain select-none"
-          draggable="false"
-        />
+    <Swiper v-else class="flex-1 w-full" :modules="swiperModules" :keyboard="{ enabled: true }" :initial-slide="0"
+      direction="horizontal" @slide-change="onSlideChange">
+      <SwiperSlide v-for="(url, index) in pageUrls" :key="index" class="flex items-center justify-center">
+        <img :src="url" :alt="`${manga?.title} ${index + 1}ページ`"
+          class="max-h-full max-w-full object-contain select-none" draggable="false" />
       </SwiperSlide>
     </Swiper>
   </div>

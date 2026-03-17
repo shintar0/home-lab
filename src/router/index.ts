@@ -26,7 +26,7 @@ const router = createRouter({
 		{
 			path: "/money",
 			name: "money",
-			component: () => import("../views/money/Home.vue"),
+			component: () => import("../views/money/Hub.vue"),
 		},
 		{
 			path: "/money/edit",
@@ -52,7 +52,7 @@ const router = createRouter({
 		{
 			path: "/mahjong",
 			name: "mahjong",
-			component: () => import("../views/mahjong/Home.vue"),
+			component: () => import("../views/mahjong/Hub.vue"),
 		},
 		{
 			path: "/mahjong/players",
@@ -78,7 +78,7 @@ const router = createRouter({
 		{
 			path: "/golf",
 			name: "golf",
-			component: () => import("../views/golf/Home.vue"),
+			component: () => import("../views/golf/Hub.vue"),
 		},
 		{
 			path: "/golf/input",
@@ -119,13 +119,24 @@ const router = createRouter({
 		{
 			path: "/growth",
 			name: "growth",
-			component: () => import("../views/growth/Home.vue"),
+			component: () => import("../views/growth/Hub.vue"),
+		},
+		{
+			path: "/growth/children",
+			name: "growth-children",
+			component: () => import("../views/growth/Children.vue"),
+		},
+		{
+			// 動的ルートは静的ルートより後に置く
+			path: "/growth/:id",
+			name: "growth-detail",
+			component: () => import("../views/growth/Detail.vue"),
 		},
 		// レシピ・献立管理機能
 		{
 			path: "/recipe",
 			name: "recipe",
-			component: () => import("../views/recipe/Home.vue"),
+			component: () => import("../views/recipe/Hub.vue"),
 		},
 		{
 			path: "/recipe/input",
@@ -141,19 +152,19 @@ const router = createRouter({
 		{
 			path: "/password",
 			name: "password",
-			component: () => import("../views/password/Home.vue"),
+			component: () => import("../views/password/Main.vue"),
 		},
 		// ノート・メモ機能
 		{
 			path: "/note",
 			name: "note",
-			component: () => import("../views/note/Home.vue"),
+			component: () => import("../views/note/Main.vue"),
 		},
 		// 記念日機能
 		{
 			path: "/anniversary",
 			name: "anniversary",
-			component: () => import("../views/anniversary/Home.vue"),
+			component: () => import("../views/anniversary/Top.vue"),
 		},
 		{
 			path: "/anniversary/input",
@@ -164,13 +175,13 @@ const router = createRouter({
 		{
 			path: "/spot",
 			name: "spot",
-			component: () => import("../views/spot/Home.vue"),
+			component: () => import("../views/spot/Main.vue"),
 		},
 		// ブックマーク機能
 		{
 			path: "/bookmark",
 			name: "bookmark",
-			component: () => import("../views/bookmark/Home.vue"),
+			component: () => import("../views/bookmark/Main.vue"),
 		},
 		// Web Share Target（SafariなどのOS共有シートから起動するハンドラー）
 		{
@@ -182,6 +193,11 @@ const router = createRouter({
 		{
 			path: "/manga",
 			name: "manga",
+			component: () => import("../views/manga/Hub.vue"),
+		},
+		{
+			path: "/manga/list",
+			name: "manga-list",
 			component: () => import("../views/manga/List.vue"),
 		},
 		{
@@ -198,6 +214,11 @@ const router = createRouter({
 		{
 			path: "/movie",
 			name: "movie",
+			component: () => import("../views/movie/Hub.vue"),
+		},
+		{
+			path: "/movie/list",
+			name: "movie-list",
 			component: () => import("../views/movie/List.vue"),
 		},
 		{
@@ -226,7 +247,7 @@ const router = createRouter({
 		{
 			path: "/mail",
 			name: "mail",
-			component: () => import("../views/mail/Home.vue"),
+			component: () => import("../views/mail/Hub.vue"),
 		},
 		{
 			path: "/mail/blacklist",

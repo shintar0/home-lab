@@ -2,7 +2,7 @@
   <div class="flex flex-col min-h-dvh bg-black">
     <!-- ヘッダー -->
     <div class="flex items-center justify-between px-4 py-2 bg-black/80 text-white">
-      <RouterLink to="/movie" class="btn btn-ghost btn-sm text-white gap-1">
+      <RouterLink to="/movie/list" class="btn btn-ghost btn-sm text-white gap-1">
         <span class="material-symbols-outlined text-sm">arrow_back</span>
         戻る
       </RouterLink>

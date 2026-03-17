@@ -4,43 +4,18 @@
 
             <HomeAnniversaryCard :loading="anniversaryLoading" :data="anniversaryData" />
 
-            <HomeCountCard to="/bookmark" card-hover-class="hover:border-orange-400 hover:shadow-orange-200/20"
-                color-class="text-orange-500" icon="bookmark" title="Bookmark" :loading="countsLoading"
-                :count="counts?.bookmark ?? 0" label="件のブックマーク" />
-
             <HomeGolfCard :loading="golfLoading" :data="golfData" />
 
             <HomeGrowthCard :loading="growthLoading" :data="growthData" />
 
             <HomeMahjongCard :loading="mahjongLoading" :data="mahjongData" />
 
-            <HomeCountCard to="/manga" card-hover-class="hover:border-purple-400 hover:shadow-purple-200/20"
-                color-class="text-purple-500" icon="auto_stories" title="Manga" :loading="countsLoading"
-                :count="counts?.manga ?? 0" label="件の漫画" />
-
-            <HomeCountCard to="/mail" card-hover-class="hover:border-blue-400 hover:shadow-blue-200/20"
-                color-class="text-blue-500" icon="mail" title="Mail" :loading="countsLoading"
-                :count="counts?.mailBlacklist ?? 0" label="件のブラックリスト" />
-
             <HomeMoneyCard :loading="moneyLoading" :data="moneyData" :current-month-str="currentMonthStr" />
-
-            <HomeCountCard to="/movie" card-hover-class="hover:border-red-400 hover:shadow-red-200/20"
-                color-class="text-red-500" icon="movie" title="Movie" :loading="countsLoading"
-                :count="counts?.movie ?? 0" label="件の動画" />
-
-            <HomeCountCard to="/note" card-hover-class="hover:border-secondary hover:shadow-secondary/20"
-                color-class="text-secondary" icon="edit_note" title="Note" :loading="countsLoading"
-                :count="counts?.note ?? 0" label="件のノート" />
-
-            <HomeCountCard to="/password" card-hover-class="hover:border-warning hover:shadow-warning/20"
-                color-class="text-warning" icon="lock" title="Password" :loading="countsLoading"
-                :count="counts?.password ?? 0" label="件のパスワード" />
 
             <HomeRecipeCard :loading="recipeLoading" :data="recipeData" @reload="fetchRecipe" />
 
-            <HomeCountCard to="/spot" card-hover-class="hover:border-teal-400 hover:shadow-teal-200/20"
-                color-class="text-teal-500" icon="map" title="Spot" :loading="countsLoading" :count="counts?.spot ?? 0"
-                label="件のスポット" />
+            <HomeRecipeYesterdayCard :loading="yesterdayRecipeLoading" :yesterday-date-label="yesterdayDateLabel"
+                :histories="yesterdayHistories" :menus="recipeMenus" :stores="recipeStores" />
 
         </div>
     </div>
@@ -54,20 +29,19 @@ import * as growthApi from "../api/growth";
 import * as recipeApi from "../api/recipe";
 import * as anniversaryApi from "../api/anniversary";
 import * as mahjongApi from "../api/mahjong";
-import { getHomeCounts } from "../api/home";
-import type { HomeCounts } from "../../types/home";
+import { toJSTDateString } from "../utils/date";
 import type { GolfSummary } from "../../types/golf";
-import type { RandomRecommendation } from "../../types/recipe";
+import type { Histories, Menus, RandomRecommendation, Stores } from "../../types/recipe";
 import type { Children } from "../../types/growth";
 import type { NextAnniversary } from "../../types/anniversary";
 import type { MatchWithPlayers } from "../../types/mahjong";
 import HomeAnniversaryCard from "../components/home/HomeAnniversaryCard.vue";
-import HomeCountCard from "../components/home/HomeCountCard.vue";
 import HomeGolfCard from "../components/home/HomeGolfCard.vue";
 import HomeGrowthCard from "../components/home/HomeGrowthCard.vue";
 import HomeMahjongCard from "../components/home/HomeMahjongCard.vue";
 import HomeMoneyCard from "../components/home/HomeMoneyCard.vue";
 import HomeRecipeCard from "../components/home/HomeRecipeCard.vue";
+import HomeRecipeYesterdayCard from "../components/home/HomeRecipeYesterdayCard.vue";
 
 /**
  * 家計簿データ
@@ -144,10 +118,15 @@ const mahjongLoading = ref(true);
 const mahjongData = ref<MatchWithPlayers | null>(null);
 
 /**
- * HOMEカード件数データ（BOOKMARK/MANGA/MOVIE/PASSWORD/NOTE/SPOT）
+ * 昨日の食事履歴データ
  */
-const countsLoading = ref(true);
-const counts = ref<HomeCounts | null>(null);
+const yesterdayRecipeLoading = ref(true);
+const yesterdayHistories = ref<Histories[]>([]);
+const recipeMenus = ref<Menus[]>([]);
+const recipeStores = ref<Stores[]>([]);
+const yesterdayDate = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return d; })();
+const yesterdayDateLabel = yesterdayDate.toLocaleDateString("ja-JP");
+const yesterdayDateParam = toJSTDateString(yesterdayDate);
 
 onMounted(async () => {
     const now = new Date();
@@ -303,15 +282,22 @@ onMounted(async () => {
         }
     };
 
-    // HOMEカード件数データの取得
-    const fetchCounts = async () => {
+    // 昨日の食事履歴データの取得
+    const fetchYesterdayRecipe = async () => {
         try {
-            countsLoading.value = true;
-            counts.value = await getHomeCounts();
+            yesterdayRecipeLoading.value = true;
+            const [histories, menus, stores] = await Promise.all([
+                recipeApi.getHistories({ start_date: yesterdayDateParam, end_date: yesterdayDateParam }),
+                recipeApi.getMenus(),
+                recipeApi.getStores(),
+            ]);
+            yesterdayHistories.value = histories;
+            recipeMenus.value = menus;
+            recipeStores.value = stores;
         } catch (e) {
-            console.error("Failed to fetch home counts", e);
+            console.error("Failed to fetch yesterday recipe data", e);
         } finally {
-            countsLoading.value = false;
+            yesterdayRecipeLoading.value = false;
         }
     };
 
@@ -322,7 +308,7 @@ onMounted(async () => {
         fetchRecipe(),
         fetchAnniversary(),
         fetchMahjong(),
-        fetchCounts()
+        fetchYesterdayRecipe(),
     ]);
 });
 </script>

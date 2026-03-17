@@ -1,68 +1,70 @@
 <template>
   <div class="space-y-6 pb-20">
+    <!-- ヘッダー -->
     <div class="flex justify-between items-center">
       <h1 class="text-2xl font-bold flex items-center gap-2">
         <span class="material-symbols-outlined">sports_golf</span> Golf
       </h1>
-      <div class="flex gap-2 items-center">
-        <!-- サブメニュー（スマホではドロップダウン、PC では横並び） -->
-        <div class="hidden sm:flex gap-2">
-          <router-link to="/golf/map" class="btn btn-ghost btn-sm" title="コースマップ">
-            <span class="material-symbols-outlined">map</span>
-          </router-link>
-          <router-link to="/golf/my-clubs" class="btn btn-ghost btn-sm" title="My Clubs">
-            <span class="material-symbols-outlined">golf_course</span>
-          </router-link>
-          <router-link to="/golf/practice-notes" class="btn btn-ghost btn-sm" title="練習日記">
-            <span class="material-symbols-outlined">edit_note</span>
-          </router-link>
-          <router-link to="/golf/distance-notes" class="btn btn-ghost btn-sm" title="距離メモ">
-            <span class="material-symbols-outlined">straighten</span>
-          </router-link>
-          <router-link to="/golf/scores" class="btn btn-ghost btn-sm" title="History">
-            <span class="material-symbols-outlined">history</span>
-          </router-link>
-        </div>
-        <!-- スマホ用ドロップダウン -->
-        <div class="dropdown dropdown-end sm:hidden">
-          <button tabindex="0" class="btn btn-ghost btn-sm">
-            <span class="material-symbols-outlined">more_vert</span>
-          </button>
-          <ul tabindex="0"
-            class="dropdown-content menu bg-base-100 rounded-box shadow border border-base-200 z-10 w-40 p-2 gap-1">
-            <li>
-              <router-link to="/golf/map" class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-sm">map</span>コースマップ
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/golf/my-clubs" class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-sm">golf_course</span>My Clubs
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/golf/practice-notes" class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-sm">edit_note</span>練習日記
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/golf/distance-notes" class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-sm">straighten</span>距離メモ
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/golf/scores" class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-sm">history</span>History
-              </router-link>
-            </li>
-          </ul>
-        </div>
-        <router-link to="/golf/input" class="btn btn-primary btn-sm">
-          <span class="material-symbols-outlined text-sm">add</span> New Round
-        </router-link>
-      </div>
+      <router-link to="/golf/input" class="btn btn-primary btn-sm">
+        <span class="material-symbols-outlined text-sm">add</span> New Round
+      </router-link>
     </div>
 
+    <!-- 機能カード一覧 -->
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+      <router-link to="/golf/scores"
+        class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
+        <div class="card-body p-4 flex flex-row items-center gap-3">
+          <span class="material-symbols-outlined text-3xl text-primary">history</span>
+          <div>
+            <p class="font-bold">History</p>
+            <p class="text-xs text-base-content/60">スコア履歴</p>
+          </div>
+        </div>
+      </router-link>
+      <router-link to="/golf/map"
+        class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
+        <div class="card-body p-4 flex flex-row items-center gap-3">
+          <span class="material-symbols-outlined text-3xl text-primary">map</span>
+          <div>
+            <p class="font-bold">Map</p>
+            <p class="text-xs text-base-content/60">コースマップ</p>
+          </div>
+        </div>
+      </router-link>
+      <router-link to="/golf/my-clubs"
+        class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
+        <div class="card-body p-4 flex flex-row items-center gap-3">
+          <span class="material-symbols-outlined text-3xl text-primary">golf_course</span>
+          <div>
+            <p class="font-bold">My Clubs</p>
+            <p class="text-xs text-base-content/60">クラブ管理</p>
+          </div>
+        </div>
+      </router-link>
+      <router-link to="/golf/practice-notes"
+        class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
+        <div class="card-body p-4 flex flex-row items-center gap-3">
+          <span class="material-symbols-outlined text-3xl text-primary">edit_note</span>
+          <div>
+            <p class="font-bold">Practice</p>
+            <p class="text-xs text-base-content/60">練習日記</p>
+          </div>
+        </div>
+      </router-link>
+      <router-link to="/golf/distance-notes"
+        class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
+        <div class="card-body p-4 flex flex-row items-center gap-3">
+          <span class="material-symbols-outlined text-3xl text-primary">straighten</span>
+          <div>
+            <p class="font-bold">Distance</p>
+            <p class="text-xs text-base-content/60">距離メモ</p>
+          </div>
+        </div>
+      </router-link>
+    </div>
+
+    <!-- ローディング -->
     <div v-if="loading" class="flex justify-center p-8">
       <span class="loading loading-spinner loading-lg text-primary"></span>
     </div>
