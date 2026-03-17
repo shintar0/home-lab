@@ -31,6 +31,7 @@ app.use(express.json());
 // HTTPリクエストログ（Morgan）: メソッド・パス・ステータス・レスポンスタイムのみ
 app.use(
 	morgan(":method :url :status :response-time ms", {
+		skip: (req) => req.path === "/api/health",
 		stream: {
 			write: (message: string) => logger.info(message.trim()),
 		},
