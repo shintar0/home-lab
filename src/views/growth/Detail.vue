@@ -80,23 +80,28 @@
                 </div>
             </div>
 
-            <!-- Growth Curve Charts -->
+            <!-- Growth Curve Chart -->
             <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
                 <div class="card-body p-4">
-                    <h2 class="card-title text-base mb-1">Height Curve</h2>
-                    <p class="text-xs text-gray-400 mb-3">Yellow band = mean ± 1SD</p>
-                    <div class="h-64 relative w-full">
-                        <Line :data="heightChartData" :options="heightChartOptions" />
+                    <!-- タブ & 表示範囲 -->
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <div class="tabs tabs-boxed">
+                            <button class="tab" :class="{ 'tab-active': chartType === 'height' }"
+                                @click="chartType = 'height'">Height</button>
+                            <button class="tab" :class="{ 'tab-active': chartType === 'weight' }"
+                                @click="chartType = 'weight'">Weight</button>
+                        </div>
+                        <div class="join">
+                            <button v-for="r in rangeOptions" :key="r.value" class="join-item btn btn-xs"
+                                :class="chartRange === r.value ? 'btn-primary' : 'btn-ghost border border-base-300'"
+                                @click="chartRange = r.value">{{ r.label }}</button>
+                        </div>
                     </div>
-                </div>
-            </div>
-
-            <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
-                <div class="card-body p-4">
-                    <h2 class="card-title text-base mb-1">Weight Curve</h2>
                     <p class="text-xs text-gray-400 mb-3">Yellow band = mean ± 1SD</p>
-                    <div class="h-64 relative w-full">
-                        <Line :data="weightChartData" :options="weightChartOptions" />
+                    <div class="h-80 relative w-full">
+                        <Line v-if="chartType === 'height'" :data="heightChartData"
+                            :options="activeChartOptions('Height (cm)')" />
+                        <Line v-else :data="weightChartData" :options="activeChartOptions('Weight (kg)')" />
                     </div>
                 </div>
             </div>
@@ -253,17 +258,20 @@ const formatDate = (date: string | Date) => {
     return new Date(date).toLocaleDateString();
 };
 
-// チャートの X 軸ラベル範囲（月齢）
-const chartMaxMonths = computed(() => {
-    if (!child.value) return 36;
-    const birth = new Date(child.value.birth_date);
-    const currentMonths = calcAgeMonths(birth, new Date());
-    const lastRecordMonths = lastRecord.value
-        ? calcAgeMonths(birth, new Date(lastRecord.value.record_date))
-        : 0;
-    // 標準データの上限と子供の現在月齢のうち大きい方に余白を加える
-    return Math.max(36, currentMonths + 3, lastRecordMonths + 3);
-});
+// 切り替え状態
+const chartType = ref<'height' | 'weight'>('height');
+
+// 表示範囲オプション（月齢）
+const rangeOptions = [
+    { label: '0-24m', value: 24 },
+    { label: '0-6y', value: 72 },
+    { label: '0-18y', value: 216 },
+] as const;
+type RangeValue = typeof rangeOptions[number]['value'];
+const chartRange = ref<RangeValue>(24);
+
+// チャートの X 軸ラベル範囲（月齢）: 選択中の範囲を使用
+const chartMaxMonths = computed(() => chartRange.value);
 
 // 子供の記録を月齢インデックスで引けるマップに変換
 const childRecordsByMonth = computed(() => {
@@ -290,8 +298,8 @@ const standardRows = computed((): StandardRow[] => {
     ]);
 });
 
-// 共通チャートオプションファクトリ
-const makeChartOptions = (yTitle: string): ChartOptions<'line'> => ({
+// チャートオプション（表示中のグラフ用にリアクティブに生成）
+const activeChartOptions = (yTitle: string): ChartOptions<'line'> => ({
     responsive: true,
     maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
@@ -372,7 +380,7 @@ const heightChartData = computed<ChartData<'line'>>(() => {
                 borderColor: 'rgb(56, 189, 189)',
                 backgroundColor: 'rgb(56, 189, 189)',
                 borderWidth: 2.5,
-                pointRadius: 4,
+                pointRadius: 2.5,
                 spanGaps: false,
                 tension: 0.2,
             },
@@ -437,7 +445,7 @@ const weightChartData = computed<ChartData<'line'>>(() => {
                 borderColor: 'rgb(255, 99, 132)',
                 backgroundColor: 'rgb(255, 99, 132)',
                 borderWidth: 2.5,
-                pointRadius: 4,
+                pointRadius: 2.5,
                 spanGaps: false,
                 tension: 0.2,
             },
@@ -445,8 +453,7 @@ const weightChartData = computed<ChartData<'line'>>(() => {
     };
 });
 
-const heightChartOptions = computed(() => makeChartOptions('Height (cm)'));
-const weightChartOptions = computed(() => makeChartOptions('Weight (kg)'));
+
 
 // 成長記録モーダルの表示
 const openRecordModal = () => {
