@@ -1,5 +1,4 @@
 import type { Request, Response } from "express";
-import { InternalServerError } from "../../errors/InternalServerError.js";
 import logger from "../../logger.js";
 import {
 	executeAnniversaryJob,
@@ -17,23 +16,12 @@ export const sendDaily0900Notification = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	try {
-		const results = await Promise.all([
-			executeAnniversaryJob(),
-			executeMoneyJob(),
-			executeGrowthJob(),
-		]);
-		res.status(200).json({ results });
-	} catch (error) {
-		// 素のErrorはInternalServerErrorでラップしてメッセージを伝播させる
-		if (error instanceof InternalServerError) {
-			throw error;
-		}
-		if (error instanceof Error) {
-			throw new InternalServerError(error.message);
-		}
-		throw error;
-	}
+	const results = await Promise.all([
+		executeAnniversaryJob(),
+		executeMoneyJob(),
+		executeGrowthJob(),
+	]);
+	res.status(200).json({ results });
 };
 
 /**
@@ -44,33 +32,11 @@ export const sendDaily1200Notification = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	try {
-		const results = await Promise.all([executeDinnerRecommendationJob()]);
-		res.status(200).json({ results });
-	} catch (error) {
-		// 素のErrorはInternalServerErrorでラップしてメッセージを伝播させる
-		if (error instanceof InternalServerError) {
-			throw error;
-		}
-		if (error instanceof Error) {
-			throw new InternalServerError(error.message);
-		}
-		throw error;
-	}
+	const results = await Promise.all([executeDinnerRecommendationJob()]);
+	res.status(200).json({ results });
 };
 
 export const sendMinutelyNotification = async (): Promise<void> => {
-	try {
-		const result = await Promise.all([executeGmailNotificationJob()]);
-		logger.info("Minutely notification job result:", result);
-	} catch (error) {
-		// 素のErrorはInternalServerErrorでラップしてメッセージを伝播させる
-		if (error instanceof InternalServerError) {
-			throw error;
-		}
-		if (error instanceof Error) {
-			throw new InternalServerError(error.message);
-		}
-		throw error;
-	}
+	const result = await Promise.all([executeGmailNotificationJob()]);
+	logger.info("Minutely notification job result:", result);
 };
