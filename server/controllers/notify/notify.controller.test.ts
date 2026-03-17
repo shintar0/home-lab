@@ -3,9 +3,18 @@ import { dayGenres, days } from "../../../db/schema/anniversary.js";
 import { children } from "../../../db/schema/growth.js";
 import { histories, menus, stores } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
-import { runDaily0900Jobs, runDaily1200Jobs } from "./notify.controller.js";
+import {
+	executeGmailNotificationJob,
+	executeMoneyJob,
+} from "../../services/notify/notify.service.js";
+import {
+	runDaily0900Jobs,
+	runDaily1200Jobs,
+	sendMinutelyNotification,
+} from "./notify.controller.js";
 
-// moneyジョブは実行日（第二月曜日）に依存するため、controllerテストでは常に未実行で固定する
+// moneyジョブは実行日（第二月曜日）に依存するため、controllerテストではデフォルトを未実行で固定する
+// gmailJobはGmail APIへの外部通信を伴うためモックに置き換える
 vi.mock("../../services/notify/notify.service.js", async () => {
 	const actual = await vi.importActual<
 		typeof import("../../services/notify/notify.service.js")
@@ -16,6 +25,11 @@ vi.mock("../../services/notify/notify.service.js", async () => {
 			job: "money",
 			executed: false,
 			message: "今日は毎月第二月曜日ではありません",
+		}),
+		executeGmailNotificationJob: vi.fn().mockResolvedValue({
+			job: "gmailNotification",
+			executed: false,
+			message: "未読メールはありません",
 		}),
 	};
 });
@@ -68,6 +82,20 @@ describe("notify.controller", () => {
 			expect(results[0].job).toBe("anniversary");
 			expect(results[1].job).toBe("money");
 			expect(results[2].job).toBe("growth");
+		});
+
+		it("第二月曜日の場合 → money は executed:true を返す", async () => {
+			vi.mocked(executeMoneyJob).mockResolvedValueOnce({
+				job: "money",
+				executed: true,
+				message: "先月分の収支入力を通知しました",
+			});
+			const results = await runDaily0900Jobs();
+			expect(results[1]).toEqual({
+				job: "money",
+				executed: true,
+				message: "先月分の収支入力を通知しました",
+			});
 		});
 
 		it("今日の記念日がない場合 → anniversary は executed:false でSlackは呼ばない", async () => {
@@ -246,6 +274,18 @@ describe("notify.controller", () => {
 				);
 				expect(growthCalls).toHaveLength(1);
 			});
+		});
+	});
+
+	describe("sendMinutelyNotification", () => {
+		it("正常に完了する（例外なし）", async () => {
+			await expect(sendMinutelyNotification()).resolves.toBeUndefined();
+		});
+
+		it("executeGmailNotificationJob が1回呼ばれる", async () => {
+			vi.mocked(executeGmailNotificationJob).mockClear();
+			await sendMinutelyNotification();
+			expect(executeGmailNotificationJob).toHaveBeenCalledOnce();
 		});
 	});
 

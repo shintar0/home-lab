@@ -140,5 +140,68 @@ describe("money.item-categories.controller", () => {
 			const res = await request(app).get("/api/money/item-categories/9999");
 			expect(res.status).toBe(404);
 		});
+
+		it("不正なIDの場合は400を返す", async () => {
+			const res = await request(app).get("/api/money/item-categories/invalid");
+			expect(res.status).toBe(400);
+		});
+	});
+
+	describe("PUT /api/money/item-categories - 品目カテゴリ作成・更新", () => {
+		it("新規作成できる（idなし）", async () => {
+			const res = await request(app)
+				.put("/api/money/item-categories")
+				.send({ name: "新品目", category_id: testCategoryId });
+			expect(res.status).toBe(200);
+			expect(res.body.name).toBe("新品目");
+			expect(res.body.category_id).toBe(testCategoryId);
+		});
+
+		it("既存IDを指定すると更新できる", async () => {
+			const [inserted] = await db
+				.insert(itemCategories)
+				.values({ name: "旧品目", category_id: testCategoryId })
+				.returning();
+
+			const res = await request(app)
+				.put(`/api/money/item-categories?id=${inserted.id}`)
+				.send({ name: "新品目名", category_id: testCategoryId });
+			expect(res.status).toBe(200);
+			expect(res.body.id).toBe(inserted.id);
+			expect(res.body.name).toBe("新品目名");
+		});
+
+		it("不正なデータ → 400", async () => {
+			const res = await request(app)
+				.put("/api/money/item-categories")
+				.send({ name: "品目だけでcategory_idなし" });
+			expect(res.status).toBe(400);
+		});
+	});
+
+	describe("DELETE /api/money/item-categories/:id - 品目カテゴリ削除", () => {
+		it("削除できる", async () => {
+			const [inserted] = await db
+				.insert(itemCategories)
+				.values({ name: "削除対象", category_id: testCategoryId })
+				.returning();
+
+			const res = await request(app).delete(
+				`/api/money/item-categories/${inserted.id}`,
+			);
+			expect(res.status).toBe(204);
+		});
+
+		it("存在しないID → 404", async () => {
+			const res = await request(app).delete("/api/money/item-categories/9999");
+			expect(res.status).toBe(404);
+		});
+
+		it("不正なID → 400", async () => {
+			const res = await request(app).delete(
+				"/api/money/item-categories/invalid",
+			);
+			expect(res.status).toBe(400);
+		});
 	});
 });
