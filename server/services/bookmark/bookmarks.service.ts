@@ -135,36 +135,27 @@ export const fetchUrlMeta = async (
 		html: string,
 		baseUrl: string,
 	): { title: string | null; thumbnail_url: string | null } => {
-		// property=... content=... と content=... property=... の両属性順序に対応
-		const getMetaByProperty = (value: string): string | null =>
-			html.match(
-				new RegExp(
-					`<meta[^>]+property=["']${value}["'][^>]+content=["']([^"']+)["']`,
-					"i",
-				),
-			)?.[1] ??
-			html.match(
-				new RegExp(
-					`<meta[^>]+content=["']([^"']+)["'][^>]+property=["']${value}["']`,
-					"i",
-				),
-			)?.[1] ??
-			null;
+		// 2-stepアプローチ: まずproperty/name属性でタグ全体を取得し、そこからcontent属性を抽出
+		// 属性の並び順・余分な属性（data-next-head等）に左右されずマッチできる
+		const getMetaByProperty = (value: string): string | null => {
+			const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			const tag =
+				html.match(
+					new RegExp(`<meta\\b[^>]*\\bproperty=["']${escaped}["'][^>]*>`, "i"),
+				)?.[0] ?? null;
+			if (!tag) return null;
+			return tag.match(/\bcontent=["']([^"']+)["']/i)?.[1] ?? null;
+		};
 
-		const getMetaByName = (value: string): string | null =>
-			html.match(
-				new RegExp(
-					`<meta[^>]+name=["']${value}["'][^>]+content=["']([^"']+)["']`,
-					"i",
-				),
-			)?.[1] ??
-			html.match(
-				new RegExp(
-					`<meta[^>]+content=["']([^"']+)["'][^>]+name=["']${value}["']`,
-					"i",
-				),
-			)?.[1] ??
-			null;
+		const getMetaByName = (value: string): string | null => {
+			const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			const tag =
+				html.match(
+					new RegExp(`<meta\\b[^>]*\\bname=["']${escaped}["'][^>]*>`, "i"),
+				)?.[0] ?? null;
+			if (!tag) return null;
+			return tag.match(/\bcontent=["']([^"']+)["']/i)?.[1] ?? null;
+		};
 
 		// タイトル: og:title → twitter:title → <title> の優先順
 		const ogTitle = getMetaByProperty("og:title");
@@ -265,8 +256,12 @@ export const fetchUrlMeta = async (
 			// 場合の最終手段としてのみ使用する
 			appleTouchIcon ??
 			null;
+		// og:image URLはHTMLエンティティ（&amp; 等）が含まれる場合があるためデコードしてから解決
+		const decodedImage = rawImage ? decodeHtmlEntities(rawImage) : null;
 		// 相対パス・プロトコル省略URL（//cdn.example.com/img.jpg）を絶対URLに解決
-		const thumbnail_url = rawImage ? resolveUrl(rawImage, baseUrl) : null;
+		const thumbnail_url = decodedImage
+			? resolveUrl(decodedImage, baseUrl)
+			: null;
 
 		return { title, thumbnail_url };
 	};
@@ -274,12 +269,18 @@ export const fetchUrlMeta = async (
 	const fetchHtml = async (timeoutMs: number) => {
 		const res = await fetch(url, {
 			headers: {
-				// 一般的なブラウザに近いUA・Accept を設定してボット検出を回避
+				// ブラウザと同等のヘッダーを設定してボット検出・地域制限を回避
 				"User-Agent":
 					"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
 				Accept:
-					"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-				"Accept-Language": "ja,en-US;q=0.9,en;q=0.8",
+					"text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+				"Accept-Language": "ja-JP,ja;q=0.9,en-US;q=0.8,en;q=0.7",
+				"Upgrade-Insecure-Requests": "1",
+				"sec-fetch-dest": "document",
+				"sec-fetch-mode": "navigate",
+				"sec-fetch-site": "none",
+				"sec-fetch-user": "?1",
+				"Cache-Control": "max-age=0",
 			},
 			redirect: "follow",
 			signal: AbortSignal.timeout(timeoutMs),
