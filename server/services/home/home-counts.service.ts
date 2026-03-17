@@ -1,5 +1,6 @@
 import { and, count, eq } from "drizzle-orm";
 import { bookmarks } from "../../../db/schema/bookmark.js";
+import { mailBlacklist } from "../../../db/schema/mail.js";
 import { mangas } from "../../../db/schema/manga.js";
 import { movies } from "../../../db/schema/movie.js";
 import { files as noteFiles } from "../../../db/schema/note.js";
@@ -21,6 +22,7 @@ export const getHomeCounts = async (
 		[passwordRow],
 		[noteRow],
 		[spotRow],
+		[mailBlacklistRow],
 	] = await Promise.all([
 		// ブックマーク：hidden=false のみ（super_secretカラムなし）
 		db
@@ -49,6 +51,10 @@ export const getHomeCounts = async (
 		db
 			.select({ cnt: count() })
 			.from(spots),
+		// メール通知ブラックリスト：全件
+		db
+			.select({ cnt: count() })
+			.from(mailBlacklist),
 	]);
 
 	return {
@@ -58,5 +64,6 @@ export const getHomeCounts = async (
 		password: passwordRow.cnt,
 		note: noteRow.cnt,
 		spot: spotRow.cnt,
+		mailBlacklist: mailBlacklistRow.cnt,
 	};
 };

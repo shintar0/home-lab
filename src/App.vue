@@ -39,6 +39,7 @@
         <li><router-link to="/golf" active-class="active">Golf</router-link></li>
         <li><router-link to="/growth" active-class="active">Growth</router-link></li>
         <li><router-link to="/mahjong" active-class="active">Mahjong</router-link></li>
+        <li><router-link to="/mail" active-class="active">Mail</router-link></li>
         <li><router-link to="/manga" active-class="active">Manga</router-link></li>
         <li><router-link to="/money" active-class="active">Money</router-link></li>
         <li><router-link to="/movie" active-class="active">Movie</router-link></li>

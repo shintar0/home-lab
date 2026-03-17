@@ -1,4 +1,4 @@
-import { notifiedMails } from "../db/schema/mail";
+import { mailBlacklist, notifiedMails } from "../db/schema/mail";
 
 /**
  * 通知済みメール（schema: mail, table: notified_mails）
@@ -11,3 +11,13 @@ import { notifiedMails } from "../db/schema/mail";
  * @property updated_at - 更新日時
  */
 export type NotifiedMail = typeof notifiedMails.$inferSelect;
+
+/**
+ * メール通知ブラックリスト（schema: mail, table: mail_blacklist）
+ * @property id - レコードID（主キー）
+ * @property email - ブラックリスト登録メールアドレス
+ * @property memo - メモ（任意）
+ * @property created_at - 作成日時
+ * @property updated_at - 更新日時
+ */
+export type MailBlacklist = typeof mailBlacklist.$inferSelect;

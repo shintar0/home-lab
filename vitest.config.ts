@@ -160,6 +160,14 @@ export default defineConfig({
 					fileParallelism: false,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "📧 mail",
+					include: ["server/**/mail/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
 		],
 	},
 });

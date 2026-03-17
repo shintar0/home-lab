@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { notifiedMails } from "../../../db/schema/mail.js";
+import { mailBlacklist, notifiedMails } from "../../../db/schema/mail.js";
 import { histories, menus, stores } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
 import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail";
@@ -189,11 +189,13 @@ describe("notify.service", () => {
 
 	describe("executeGmailNotificationJob", () => {
 		beforeEach(async () => {
+			await db.delete(mailBlacklist);
 			await db.delete(notifiedMails);
 		});
 
 		afterEach(async () => {
 			await db.delete(notifiedMails);
+			await db.delete(mailBlacklist);
 		});
 		it("未読メールがない場合 → Slackを呼ばずに executed:false を返す", async () => {
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
@@ -249,7 +251,8 @@ describe("notify.service", () => {
 			expect(result).toEqual({
 				job: "gmailNotification",
 				executed: true,
-				message: "1件の新着メールを通知しました",
+				message:
+					"1件の新着メールを通知しました（ブラックリストによりスキップ: 0件）",
 			});
 			expect(fetchMock).toHaveBeenCalledOnce();
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
@@ -272,7 +275,8 @@ describe("notify.service", () => {
 			expect(result).toEqual({
 				job: "gmailNotification",
 				executed: true,
-				message: "2件の新着メールを通知しました",
+				message:
+					"2件の新着メールを通知しました（ブラックリストによりスキップ: 0件）",
 			});
 			expect(fetchMock).toHaveBeenCalledTimes(2);
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
@@ -280,6 +284,65 @@ describe("notify.service", () => {
 			expect(body.text).toContain("新着メールがあります");
 			expect(body.text).toContain("件名: New email");
 			expect(body.text).toContain("送信者: sender@example.com");
+		});
+
+		it("ブラックリストのアドレスからのメールは通知をスキップしてDBに保存する", async () => {
+			await db.insert(mailBlacklist).values({
+				email: "blocked@example.com",
+				memo: null,
+			});
+			vi.mocked(fetchUnreadMessages).mockResolvedValue([
+				{ id: "blocked-mail-id", snippet: "Blocked email" },
+			]);
+			vi.mocked(fetchMessageDetail).mockResolvedValue({
+				id: "blocked-mail-id",
+				subject: "Blocked subject",
+				from: "blocked@example.com",
+			});
+
+			const result = await executeGmailNotificationJob();
+
+			// Slackへの通知は行われない
+			expect(fetchMock).not.toHaveBeenCalled();
+			// ブラックリストスキップ件数が反映されたメッセージが返る
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: false,
+				message: "新着メールはありません（ブラックリストによりスキップ: 1件）",
+			});
+		});
+
+		it("通常メールとブラックリストメールが混在する場合 → 通常メールのみ通知する", async () => {
+			await db.insert(mailBlacklist).values({
+				email: "blocked@example.com",
+				memo: null,
+			});
+			vi.mocked(fetchUnreadMessages).mockResolvedValue([
+				{ id: "normal-mail-id", snippet: "Normal email" },
+				{ id: "blocked-mail-id", snippet: "Blocked email" },
+			]);
+			vi.mocked(fetchMessageDetail)
+				.mockResolvedValueOnce({
+					id: "normal-mail-id",
+					subject: "Normal subject",
+					from: "normal@example.com",
+				})
+				.mockResolvedValueOnce({
+					id: "blocked-mail-id",
+					subject: "Blocked subject",
+					from: "blocked@example.com",
+				});
+
+			const result = await executeGmailNotificationJob();
+
+			// 通常メールの Slack 通知 1 回のみ
+			expect(fetchMock).toHaveBeenCalledOnce();
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: true,
+				message:
+					"1件の新着メールを通知しました（ブラックリストによりスキップ: 1件）",
+			});
 		});
 	});
 });

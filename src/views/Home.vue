@@ -18,6 +18,10 @@
                 color-class="text-purple-500" icon="auto_stories" title="Manga" :loading="countsLoading"
                 :count="counts?.manga ?? 0" label="件の漫画" />
 
+            <HomeCountCard to="/mail" card-hover-class="hover:border-blue-400 hover:shadow-blue-200/20"
+                color-class="text-blue-500" icon="mail" title="Mail" :loading="countsLoading"
+                :count="counts?.mailBlacklist ?? 0" label="件のブラックリスト" />
+
             <HomeMoneyCard :loading="moneyLoading" :data="moneyData" :current-month-str="currentMonthStr" />
 
             <HomeCountCard to="/movie" card-hover-class="hover:border-red-400 hover:shadow-red-200/20"

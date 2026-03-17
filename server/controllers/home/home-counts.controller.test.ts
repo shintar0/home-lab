@@ -3,6 +3,7 @@ import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import { bookmarks } from "../../../db/schema/bookmark.js";
+import { mailBlacklist } from "../../../db/schema/mail.js";
 import { mangas } from "../../../db/schema/manga.js";
 import { movies } from "../../../db/schema/movie.js";
 import { files as noteFiles } from "../../../db/schema/note.js";
@@ -38,6 +39,7 @@ describe("home.home-counts.controller", () => {
 			expect(res.status).toBe(200);
 			expect(res.body).toEqual({
 				bookmark: 0,
+				mailBlacklist: 0,
 				manga: 0,
 				movie: 0,
 				password: 0,
@@ -56,6 +58,15 @@ describe("home.home-counts.controller", () => {
 			const res = await request(app).get("/api/home/counts");
 			expect(res.status).toBe(200);
 			expect(res.body.bookmark).toBe(1);
+		});
+
+		it("メール通知ブラックリストは全件カウントされる", async () => {
+			await db
+				.insert(mailBlacklist)
+				.values([{ email: "test@example.com" }, { email: "example@test.com" }]);
+			const res = await request(app).get("/api/home/counts");
+			expect(res.status).toBe(200);
+			expect(res.body.mailBlacklist).toBe(2);
 		});
 
 		it("通常漫画のみカウントされる（hidden・super_secretは除外）", async () => {

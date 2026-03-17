@@ -13,3 +13,12 @@ export const notifiedMails = mailSchema.table("notified_mails", {
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
+
+/** メール通知ブラックリストテーブル */
+export const mailBlacklist = mailSchema.table("mail_blacklist", {
+	id: serial("id").primaryKey(),
+	email: text("email").notNull().unique(),
+	memo: text("memo"),
+	created_at: timestamp("created_at").notNull().defaultNow(),
+	updated_at: timestamp("updated_at").notNull().defaultNow(),
+});

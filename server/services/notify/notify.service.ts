@@ -1,6 +1,7 @@
 import { db } from "../../db.js";
 import { InternalServerError } from "../../errors/InternalServerError.js";
 import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail.js";
+import logger from "../../logger.js";
 import { getTodayAnniversaryDays } from "../../services/anniversary/days.service.js";
 import { getChildren } from "../../services/growth/children.service.js";
 import { getRandomRecommendations } from "../../services/recipe/recommendation.service.js";
@@ -12,6 +13,7 @@ import {
 	isMonthlyAnniversary,
 	isSecondMonday,
 } from "../../utils/date.js";
+import { getBlacklistedEmails } from "../mail/mailBlacklist.service.js";
 import {
 	getNotifiedMails,
 	insertNotifiedMail,
@@ -221,11 +223,28 @@ export const executeGmailNotificationJob =
 				message: "新着メールはありません",
 			};
 		}
+
+		// ブラックリストのメールアドレス一覧を取得して除外する
+		const blacklistedEmails = await getBlacklistedEmails(db);
+
 		// 新着メールがあれば詳細を取得し、Slackに通知する
+		let notifiedCount = 0;
+		let blacklistedCount = 0;
 		for (const mail of newMails) {
 			// id が存在しないメールはスキップする（型上は null | undefined の可能性がある）
 			if (!mail.id) continue;
 			const detail = await fetchMessageDetail(mail.id);
+			// ブラックリストに登録されているメールアドレスからのメールはスキップする
+			if (blacklistedEmails.some((bl) => detail.from.includes(bl))) {
+				blacklistedCount++;
+				// 通知済みとしてDBに保存（次回実行時に再度ブラックリスト判定しないようにするため）
+				await insertNotifiedMail(db, {
+					message_id: mail.id,
+					from: detail.from,
+					subject: detail.subject,
+				});
+				continue;
+			}
 			const text = `📧 新着メールがあります！\n件名: ${detail.subject}\n送信者: ${detail.from}\n<https://home-lab.fly.dev/mail|アプリを開く>`;
 			await postToSlack(text);
 			// 通知済みとしてDBに保存（次回実行時に重複通知しないようにするため）
@@ -234,10 +253,25 @@ export const executeGmailNotificationJob =
 				from: detail.from,
 				subject: detail.subject,
 			});
+			notifiedCount++;
+		}
+
+		if (blacklistedCount > 0) {
+			logger.info(
+				`Gmail通知ジョブ: ブラックリストにより ${blacklistedCount} 件の通知をスキップしました`,
+			);
+		}
+
+		if (notifiedCount === 0) {
+			return {
+				job: "gmailNotification",
+				executed: false,
+				message: `新着メールはありません（ブラックリストによりスキップ: ${blacklistedCount}件）`,
+			};
 		}
 		return {
 			job: "gmailNotification",
 			executed: true,
-			message: `${newMails.length}件の新着メールを通知しました`,
+			message: `${notifiedCount}件の新着メールを通知しました（ブラックリストによりスキップ: ${blacklistedCount}件）`,
 		};
 	};

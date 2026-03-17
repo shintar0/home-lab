@@ -330,6 +330,13 @@
 			"when": 1773677372731,
 			"tag": "0046_feature_mail",
 			"breakpoints": true
+		},
+		{
+			"idx": 47,
+			"version": "7",
+			"when": 1773709984509,
+			"tag": "0047_add_mail_blacklist",
+			"breakpoints": true
 		}
 	]
 }

@@ -222,6 +222,17 @@ const router = createRouter({
 			name: "settings",
 			component: () => import("../views/Settings.vue"),
 		},
+		// メール通知設定
+		{
+			path: "/mail",
+			name: "mail",
+			component: () => import("../views/mail/Home.vue"),
+		},
+		{
+			path: "/mail/blacklist",
+			name: "mail-blacklist",
+			component: () => import("../views/mail/Blacklist.vue"),
+		},
 	],
 });
 
