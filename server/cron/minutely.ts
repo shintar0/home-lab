@@ -3,7 +3,8 @@ import { sendMinutelyNotification } from "../controllers/notify/notify.controlle
 import logger from "../logger.js";
 
 export function registerMinutelyCron() {
-	cron.schedule("* * * * *", async () => {
+	// 5分ごとに実行
+	cron.schedule("*/5 * * * *", async () => {
 		logger.info("Running minutely cron job");
 		try {
 			const result = await Promise.all([sendMinutelyNotification()]);
@@ -13,5 +14,5 @@ export function registerMinutelyCron() {
 		}
 	});
 
-	logger.info("Cron job scheduled: Every minute");
+	logger.info("Cron job scheduled: Every 5 minutes");
 }
