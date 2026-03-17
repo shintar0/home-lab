@@ -141,7 +141,8 @@
 							Income
 						</button>
 					</div>
-					<div class="h-96 relative">
+					<!-- カテゴリ数に応じて高さを可変にすることで全ラベルを表示 -->
+					<div class="relative" :style="{ height: breakdownChartHeight + 'px' }">
 						<Bar v-if="filteredChartData.labels && filteredChartData.labels.length > 0"
 							:data="filteredChartData" :options="chartOptions" />
 						<div v-else class="flex h-full items-center justify-center text-gray-500">
@@ -223,6 +224,12 @@ const filteredChartData = computed(() => {
 			},
 		],
 	};
+});
+
+// カテゴリ数に応じてグラフエリアの高さを動的に計算（1件あたり48px、最低240px）
+const breakdownChartHeight = computed(() => {
+	const count = filteredChartData.value.labels?.length ?? 0;
+	return Math.max(240, count * 48 + 64);
 });
 
 // チャートオプション
