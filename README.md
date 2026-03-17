@@ -28,6 +28,7 @@
 - Golf: ゴルフスコア管理
 - Growth: 成長曲線
 - Mahjong: 麻雀スコア管理
+- Mail: メール
 - Manga: 漫画
 - Money: 家計簿管理
 - Movie: 動画
@@ -43,7 +44,9 @@
     - `compose.yaml`: DevContainer起動用のDocker Compose設定
     - `devcontainer.json`: DevContainerの定義（VSCode拡張機能・マウント設定など）
     - `Dockerfile`: DevContainer用のDockerイメージ定義
-- `.github/copilot-instructions.md`: GitHub Copilotへのコーディング規約・指示
+- `.github`
+    - `workflows/deploy.yaml`: GitHubActionsを利用したCD設定ファイル
+    - `copilot-instructions.md`: GitHub Copilotへのコーディング規約・指示
 - `.local`: git管理しないメモ
 - `.pnpm-store`: pnpmのパッケージキャッシュ
 - `.vscode/settings.json`: VSCodeの環境設定
@@ -57,9 +60,13 @@
     - `api.md`: APIの基本設計
     - `db.md`: DBの基本設計
     - `deploy.md`: デプロイ方法
+    - `dev.md`: 開発コマンドのチートシート
     - `web.md`: WEBの基本設計
 - `node_modules/`: 依存パッケージ（pnpm管理）
 - `public/`: ファビコン・Web App Manifestなどのフロント静的ファイル
+- `script/`
+    - `release.sh`: リリースの自動実行スクリプト
+    - `get_token.ts`: GoogleAPIのリフレッシュトークン取得スクリプト
 - `server/`: Expressのコード
 - `src/`: Vue3のコード
 - `types/`: DB/APIのインターフェースの型定義
@@ -67,7 +74,7 @@
 - `versions/`: バージョンごとの変更履歴
 - `.dockerignore`: dockerビルド時にコピーしない
 - `.env.dev`: 検証用環境変数
-- `.env.prod`: 本番用環境変数
+- `.env.prod`: 本番用環境変数（.git管理無し、手動でprodのDBにデプロイするときのみ利用想定）
 - `.env.test`: UT用環境変数
 - `.gitignore`: git（管理対象外ファイル指定）設定
 - `biome.json`: biome（フォーマッター）設定
@@ -83,7 +90,7 @@
 - `README.md`: 説明
 - `tailwind.config.js`: tailwind（CSSフレームワーク）設定
 - `tsconfig.backend.json`: バックエンド用Typescript設定
-- `tsconfig.json`: フロントエンド用Typescript設定
+- `tsconfig.frontend.json`: フロントエンド用Typescript設定
 - `tsconfig.node.json`: vite.config.ts用TypeScript設定
 - `vite.config.ts`: vite（ビルドツール）設定
 - `vitest.config.ts`: vitest（UT）設定
