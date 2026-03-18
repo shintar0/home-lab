@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from "node:url";
 import vue from "@vitejs/plugin-vue";
+import Markdown from "unplugin-vue-markdown/vite";
 import { defineConfig } from "vite";
-import Markdown from "vite-plugin-md";
 
 export default defineConfig({
 	plugins: [
@@ -9,7 +9,7 @@ export default defineConfig({
 			include: [/\.vue$/, /\.md$/],
 		}),
 		Markdown({
-			markdownItSetup(md) {
+			markdownSetup(md) {
 				// Forgejo 向けに public/xxx と書いた画像パスを /xxx に変換する
 				// （Vite では public/ 配下は / でサーブされるため）
 				const defaultImageRender = md.renderer.rules.image;
