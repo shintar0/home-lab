@@ -50,30 +50,8 @@
         <!-- タグ（オートコンプリート+NEW形式） -->
         <div class="form-control w-full">
           <div class="label py-1"><span class="label-text">タグ</span></div>
-          <!-- 選択済みタグバッジ -->
-          <div v-if="selectedTags.length > 0" class="flex flex-wrap gap-1 mb-2">
-            <span v-for="tag in selectedTags" :key="tag.id" class="badge badge-primary badge-sm gap-1 cursor-pointer"
-              @click="removeSelectedTag(tag.id)">
-              {{ tag.name }}<span class="material-symbols-outlined text-xs">close</span>
-            </span>
-          </div>
-          <!-- オートコンプリート入力 -->
-          <div class="dropdown w-full"
-            :class="{ 'dropdown-open': tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0) }">
-            <input type="text" v-model="tagInput" class="input input-bordered input-sm w-full"
-              placeholder="タグを検索または新規作成..." :disabled="uploading" @focus="tagDropdownOpen = true"
-              @blur="closeTagDropdown" @keydown.enter.prevent="selectOrAddTag" />
-            <ul v-if="tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0)"
-              class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
-              <li v-for="tag in filteredTagSuggestions" :key="tag.id">
-                <a @mousedown="selectExistingTag(tag)">{{ tag.name }}</a>
-              </li>
-              <!-- 完全一致する既存タグがない場合のみ新規作成候補を表示 -->
-              <li v-if="tagInput.trim().length > 0 && !filteredTagSuggestions.some(t => t.name === tagInput.trim())">
-                <a @mousedown="createAndSelectTag" class="text-primary font-bold">NEW: {{ tagInput.trim() }}</a>
-              </li>
-            </ul>
-          </div>
+          <AutocompleteSelect :options="allTags" v-model="selectedTags" :multiple="true" placeholder="タグを検索または新規作成..."
+            :disabled="uploading" :onCreate="createTag" />
         </div>
 
         <!-- アップロードボタン -->
@@ -91,6 +69,7 @@ import { computed, onMounted, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import * as movieApi from "../../api/movie";
 import type { MovieTag } from "../../../types/movie";
+import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -109,63 +88,12 @@ const error = ref("");
 // ---- タグ ----
 const allTags = ref<MovieTag[]>([]);
 const selectedTags = ref<MovieTag[]>([]);
-const tagInput = ref("");
-const tagDropdownOpen = ref(false);
 
-/** 入力に基づいてフィルタリングされたタグ候補（未選択のもののみ） */
-const filteredTagSuggestions = computed(() => {
-  const input = tagInput.value.trim().toLowerCase();
-  return allTags.value.filter(
-    (t) =>
-      (!input || t.name.toLowerCase().includes(input)) &&
-      !selectedTags.value.some((s) => s.id === t.id),
-  );
-});
-
-/** ドロップダウンを安全に閉じる（blurイベントのタイミングずれを考慮） */
-const closeTagDropdown = () => {
-  setTimeout(() => {
-    tagDropdownOpen.value = false;
-  }, 150);
-};
-
-/** Enterキーで選択 or 新規作成 */
-const selectOrAddTag = () => {
-  const input = tagInput.value.trim();
-  if (!input) return;
-  const exact = allTags.value.find((t) => t.name === input && !selectedTags.value.some((s) => s.id === t.id));
-  if (exact) {
-    selectExistingTag(exact);
-  } else {
-    createAndSelectTag();
-  }
-};
-
-/** 既存タグを選択して入力をクリア */
-const selectExistingTag = (tag: MovieTag) => {
-  if (!selectedTags.value.some((t) => t.id === tag.id)) {
-    selectedTags.value.push(tag);
-  }
-  tagInput.value = "";
-  tagDropdownOpen.value = false;
-};
-
-/** 新規タグを作成して選択 */
-const createAndSelectTag = async () => {
-  const name = tagInput.value.trim();
-  if (!name) return;
-  try {
-    const created = await movieApi.createMovieTag(name);
-    allTags.value = [...allTags.value, created].sort((a, b) => a.name.localeCompare(b.name));
-    selectExistingTag(created);
-  } catch {
-    // 作成失敗は無視（重複など）
-  }
-};
-
-/** 選択済みタグを外す */
-const removeSelectedTag = (tagId: number) => {
-  selectedTags.value = selectedTags.value.filter((t) => t.id !== tagId);
+/** タグ新規作成コールバック */
+const createTag = async (name: string): Promise<MovieTag> => {
+  const created = await movieApi.createMovieTag(name);
+  allTags.value = [...allTags.value, created].sort((a, b) => a.name.localeCompare(b.name));
+  return created;
 };
 
 const onFileChange = (e: Event) => {

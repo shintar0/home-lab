@@ -44,53 +44,15 @@
                 <!-- Menu Input (Autocomplete) -->
                 <div class="form-control w-full relative">
                     <label class="label"><span class="label-text">Menu</span></label>
-                    <div class="dropdown w-full" :class="{ 'dropdown-open': menuOpen && filteredMenus.length > 0 }">
-                        <input type="text" v-model="menuInput" class="input input-bordered w-full"
-                            placeholder="Search or enter new menu..." @focus="menuOpen = true" @blur="closeMenuDropdown"
-                            @keydown.enter.prevent="selectOrAddMenu" />
-                        <ul v-if="menuOpen && (filteredMenus.length > 0 || menuInput.trim().length > 0)"
-                            class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
-                            <li v-for="m in filteredMenus" :key="m.id">
-                                <a @mousedown="selectMenu(m)">{{ m.name }}</a>
-                            </li>
-                            <!-- 完全一致する既存メニューがない場合のみ新規作成候補を表示 -->
-                            <li
-                                v-if="menuInput.trim().length > 0 && !filteredMenus.some(m => m.name === menuInput.trim())">
-                                <a @mousedown="addNewMenu" class="text-primary font-bold">NEW: {{ menuInput.trim()
-                                }}</a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="label" v-if="selectedMenu">
-                        <span class="label-text-alt text-success">Selected: {{ selectedMenu.name }}</span>
-                        <button class="btn btn-ghost btn-xs text-error" @click="clearMenu">Change</button>
-                    </div>
+                    <AutocompleteSelect :options="menus" v-model="selectedMenu"
+                        placeholder="Search or enter new menu..." :onCreate="createMenuLocally" />
                 </div>
 
                 <!-- Store Input (Autocomplete) -->
                 <div class="form-control w-full relative">
                     <label class="label"><span class="label-text">Store</span></label>
-                    <div class="dropdown w-full" :class="{ 'dropdown-open': storeOpen && filteredStores.length > 0 }">
-                        <input type="text" v-model="storeInput" class="input input-bordered w-full"
-                            placeholder="Search or enter new store..." @focus="storeOpen = true"
-                            @blur="closeStoreDropdown" @keydown.enter.prevent="selectOrAddStore" />
-                        <ul v-if="storeOpen && (filteredStores.length > 0 || storeInput.trim().length > 0)"
-                            class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
-                            <li v-for="s in filteredStores" :key="s.id">
-                                <a @mousedown="selectStore(s)">{{ s.name }}</a>
-                            </li>
-                            <!-- 完全一致する既存ストアがない場合のみ新規作成候補を表示 -->
-                            <li
-                                v-if="storeInput.trim().length > 0 && !filteredStores.some(s => s.name === storeInput.trim())">
-                                <a @mousedown="addNewStore" class="text-primary font-bold">NEW: {{ storeInput.trim()
-                                }}</a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="label" v-if="selectedStore">
-                        <span class="label-text-alt text-success">Selected: {{ selectedStore.name }}</span>
-                        <button class="btn btn-ghost btn-xs text-error" @click="clearStore">Change</button>
-                    </div>
+                    <AutocompleteSelect :options="stores" v-model="selectedStore"
+                        placeholder="Search or enter new store..." :onCreate="createStoreLocally" />
                 </div>
 
                 <div class="card-actions justify-end mt-4">
@@ -123,6 +85,7 @@ import { useRouter } from "vue-router";
 import * as recipeApi from "../../api/recipe";
 import { toJSTDateString } from "../../utils/date";
 import type { Menus, Stores } from "../../../types/recipe";
+import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 
 const router = useRouter();
 const loading = ref(false);
@@ -149,17 +112,13 @@ else form.value.mealType = "other";
 
 // Menus
 const menus = ref<Menus[]>([]);
-const menuInput = ref("");
 const selectedMenu = ref<Menus | null>(null);
-const menuOpen = ref(false);
 
 // Stores
 const stores = ref<Stores[]>([]);
-const storeInput = ref("");
 const selectedStore = ref<Stores | null>(null);
-const storeOpen = ref(false);
 
-// Fetch data (Mock)
+// Fetch data
 const fetchData = async () => {
     try {
         menus.value = await recipeApi.getMenus();
@@ -169,109 +128,24 @@ const fetchData = async () => {
     }
 };
 
-
-// Menu Logic
-const filteredMenus = computed(() => {
-    if (!menuInput.value) return [];
-    return menus.value.filter((m) =>
-        m.name.toLowerCase().includes(menuInput.value.toLowerCase()),
-    );
+/** まだ登録前の仮メニューオブジェクトを作成する（保存時に実際のAPIを呼ぶ） */
+const createMenuLocally = async (name: string): Promise<Menus> => ({
+    id: -1,
+    name,
+    created_at: new Date(),
+    updated_at: new Date(),
 });
 
-const selectMenu = (m: Menus) => {
-    selectedMenu.value = m;
-    menuInput.value = m.name;
-    menuOpen.value = false;
-};
-
-const addNewMenu = () => {
-    selectedMenu.value = {
-        id: -1,
-        name: menuInput.value.trim(),
-        created_at: new Date(),
-        updated_at: new Date(),
-    };
-    menuOpen.value = false;
-};
-
-const selectOrAddMenu = () => {
-    const trimmed = menuInput.value.trim();
-    if (!trimmed) return;
-    // 完全一致する既存メニューがあればそちらを選択
-    const exact = filteredMenus.value.find((m) => m.name === trimmed);
-    if (exact) {
-        selectMenu(exact);
-    } else {
-        // 完全一致がなければ新規メニューとして扱う
-        addNewMenu();
-    }
-};
-
-
-const clearMenu = () => {
-    selectedMenu.value = null;
-    menuInput.value = "";
-    // menuOpen.value = true;
-};
-
-const closeMenuDropdown = () => {
-    // Delay to allow click
-    setTimeout(() => {
-        menuOpen.value = false;
-    }, 200);
-};
-
-// Store Logic
-const filteredStores = computed(() => {
-    if (!storeInput.value) return [];
-    return stores.value.filter((s) =>
-        s.name.toLowerCase().includes(storeInput.value.toLowerCase()),
-    );
+/** まだ登録前の仮店オブジェクトを作成する（保存時に実際のAPIを呼ぶ） */
+const createStoreLocally = async (name: string): Promise<Stores> => ({
+    id: -1,
+    name,
+    created_at: new Date(),
+    updated_at: new Date(),
+    address: null,
+    latitude: null,
+    longitude: null,
 });
-
-const selectStore = (s: Stores) => {
-    selectedStore.value = s;
-    storeInput.value = s.name;
-    storeOpen.value = false;
-};
-
-const addNewStore = () => {
-    selectedStore.value = {
-        id: -1,
-        name: storeInput.value.trim(),
-        created_at: new Date(),
-        updated_at: new Date(),
-        address: null,
-        latitude: null,
-        longitude: null,
-    };
-    storeOpen.value = false;
-};
-
-const selectOrAddStore = () => {
-    const trimmed = storeInput.value.trim();
-    if (!trimmed) return;
-    // 完全一致する既存ストアがあればそちらを選択
-    const exact = filteredStores.value.find((s) => s.name === trimmed);
-    if (exact) {
-        selectStore(exact);
-    } else {
-        // 完全一致がなければ新規ストアとして扱う
-        addNewStore();
-    }
-};
-
-
-const clearStore = () => {
-    selectedStore.value = null;
-    storeInput.value = "";
-};
-
-const closeStoreDropdown = () => {
-    setTimeout(() => {
-        storeOpen.value = false;
-    }, 200);
-};
 
 const canSave = computed(() => !!selectedMenu.value);
 
@@ -329,9 +203,7 @@ const continueInput = () => {
     (document.getElementById("save_dialog") as HTMLDialogElement)?.close();
     // フォームをリセット
     selectedMenu.value = null;
-    menuInput.value = "";
     selectedStore.value = null;
-    storeInput.value = "";
 };
 
 

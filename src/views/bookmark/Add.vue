@@ -61,29 +61,8 @@
                 <!-- タグ（オートコンプリート+NEW形式） -->
                 <div class="form-control w-full">
                     <div class="label py-1"><span class="label-text">タグ</span></div>
-                    <div v-if="form.selectedTags.length > 0" class="flex flex-wrap gap-1 mb-2">
-                        <span v-for="tag in form.selectedTags" :key="tag.id"
-                            class="badge badge-primary badge-sm gap-1 cursor-pointer"
-                            @click="removeSelectedTag(tag.id)">
-                            {{ tag.name }}<span class="material-symbols-outlined text-xs">close</span>
-                        </span>
-                    </div>
-                    <div class="dropdown w-full"
-                        :class="{ 'dropdown-open': tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0) }">
-                        <input type="text" v-model="tagInput" class="input input-bordered input-sm w-full"
-                            placeholder="タグを検索または新規作成..." @focus="tagDropdownOpen = true" @blur="closeTagDropdown"
-                            @keydown.enter.prevent="selectOrAddTag" />
-                        <ul v-if="tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0)"
-                            class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
-                            <li v-for="tag in filteredTagSuggestions" :key="tag.id">
-                                <a @mousedown="selectExistingTag(tag)">{{ tag.name }}</a>
-                            </li>
-                            <li v-if="tagInput.trim().length > 0 && !filteredTagSuggestions.some(t => t.name === tagInput.trim())">
-                                <a @mousedown="createAndSelectTag" class="text-primary font-bold">NEW: {{
-                                    tagInput.trim() }}</a>
-                            </li>
-                        </ul>
-                    </div>
+                    <AutocompleteSelect :options="allTags" v-model="form.selectedTags" :multiple="true"
+                        placeholder="タグを検索または新規作成..." :onCreate="createTag" />
                 </div>
 
                 <!-- 保存ボタン -->
@@ -97,10 +76,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import * as bookmarkApi from "../../api/bookmark";
 import type { BookmarkTag } from "../../../types/bookmark";
+import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 
 const router = useRouter();
 
@@ -115,56 +95,11 @@ const form = reactive({
     selectedTags: [] as BookmarkTag[],
 });
 
-// ---- タグオートコンプリート ----
-const tagInput = ref("");
-const tagDropdownOpen = ref(false);
-
-const filteredTagSuggestions = computed(() => {
-    const input = tagInput.value.trim().toLowerCase();
-    return allTags.value.filter(
-        (t) =>
-            (!input || t.name.toLowerCase().includes(input)) &&
-            !form.selectedTags.some((s) => s.id === t.id),
-    );
-});
-
-function closeTagDropdown() {
-    setTimeout(() => { tagDropdownOpen.value = false; }, 150);
-}
-
-function selectOrAddTag() {
-    const input = tagInput.value.trim();
-    if (!input) return;
-    const exact = allTags.value.find((t) => t.name === input && !form.selectedTags.some((s) => s.id === t.id));
-    if (exact) {
-        selectExistingTag(exact);
-    } else {
-        createAndSelectTag();
-    }
-}
-
-function selectExistingTag(tag: BookmarkTag) {
-    if (!form.selectedTags.some((t) => t.id === tag.id)) {
-        form.selectedTags.push(tag);
-    }
-    tagInput.value = "";
-    tagDropdownOpen.value = false;
-}
-
-async function createAndSelectTag() {
-    const name = tagInput.value.trim();
-    if (!name) return;
-    try {
-        const created = await bookmarkApi.createBookmarkTag(name);
-        allTags.value = [...allTags.value, created].sort((a, b) => a.name.localeCompare(b.name));
-        selectExistingTag(created);
-    } catch {
-        // 作成失敗は無視（重複など）
-    }
-}
-
-function removeSelectedTag(tagId: number) {
-    form.selectedTags = form.selectedTags.filter((t) => t.id !== tagId);
+// ---- タグ新規作成コールバック ----
+async function createTag(name: string): Promise<BookmarkTag> {
+    const created = await bookmarkApi.createBookmarkTag(name);
+    allTags.value = [...allTags.value, created].sort((a, b) => a.name.localeCompare(b.name));
+    return created;
 }
 
 // ---- URLからメタ情報を自動取得 ----
