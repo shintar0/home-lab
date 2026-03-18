@@ -1,13 +1,27 @@
-import { bookmarks } from "../db/schema/bookmark";
+import {
+	bookmarkBookmarkTags,
+	bookmarks,
+	bookmarkTags,
+} from "../db/schema/bookmark";
 
 /**
  * ブックマーク（schema: bookmark, table: bookmarks）
- * @property id - ブックマークID（主キー）
- * @property url - 保存したURL
- * @property title - タイトル（OGPから自動取得、編集可）
- * @property thumbnail_url - サムネイル画像URL（OGPから自動取得）
- * @property tags - タグ（複数可）
- * @property created_at - 作成日時
- * @property updated_at - 更新日時
  */
 export type Bookmark = typeof bookmarks.$inferSelect;
+
+/**
+ * ブックマークタグ（schema: bookmark, table: bookmark_tags）
+ */
+export type BookmarkTag = typeof bookmarkTags.$inferSelect;
+
+/**
+ * ブックマーク・タグ中間テーブル（schema: bookmark, table: bookmark_bookmark_tags）
+ */
+export type BookmarkBookmarkTag = typeof bookmarkBookmarkTags.$inferSelect;
+
+/**
+ * タグ一覧付きブックマーク
+ */
+export interface BookmarkWithTags extends Bookmark {
+	tags: BookmarkTag[];
+}

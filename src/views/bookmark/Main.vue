@@ -3,6 +3,10 @@
         <!-- ヘッダー -->
         <div class="flex items-center justify-between">
             <h1 class="text-2xl font-bold flex items-center gap-2">
+                <!-- 戻る -->
+                <router-link to="/bookmark" class="btn btn-ghost btn-circle btn-sm">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </router-link>
                 <!-- ダブルクリック or 長押しで隠しモードを起動 -->
                 <span class="material-symbols-outlined cursor-pointer select-none transition-colors"
                     :class="showHiddenMode ? 'text-warning' : 'text-primary'"
@@ -13,9 +17,17 @@
                 Bookmark
                 <span v-if="showHiddenMode" class="badge badge-warning badge-sm font-normal">SECRET</span>
             </h1>
-            <button class="btn btn-primary btn-sm gap-1" @click="openAddModal">
+            <RouterLink to="/bookmark/add" class="btn btn-primary btn-sm gap-1">
                 <span class="material-symbols-outlined text-sm">add</span>
                 Add
+            </RouterLink>
+        </div>
+
+        <!-- タグフィルター -->
+        <div v-if="allTags.length > 0" class="flex flex-wrap gap-1">
+            <button v-for="tag in allTags" :key="tag.id" class="badge badge-sm cursor-pointer transition-colors"
+                :class="selectedTagId === tag.id ? 'badge-primary' : 'badge-outline'" @click="toggleTagFilter(tag.id)">
+                {{ tag.name }}
             </button>
         </div>
 
@@ -54,8 +66,8 @@
                     </div>
                     <!-- タグ -->
                     <div v-if="bookmark.tags && bookmark.tags.length > 0" class="flex flex-wrap gap-1">
-                        <span v-for="tag in bookmark.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                        }}</span>
+                        <span v-for="tag in bookmark.tags" :key="tag.id" class="badge badge-outline badge-xs">{{
+                            tag.name }}</span>
                     </div>
                     <!-- アクション -->
                     <div class="flex justify-end gap-1 mt-1">
@@ -132,21 +144,35 @@
                         @error="form.thumbnail_url = null" />
                 </div>
 
-                <!-- タグ -->
+                <!-- タグ（オートコンプリート+NEW形式） -->
                 <div class="form-control w-full">
                     <div class="label py-1"><span class="label-text">タグ</span></div>
-                    <div class="flex flex-wrap gap-1 p-2 border border-base-300 rounded-lg min-h-9">
-                        <span v-for="tag in form.tags" :key="tag"
-                            class="badge badge-outline badge-sm gap-1 cursor-pointer" @click="removeTag(tag)">
-                            {{ tag }}<span class="material-symbols-outlined text-xs">close</span>
+                    <!-- 選択済みタグバッジ -->
+                    <div v-if="form.selectedTags.length > 0" class="flex flex-wrap gap-1 mb-2">
+                        <span v-for="tag in form.selectedTags" :key="tag.id"
+                            class="badge badge-primary badge-sm gap-1 cursor-pointer"
+                            @click="removeSelectedTag(tag.id)">
+                            {{ tag.name }}<span class="material-symbols-outlined text-xs">close</span>
                         </span>
-                        <input v-model="tagInput" type="text"
-                            class="input input-xs flex-1 min-w-20 border-none p-0 focus:outline-none"
-                            placeholder="タグを入力してEnter" @keydown.enter.prevent="addTag"
-                            @keydown.comma.prevent="addTag" />
                     </div>
-                    <div class="label py-0.5">
-                        <span class="label-text-alt text-base-content/50">Enterまたはカンマで追加・タグをクリックで削除</span>
+                    <!-- オートコンプリート入力 -->
+                    <div class="dropdown w-full"
+                        :class="{ 'dropdown-open': tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0) }">
+                        <input type="text" v-model="tagInput" class="input input-bordered input-sm w-full"
+                            placeholder="タグを検索または新規作成..." @focus="tagDropdownOpen = true" @blur="closeTagDropdown"
+                            @keydown.enter.prevent="selectOrAddTag" />
+                        <ul v-if="tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0)"
+                            class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
+                            <li v-for="tag in filteredTagSuggestions" :key="tag.id">
+                                <a @mousedown="selectExistingTag(tag)">{{ tag.name }}</a>
+                            </li>
+                            <!-- 完全一致する既存タグがない場合のみ新規作成候補を表示 -->
+                            <li
+                                v-if="tagInput.trim().length > 0 && !filteredTagSuggestions.some(t => t.name === tagInput.trim())">
+                                <a @mousedown="createAndSelectTag" class="text-primary font-bold">NEW: {{
+                                    tagInput.trim() }}</a>
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -164,23 +190,94 @@
 
     <!-- 隠しモード認証モーダル -->
     <HiddenPasswordModal v-if="showAuthModal" @success="handleAuthSuccess" @cancel="showAuthModal = false" />
+
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
+import { RouterLink } from "vue-router";
 import * as bookmarkApi from "../../api/bookmark";
 import HiddenPasswordModal from "../../components/HiddenPasswordModal.vue";
-import type { Bookmark } from "../../../types/bookmark";
+import type { BookmarkTag, BookmarkWithTags } from "../../../types/bookmark";
 
 // ---- 状態 ----
 const loading = ref(true);
 const saving = ref(false);
 const fetchingMeta = ref(false);
-const bookmarks = ref<Bookmark[]>([]);
+const bookmarks = ref<BookmarkWithTags[]>([]);
 // 縦長サムネイルと判定されたブックマークIDのSet（ロード時に検出してobject-containに切り替え）
 const portraitThumbnails = reactive(new Set<number>());
-const editingBookmark = ref<Bookmark | null>(null);
+const editingBookmark = ref<BookmarkWithTags | null>(null);
+
+// ---- タグフィルター ----
+const allTags = ref<BookmarkTag[]>([]);
+const selectedTagId = ref<number | null>(null);
+
+/** タグフィルターをトグル（同じタグを再度クリックすると解除） */
+function toggleTagFilter(tagId: number) {
+    selectedTagId.value = selectedTagId.value === tagId ? null : tagId;
+    fetchBookmarks();
+}
+
+// ---- タグオートコンプリート ----
 const tagInput = ref("");
+const tagDropdownOpen = ref(false);
+
+/** 入力に基づいてフィルタリングされたタグ候補（未選択のもののみ） */
+const filteredTagSuggestions = computed(() => {
+    const input = tagInput.value.trim().toLowerCase();
+    return allTags.value.filter(
+        (t) =>
+            (!input || t.name.toLowerCase().includes(input)) &&
+            !form.selectedTags.some((s) => s.id === t.id),
+    );
+});
+
+/** ドロップダウンを安全に閉じる（blurイベントのタイミングずれを考慮） */
+function closeTagDropdown() {
+    setTimeout(() => {
+        tagDropdownOpen.value = false;
+    }, 150);
+}
+
+/** Enterキーで選択 or 新規作成 */
+function selectOrAddTag() {
+    const input = tagInput.value.trim();
+    if (!input) return;
+    const exact = allTags.value.find((t) => t.name === input && !form.selectedTags.some((s) => s.id === t.id));
+    if (exact) {
+        selectExistingTag(exact);
+    } else {
+        createAndSelectTag();
+    }
+}
+
+/** 既存タグを選択して入力をクリア */
+function selectExistingTag(tag: BookmarkTag) {
+    if (!form.selectedTags.some((t) => t.id === tag.id)) {
+        form.selectedTags.push(tag);
+    }
+    tagInput.value = "";
+    tagDropdownOpen.value = false;
+}
+
+/** 新規タグを作成して選択 */
+async function createAndSelectTag() {
+    const name = tagInput.value.trim();
+    if (!name) return;
+    try {
+        const created = await bookmarkApi.createBookmarkTag(name);
+        allTags.value = [...allTags.value, created].sort((a, b) => a.name.localeCompare(b.name));
+        selectExistingTag(created);
+    } catch {
+        // 作成失敗は無視（重複など）
+    }
+}
+
+/** 選択済みタグを外す */
+function removeSelectedTag(tagId: number) {
+    form.selectedTags = form.selectedTags.filter((t) => t.id !== tagId);
+}
 
 // ---- 隠しモード ----
 const showHiddenMode = ref(false);
@@ -192,7 +289,7 @@ function handleIconActivate() {
     if (showHiddenMode.value) {
         // 隠しモード中 → 終了してノーマルモードへ戻す
         showHiddenMode.value = false;
-        fetchBookmarks();
+        fetchBookmarksAndTags();
     } else {
         // 認証モーダルを表示
         showAuthModal.value = true;
@@ -218,7 +315,7 @@ function handleLongPressEnd() {
 function handleAuthSuccess() {
     showAuthModal.value = false;
     showHiddenMode.value = true;
-    fetchBookmarks();
+    fetchBookmarksAndTags();
 }
 
 // ---- モーダル ----
@@ -229,7 +326,7 @@ const initialForm = () => ({
     url: "",
     title: null as string | null,
     thumbnail_url: null as string | null,
-    tags: [] as string[],
+    selectedTags: [] as BookmarkTag[],
 });
 const form = reactive(initialForm());
 
@@ -237,10 +334,22 @@ const form = reactive(initialForm());
 async function fetchBookmarks() {
     loading.value = true;
     try {
-        bookmarks.value = await bookmarkApi.getBookmarks(showHiddenMode.value);
+        bookmarks.value = await bookmarkApi.getBookmarks(
+            showHiddenMode.value,
+            selectedTagId.value ?? undefined,
+        );
     } finally {
         loading.value = false;
     }
+}
+
+async function fetchTags() {
+    allTags.value = await bookmarkApi.getBookmarkTags(showHiddenMode.value);
+}
+
+async function fetchBookmarksAndTags() {
+    await fetchTags();
+    await fetchBookmarks();
 }
 
 // ---- URLからメタ情報を自動取得 ----
@@ -265,36 +374,16 @@ async function autoFetchMeta() {
 }
 
 // ---- モーダル操作 ----
-function openAddModal() {
-    editingBookmark.value = null;
-    Object.assign(form, initialForm());
-    tagInput.value = "";
-    formModalRef.value?.showModal();
-}
-
-function openEditModal(bookmark: Bookmark) {
+function openEditModal(bookmark: BookmarkWithTags) {
     editingBookmark.value = bookmark;
     Object.assign(form, {
         url: bookmark.url,
         title: bookmark.title ?? null,
         thumbnail_url: bookmark.thumbnail_url ?? null,
-        tags: bookmark.tags ? [...bookmark.tags] : [],
+        selectedTags: [...bookmark.tags],
     });
     tagInput.value = "";
     formModalRef.value?.showModal();
-}
-
-// ---- タグ操作 ----
-function addTag() {
-    const t = tagInput.value.trim().replace(/,$/, "");
-    if (t && !form.tags.includes(t)) {
-        form.tags.push(t);
-    }
-    tagInput.value = "";
-}
-
-function removeTag(tag: string) {
-    form.tags = form.tags.filter((t) => t !== tag);
 }
 
 // ---- 保存 ----
@@ -302,19 +391,20 @@ async function handleSave() {
     if (!form.url) return;
     saving.value = true;
     try {
+        const tagIds = form.selectedTags.map((t) => t.id);
         if (editingBookmark.value) {
             const updated = await bookmarkApi.updateBookmark(editingBookmark.value.id, {
                 url: form.url,
                 title: form.title,
                 thumbnail_url: form.thumbnail_url,
-                tags: form.tags.length > 0 ? form.tags : null,
+                tag_ids: tagIds.length > 0 ? tagIds : [],
             });
             const idx = bookmarks.value.findIndex((b) => b.id === updated.id);
             if (idx !== -1) bookmarks.value[idx] = updated;
         } else {
             const created = await bookmarkApi.createBookmark({
                 url: form.url,
-                tags: form.tags.length > 0 ? form.tags : null,
+                tag_ids: tagIds.length > 0 ? tagIds : null,
                 // 隠しモード中に作成したブックマークはhiddenとして保存
                 hidden: showHiddenMode.value,
                 // autoFetchMetaで取得済みのタイトル・サムネイルをヒントとして渡す
@@ -323,6 +413,8 @@ async function handleSave() {
             });
             bookmarks.value.unshift(created);
         }
+        // タグの変化を反映するためタグフィルター一覧を再取得
+        await fetchTags();
         formModalRef.value?.close();
     } finally {
         saving.value = false;
@@ -362,8 +454,10 @@ function onImageError(e: Event) {
     if (figure) figure.style.display = "none";
 }
 
+// ---- タグ管理は Hub.vue に移動 ----
+
 // ---- ライフサイクル ----
 onMounted(async () => {
-    await fetchBookmarks();
+    await fetchBookmarksAndTags();
 });
 </script>

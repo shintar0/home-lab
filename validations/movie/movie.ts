@@ -11,6 +11,8 @@ export const movieCreateBodySchema = z.object({
 	hidden: z.boolean().optional().default(false),
 	// スーパーシークレットフラグ（専用暗証番号での認証後のみ表示、デフォルト: false）
 	super_secret: z.boolean().optional().default(false),
+	// 付与するタグIDの配列（省略時は空配列）
+	tag_ids: z.array(z.number().int().positive()).optional().default([]),
 });
 
 /** 動画更新のリクエストボディスキーマ */

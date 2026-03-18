@@ -1,6 +1,14 @@
-import { eq } from "drizzle-orm";
-import { bookmarks } from "../../../db/schema/bookmark.js";
-import type { Bookmark } from "../../../types/bookmark.js";
+import { and, eq, inArray } from "drizzle-orm";
+import {
+	bookmarkBookmarkTags,
+	bookmarks,
+	bookmarkTags,
+} from "../../../db/schema/bookmark.js";
+import type {
+	Bookmark,
+	BookmarkTag,
+	BookmarkWithTags,
+} from "../../../types/bookmark.js";
 import type {
 	BookmarkCreateInput,
 	BookmarkUpdateInput,
@@ -8,89 +16,157 @@ import type {
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**
- * [一覧取得] ブックマーク一覧を取得（hidden フラグで通常/隠しを切り替え）
+ * [内部ヘルパー] ブックマーク配列にタグを付けて返す
+ */
+const attachTagsToBookmarks = async (
+	bookmarkRows: Bookmark[],
+	db: typeof import("../../db.js").db,
+): Promise<BookmarkWithTags[]> => {
+	if (bookmarkRows.length === 0) return [];
+	const ids = bookmarkRows.map((b) => b.id);
+	const tagRows = await db
+		.select({
+			bookmark_id: bookmarkBookmarkTags.bookmark_id,
+			tag: bookmarkTags,
+		})
+		.from(bookmarkBookmarkTags)
+		.innerJoin(bookmarkTags, eq(bookmarkBookmarkTags.tag_id, bookmarkTags.id))
+		.where(inArray(bookmarkBookmarkTags.bookmark_id, ids))
+		.orderBy(bookmarkTags.name);
+
+	const tagsByBookmarkId = new Map<number, BookmarkTag[]>();
+	for (const row of tagRows) {
+		const list = tagsByBookmarkId.get(row.bookmark_id) ?? [];
+		list.push(row.tag);
+		tagsByBookmarkId.set(row.bookmark_id, list);
+	}
+	return bookmarkRows.map((b) => ({
+		...b,
+		tags: tagsByBookmarkId.get(b.id) ?? [],
+	}));
+};
+
+/**
+ * [一覧取得] ブックマーク一覧をタグ込みで取得（hidden フラグと tagId でフィルタリング）
  * @param hidden true のとき隠しブックマークのみ返す
  * @param db Drizzle ORMのDBインスタンス
- * @returns ブックマークの配列
+ * @param tagId 指定時はそのタグが付いたブックマークのみ返す
+ * @returns タグ付きブックマークの配列
  */
 export const getBookmarks = async (
 	hidden: boolean,
 	db: typeof import("../../db.js").db,
-): Promise<Bookmark[]> => {
-	return await db
-		.select()
-		.from(bookmarks)
-		.where(eq(bookmarks.hidden, hidden))
-		.orderBy(bookmarks.created_at);
+	tagId?: number,
+): Promise<BookmarkWithTags[]> => {
+	let bookmarkRows: Bookmark[];
+
+	if (tagId !== undefined) {
+		// タグIDでフィルタリング：bookmark_bookmark_tags との INNER JOIN で絞り込む
+		const joined = await db
+			.selectDistinct({ bookmark: bookmarks })
+			.from(bookmarks)
+			.innerJoin(
+				bookmarkBookmarkTags,
+				and(
+					eq(bookmarkBookmarkTags.bookmark_id, bookmarks.id),
+					eq(bookmarkBookmarkTags.tag_id, tagId),
+				),
+			)
+			.where(eq(bookmarks.hidden, hidden))
+			.orderBy(bookmarks.created_at);
+		bookmarkRows = joined.map((r) => r.bookmark);
+	} else {
+		bookmarkRows = await db
+			.select()
+			.from(bookmarks)
+			.where(eq(bookmarks.hidden, hidden))
+			.orderBy(bookmarks.created_at);
+	}
+
+	return await attachTagsToBookmarks(bookmarkRows, db);
 };
 
 /**
  * [1件取得] ブックマークを1件取得
  * @param id ブックマークID
  * @param db Drizzle ORMのDBインスタンス
- * @returns ブックマーク
+ * @returns タグ付きブックマーク
  * @throws {NotFoundError} ブックマークが見つからない場合
  */
 export const getBookmarkById = async (
 	id: number,
 	db: typeof import("../../db.js").db,
-): Promise<Bookmark> => {
+): Promise<BookmarkWithTags> => {
 	const rows = await db.select().from(bookmarks).where(eq(bookmarks.id, id));
 	if (rows.length === 0) {
 		throw new NotFoundError(`Bookmark with ID ${id} not found.`);
 	}
-	return rows[0];
+	const [result] = await attachTagsToBookmarks(rows, db);
+	return result;
 };
 
 /**
- * [新規作成] ブックマークを新規作成
+ * [新規作成] ブックマークを新規作成（tag_ids が指定された場合はタグも同時に追加）
  * @param body リクエストボディ
  * @param meta OGPから取得したメタ情報（タイトル・サムネイル）
  * @param db Drizzle ORMのDBインスタンス
- * @returns 作成されたブックマーク
+ * @returns 作成されたタグ付きブックマーク
  */
 export const createBookmark = async (
 	body: BookmarkCreateInput,
 	meta: { title: string | null; thumbnail_url: string | null },
 	db: typeof import("../../db.js").db,
-): Promise<Bookmark> => {
+): Promise<BookmarkWithTags> => {
 	// body に title/thumbnail_url が指定されている場合はそれを優先（iOSのWeb Share Targetで
 	// ページタイトルが渡される場合など、クライアント側の情報がより正確なケースに対応）
 	const title = body.title ?? meta.title;
 	const thumbnail_url = body.thumbnail_url ?? meta.thumbnail_url;
-	const result = await db
+	const [bookmark] = await db
 		.insert(bookmarks)
 		.values({
 			url: body.url,
 			title,
 			thumbnail_url,
-			tags: body.tags ?? null,
 			hidden: body.hidden ?? false,
 		})
 		.returning();
-	return result[0];
+
+	// tag_ids があればタグを一括追加
+	if (body.tag_ids && body.tag_ids.length > 0) {
+		await db
+			.insert(bookmarkBookmarkTags)
+			.values(
+				body.tag_ids.map((tagId) => ({
+					bookmark_id: bookmark.id,
+					tag_id: tagId,
+				})),
+			)
+			.onConflictDoNothing();
+	}
+
+	const [result] = await attachTagsToBookmarks([bookmark], db);
+	return result;
 };
 
 /**
- * [更新] ブックマークを更新（タイトル・タグ編集可）
+ * [更新] ブックマークを更新（tag_ids が指定された場合はタグを全置換）
  * @param id ブックマークID
  * @param body リクエストボディ
  * @param db Drizzle ORMのDBインスタンス
- * @returns 更新されたブックマーク
+ * @returns 更新されたタグ付きブックマーク
  * @throws {NotFoundError} ブックマークが見つからない場合
  */
 export const updateBookmark = async (
 	id: number,
 	body: BookmarkUpdateInput,
 	db: typeof import("../../db.js").db,
-): Promise<Bookmark> => {
+): Promise<BookmarkWithTags> => {
 	const result = await db
 		.update(bookmarks)
 		.set({
 			url: body.url,
 			title: body.title ?? null,
 			thumbnail_url: body.thumbnail_url ?? null,
-			tags: body.tags ?? null,
 			...(body.hidden !== undefined ? { hidden: body.hidden } : {}),
 			updated_at: new Date(),
 		})
@@ -100,7 +176,25 @@ export const updateBookmark = async (
 	if (result.length === 0) {
 		throw new NotFoundError(`Bookmark with ID ${id} not found.`);
 	}
-	return result[0];
+	const [bookmark] = result;
+
+	// tag_ids が指定された場合はタグを全置換（先に全削除してから再登録）
+	if (body.tag_ids !== undefined) {
+		await db
+			.delete(bookmarkBookmarkTags)
+			.where(eq(bookmarkBookmarkTags.bookmark_id, id));
+		if (body.tag_ids && body.tag_ids.length > 0) {
+			await db.insert(bookmarkBookmarkTags).values(
+				body.tag_ids.map((tagId) => ({
+					bookmark_id: id,
+					tag_id: tagId,
+				})),
+			);
+		}
+	}
+
+	const [updated] = await attachTagsToBookmarks([bookmark], db);
+	return updated;
 };
 
 /**

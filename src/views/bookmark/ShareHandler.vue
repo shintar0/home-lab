@@ -51,20 +51,34 @@
                 </div>
             </div>
 
-            <!-- タグ入力 -->
+            <!-- タグ（オートコンプリート+NEW形式） -->
             <div class="form-control w-full">
                 <div class="label py-1"><span class="label-text">タグ</span></div>
-                <div class="flex flex-wrap gap-1 p-2 border border-base-300 rounded-lg min-h-9">
-                    <span v-for="tag in tags" :key="tag" class="badge badge-outline badge-sm gap-1 cursor-pointer"
-                        @click="removeTag(tag)">
-                        {{ tag }}<span class="material-symbols-outlined text-xs">close</span>
+                <!-- 選択済みタグバッジ -->
+                <div v-if="selectedTags.length > 0" class="flex flex-wrap gap-1 mb-2">
+                    <span v-for="tag in selectedTags" :key="tag.id"
+                        class="badge badge-primary badge-sm gap-1 cursor-pointer" @click="removeSelectedTag(tag.id)">
+                        {{ tag.name }}<span class="material-symbols-outlined text-xs">close</span>
                     </span>
-                    <input v-model="tagInput" type="text"
-                        class="input input-xs flex-1 min-w-20 border-none p-0 focus:outline-none"
-                        placeholder="タグを入力してEnter" @keydown.enter.prevent="addTag" @keydown.comma.prevent="addTag" />
                 </div>
-                <div class="label py-0.5">
-                    <span class="label-text-alt text-base-content/50">Enterまたはカンマで追加・タグをクリックで削除</span>
+                <!-- オートコンプリート入力 -->
+                <div class="dropdown w-full"
+                    :class="{ 'dropdown-open': tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0) }">
+                    <input type="text" v-model="tagInput" class="input input-bordered input-sm w-full"
+                        placeholder="タグを検索または新規作成..." @focus="tagDropdownOpen = true" @blur="closeTagDropdown"
+                        @keydown.enter.prevent="selectOrAddTag" />
+                    <ul v-if="tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0)"
+                        class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
+                        <li v-for="tag in filteredTagSuggestions" :key="tag.id">
+                            <a @mousedown="selectExistingTag(tag)">{{ tag.name }}</a>
+                        </li>
+                        <!-- 完全一致する既存タグがない場合のみ新規作成候補を表示 -->
+                        <li
+                            v-if="tagInput.trim().length > 0 && !filteredTagSuggestions.some(t => t.name === tagInput.trim())">
+                            <a @mousedown="createAndSelectTag" class="text-primary font-bold">NEW: {{ tagInput.trim()
+                                }}</a>
+                        </li>
+                    </ul>
                 </div>
             </div>
 
@@ -97,9 +111,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import * as bookmarkApi from "../../api/bookmark";
+import type { BookmarkTag } from "../../../types/bookmark";
 
 const route = useRoute();
 const router = useRouter();
@@ -115,9 +130,61 @@ const meta = ref<{ title: string | null; thumbnail_url: string | null }>({
     thumbnail_url: null,
 });
 
-// タグ入力
-const tags = ref<string[]>([]);
+// ---- タグ ----
+const allTags = ref<BookmarkTag[]>([]);
+const selectedTags = ref<BookmarkTag[]>([]);
 const tagInput = ref("");
+const tagDropdownOpen = ref(false);
+
+const filteredTagSuggestions = computed(() => {
+    const input = tagInput.value.trim().toLowerCase();
+    return allTags.value.filter(
+        (t) =>
+            (!input || t.name.toLowerCase().includes(input)) &&
+            !selectedTags.value.some((s) => s.id === t.id),
+    );
+});
+
+function closeTagDropdown() {
+    setTimeout(() => {
+        tagDropdownOpen.value = false;
+    }, 150);
+}
+
+function selectOrAddTag() {
+    const input = tagInput.value.trim();
+    if (!input) return;
+    const exact = allTags.value.find((t) => t.name === input && !selectedTags.value.some((s) => s.id === t.id));
+    if (exact) {
+        selectExistingTag(exact);
+    } else {
+        createAndSelectTag();
+    }
+}
+
+function selectExistingTag(tag: BookmarkTag) {
+    if (!selectedTags.value.some((t) => t.id === tag.id)) {
+        selectedTags.value.push(tag);
+    }
+    tagInput.value = "";
+    tagDropdownOpen.value = false;
+}
+
+async function createAndSelectTag() {
+    const name = tagInput.value.trim();
+    if (!name) return;
+    try {
+        const created = await bookmarkApi.createBookmarkTag(name);
+        allTags.value = [...allTags.value, created].sort((a, b) => a.name.localeCompare(b.name));
+        selectExistingTag(created);
+    } catch {
+        // 作成失敗は無視（重複など）
+    }
+}
+
+function removeSelectedTag(tagId: number) {
+    selectedTags.value = selectedTags.value.filter((t) => t.id !== tagId);
+}
 
 // 隠しブックマーク設定（デフォルト: true）
 const hidden = ref(true);
@@ -134,26 +201,19 @@ onMounted(async () => {
         return;
     }
     try {
-        meta.value = await bookmarkApi.fetchMeta(sharedUrl);
+        const [fetchedMeta, fetchedTags] = await Promise.all([
+            bookmarkApi.fetchMeta(sharedUrl),
+            // 隠しモード判定不可のためデフォルト（非隠し）タグのみ取得
+            bookmarkApi.getBookmarkTags(false),
+        ]);
+        meta.value = fetchedMeta;
+        allTags.value = fetchedTags;
     } catch {
-        // メタ取得失敗は無視（URLのみで保存できる）
+        // 取得失敗は無視
     } finally {
         loading.value = false;
     }
 });
-
-// ---- タグ操作 ----
-function addTag() {
-    const t = tagInput.value.trim().replace(/,$/, "");
-    if (t && !tags.value.includes(t)) {
-        tags.value.push(t);
-    }
-    tagInput.value = "";
-}
-
-function removeTag(tag: string) {
-    tags.value = tags.value.filter((t) => t !== tag);
-}
 
 // ---- 保存 ----
 async function handleSave() {
@@ -161,9 +221,10 @@ async function handleSave() {
     saving.value = true;
     errorMsg.value = null;
     try {
+        const tagIds = selectedTags.value.map((t) => t.id);
         await bookmarkApi.createBookmark({
             url: sharedUrl,
-            tags: tags.value.length > 0 ? tags.value : null,
+            tag_ids: tagIds.length > 0 ? tagIds : null,
             hidden: hidden.value,
             // iOSのWeb Share Target経由でページタイトルが渡された場合や
             // fetchMetaで取得済みの場合はそれを渡す（サーバー側のフォールバックとして利用）

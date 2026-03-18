@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
 	mangaTagAttachBodySchema,
 	mangaTagCreateBodySchema,
+	mangaTagQuerySchema,
 } from "../../../validations/manga/tag.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
@@ -21,14 +22,22 @@ const tagIdParamSchema = z.object({
 });
 
 /**
- * GET /api/manga/tags - 全漫画タグを取得
+ * GET /api/manga/tags - 漫画タグ一覧を取得（表示モードで絞り込み）
  * @returns タグの配列
  */
 export const getAllMangaTags = async (
-	_: Request,
+	req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await mangaTagService.getMangaTags(db);
+	const query = mangaTagQuerySchema.safeParse(req.query);
+	if (!query.success) {
+		throw new BadRequestError("Invalid query parameters");
+	}
+	const result = await mangaTagService.getMangaTags(
+		query.data.hidden,
+		query.data.super_secret,
+		db,
+	);
 	res.json(result);
 };
 

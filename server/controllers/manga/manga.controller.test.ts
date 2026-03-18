@@ -172,6 +172,21 @@ describe("manga.manga.controller", () => {
 			expect(res.body.title).toBe(baseManga.title);
 			expect(res.body.page_count).toBe(baseManga.page_count);
 			expect(res.body.id).toBeDefined();
+			expect(res.body.tags).toEqual([]);
+		});
+
+		it("tag_idsを指定すると作成された漫画にタグが含まれる", async () => {
+			const [tag] = await db
+				.insert(mangaTags)
+				.values({ name: "アクション" })
+				.returning();
+			const res = await request(app)
+				.post("/api/manga")
+				.send({ ...baseManga, tag_ids: [tag.id] });
+			expect(res.status).toBe(201);
+			expect(res.body.tags).toHaveLength(1);
+			expect(res.body.tags[0].id).toBe(tag.id);
+			expect(res.body.tags[0].name).toBe("アクション");
 		});
 
 		it("必須フィールド欠如で400を返す", async () => {

@@ -15,6 +15,8 @@ export interface MangaCreateBody {
 	hidden?: boolean;
 	/** スーパーシークレットフォルダに登録するか（デフォルト: false） */
 	super_secret?: boolean;
+	/** 登録時に付与するタグIDの配列 */
+	tag_ids?: number[];
 }
 
 /** 漫画更新リクエスト */
@@ -80,9 +82,17 @@ export const presignMangaUpload = (
 
 // ---- タグ操作 ----
 
-/** 全タグ一覧を取得 */
-export const getMangaTags = (): Promise<MangaTag[]> =>
-	request<MangaTag[]>("/manga/tags");
+/** 全タグ一覧を取得（表示モードで絞り込み。通常/SECRET/SUPER SECRETのタグを混在させない） */
+export const getMangaTags = (
+	hidden = false,
+	superSecret = false,
+): Promise<MangaTag[]> =>
+	request<MangaTag[]>("/manga/tags", {
+		params: {
+			hidden: String(hidden),
+			super_secret: String(superSecret),
+		},
+	});
 
 /** タグを新規作成 */
 export const createMangaTag = (name: string): Promise<MangaTag> =>

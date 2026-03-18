@@ -118,14 +118,14 @@ export const getMangaById = async (
 
 /**
  * [新規作成] 漫画を新規作成
- * @param body リクエストボディ
+ * @param body リクエストボディ（tag_idsが含まれる場合はタグも紐付ける）
  * @param db Drizzle ORMのDBインスタンス
- * @returns 作成された漫画
+ * @returns 作成された漫画（タグ情報含む）
  */
 export const createManga = async (
 	body: MangaCreateInput,
 	db: typeof import("../../db.js").db,
-): Promise<Manga> => {
+): Promise<MangaWithTags> => {
 	const result = await db
 		.insert(mangas)
 		.values({
@@ -136,7 +136,30 @@ export const createManga = async (
 			super_secret: body.super_secret ?? false,
 		})
 		.returning();
-	return result[0];
+	const manga = result[0];
+
+	// 指定されたタグを漫画に紐付ける
+	if (body.tag_ids.length > 0) {
+		await db
+			.insert(mangaMangaTags)
+			.values(
+				body.tag_ids.map((tagId) => ({ manga_id: manga.id, tag_id: tagId })),
+			);
+	}
+
+	// 紐付けたタグを取得して返す
+	const tags =
+		body.tag_ids.length > 0
+			? await db
+					.select({ tag: mangaTags })
+					.from(mangaMangaTags)
+					.innerJoin(mangaTags, eq(mangaMangaTags.tag_id, mangaTags.id))
+					.where(eq(mangaMangaTags.manga_id, manga.id))
+					.orderBy(mangaTags.name)
+					.then((rows) => rows.map((r) => r.tag))
+			: [];
+
+	return { ...manga, tags };
 };
 
 /**

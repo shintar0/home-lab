@@ -1,17 +1,35 @@
 import { and, eq } from "drizzle-orm";
-import { mangaMangaTags, mangaTags } from "../../../db/schema/manga.js";
+import { mangaMangaTags, mangas, mangaTags } from "../../../db/schema/manga.js";
 import type { MangaMangaTag, MangaTag } from "../../../types/manga.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**
- * [一覧取得] 全漫画タグを名前順で取得
+ * [一覧取得] 表示モードに对応する漫画に付いたタグのみを名前順で取得
+ * 通常/SECRET/SUPER SECRETのタグを混在させないため、对応モードの漫画に付いたタグのみ返わす
+ * @param hidden true のとき隠し漫画のタグのみ返す
+ * @param superSecret true のときスーパーシークレット漫画のタグのみ返す
  * @param db Drizzle ORMのDBインスタンス
  * @returns タグの配列
  */
 export const getMangaTags = async (
+	hidden: boolean,
+	superSecret: boolean,
 	db: typeof import("../../db.js").db,
 ): Promise<MangaTag[]> => {
-	return await db.select().from(mangaTags).orderBy(mangaTags.name);
+	const visibilityCondition = superSecret
+		? eq(mangas.super_secret, true)
+		: hidden
+			? eq(mangas.hidden, true)
+			: and(eq(mangas.hidden, false), eq(mangas.super_secret, false));
+
+	const rows = await db
+		.selectDistinct({ tag: mangaTags })
+		.from(mangaTags)
+		.innerJoin(mangaMangaTags, eq(mangaMangaTags.tag_id, mangaTags.id))
+		.innerJoin(mangas, eq(mangaMangaTags.manga_id, mangas.id))
+		.where(visibilityCondition)
+		.orderBy(mangaTags.name);
+	return rows.map((r) => r.tag);
 };
 
 /**

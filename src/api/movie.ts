@@ -15,6 +15,8 @@ export interface MovieCreateBody {
 	hidden?: boolean;
 	/** スーパーシークレットフォルダに登録するか（デフォルト: false） */
 	super_secret?: boolean;
+	/** 登録時に付与するタグIDの配列 */
+	tag_ids?: number[];
 }
 
 /** 動画更新リクエスト */
@@ -77,9 +79,17 @@ export const presignMovieUpload = (r2_key: string): Promise<{ url: string }> =>
 
 // ---- タグ操作 ----
 
-/** 全タグ一覧を取得 */
-export const getMovieTags = (): Promise<MovieTag[]> =>
-	request<MovieTag[]>("/movie/tags");
+/** 全タグ一覧を取得（表示モードで絞り込み。通常/SECRET/SUPER SECRETのタグを混在させない） */
+export const getMovieTags = (
+	hidden = false,
+	superSecret = false,
+): Promise<MovieTag[]> =>
+	request<MovieTag[]>("/movie/tags", {
+		params: {
+			hidden: String(hidden),
+			super_secret: String(superSecret),
+		},
+	});
 
 /** タグを新規作成 */
 export const createMovieTag = (name: string): Promise<MovieTag> =>

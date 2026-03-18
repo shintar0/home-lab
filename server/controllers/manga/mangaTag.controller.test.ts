@@ -36,17 +36,65 @@ describe("manga.mangaTag.controller", () => {
 	});
 
 	describe("GET /api/manga/tags", () => {
-		it("全タグを返す", async () => {
-			await db.insert(mangaTags).values([{ name: "少年" }, { name: "青年" }]);
+		it("漫画に紐付いた通常タグを返す", async () => {
+			// 通常漫画を挿入してタグを関連付ける
+			const [manga] = await db
+				.insert(mangas)
+				.values({ title: "テスト漫画", r2_prefix: "prefix/1", page_count: 1 })
+				.returning();
+			const [tag1, tag2] = await db
+				.insert(mangaTags)
+				.values([{ name: "少年" }, { name: "青年" }])
+				.returning();
+			await db.insert(mangaMangaTags).values([
+				{ manga_id: manga.id, tag_id: tag1.id },
+				{ manga_id: manga.id, tag_id: tag2.id },
+			]);
 			const res = await request(app).get("/api/manga/tags");
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
+		});
+
+		it("いずれの漫画にも紐付いていないタグは返さない", async () => {
+			// 孤立したタグだけ挿入（漫画への関連なし）
+			await db.insert(mangaTags).values([{ name: "孤立タグ" }]);
+			const res = await request(app).get("/api/manga/tags");
+			expect(res.status).toBe(200);
+			expect(res.body).toEqual([]);
 		});
 
 		it("タグがない場合は空配列を返す", async () => {
 			const res = await request(app).get("/api/manga/tags");
 			expect(res.status).toBe(200);
 			expect(res.body).toEqual([]);
+		});
+
+		it("?hidden=true で隠し漫画のタグのみ返す", async () => {
+			const [normalManga] = await db
+				.insert(mangas)
+				.values({ title: "通常漫画", r2_prefix: "prefix/n", page_count: 1 })
+				.returning();
+			const [hiddenManga] = await db
+				.insert(mangas)
+				.values({
+					title: "隠し漫画",
+					r2_prefix: "prefix/h",
+					page_count: 1,
+					hidden: true,
+				})
+				.returning();
+			const [tagNormal, tagHidden] = await db
+				.insert(mangaTags)
+				.values([{ name: "通常タグ" }, { name: "隠しタグ" }])
+				.returning();
+			await db.insert(mangaMangaTags).values([
+				{ manga_id: normalManga.id, tag_id: tagNormal.id },
+				{ manga_id: hiddenManga.id, tag_id: tagHidden.id },
+			]);
+			const res = await request(app).get("/api/manga/tags?hidden=true");
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(1);
+			expect(res.body[0].name).toBe("隠しタグ");
 		});
 	});
 

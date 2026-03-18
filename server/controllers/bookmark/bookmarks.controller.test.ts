@@ -2,7 +2,11 @@ import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { bookmarks } from "../../../db/schema/bookmark.js";
+import {
+	bookmarkBookmarkTags,
+	bookmarks,
+	bookmarkTags,
+} from "../../../db/schema/bookmark.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import {
@@ -52,6 +56,9 @@ const baseBookmark = {
 
 describe("bookmark.bookmarks.controller", () => {
 	beforeEach(async () => {
+		// 外部キー制約の順番に合わせて削除
+		await db.delete(bookmarkBookmarkTags);
+		await db.delete(bookmarkTags);
 		await db.delete(bookmarks);
 	});
 
@@ -141,11 +148,17 @@ describe("bookmark.bookmarks.controller", () => {
 		});
 
 		it("タグ付きで新規作成できる", async () => {
+			// タグをDBに事先登録してIDで指定する
+			const [tag] = await db
+				.insert(bookmarkTags)
+				.values({ name: "tech" })
+				.returning();
 			const res = await request(app)
 				.post("/api/bookmarks")
-				.send({ url: "https://example.com", tags: ["tech", "web"] });
+				.send({ url: "https://example.com", tag_ids: [tag.id] });
 			expect(res.status).toBe(201);
-			expect(res.body.tags).toEqual(["tech", "web"]);
+			expect(res.body.tags).toHaveLength(1);
+			expect(res.body.tags[0].name).toBe("tech");
 		});
 
 		it("hidden:true で隠しブックマークとして作成できる", async () => {
@@ -183,6 +196,11 @@ describe("bookmark.bookmarks.controller", () => {
 
 	describe("PUT /api/bookmarks/:id", () => {
 		it("更新できる（タイトル・タグ編集可）", async () => {
+			// タグをDBに事先登録してIDで指定する
+			const [tag] = await db
+				.insert(bookmarkTags)
+				.values({ name: "updated" })
+				.returning();
 			const inserted = await db
 				.insert(bookmarks)
 				.values({ url: "https://example.com", title: "旧タイトル" })
@@ -192,11 +210,12 @@ describe("bookmark.bookmarks.controller", () => {
 				.send({
 					url: "https://example.com",
 					title: "新タイトル",
-					tags: ["updated"],
+					tag_ids: [tag.id],
 				});
 			expect(res.status).toBe(200);
 			expect(res.body.title).toBe("新タイトル");
-			expect(res.body.tags).toEqual(["updated"]);
+			expect(res.body.tags).toHaveLength(1);
+			expect(res.body.tags[0].name).toBe("updated");
 		});
 
 		it("存在しないID → 404", async () => {

@@ -22,7 +22,11 @@ export const getAllBookmarks = async (
 	if (!query.success) {
 		throw new BadRequestError("Invalid query parameters");
 	}
-	const result = await bookmarksService.getBookmarks(query.data.hidden, db);
+	const result = await bookmarksService.getBookmarks(
+		query.data.hidden,
+		db,
+		query.data.tag_id,
+	);
 	res.json(result);
 };
 

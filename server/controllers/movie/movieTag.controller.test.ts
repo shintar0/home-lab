@@ -36,13 +36,29 @@ describe("movie.movieTag.controller", () => {
 	});
 
 	describe("GET /api/movie/tags", () => {
-		it("全タグを返す", async () => {
-			await db
+		it("動画に紐付いた通常タグを返す", async () => {
+			const [movie] = await db
+				.insert(movies)
+				.values({ title: "テスト動画", r2_key: "test/video.mp4" })
+				.returning();
+			const [tag1, tag2] = await db
 				.insert(movieTags)
-				.values([{ name: "アクション" }, { name: "SF" }]);
+				.values([{ name: "アクション" }, { name: "SF" }])
+				.returning();
+			await db.insert(movieMovieTags).values([
+				{ movie_id: movie.id, tag_id: tag1.id },
+				{ movie_id: movie.id, tag_id: tag2.id },
+			]);
 			const res = await request(app).get("/api/movie/tags");
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
+		});
+
+		it("いずれの動画にも紐付いていないタグは返さない", async () => {
+			await db.insert(movieTags).values([{ name: "孤立タグ" }]);
+			const res = await request(app).get("/api/movie/tags");
+			expect(res.status).toBe(200);
+			expect(res.body).toEqual([]);
 		});
 
 		it("タグがない場合は空配列を返す", async () => {

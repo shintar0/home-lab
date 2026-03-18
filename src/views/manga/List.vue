@@ -18,32 +18,11 @@
         <span v-if="showHiddenMode" class="badge badge-warning badge-sm font-normal">SECRET</span>
       </h1>
       <!-- アイコンのみボタン群（sm以上） -->
-      <div class="hidden sm:flex items-center gap-2">
-        <button class="btn btn-ghost btn-sm" title="タグ管理" @click="openTagManageModal">
-          <span class="material-symbols-outlined text-base">label</span>
-        </button>
-        <RouterLink :to="showHiddenMode ? '/manga/upload?hidden=true' : '/manga/upload'"
-          class="btn btn-primary btn-sm gap-1">
-          <span class="material-symbols-outlined text-base">upload</span>
-          アップロード
-        </RouterLink>
-      </div>
-      <!-- sm未満はドロップダウン -->
-      <div class="dropdown dropdown-end sm:hidden">
-        <button tabindex="0" class="btn btn-ghost btn-sm">
-          <span class="material-symbols-outlined">more_vert</span>
-        </button>
-        <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-50 w-40 p-1 shadow">
-          <li><a @click="openTagManageModal">
-              <span class="material-symbols-outlined text-sm">label</span>タグ管理
-            </a></li>
-          <li>
-            <RouterLink :to="showHiddenMode ? '/manga/upload?hidden=true' : '/manga/upload'">
-              <span class="material-symbols-outlined text-sm">upload</span>アップロード
-            </RouterLink>
-          </li>
-        </ul>
-      </div>
+      <RouterLink :to="showHiddenMode ? '/manga/upload?hidden=true' : '/manga/upload'"
+        class="btn btn-primary btn-sm gap-1">
+        <span class="material-symbols-outlined text-base">upload</span>
+        アップロード
+      </RouterLink>
     </div>
 
     <!-- タグフィルター -->
@@ -93,10 +72,7 @@
           </div>
           <!-- 操作ボタン -->
           <div class="flex justify-end gap-1 border-t border-base-200 pt-2 mt-1">
-            <button class="btn btn-ghost btn-xs" title="タグを編集" @click="openTagModal(manga)">
-              <span class="material-symbols-outlined text-sm">label</span>
-            </button>
-            <button class="btn btn-ghost btn-xs" title="タイトルを編集" @click="openEditModal(manga)">
+            <button class="btn btn-ghost btn-xs" title="編集" @click="openEditModal(manga)">
               <span class="material-symbols-outlined text-sm">edit</span>
             </button>
             <button class="btn btn-ghost btn-xs text-error" title="削除" @click="openDeleteModal(manga)">
@@ -111,14 +87,39 @@
   <!-- 隠しモード PW 認証モーダル -->
   <HiddenPasswordModal v-if="showAuthModal" @success="handleAuthSuccess" @cancel="showAuthModal = false" />
 
-  <!-- タイトル編集モーダル -->
+  <!-- 編集モーダル（タイトル + タグ） -->
   <dialog ref="editModalRef" class="modal">
     <div class="modal-box">
-      <h3 class="font-bold text-lg mb-4">タイトルを編集</h3>
-      <label class="form-control w-full">
-        <div class="label"><span class="label-text">タイトル</span></div>
+      <h3 class="font-bold text-lg mb-4">編集: {{ editTarget?.title }}</h3>
+      <!-- タイトル -->
+      <label class="form-control w-full mb-4">
+        <div class="label py-1"><span class="label-text">タイトル</span></div>
         <input v-model="editTitle" type="text" class="input input-bordered w-full" @keydown.enter="executeEdit" />
       </label>
+      <!-- タグ -->
+      <div class="form-control w-full">
+        <div class="label py-1"><span class="label-text">タグ</span></div>
+        <div v-if="tagTargetTags.length > 0" class="flex flex-wrap gap-1 mb-2">
+          <span v-for="tag in tagTargetTags" :key="tag.id" class="badge badge-primary badge-sm gap-1 cursor-pointer"
+            @click="removeTagFromManga(tag.id)">
+            {{ tag.name }}<span class="material-symbols-outlined text-xs">close</span>
+          </span>
+        </div>
+        <div class="dropdown w-full"
+          :class="{ 'dropdown-open': tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0) }">
+          <input type="text" v-model="tagInput" class="input input-bordered input-sm w-full" placeholder="タグを検索または新規作成..."
+            @focus="tagDropdownOpen = true" @blur="closeTagDropdown" @keydown.enter.prevent="selectOrAddTag" />
+          <ul v-if="tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0)"
+            class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
+            <li v-for="tag in filteredTagSuggestions" :key="tag.id">
+              <a @mousedown="attachExistingTag(tag)">{{ tag.name }}</a>
+            </li>
+            <li v-if="tagInput.trim().length > 0 && !filteredTagSuggestions.some(t => t.name === tagInput.trim())">
+              <a @mousedown="createAndAttachTag" class="text-primary font-bold">NEW: {{ tagInput.trim() }}</a>
+            </li>
+          </ul>
+        </div>
+      </div>
       <div class="modal-action">
         <button class="btn btn-ghost" @click="closeEditModal">キャンセル</button>
         <button class="btn btn-primary" :disabled="!editTitle.trim() || saving" @click="executeEdit">
@@ -148,61 +149,10 @@
     <form method="dialog" class="modal-backdrop"><button @click="closeDeleteModal">close</button></form>
   </dialog>
 
-  <!-- タグ付けモーダル -->
-  <dialog ref="tagModalRef" class="modal">
-    <div class="modal-box">
-      <h3 class="font-bold text-lg mb-4">タグを編集ﾚ{{ tagTarget?.title }}</h3>
-      <div v-if="allTags.length === 0" class="text-sm text-base-content/50">
-        タグがありません。「タグ管理」から作成してください。
-      </div>
-      <div v-else class="flex flex-wrap gap-2">
-        <button v-for="tag in allTags" :key="tag.id" class="badge badge-md cursor-pointer transition-colors"
-          :class="tagTargetTagIds.has(tag.id) ? 'badge-primary' : 'badge-outline'" :disabled="tagSaving"
-          @click="toggleTagOnManga(tag.id)">
-          {{ tag.name }}
-        </button>
-      </div>
-      <div class="modal-action">
-        <button class="btn btn-ghost" @click="closeTagModal">閉じる</button>
-      </div>
-    </div>
-    <form method="dialog" class="modal-backdrop"><button @click="closeTagModal">close</button></form>
-  </dialog>
-
-  <!-- タグ管理モーダル -->
-  <dialog ref="tagManageModalRef" class="modal">
-    <div class="modal-box">
-      <h3 class="font-bold text-lg mb-4">タグ管理</h3>
-      <!-- 新規タグ作成 -->
-      <div class="flex gap-2 mb-4">
-        <input v-model="newTagName" type="text" placeholder="新しいタグ名" class="input input-bordered input-sm flex-1"
-          @keydown.enter="executeCreateTag" />
-        <button class="btn btn-primary btn-sm" :disabled="!newTagName.trim() || tagSaving" @click="executeCreateTag">
-          <span v-if="tagSaving" class="loading loading-spinner loading-xs"></span>
-          追加
-        </button>
-      </div>
-      <!-- タグ一覧 -->
-      <div v-if="allTags.length === 0" class="text-sm text-base-content/50">タグがありません</div>
-      <ul v-else class="space-y-1">
-        <li v-for="tag in allTags" :key="tag.id"
-          class="flex items-center justify-between py-1 border-b border-base-200">
-          <span class="text-sm">{{ tag.name }}</span>
-          <button class="btn btn-ghost btn-xs text-error" :disabled="tagSaving" @click="executeDeleteTag(tag.id)">
-            <span class="material-symbols-outlined text-sm">delete</span>
-          </button>
-        </li>
-      </ul>
-      <div class="modal-action">
-        <button class="btn btn-ghost" @click="closeTagManageModal">閉じる</button>
-      </div>
-    </div>
-    <form method="dialog" class="modal-backdrop"><button @click="closeTagManageModal">close</button></form>
-  </dialog>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import * as mangaApi from "../../api/manga";
 import HiddenPasswordModal from "../../components/HiddenPasswordModal.vue";
@@ -227,6 +177,8 @@ function handleIconActivate() {
     // 認証モード中 → 終了してノーマルモードへ戻す
     showHiddenMode.value = false;
     showSuperSecretMode.value = false;
+    // ノーマルモードのタグを再取得
+    fetchTags();
     fetchMangas();
   } else {
     // 認証モーダルを表示
@@ -254,6 +206,8 @@ function handleAuthSuccess(mode: "hidden" | "super_secret") {
   showAuthModal.value = false;
   showHiddenMode.value = mode === "hidden";
   showSuperSecretMode.value = mode === "super_secret";
+  // モード切替後はそのモードのタグを再取得
+  fetchTags();
   fetchMangas();
 }
 
@@ -295,6 +249,9 @@ const editTitle = ref("");
 const openEditModal = (manga: MangaWithTags) => {
   editTarget.value = manga;
   editTitle.value = manga.title;
+  tagTargetTags.value = [...manga.tags];
+  tagInput.value = "";
+  tagDropdownOpen.value = false;
   editModalRef.value?.showModal();
 };
 
@@ -346,9 +303,9 @@ const executeDelete = async () => {
 const allTags = ref<MangaTag[]>([]);
 const selectedTagId = ref<number | null>(null);
 
-/** 全タグを取得 */
+/** 全タグを取得（現在の表示モードに基づいてフィルタリング） */
 const fetchTags = async () => {
-  allTags.value = await mangaApi.getMangaTags();
+  allTags.value = await mangaApi.getMangaTags(showHiddenMode.value, showSuperSecretMode.value);
 };
 
 /** タグフィルターをトグル（同じタグを再度クリックすると解除） */
@@ -357,100 +314,85 @@ const toggleTagFilter = (tagId: number) => {
   fetchMangas();
 };
 
-// ---- タグ付けモーダル ----
-const tagModalRef = ref<HTMLDialogElement | null>(null);
-const tagTarget = ref<MangaWithTags | null>(null);
-/** タグ付けモーダル内で現在選択中のタグIDセット */
-const tagTargetTagIds = ref<Set<number>>(new Set());
+// ---- タグ付け ----
+/** タグ付けモーダル内で現在選択中のタグ */
+const tagTargetTags = ref<MangaTag[]>([]);
 const tagSaving = ref(false);
+const tagInput = ref("");
+const tagDropdownOpen = ref(false);
 
-const openTagModal = (manga: MangaWithTags) => {
-  tagTarget.value = manga;
-  tagTargetTagIds.value = new Set(manga.tags.map((t) => t.id));
-  tagModalRef.value?.showModal();
+/** タグ入力に基づいてフィルタリングされた候補（未選択のもののみ） */
+const filteredTagSuggestions = computed(() => {
+  const input = tagInput.value.trim().toLowerCase();
+  return allTags.value.filter(
+    (t) =>
+      (!input || t.name.toLowerCase().includes(input)) &&
+      !tagTargetTags.value.some((s) => s.id === t.id),
+  );
+});
+
+/** ドロップダウンを安全に閉じる（blurイベントのタイミングずれを考慮） */
+function closeTagDropdown() {
+  setTimeout(() => { tagDropdownOpen.value = false; }, 150);
+}
+
+/** Enterキーで選択 or 新規作成 */
+function selectOrAddTag() {
+  const input = tagInput.value.trim();
+  if (!input) return;
+  const exact = allTags.value.find((t) => t.name === input && !tagTargetTags.value.some((s) => s.id === t.id));
+  if (exact) {
+    attachExistingTag(exact);
+  } else {
+    createAndAttachTag();
+  }
+}
+
+/** タグを付ける（既存タグ選択） */
+const attachExistingTag = async (tag: MangaTag) => {
+  if (!editTarget.value) return;
+  try {
+    await mangaApi.attachTagToManga(editTarget.value.id, tag.id);
+    tagTargetTags.value = [...tagTargetTags.value, tag].sort((a, b) => a.name.localeCompare(b.name));
+    // 一覧側のタグも更新する
+    const idx = mangas.value.findIndex((m) => m.id === editTarget.value!.id);
+    if (idx !== -1) {
+      mangas.value[idx] = { ...mangas.value[idx], tags: [...tagTargetTags.value] };
+    }
+  } catch { /* 重複などは無視 */ }
+  tagInput.value = "";
+  tagDropdownOpen.value = false;
 };
 
-const closeTagModal = () => {
-  tagModalRef.value?.close();
-  tagTarget.value = null;
-};
-
-/** タグ付けモーダルでタグをトグル */
-const toggleTagOnManga = async (tagId: number) => {
-  if (!tagTarget.value || tagSaving.value) return;
+/** 新規タグを作成してそのまま付ける */
+const createAndAttachTag = async () => {
+  if (!editTarget.value) return;
+  const name = tagInput.value.trim();
+  if (!name) return;
   tagSaving.value = true;
   try {
-    if (tagTargetTagIds.value.has(tagId)) {
-      // タグを外す
-      await mangaApi.detachTagFromManga(tagTarget.value.id, tagId);
-      tagTargetTagIds.value.delete(tagId);
-    } else {
-      // タグを付ける
-      await mangaApi.attachTagToManga(tagTarget.value.id, tagId);
-      tagTargetTagIds.value.add(tagId);
-    }
+    const created = await mangaApi.createMangaTag(name);
+    allTags.value = [...allTags.value, created].sort((a, b) => a.name.localeCompare(b.name));
+    await attachExistingTag(created);
+  } catch { /* 重複などは無視 */ } finally {
+    tagSaving.value = false;
+  }
+};
+
+/** タグを外す */
+const removeTagFromManga = async (tagId: number) => {
+  if (!editTarget.value) return;
+  try {
+    await mangaApi.detachTagFromManga(editTarget.value.id, tagId);
+    tagTargetTags.value = tagTargetTags.value.filter((t) => t.id !== tagId);
     // 一覧側のタグも更新する
-    const tag = allTags.value.find((t) => t.id === tagId);
-    const idx = mangas.value.findIndex((m) => m.id === tagTarget.value!.id);
-    if (idx !== -1 && tag) {
-      const currentTags = mangas.value[idx].tags;
+    const idx = mangas.value.findIndex((m) => m.id === editTarget.value!.id);
+    if (idx !== -1) {
       mangas.value[idx] = {
         ...mangas.value[idx],
-        tags: tagTargetTagIds.value.has(tagId)
-          ? [...currentTags, tag].sort((a, b) => a.name.localeCompare(b.name))
-          : currentTags.filter((t) => t.id !== tagId),
+        tags: mangas.value[idx].tags.filter((t) => t.id !== tagId),
       };
     }
-  } finally {
-    tagSaving.value = false;
-  }
-};
-
-// ---- タグ管理モーダル ----
-const tagManageModalRef = ref<HTMLDialogElement | null>(null);
-const newTagName = ref("");
-
-const openTagManageModal = () => {
-  newTagName.value = "";
-  tagManageModalRef.value?.showModal();
-};
-
-const closeTagManageModal = () => {
-  tagManageModalRef.value?.close();
-};
-
-/** タグを新規作成 */
-const executeCreateTag = async () => {
-  if (!newTagName.value.trim() || tagSaving.value) return;
-  tagSaving.value = true;
-  try {
-    const created = await mangaApi.createMangaTag(newTagName.value.trim());
-    allTags.value = [...allTags.value, created].sort((a, b) => a.name.localeCompare(b.name));
-    newTagName.value = "";
-  } finally {
-    tagSaving.value = false;
-  }
-};
-
-/** タグを削除 */
-const executeDeleteTag = async (tagId: number) => {
-  if (tagSaving.value) return;
-  tagSaving.value = true;
-  try {
-    await mangaApi.deleteMangaTag(tagId);
-    allTags.value = allTags.value.filter((t) => t.id !== tagId);
-    // タグ削除後は各漫画のタグを更新
-    mangas.value = mangas.value.map((m) => ({
-      ...m,
-      tags: m.tags.filter((t) => t.id !== tagId),
-    }));
-    // フィルターが削除タグなら解除
-    if (selectedTagId.value === tagId) {
-      selectedTagId.value = null;
-      await fetchMangas();
-    }
-  } finally {
-    tagSaving.value = false;
-  }
+  } catch { /* 無視 */ }
 };
 </script>

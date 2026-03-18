@@ -337,6 +337,13 @@
 			"when": 1773709984509,
 			"tag": "0047_add_mail_blacklist",
 			"breakpoints": true
+		},
+		{
+			"idx": 48,
+			"version": "7",
+			"when": 1773765178291,
+			"tag": "0048_bookmark_tag_normalization",
+			"breakpoints": true
 		}
 	]
 }

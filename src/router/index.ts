@@ -181,7 +181,17 @@ const router = createRouter({
 		{
 			path: "/bookmark",
 			name: "bookmark",
+			component: () => import("../views/bookmark/Hub.vue"),
+		},
+		{
+			path: "/bookmark/list",
+			name: "bookmark-list",
 			component: () => import("../views/bookmark/Main.vue"),
+		},
+		{
+			path: "/bookmark/add",
+			name: "bookmark-add",
+			component: () => import("../views/bookmark/Add.vue"),
 		},
 		// Web Share Target（SafariなどのOS共有シートから起動するハンドラー）
 		{

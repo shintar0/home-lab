@@ -113,14 +113,14 @@ export const getMovieById = async (
 
 /**
  * [新規作成] 動画を新規作成
- * @param body リクエストボディ
+ * @param body リクエストボディ（tag_idsが含まれる場合はタグも紐付ける）
  * @param db Drizzle ORMのDBインスタンス
- * @returns 作成された動画
+ * @returns 作成された動画（タグ情報含む）
  */
 export const createMovie = async (
 	body: MovieCreateInput,
 	db: typeof import("../../db.js").db,
-): Promise<Movie> => {
+): Promise<MovieWithTags> => {
 	const result = await db
 		.insert(movies)
 		.values({
@@ -131,7 +131,30 @@ export const createMovie = async (
 			super_secret: body.super_secret ?? false,
 		})
 		.returning();
-	return result[0];
+	const movie = result[0];
+
+	// 指定されたタグを動画に紐付ける
+	if (body.tag_ids.length > 0) {
+		await db
+			.insert(movieMovieTags)
+			.values(
+				body.tag_ids.map((tagId) => ({ movie_id: movie.id, tag_id: tagId })),
+			);
+	}
+
+	// 紐付けたタグを取得して返す
+	const tags =
+		body.tag_ids.length > 0
+			? await db
+					.select({ tag: movieTags })
+					.from(movieMovieTags)
+					.innerJoin(movieTags, eq(movieMovieTags.tag_id, movieTags.id))
+					.where(eq(movieMovieTags.movie_id, movie.id))
+					.orderBy(movieTags.name)
+					.then((rows) => rows.map((r) => r.tag))
+			: [];
+
+	return { ...movie, tags };
 };
 
 /**

@@ -21,8 +21,8 @@ const thumbnailUrlSchema = z
 /** ブックマーク作成のリクエストボディスキーマ（urlのみ必須） */
 export const bookmarkCreateBodySchema = z.object({
 	url: z.string().url(),
-	// フロントエンドがタグなし時に null を送るケースを許容
-	tags: z.array(z.string()).optional().nullable(),
+	// 付けるタグのID一覧（タグは事前に POST /bookmarks/tags で作成しておく）
+	tag_ids: z.array(z.number().int().positive()).optional().nullable(),
 	// 隠しブックマークとして作成するか（デフォルト: false）
 	hidden: z.boolean().optional().default(false),
 	// クライアント側で取得済みのタイトル・サムネイル（サーバー取得のフォールバックとして使用）
@@ -35,8 +35,8 @@ export const bookmarkUpdateBodySchema = z.object({
 	url: z.string().url(),
 	title: z.string().optional().nullable(),
 	thumbnail_url: thumbnailUrlSchema,
-	// フロントエンドがタグなし時に null を送るケースを許容
-	tags: z.array(z.string()).optional().nullable(),
+	// タグのID一覧（全置換）
+	tag_ids: z.array(z.number().int().positive()).optional().nullable(),
 	hidden: z.boolean().optional(),
 });
 
@@ -47,6 +47,11 @@ export const bookmarkQuerySchema = z.object({
 		.string()
 		.optional()
 		.transform((v) => v === "true"),
+	// tag_id=X のとき指定タグが付いたブックマークのみ返す
+	tag_id: z
+		.string()
+		.optional()
+		.transform((v) => (v ? Number(v) : undefined)),
 });
 
 export type BookmarkCreateInput = z.infer<typeof bookmarkCreateBodySchema>;

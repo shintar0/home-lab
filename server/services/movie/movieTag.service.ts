@@ -1,17 +1,35 @@
 import { and, eq } from "drizzle-orm";
-import { movieMovieTags, movieTags } from "../../../db/schema/movie.js";
+import { movieMovieTags, movies, movieTags } from "../../../db/schema/movie.js";
 import type { MovieMovieTag, MovieTag } from "../../../types/movie.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**
- * [一覧取得] 全動画タグを名前順で取得
+ * [一覧取得] 表示モードに対応する動画に付いたタグのみを名前順で取得
+ * 通常/SECRET/SUPER SECRETのタグを混在させないため、対応モードの動画に付いたタグのみ返わす
+ * @param hidden true のとき隠し動画のタグのみ返す
+ * @param superSecret true のときスーパーシークレット動画のタグのみ返す
  * @param db Drizzle ORMのDBインスタンス
  * @returns タグの配列
  */
 export const getMovieTags = async (
+	hidden: boolean,
+	superSecret: boolean,
 	db: typeof import("../../db.js").db,
 ): Promise<MovieTag[]> => {
-	return await db.select().from(movieTags).orderBy(movieTags.name);
+	const visibilityCondition = superSecret
+		? eq(movies.super_secret, true)
+		: hidden
+			? eq(movies.hidden, true)
+			: and(eq(movies.hidden, false), eq(movies.super_secret, false));
+
+	const rows = await db
+		.selectDistinct({ tag: movieTags })
+		.from(movieTags)
+		.innerJoin(movieMovieTags, eq(movieMovieTags.tag_id, movieTags.id))
+		.innerJoin(movies, eq(movieMovieTags.movie_id, movies.id))
+		.where(visibilityCondition)
+		.orderBy(movieTags.name);
+	return rows.map((r) => r.tag);
 };
 
 /**
