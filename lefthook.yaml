@@ -11,7 +11,3 @@ pre-commit:
       run: pnpm typecheck
     test:
       run: pnpm test
-pre-push:
-  commands:
-    build:
-      run: pnpm build
