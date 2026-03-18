@@ -50,9 +50,9 @@ app.use("/api", apiRoutes);
 // エラーハンドリングミドルウェア
 app.use(errorHandler);
 
-// 本番環境ではSPAのフォールバック
+// 本番環境ではSPAのフォールバック（Express 5 では * 単体は無効なため /{*path} を使用）
 if (isProduction) {
-	app.get("*", (_: Request, res: Response) => {
+	app.get("/{*path}", (_: Request, res: Response) => {
 		const distPath = join(__dirname, "..", "..", "dist-frontend", "index.html");
 		res.sendFile(distPath);
 	});

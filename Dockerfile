@@ -1,7 +1,7 @@
 # ========================================
 # ビルドステージ: フロントエンド・バックエンドをコンパイル
 # ========================================
-FROM node:20-slim AS builder
+FROM node:24-slim AS builder
 
 # pnpm をインストール
 RUN npm install -g pnpm
@@ -25,7 +25,7 @@ RUN pnpm build
 # ========================================
 # 本番ステージ: 最小限のファイルのみ含む軽量イメージ
 # ========================================
-FROM node:20-slim AS production
+FROM node:24-slim AS production
 
 # BuildKitキャッシュマウントでaptキャッシュを永続化（ffmpegのフルインストールを回避）
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \

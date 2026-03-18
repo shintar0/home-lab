@@ -40,21 +40,13 @@ export const getHomeCounts = async (
 			.from(movies)
 			.where(and(eq(movies.hidden, false), eq(movies.super_secret, false))),
 		// パスワード：全件
-		db
-			.select({ cnt: count() })
-			.from(passwordEntries),
+		db.select({ cnt: count() }).from(passwordEntries),
 		// ノート：全件
-		db
-			.select({ cnt: count() })
-			.from(noteFiles),
+		db.select({ cnt: count() }).from(noteFiles),
 		// スポット：全件
-		db
-			.select({ cnt: count() })
-			.from(spots),
+		db.select({ cnt: count() }).from(spots),
 		// メール通知ブラックリスト：全件
-		db
-			.select({ cnt: count() })
-			.from(mailBlacklist),
+		db.select({ cnt: count() }).from(mailBlacklist),
 	]);
 
 	return {
