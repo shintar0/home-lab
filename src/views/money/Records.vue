@@ -81,27 +81,27 @@
 							<span class="material-symbols-outlined text-primary">account_balance</span> Assets
 						</h2>
 
-						<div class="form-control w-full">
+						<div class="w-full">
 							<label class="label">
-								<span class="label-text">Cash</span>
+								<span class="">Cash</span>
 							</label>
-							<input type="number" v-model.number="assetsInput.cash" class="input input-bordered w-full"
+							<input type="number" v-model.number="assetsInput.cash" class="input w-full" placeholder="0"
+								:disabled="isLocked" />
+						</div>
+
+						<div class="w-full">
+							<label class="label">
+								<span class="">Investment</span>
+							</label>
+							<input type="number" v-model.number="assetsInput.investment" class="input w-full"
 								placeholder="0" :disabled="isLocked" />
 						</div>
 
-						<div class="form-control w-full">
+						<div class="w-full">
 							<label class="label">
-								<span class="label-text">Investment</span>
+								<span class="">Points</span>
 							</label>
-							<input type="number" v-model.number="assetsInput.investment"
-								class="input input-bordered w-full" placeholder="0" :disabled="isLocked" />
-						</div>
-
-						<div class="form-control w-full">
-							<label class="label">
-								<span class="label-text">Points</span>
-							</label>
-							<input type="number" v-model.number="assetsInput.points" class="input input-bordered w-full"
+							<input type="number" v-model.number="assetsInput.points" class="input w-full"
 								placeholder="0" :disabled="isLocked" />
 						</div>
 
@@ -119,8 +119,8 @@
 						<h2 class="card-title text-base flex items-center gap-2">
 							<span class="material-symbols-outlined text-secondary">description</span> Monthly Memo
 						</h2>
-						<textarea v-model="memoInput" class="textarea textarea-bordered h-32"
-							placeholder="Memo for this month..." :disabled="isLocked"></textarea>
+						<textarea v-model="memoInput" class="textarea h-32" placeholder="Memo for this month..."
+							:disabled="isLocked"></textarea>
 					</div>
 				</div>
 			</div>
@@ -164,15 +164,14 @@
 								</span>
 							</div>
 							<div class="collapse-content bg-base-100 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-								<div v-for="cat in getCategoriesByGroup(group.id)" :key="cat.id"
-									class="form-control w-full">
+								<div v-for="cat in getCategoriesByGroup(group.id)" :key="cat.id" class="w-full">
 									<label class="label py-1">
-										<span class="label-text font-medium">{{ cat.name }}</span>
+										<span class="font-medium">{{ cat.name }}</span>
 									</label>
 									<div class="relative">
 										<input type="number" v-model.number="recordsInput[cat.id]"
-											class="input input-bordered input-sm w-full pr-8" placeholder="0"
-											:disabled="isLocked" @blur="updateSortSnapshot(cat.id)" />
+											class="input input-sm w-full pr-8" placeholder="0" :disabled="isLocked"
+											@blur="updateSortSnapshot(cat.id)" />
 										<span class="absolute right-3 top-1 text-xs text-gray-400">¥</span>
 									</div>
 								</div>

@@ -13,13 +13,13 @@
             <div class="card-body space-y-4">
 
                 <!-- Date -->
-                <div class="form-control w-full">
-                    <label class="label"><span class="label-text">Date</span></label>
+                <div class="w-full">
+                    <label class="label"><span class="">Date</span></label>
                     <div class="flex gap-2 items-center">
                         <button type="button" class="btn btn-outline btn-sm" @click="shiftDate(-1)">
                             <span class="material-symbols-outlined text-base">chevron_left</span>
                         </button>
-                        <input type="date" v-model="form.date" class="input input-bordered flex-1" />
+                        <input type="date" v-model="form.date" class="input flex-1" />
                         <button type="button" class="btn btn-outline btn-sm" @click="shiftDate(1)">
                             <span class="material-symbols-outlined text-base">chevron_right</span>
                         </button>
@@ -27,8 +27,8 @@
                 </div>
 
                 <!-- Meal Type -->
-                <div class="form-control w-full">
-                    <label class="label"><span class="label-text">Meal Type</span></label>
+                <div class="w-full">
+                    <label class="label"><span class="">Meal Type</span></label>
                     <div class="join w-full">
                         <input class="join-item btn flex-1" type="radio" name="options" aria-label="Breakfast"
                             value="breakfast" v-model="form.mealType" />
@@ -42,15 +42,15 @@
                 </div>
 
                 <!-- Menu Input (Autocomplete) -->
-                <div class="form-control w-full relative">
-                    <label class="label"><span class="label-text">Menu</span></label>
+                <div class="w-full relative">
+                    <label class="label"><span class="">Menu</span></label>
                     <AutocompleteSelect :options="menus" v-model="selectedMenu"
                         placeholder="Search or enter new menu..." :onCreate="createMenuLocally" />
                 </div>
 
                 <!-- Store Input (Autocomplete) -->
-                <div class="form-control w-full relative">
-                    <label class="label"><span class="label-text">Store</span></label>
+                <div class="w-full relative">
+                    <label class="label"><span class="">Store</span></label>
                     <AutocompleteSelect :options="stores" v-model="selectedStore"
                         placeholder="Search or enter new store..." :onCreate="createStoreLocally" />
                 </div>

@@ -12,15 +12,15 @@
         <!-- Range Selector -->
         <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 p-4">
             <div class="flex flex-wrap gap-4 items-end">
-                <div class="form-control w-full max-w-xs">
+                <div class="w-full max-w-xs">
                     <label class="label">
-                        <span class="label-text">Start</span>
+                        <span class="">Start</span>
                     </label>
                     <div class="flex gap-2">
-                        <select class="select select-bordered" v-model="startYear">
+                        <select class="select" v-model="startYear">
                             <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
                         </select>
-                        <select class="select select-bordered" v-model="startMonth">
+                        <select class="select" v-model="startMonth">
                             <option v-for="m in 12" :key="m" :value="m">{{ m }}</option>
                         </select>
                     </div>
@@ -28,15 +28,15 @@
 
                 <div class="hidden sm:block pb-3">~</div>
 
-                <div class="form-control w-full max-w-xs">
+                <div class="w-full max-w-xs">
                     <label class="label">
-                        <span class="label-text">End</span>
+                        <span class="">End</span>
                     </label>
                     <div class="flex gap-2">
-                        <select class="select select-bordered" v-model="endYear">
+                        <select class="select" v-model="endYear">
                             <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
                         </select>
-                        <select class="select select-bordered" v-model="endMonth">
+                        <select class="select" v-model="endMonth">
                             <option v-for="m in 12" :key="m" :value="m">{{ m }}</option>
                         </select>
                     </div>
@@ -52,7 +52,7 @@
         <!-- Chart -->
         <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
             <div class="card-body">
-                <div class="h-[500px] relative w-full">
+                <div class="h-125 relative w-full">
                     <Line v-if="chartData" :data="chartData" :options="chartOptions" />
                     <div v-else class="flex h-full items-center justify-center text-gray-500">
                         No data for selected range.

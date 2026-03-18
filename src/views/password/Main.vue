@@ -13,8 +13,8 @@
         </div>
 
         <!-- 検索バー -->
-        <div class="form-control">
-            <label class="input input-bordered flex items-center gap-2">
+        <div class="">
+            <label class="input flex items-center gap-2">
                 <span class="material-symbols-outlined text-base-content/50">search</span>
                 <input v-model="searchQuery" type="text" class="grow" placeholder="サービス名・URL・IDで検索..." />
                 <button v-if="searchQuery" class="btn btn-ghost btn-xs" @click="searchQuery = ''">
@@ -186,27 +186,27 @@
             </h3>
             <form class="space-y-3" @submit.prevent="saveEntry">
                 <!-- サービス名 -->
-                <label class="form-control w-full">
+                <label class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">サービス名 <span class="text-error">*</span></span>
+                        <span class="">サービス名 <span class="text-error">*</span></span>
                     </div>
-                    <input v-model="form.serviceName" type="text" class="input input-bordered input-sm w-full"
+                    <input v-model="form.serviceName" type="text" class="input input-sm w-full"
                         placeholder="例: Gmail" required />
                 </label>
 
                 <!-- URL -->
-                <label class="form-control w-full">
+                <label class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">URL</span>
+                        <span class="">URL</span>
                     </div>
-                    <input v-model="form.url" type="url" class="input input-bordered input-sm w-full"
+                    <input v-model="form.url" type="url" class="input input-sm w-full"
                         placeholder="例: https://mail.google.com" />
                 </label>
 
                 <!-- ログイン方式 -->
-                <div class="form-control w-full">
+                <div class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">ログイン方式 <span class="text-error">*</span></span>
+                        <span class="">ログイン方式 <span class="text-error">*</span></span>
                     </div>
                     <div class="flex gap-2 flex-wrap">
                         <label v-for="type in loginTypes" :key="type.value"
@@ -219,20 +219,20 @@
 
                 <!-- ID/PW のフィールド -->
                 <template v-if="form.loginType === 'id_pw'">
-                    <label class="form-control w-full">
+                    <label class="w-full">
                         <div class="label py-1">
-                            <span class="label-text">ログインID <span class="text-error">*</span></span>
+                            <span class="">ログインID <span class="text-error">*</span></span>
                         </div>
-                        <input v-model="form.loginId" type="text" class="input input-bordered input-sm w-full"
+                        <input v-model="form.loginId" type="text" class="input input-sm w-full"
                             placeholder="例: user@example.com" required />
                     </label>
-                    <label class="form-control w-full">
+                    <label class="w-full">
                         <div class="label py-1">
-                            <span class="label-text">パスワード <span class="text-error">*</span></span>
+                            <span class="">パスワード <span class="text-error">*</span></span>
                         </div>
                         <div class="join w-full">
                             <input v-model="form.password" :type="showFormPw ? 'text' : 'password'"
-                                class="input input-bordered input-sm join-item flex-1" required />
+                                class="input input-sm join-item flex-1" required />
                             <button type="button" class="btn btn-sm btn-outline join-item"
                                 @click="showFormPw = !showFormPw">
                                 <span class="material-symbols-outlined text-sm">
@@ -245,43 +245,43 @@
 
                 <!-- ソーシャルログインのフィールド -->
                 <template v-else-if="form.loginType === 'social'">
-                    <label class="form-control w-full">
+                    <label class="w-full">
                         <div class="label py-1">
-                            <span class="label-text">プロバイダー <span class="text-error">*</span></span>
+                            <span class="">プロバイダー <span class="text-error">*</span></span>
                         </div>
-                        <select v-model="form.provider" class="select select-bordered select-sm w-full" required>
+                        <select v-model="form.provider" class="select select-sm w-full" required>
                             <option value="">選択してください</option>
                             <option v-for="p in socialProviders" :key="p.value" :value="p.value">
                                 {{ p.label }}
                             </option>
                         </select>
                     </label>
-                    <label class="form-control w-full">
+                    <label class="w-full">
                         <div class="label py-1">
-                            <span class="label-text">紐づきアカウント（任意）</span>
+                            <span class="">紐づきアカウント（任意）</span>
                         </div>
-                        <input v-model="form.linkedAccount" type="text" class="input input-bordered input-sm w-full"
+                        <input v-model="form.linkedAccount" type="text" class="input input-sm w-full"
                             placeholder="例: user@gmail.com" />
                     </label>
                 </template>
 
                 <!-- その他のフィールド -->
                 <template v-else-if="form.loginType === 'other'">
-                    <label class="form-control w-full">
+                    <label class="w-full">
                         <div class="label py-1">
-                            <span class="label-text">説明 <span class="text-error">*</span></span>
+                            <span class="">説明 <span class="text-error">*</span></span>
                         </div>
-                        <textarea v-model="form.description" class="textarea textarea-bordered textarea-sm w-full"
+                        <textarea v-model="form.description" class="textarea textarea-sm w-full"
                             placeholder="例: 社員番号でログインする" required></textarea>
                     </label>
                 </template>
 
                 <!-- メモ -->
-                <label class="form-control w-full">
+                <label class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">メモ（任意）</span>
+                        <span class="">メモ（任意）</span>
                     </div>
-                    <textarea v-model="form.memo" class="textarea textarea-bordered textarea-sm w-full"
+                    <textarea v-model="form.memo" class="textarea textarea-sm w-full"
                         placeholder="備考など"></textarea>
                 </label>
 

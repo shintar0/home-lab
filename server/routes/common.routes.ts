@@ -4,7 +4,7 @@ import * as settingsController from "../controllers/common/settings.controller.j
 import * as settingsPasswordController from "../controllers/common/settings-password.controller.js";
 import * as superSecretPasswordController from "../controllers/common/super-secret-password.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 router.get("/settings", asyncHandler(settingsController.getCommonSettings));
 router.put("/settings", asyncHandler(settingsController.upsertCommonSetting));

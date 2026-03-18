@@ -51,7 +51,7 @@
         class="card bg-base-100 shadow border border-base-200 hover:shadow-md transition-shadow">
         <!-- サムネイル（未設定の場合はプレースホルダー） -->
         <RouterLink :to="`/manga/${manga.id}`">
-          <figure class="aspect-[3/4] bg-base-200 overflow-hidden rounded-t-2xl">
+          <figure class="aspect-3/4 bg-base-200 overflow-hidden rounded-t-2xl">
             <img v-if="thumbnailUrls[manga.id]" :src="thumbnailUrls[manga.id]" :alt="manga.title"
               class="w-full h-full object-cover" />
             <div v-else class="w-full h-full flex items-center justify-center text-base-content/20">
@@ -92,13 +92,13 @@
     <div class="modal-box">
       <h3 class="font-bold text-lg mb-4">編集: {{ editTarget?.title }}</h3>
       <!-- タイトル -->
-      <label class="form-control w-full mb-4">
-        <div class="label py-1"><span class="label-text">タイトル</span></div>
-        <input v-model="editTitle" type="text" class="input input-bordered w-full" @keydown.enter="executeEdit" />
+      <label class="w-full mb-4">
+        <div class="label py-1"><span class="">タイトル</span></div>
+        <input v-model="editTitle" type="text" class="input w-full" @keydown.enter="executeEdit" />
       </label>
       <!-- タグ -->
-      <div class="form-control w-full">
-        <div class="label py-1"><span class="label-text">タグ</span></div>
+      <div class="w-full">
+        <div class="label py-1"><span class="">タグ</span></div>
         <div v-if="tagTargetTags.length > 0" class="flex flex-wrap gap-1 mb-2">
           <span v-for="tag in tagTargetTags" :key="tag.id" class="badge badge-primary badge-sm gap-1 cursor-pointer"
             @click="removeTagFromManga(tag.id)">
@@ -107,10 +107,10 @@
         </div>
         <div class="dropdown w-full"
           :class="{ 'dropdown-open': tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0) }">
-          <input type="text" v-model="tagInput" class="input input-bordered input-sm w-full" placeholder="タグを検索または新規作成..."
+          <input type="text" v-model="tagInput" class="input input-sm w-full" placeholder="タグを検索または新規作成..."
             @focus="tagDropdownOpen = true" @blur="closeTagDropdown" @keydown.enter.prevent="selectOrAddTag" />
           <ul v-if="tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0)"
-            class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
+            class="dropdown-content z-1 menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
             <li v-for="tag in filteredTagSuggestions" :key="tag.id">
               <a @mousedown="attachExistingTag(tag)">{{ tag.name }}</a>
             </li>

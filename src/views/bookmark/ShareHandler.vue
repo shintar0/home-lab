@@ -25,23 +25,22 @@
             </div>
 
             <!-- タイトル編集 -->
-            <label class="form-control w-full">
+            <label class="w-full">
                 <div class="label py-1">
-                    <span class="label-text">名前</span>
-                    <span class="label-text-alt text-base-content/50">自動取得・編集可</span>
+                    <span class="">名前</span>
+                    <span class="text-base-content/50">自動取得・編集可</span>
                 </div>
-                <input v-model="meta.title" type="text" class="input input-bordered input-sm w-full"
-                    placeholder="ページタイトル" />
+                <input v-model="meta.title" type="text" class="input input-sm w-full" placeholder="ページタイトル" />
             </label>
 
             <!-- サムネイルURL編集 -->
-            <div class="form-control w-full">
+            <div class="w-full">
                 <div class="label py-1">
-                    <span class="label-text">サムネイルURL</span>
-                    <span class="label-text-alt text-base-content/50">自動取得・編集可</span>
+                    <span class="">サムネイルURL</span>
+                    <span class="text-base-content/50">自動取得・編集可</span>
                 </div>
                 <div class="flex gap-2">
-                    <input v-model="meta.thumbnail_url" type="text" class="input input-bordered input-sm flex-1"
+                    <input v-model="meta.thumbnail_url" type="text" class="input input-sm flex-1"
                         placeholder="https://example.com/image.jpg" />
                     <!-- 画像ファイルを選択してbase64変換 -->
                     <label class="btn btn-sm btn-outline" title="画像ファイルを選択">
@@ -52,8 +51,8 @@
             </div>
 
             <!-- タグ（オートコンプリート+NEW形式） -->
-            <div class="form-control w-full">
-                <div class="label py-1"><span class="label-text">タグ</span></div>
+            <div class="w-full">
+                <div class="label py-1"><span class="">タグ</span></div>
                 <!-- 選択済みタグバッジ -->
                 <div v-if="selectedTags.length > 0" class="flex flex-wrap gap-1 mb-2">
                     <span v-for="tag in selectedTags" :key="tag.id"
@@ -64,11 +63,11 @@
                 <!-- オートコンプリート入力 -->
                 <div class="dropdown w-full"
                     :class="{ 'dropdown-open': tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0) }">
-                    <input type="text" v-model="tagInput" class="input input-bordered input-sm w-full"
-                        placeholder="タグを検索または新規作成..." @focus="tagDropdownOpen = true" @blur="closeTagDropdown"
+                    <input type="text" v-model="tagInput" class="input input-sm w-full" placeholder="タグを検索または新規作成..."
+                        @focus="tagDropdownOpen = true" @blur="closeTagDropdown"
                         @keydown.enter.prevent="selectOrAddTag" />
                     <ul v-if="tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0)"
-                        class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
+                        class="dropdown-content z-1 menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
                         <li v-for="tag in filteredTagSuggestions" :key="tag.id">
                             <a @mousedown="selectExistingTag(tag)">{{ tag.name }}</a>
                         </li>
@@ -76,7 +75,7 @@
                         <li
                             v-if="tagInput.trim().length > 0 && !filteredTagSuggestions.some(t => t.name === tagInput.trim())">
                             <a @mousedown="createAndSelectTag" class="text-primary font-bold">NEW: {{ tagInput.trim()
-                                }}</a>
+                            }}</a>
                         </li>
                     </ul>
                 </div>

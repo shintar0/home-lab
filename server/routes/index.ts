@@ -18,7 +18,7 @@ import passwordRoutes from "./password.routes.js";
 import recipeRoutes from "./recipe.routes.js";
 import spotRoutes from "./spot.routes.js";
 
-const router = Router();
+const router: Router = Router();
 
 // 認証不要なルート（認証エンドポイント自体・ヘルスチェック）を先に登録
 router.use("/authentication", authenticationRoutes);

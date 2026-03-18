@@ -2,7 +2,7 @@ import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as spotsController from "../controllers/spot/spots.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 router.get("/", asyncHandler(spotsController.getAllSpots));
 router.get("/:id", asyncHandler(spotsController.getSpotById));

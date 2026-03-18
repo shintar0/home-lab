@@ -11,7 +11,7 @@ import * as roundsController from "../controllers/golf/rounds.controller.js";
 import * as scoresController from "../controllers/golf/scores.controller.js";
 import * as summaryController from "../controllers/golf/summary.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 // Summary
 router.get("/summary", asyncHandler(summaryController.getSummary));

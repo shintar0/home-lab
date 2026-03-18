@@ -2,7 +2,7 @@ import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as entriesController from "../controllers/password/entries.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 router.get("/", asyncHandler(entriesController.getAllPasswordEntries));
 router.post("/", asyncHandler(entriesController.createPasswordEntry));

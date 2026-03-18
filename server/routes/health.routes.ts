@@ -1,6 +1,6 @@
 import { type Request, type Response, Router } from "express";
 
-const router = Router();
+const router: Router = Router();
 
 // Fly.io のヘルスチェック用エンドポイント
 router.get("/health", (_: Request, res: Response) => {

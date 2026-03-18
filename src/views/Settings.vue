@@ -5,11 +5,11 @@
     <div class="card bg-base-100 shadow-xl">
       <div class="card-body">
         <h3 class="card-title">Theme Settings</h3>
-        <div class="form-control">
+        <div class="">
           <label class="label">
-            <span class="label-text">Select Color Theme</span>
+            <span class="">Select Color Theme</span>
           </label>
-          <select v-model="selectedTheme" @change="changeTheme" class="select select-bordered">
+          <select v-model="selectedTheme" @change="changeTheme" class="select">
             <option value="light">Light</option>
             <option value="dark">Dark</option>
             <option value="cupcake">Cupcake</option>
@@ -113,11 +113,11 @@
           <!-- 変更時は現在のパスワードも入力 -->
           <div v-if="settingsPasswordConfigured" class="mb-2">
             <input v-model="currentSettingsPassword" type="password" placeholder="Enter current password"
-              class="input input-bordered input-sm w-full" />
+              class="input input-sm w-full" />
           </div>
           <div class="flex gap-2">
             <input v-model="newSettingsPassword" type="password" placeholder="Enter new password (4 characters or more)"
-              class="input input-bordered input-sm flex-1" />
+              class="input input-sm flex-1" />
             <button class="btn btn-sm btn-outline" :disabled="isPasswordSetupLoading || newSettingsPassword.length < 4"
               @click="handleSetSettingsPassword">
               {{ settingsPasswordConfigured ? 'Change' : 'Set' }}
@@ -140,12 +140,11 @@
           </p>
           <div v-if="superSecretPasswordConfigured" class="mb-1">
             <input v-model="currentSuperSecretPassword" type="password" placeholder="Enter current TOP SECRET password"
-              class="input input-bordered input-sm w-full" />
+              class="input input-sm w-full" />
           </div>
           <div class="flex gap-2">
             <input v-model="newSuperSecretPassword" type="password"
-              placeholder="Enter new TOP SECRET password (4 digits or more)"
-              class="input input-bordered input-sm flex-1" />
+              placeholder="Enter new TOP SECRET password (4 digits or more)" class="input input-sm flex-1" />
             <button class="btn btn-sm btn-error btn-outline"
               :disabled="isSuperSecretPasswordSetupLoading || newSuperSecretPassword.length < 4"
               @click="handleSetSuperSecretPassword">
@@ -185,7 +184,7 @@
             {{ appDescription }}
           </p>
           <div class="divider my-2"></div>
-          <router-link to="/documentation" class="btn btn-outline btn-sm btn-block justify-start">
+          <router-link to="/documentation" class="btn btn-outline btn-sm w-full justify-start">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24"
               stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -199,23 +198,25 @@
   </div>
 
   <!-- デバイス名入力モーダル -->
-  <div v-if="showPasskeyNameModal" class="modal modal-open">
+  <dialog v-if="showPasskeyNameModal" class="modal" open>
     <div class="modal-box max-w-sm">
       <h3 class="font-bold text-lg mb-4">デバイス名を入力</h3>
-      <div class="form-control">
+      <div class="">
         <label class="label">
-          <span class="label-text">デバイスの識別名（例: iPhone 15）</span>
+          <span class="">デバイスの識別名（例: iPhone 15）</span>
         </label>
         <input ref="passkeyNameInputRef" v-model="passkeyNameInput" type="text" maxlength="50" placeholder="デバイス"
-          class="input input-bordered w-full" @keyup.enter="handlePasskeyModalSubmit" />
+          class="input w-full" @keyup.enter="handlePasskeyModalSubmit" />
       </div>
       <div class="modal-action">
         <button class="btn btn-ghost" @click="showPasskeyNameModal = false">キャンセル</button>
         <button class="btn btn-primary" @click="handlePasskeyModalSubmit">登録する</button>
       </div>
     </div>
-    <div class="modal-backdrop" @click="showPasskeyNameModal = false" />
-  </div>
+    <form method="dialog" class="modal-backdrop">
+      <button @click="showPasskeyNameModal = false">close</button>
+    </form>
+  </dialog>
 </template>
 
 <script setup lang="ts">

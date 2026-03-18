@@ -10,16 +10,15 @@
     <div class="card bg-base-100 shadow border border-base-200">
       <div class="card-body space-y-4">
         <!-- タイトル -->
-        <label class="form-control w-full">
-          <div class="label"><span class="label-text">タイトル</span></div>
-          <input v-model="title" type="text" class="input input-bordered w-full" placeholder="動画のタイトルを入力"
-            :disabled="uploading" />
+        <label class="w-full">
+          <div class="label"><span class="">タイトル</span></div>
+          <input v-model="title" type="text" class="input w-full" placeholder="動画のタイトルを入力" :disabled="uploading" />
         </label>
 
         <!-- ファイル選択 -->
-        <label class="form-control w-full">
-          <div class="label"><span class="label-text">動画ファイル（MP4）</span></div>
-          <input type="file" class="file-input file-input-bordered w-full" accept="video/mp4" :disabled="uploading"
+        <label class="w-full">
+          <div class="label"><span class="">動画ファイル（MP4）</span></div>
+          <input type="file" class="file-input w-full" accept="video/mp4" :disabled="uploading"
             @change="onFileChange" />
         </label>
 
@@ -48,8 +47,8 @@
         </div>
 
         <!-- タグ（オートコンプリート+NEW形式） -->
-        <div class="form-control w-full">
-          <div class="label py-1"><span class="label-text">タグ</span></div>
+        <div class="w-full">
+          <div class="label py-1"><span class="">タグ</span></div>
           <AutocompleteSelect :options="allTags" v-model="selectedTags" :multiple="true" placeholder="タグを検索または新規作成..."
             :disabled="uploading" :onCreate="createTag" />
         </div>

@@ -72,7 +72,7 @@
                     <!-- グループヘッダー -->
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <div class="w-3 h-3 rounded-full flex-shrink-0" :style="{ backgroundColor: group.color }">
+                            <div class="w-3 h-3 rounded-full shrink-0" :style="{ backgroundColor: group.color }">
                             </div>
                             <span class="font-bold">{{ group.name }}</span>
                             <span class="badge badge-sm"
@@ -136,7 +136,7 @@
                 <div class="card-body p-4">
                     <div class="flex items-center justify-between gap-4 flex-wrap">
                         <div class="flex items-center gap-2">
-                            <div class="w-3 h-3 rounded-full flex-shrink-0" :style="{ backgroundColor: group.color }">
+                            <div class="w-3 h-3 rounded-full shrink-0" :style="{ backgroundColor: group.color }">
                             </div>
                             <span class="font-bold">{{ group.name }}</span>
                             <span class="badge badge-sm"
@@ -146,7 +146,7 @@
                         </div>
                         <div class="flex items-center gap-2 flex-1 justify-end">
                             <template v-if="groupBudgetEditId === group.id">
-                                <input type="number" class="input input-sm input-bordered w-32" min="0"
+                                <input type="number" class="input input-sm w-32" min="0"
                                     v-model.number="groupBudgetEditValue" placeholder="e.g. 50000" />
                                 <button class="btn btn-sm btn-primary" :disabled="groupBudgetSaving"
                                     @click="saveGroupBudget(group)">
@@ -176,10 +176,9 @@
                 <div class="card-body p-4 space-y-3">
                     <h2 class="font-bold text-sm">品目検索</h2>
                     <div class="flex gap-2 flex-wrap">
-                        <input type="text" class="input input-sm input-bordered flex-1 min-w-40"
-                            v-model="itemSearchTerm" placeholder="品目名で検索..." />
-                        <select class="select select-sm select-bordered flex-1 min-w-40"
-                            v-model.number="itemSearchCategoryId">
+                        <input type="text" class="input input-sm flex-1 min-w-40" v-model="itemSearchTerm"
+                            placeholder="品目名で検索..." />
+                        <select class="select select-sm flex-1 min-w-40" v-model.number="itemSearchCategoryId">
                             <option :value="null">全カテゴリ</option>
                             <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
                         </select>
@@ -208,15 +207,14 @@
                 <div class="card-body p-4 space-y-3">
                     <h2 class="font-bold text-sm">品目タグを追加</h2>
                     <form class="flex gap-2 flex-wrap items-end" @submit.prevent="saveItemCategory">
-                        <div class="form-control flex-1 min-w-40">
-                            <label class="label py-0.5"><span class="label-text text-xs">品目名</span></label>
-                            <input type="text" class="input input-sm input-bordered" v-model="itemForm.name"
-                                placeholder="e.g. Milk" required />
+                        <div class="flex-1 min-w-40">
+                            <label class="label py-0.5"><span class="text-xs">品目名</span></label>
+                            <input type="text" class="input input-sm" v-model="itemForm.name" placeholder="e.g. Milk"
+                                required />
                         </div>
-                        <div class="form-control flex-1 min-w-40">
-                            <label class="label py-0.5"><span class="label-text text-xs">カテゴリ</span></label>
-                            <select class="select select-sm select-bordered" v-model.number="itemForm.category_id"
-                                required>
+                        <div class="flex-1 min-w-40">
+                            <label class="label py-0.5"><span class="text-xs">カテゴリ</span></label>
+                            <select class="select select-sm" v-model.number="itemForm.category_id" required>
                                 <option value="" disabled>選択してください</option>
                                 <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
                             </select>
@@ -237,21 +235,21 @@
                     {{ categoryEditMode ? 'カテゴリを編集' : 'カテゴリを作成' }}
                 </h3>
                 <form class="space-y-4" @submit.prevent="saveCategory">
-                    <div class="form-control">
-                        <label class="label"><span class="label-text">カテゴリ名</span></label>
-                        <input type="text" class="input input-bordered w-full" v-model="categoryForm.name"
-                            placeholder="e.g. Groceries" required />
+                    <div class="">
+                        <label class="label"><span class="">カテゴリ名</span></label>
+                        <input type="text" class="input w-full" v-model="categoryForm.name" placeholder="e.g. Groceries"
+                            required />
                     </div>
-                    <div class="form-control">
-                        <label class="label"><span class="label-text">グループ</span></label>
-                        <select class="select select-bordered" v-model.number="categoryForm.group_id" required>
+                    <div class="">
+                        <label class="label"><span class="">グループ</span></label>
+                        <select class="select" v-model.number="categoryForm.group_id" required>
                             <option v-for="group in groups" :key="group.id" :value="group.id">{{ group.name }}</option>
                         </select>
                     </div>
-                    <div class="form-control flex flex-row items-center gap-3">
+                    <div class="flex flex-row items-center gap-3">
                         <input type="checkbox" class="toggle toggle-sm" :true-value="1" :false-value="0"
                             v-model="categoryForm.enabled" />
-                        <span class="label-text">有効</span>
+                        <span class="">有効</span>
                     </div>
                     <div class="modal-action">
                         <button type="button" class="btn btn-ghost btn-sm" @click="closeEditModal">キャンセル</button>

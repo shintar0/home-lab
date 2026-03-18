@@ -23,16 +23,14 @@
         </div>
 
         <!-- 空状態 -->
-        <div v-else-if="blacklist.length === 0"
-            class="text-center text-base-content/50 py-12">
+        <div v-else-if="blacklist.length === 0" class="text-center text-base-content/50 py-12">
             <span class="material-symbols-outlined text-5xl block mb-2">inbox</span>
             ブラックリストに登録されたメールアドレスはありません
         </div>
 
         <!-- リスト -->
         <div v-else class="space-y-2">
-            <div v-for="entry in blacklist" :key="entry.id"
-                class="card bg-base-100 shadow border border-base-200">
+            <div v-for="entry in blacklist" :key="entry.id" class="card bg-base-100 shadow border border-base-200">
                 <div class="card-body p-4 flex flex-row items-center justify-between gap-2">
                     <div class="min-w-0 flex-1">
                         <p class="font-mono font-semibold truncate">{{ entry.email }}</p>
@@ -61,25 +59,23 @@
                 {{ editingEntry ? 'メールアドレスを編集' : 'メールアドレスを追加' }}
             </h3>
             <div class="space-y-3">
-                <label class="form-control w-full">
+                <label class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">メールアドレス <span class="text-error">*</span></span>
+                        <span class="">メールアドレス <span class="text-error">*</span></span>
                     </div>
-                    <input v-model="form.email" type="email" class="input input-bordered input-sm w-full"
+                    <input v-model="form.email" type="email" class="input input-sm w-full"
                         placeholder="example@example.com" />
                 </label>
-                <label class="form-control w-full">
+                <label class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">メモ</span>
+                        <span class="">メモ</span>
                     </div>
-                    <input v-model="form.memo" type="text" class="input input-bordered input-sm w-full"
-                        placeholder="任意メモ" />
+                    <input v-model="form.memo" type="text" class="input input-sm w-full" placeholder="任意メモ" />
                 </label>
             </div>
             <div class="modal-action">
                 <button class="btn btn-ghost btn-sm" @click="closeFormModal">キャンセル</button>
-                <button class="btn btn-primary btn-sm" :disabled="saving || !form.email"
-                    @click="saveEntry">
+                <button class="btn btn-primary btn-sm" :disabled="saving || !form.email" @click="saveEntry">
                     <span v-if="saving" class="loading loading-spinner loading-xs"></span>
                     {{ editingEntry ? '更新' : '追加' }}
                 </button>

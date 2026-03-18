@@ -24,7 +24,7 @@
             <div v-for="player in players" :key="player.id" class="card bg-base-100 shadow border border-base-200">
                 <div class="card-body p-4 flex-row items-center gap-4">
                     <!-- カラーバッジ -->
-                    <div class="w-6 h-6 rounded-full flex-shrink-0 border border-base-300"
+                    <div class="w-6 h-6 rounded-full shrink-0 border border-base-300"
                         :style="{ backgroundColor: player.color }"></div>
                     <div class="flex-1 font-medium">{{ player.name }}</div>
                     <div class="flex gap-1">
@@ -46,17 +46,16 @@
                     {{ editingPlayer ? 'プレーヤーを編集' : 'プレーヤーを追加' }}
                 </h3>
                 <div class="space-y-4">
-                    <label class="form-control">
-                        <div class="label"><span class="label-text">名前</span></div>
-                        <input v-model="form.name" type="text" placeholder="プレーヤー名" class="input input-bordered" />
+                    <label class="">
+                        <div class="label"><span class="">名前</span></div>
+                        <input v-model="form.name" type="text" placeholder="プレーヤー名" class="input" />
                     </label>
-                    <label class="form-control">
-                        <div class="label"><span class="label-text">カラー</span></div>
+                    <label class="">
+                        <div class="label"><span class="">カラー</span></div>
                         <div class="flex items-center gap-3">
                             <input v-model="form.color" type="color"
                                 class="w-12 h-10 rounded border border-base-300 cursor-pointer" />
-                            <input v-model="form.color" type="text" placeholder="#FF0000"
-                                class="input input-bordered flex-1" />
+                            <input v-model="form.color" type="text" placeholder="#FF0000" class="input flex-1" />
                         </div>
                     </label>
                 </div>

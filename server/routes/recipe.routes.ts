@@ -5,7 +5,7 @@ import * as menusController from "../controllers/recipe/menus.controller.js";
 import * as recommendationController from "../controllers/recipe/recommendation.controller.js";
 import * as storesController from "../controllers/recipe/stores.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 // Recommendation
 router.get(

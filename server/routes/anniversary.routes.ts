@@ -4,7 +4,7 @@ import * as dayGenresController from "../controllers/anniversary/dayGenres.contr
 import * as daysController from "../controllers/anniversary/days.controller.js";
 import * as genresController from "../controllers/anniversary/genres.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 // Next anniversary（/days より先に登録する必要がある）
 router.get("/next", asyncHandler(daysController.getNextAnniversaryDay));

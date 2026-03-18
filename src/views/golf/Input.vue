@@ -295,9 +295,9 @@ onMounted(() => {
         <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
             <div class="card-body">
                 <h2 class="card-title text-base">Round Info</h2>
-                <div class="form-control w-full">
-                    <label class="label"><span class="label-text">Date</span></label>
-                    <input type="date" v-model="roundDate" class="input input-bordered w-full" />
+                <div class="w-full">
+                    <label class="label"><span class="">Date</span></label>
+                    <input type="date" v-model="roundDate" class="input w-full" />
                 </div>
             </div>
         </div>
@@ -308,11 +308,10 @@ onMounted(() => {
                 <h2 class="card-title text-base">Club & Courses</h2>
 
                 <!-- Club -->
-                <div class="form-control w-full">
-                    <label class="label"><span class="label-text">Golf Club</span></label>
+                <div class="w-full">
+                    <label class="label"><span class="">Golf Club</span></label>
                     <div class="join">
-                        <select class="select select-bordered join-item w-full" v-model="selectedClubId"
-                            @change="onClubChange">
+                        <select class="select join-item w-full" v-model="selectedClubId" @change="onClubChange">
                             <option :value="null">Select Club...</option>
                             <option v-for="club in clubs" :key="club.id" :value="club.id">{{ club.name }}</option>
                         </select>
@@ -323,10 +322,10 @@ onMounted(() => {
                 <!-- Courses -->
                 <div v-if="selectedClubId" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                     <!-- Course 1 -->
-                    <div class="form-control w-full">
-                        <label class="label"><span class="label-text">Course 1 (OUT/IN)</span></label>
+                    <div class="w-full">
+                        <label class="label"><span class="">Course 1 (OUT/IN)</span></label>
                         <div class="join">
-                            <select class="select select-bordered w-full join-item" v-model="selectedCourseId1">
+                            <select class="select w-full join-item" v-model="selectedCourseId1">
                                 <option :value="null">Select Course...</option>
                                 <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.name }}</option>
                             </select>
@@ -334,9 +333,9 @@ onMounted(() => {
                         </div>
                     </div>
                     <!-- Course 2 -->
-                    <div class="form-control w-full">
-                        <label class="label"><span class="label-text">Course 2 (IN/OUT)</span></label>
-                        <select class="select select-bordered w-full" v-model="selectedCourseId2">
+                    <div class="w-full">
+                        <label class="label"><span class="">Course 2 (IN/OUT)</span></label>
+                        <select class="select w-full" v-model="selectedCourseId2">
                             <option :value="null">None</option>
                             <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.name }}</option>
                         </select>
@@ -374,19 +373,19 @@ onMounted(() => {
                         </tr>
                         <tr v-for="i in 9" :key="'c1-h' + i">
                             <td>{{ i }}</td>
-                            <td><input type="number" class="input input-xs input-bordered w-14 text-center"
+                            <td><input type="number" class="input input-xs w-14 text-center"
                                     v-model.number="course1Yards[i - 1]" placeholder="—" /></td>
-                            <td><input type="number" class="input input-xs input-bordered w-12 text-center"
-                                    placeholder="4" v-model.number="course1Pars[i - 1]" /></td>
-                            <td><input type="number" class="input input-xs input-bordered w-12 text-center"
+                            <td><input type="number" class="input input-xs w-12 text-center" placeholder="4"
+                                    v-model.number="course1Pars[i - 1]" /></td>
+                            <td><input type="number" class="input input-xs w-12 text-center"
                                     v-model.number="course1Scores[i - 1]"></td>
-                            <td><input type="number" class="input input-xs input-bordered w-12 text-center"
+                            <td><input type="number" class="input input-xs w-12 text-center"
                                     v-model.number="course1Putts[i - 1]"></td>
-                            <td><input type="text" class="input input-xs input-bordered w-14 text-center"
+                            <td><input type="text" class="input input-xs w-14 text-center"
                                     v-model="course1TeeClubs[i - 1]" placeholder="1W" /></td>
                             <td>
                                 <!-- par=3(ショートホール)と4/5(ミドル/ロング)で選択肢を分ける -->
-                                <select class="select select-xs select-bordered w-16" v-model="course1TeeDirs[i - 1]">
+                                <select class="select select-xs w-16" v-model="course1TeeDirs[i - 1]">
                                     <option :value="null">—</option>
                                     <template v-if="course1Pars[i - 1] === 3">
                                         <option value="オーバー">↑オーバー</option>
@@ -403,8 +402,7 @@ onMounted(() => {
                                 </select>
                             </td>
                             <td>
-                                <select class="select select-xs select-bordered w-32"
-                                    v-model="course1TeeResults[i - 1]">
+                                <select class="select select-xs w-32" v-model="course1TeeResults[i - 1]">
                                     <option :value="null">—</option>
                                     <option value="ストレート">〇ストレート</option>
                                     <option value="ドロー">◐ドロー</option>
@@ -420,14 +418,12 @@ onMounted(() => {
                                     <option value="トップ">⇊トップ</option>
                                 </select>
                             </td>
-                            <td><input type="number" min="0" max="9"
-                                    class="input input-xs input-bordered w-10 text-center"
-                                    v-model.number="course1Obs[i - 1]" /></td>
-                            <td><input type="number" min="0" max="9"
-                                    class="input input-xs input-bordered w-10 text-center"
+                            <td><input type="number" min="0" max="9" class="input input-xs w-10 text-center"
+                                    v-model.number="course1Obs[i - 1]" />
+                            </td>
+                            <td><input type="number" min="0" max="9" class="input input-xs w-10 text-center"
                                     v-model.number="course1Bunkers[i - 1]" /></td>
-                            <td><input type="number" min="0" max="9"
-                                    class="input input-xs input-bordered w-10 text-center"
+                            <td><input type="number" min="0" max="9" class="input input-xs w-10 text-center"
                                     v-model.number="course1Penalties[i - 1]" /></td>
                         </tr>
 
@@ -438,20 +434,19 @@ onMounted(() => {
                             </tr>
                             <tr v-for="i in 9" :key="'c2-h' + i">
                                 <td>{{ i + 9 }}</td>
-                                <td><input type="number" class="input input-xs input-bordered w-14 text-center"
+                                <td><input type="number" class="input input-xs w-14 text-center"
                                         v-model.number="course2Yards[i - 1]" placeholder="—" /></td>
-                                <td><input type="number" class="input input-xs input-bordered w-12 text-center"
-                                        placeholder="4" v-model.number="course2Pars[i - 1]" /></td>
-                                <td><input type="number" class="input input-xs input-bordered w-12 text-center"
+                                <td><input type="number" class="input input-xs w-12 text-center" placeholder="4"
+                                        v-model.number="course2Pars[i - 1]" /></td>
+                                <td><input type="number" class="input input-xs w-12 text-center"
                                         v-model.number="course2Scores[i - 1]"></td>
-                                <td><input type="number" class="input input-xs input-bordered w-12 text-center"
+                                <td><input type="number" class="input input-xs w-12 text-center"
                                         v-model.number="course2Putts[i - 1]"></td>
-                                <td><input type="text" class="input input-xs input-bordered w-14 text-center"
+                                <td><input type="text" class="input input-xs w-14 text-center"
                                         v-model="course2TeeClubs[i - 1]" placeholder="1W" /></td>
                                 <td>
                                     <!-- par=3(ショートホール)と4/5(ミドル/ロング)で選択肢を分ける -->
-                                    <select class="select select-xs select-bordered w-16"
-                                        v-model="course2TeeDirs[i - 1]">
+                                    <select class="select select-xs w-16" v-model="course2TeeDirs[i - 1]">
                                         <option :value="null">—</option>
                                         <template v-if="course2Pars[i - 1] === 3">
                                             <option value="オーバー">↑オーバー</option>
@@ -468,8 +463,7 @@ onMounted(() => {
                                     </select>
                                 </td>
                                 <td>
-                                    <select class="select select-xs select-bordered w-32"
-                                        v-model="course2TeeResults[i - 1]">
+                                    <select class="select select-xs w-32" v-model="course2TeeResults[i - 1]">
                                         <option :value="null">—</option>
                                         <option value="ストレート">〇ストレート</option>
                                         <option value="ドロー">◐ドロー</option>
@@ -485,14 +479,12 @@ onMounted(() => {
                                         <option value="トップ">⇊トップ</option>
                                     </select>
                                 </td>
-                                <td><input type="number" min="0" max="9"
-                                        class="input input-xs input-bordered w-10 text-center"
-                                        v-model.number="course2Obs[i - 1]" /></td>
-                                <td><input type="number" min="0" max="9"
-                                        class="input input-xs input-bordered w-10 text-center"
+                                <td><input type="number" min="0" max="9" class="input input-xs w-10 text-center"
+                                        v-model.number="course2Obs[i - 1]" />
+                                </td>
+                                <td><input type="number" min="0" max="9" class="input input-xs w-10 text-center"
                                         v-model.number="course2Bunkers[i - 1]" /></td>
-                                <td><input type="number" min="0" max="9"
-                                        class="input input-xs input-bordered w-10 text-center"
+                                <td><input type="number" min="0" max="9" class="input input-xs w-10 text-center"
                                         v-model.number="course2Penalties[i - 1]" /></td>
                             </tr>
                         </template>
@@ -507,16 +499,14 @@ onMounted(() => {
             <div class="modal-box">
                 <h3 class="font-bold text-lg">Add New Club</h3>
 
-                <div class="form-control w-full mt-4">
-                    <label class="label"><span class="label-text">Name</span></label>
-                    <input type="text" v-model="newClubName" class="input input-bordered w-full"
-                        placeholder="Ex: Tokyo Golf Club" />
+                <div class="w-full mt-4">
+                    <label class="label"><span class="">Name</span></label>
+                    <input type="text" v-model="newClubName" class="input w-full" placeholder="Ex: Tokyo Golf Club" />
                 </div>
 
-                <div class="form-control w-full mt-4">
-                    <label class="label"><span class="label-text">Address</span></label>
-                    <input type="text" v-model="newClubAddress" class="input input-bordered w-full"
-                        placeholder="Optional" />
+                <div class="w-full mt-4">
+                    <label class="label"><span class="">Address</span></label>
+                    <input type="text" v-model="newClubAddress" class="input w-full" placeholder="Optional" />
                 </div>
 
                 <div class="modal-action">
@@ -533,10 +523,9 @@ onMounted(() => {
             <div class="modal-box">
                 <h3 class="font-bold text-lg">Add New Course</h3>
 
-                <div class="form-control w-full mt-4">
-                    <label class="label"><span class="label-text">Name</span></label>
-                    <input type="text" v-model="newCourseName" class="input input-bordered w-full"
-                        placeholder="Ex: OUT, IN, EAST" />
+                <div class="w-full mt-4">
+                    <label class="label"><span class="">Name</span></label>
+                    <input type="text" v-model="newCourseName" class="input w-full" placeholder="Ex: OUT, IN, EAST" />
                 </div>
 
                 <div class="modal-action">

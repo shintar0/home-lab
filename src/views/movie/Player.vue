@@ -35,17 +35,17 @@
       <h3 class="font-bold text-lg mb-4">サムネイルを設定</h3>
       <div class="space-y-4">
         <!-- 秒数直接入力 -->
-        <label class="form-control w-full">
-          <div class="label"><span class="label-text">秒数を直接入力</span></div>
+        <label class="w-full">
+          <div class="label"><span class="">秒数を直接入力</span></div>
           <div class="flex items-center gap-2">
-            <input v-model.number="thumbnailSourceSec" type="number" class="input input-bordered input-sm w-28" :min="0"
+            <input v-model.number="thumbnailSourceSec" type="number" class="input input-sm w-28" :min="0"
               :max="movie?.duration_sec ?? undefined" step="0.5" />
             <span class="text-sm text-base-content/60">秒</span>
           </div>
         </label>
         <!-- 余白の入れ方向 -->
-        <div class="form-control w-full">
-          <div class="label"><span class="label-text">余白の入れ方向</span></div>
+        <div class="w-full">
+          <div class="label"><span class="">余白の入れ方向</span></div>
           <div class="join w-full">
             <button type="button" class="join-item btn btn-sm flex-1"
               :class="thumbnailCropPosition === 'pillarbox' ? 'btn-primary' : 'btn-outline'"

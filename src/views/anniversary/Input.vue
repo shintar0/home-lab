@@ -13,29 +13,28 @@
             <div class="card-body space-y-4">
 
                 <!-- 日付 -->
-                <div class="form-control w-full">
-                    <label class="label"><span class="label-text">日付</span></label>
-                    <input type="date" v-model="form.date" class="input input-bordered w-full" />
+                <div class="w-full">
+                    <label class="label"><span class="">日付</span></label>
+                    <input type="date" v-model="form.date" class="input w-full" />
                 </div>
 
                 <!-- 名前 -->
-                <div class="form-control w-full">
-                    <label class="label"><span class="label-text">記念日の名前</span></label>
-                    <input type="text" v-model="form.name" class="input input-bordered w-full"
-                        placeholder="例）結婚記念日、出会い記念日" />
+                <div class="w-full">
+                    <label class="label"><span class="">記念日の名前</span></label>
+                    <input type="text" v-model="form.name" class="input w-full" placeholder="例）結婚記念日、出会い記念日" />
                 </div>
 
                 <!-- ジャンル選択・追加 -->
-                <div class="form-control w-full">
-                    <label class="label"><span class="label-text">ジャンル</span></label>
+                <div class="w-full">
+                    <label class="label"><span class="">ジャンル</span></label>
 
                     <!-- インクリメンタルサーチ -->
                     <div class="dropdown w-full" :class="{ 'dropdown-open': genreOpen && filteredGenres.length > 0 }">
-                        <input type="text" v-model="genreInput" class="input input-bordered w-full"
-                            placeholder="ジャンルを検索または新規追加..." @focus="genreOpen = true" @blur="closeGenreDropdown"
+                        <input type="text" v-model="genreInput" class="input w-full" placeholder="ジャンルを検索または新規追加..."
+                            @focus="genreOpen = true" @blur="closeGenreDropdown"
                             @keydown.enter.prevent="selectOrAddGenre" />
                         <ul v-if="genreOpen && filteredGenres.length > 0"
-                            class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
+                            class="dropdown-content z-1 menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
                             <li v-for="g in filteredGenres" :key="g.id">
                                 <a @mousedown="selectGenre(g)">{{ g.name }}</a>
                             </li>

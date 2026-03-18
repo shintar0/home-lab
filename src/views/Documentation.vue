@@ -87,9 +87,9 @@ const currentDoc = computed(
         <h3 class="card-title mb-4">ドキュメント選択</h3>
 
         <label class="label">
-          <span class="label-text">ドキュメント</span>
+          <span class="">ドキュメント</span>
         </label>
-        <select v-model="selectedMode" class="select select-bordered w-full">
+        <select v-model="selectedMode" class="select w-full">
           <option v-for="doc in docOptions" :key="doc.key" :value="doc.key">
             {{ doc.label }}
           </option>
@@ -110,6 +110,8 @@ const currentDoc = computed(
 </template>
 
 <style>
+@reference "../style.css";
+
 /* マークダウンのスタイル調整 */
 .prose {
   max-width: 100% !important;

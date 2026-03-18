@@ -1,10 +1,12 @@
 import { fileURLToPath, URL } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
 import Markdown from "unplugin-vue-markdown/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
 	plugins: [
+		tailwindcss(),
 		vue({
 			include: [/\.vue$/, /\.md$/],
 		}),

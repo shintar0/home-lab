@@ -68,36 +68,36 @@
                 </h3>
                 <form class="space-y-4" @submit.prevent="submitForm">
                     <!-- 番手 -->
-                    <div class="form-control">
+                    <div class="">
                         <label class="label">
-                            <span class="label-text">番手 <span class="text-error">*</span></span>
+                            <span class="">番手 <span class="text-error">*</span></span>
                         </label>
                         <input v-model="form.club_number" type="text" placeholder="例: 1W, 5I, SW, LW"
-                            class="input input-bordered w-full" required />
+                            class="input w-full" required />
                     </div>
                     <!-- 表示名 -->
-                    <div class="form-control">
+                    <div class="">
                         <label class="label">
-                            <span class="label-text">表示名 <span class="text-error">*</span></span>
+                            <span class="">表示名 <span class="text-error">*</span></span>
                         </label>
-                        <input v-model="form.name" type="text" placeholder="例: ドライバー, 7番アイアン"
-                            class="input input-bordered w-full" required />
+                        <input v-model="form.name" type="text" placeholder="例: ドライバー, 7番アイアン" class="input w-full"
+                            required />
                     </div>
                     <!-- 製品名 -->
-                    <div class="form-control">
+                    <div class="">
                         <label class="label">
-                            <span class="label-text">製品名</span>
+                            <span class="">製品名</span>
                         </label>
                         <input v-model="form.product_name" type="text" placeholder="例: AiSmoke, Vokey SM10"
-                            class="input input-bordered w-full" />
+                            class="input w-full" />
                     </div>
                     <!-- ロフト角 -->
-                    <div class="form-control">
+                    <div class="">
                         <label class="label">
-                            <span class="label-text">ロフト角 (°)</span>
+                            <span class="">ロフト角 (°)</span>
                         </label>
                         <input v-model.number="form.loft_angle" type="number" step="0.5" min="0" max="90"
-                            placeholder="例: 10.5, 48.0" class="input input-bordered w-full" />
+                            placeholder="例: 10.5, 48.0" class="input w-full" />
                     </div>
 
                     <div v-if="formError" class="alert alert-error text-sm py-2">

@@ -11,11 +11,11 @@
         <!-- 入力フィールドとドロップダウン（複数選択時 or 単一選択で未選択時） -->
         <div v-if="multiple || !singleSelectedItem" class="dropdown w-full"
             :class="{ 'dropdown-open': dropdownOpen && (filteredOptions.length > 0 || inputValue.trim().length > 0) }">
-            <input type="text" v-model="inputValue" class="input input-bordered input-sm w-full"
-                :placeholder="placeholder" :disabled="disabled || creating" @focus="dropdownOpen = true"
-                @blur="closeDropdown" @keydown.enter.prevent="selectOrCreate" />
+            <input type="text" v-model="inputValue" class="input input-sm w-full" :placeholder="placeholder"
+                :disabled="disabled || creating" @focus="dropdownOpen = true" @blur="closeDropdown"
+                @keydown.enter.prevent="selectOrCreate" />
             <ul v-if="dropdownOpen && (filteredOptions.length > 0 || inputValue.trim().length > 0)"
-                class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
+                class="dropdown-content z-1 menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
                 <li v-for="item in filteredOptions" :key="item.id">
                     <a @mousedown="selectItem(item)">{{ item.name }}</a>
                 </li>
@@ -32,7 +32,7 @@
 
         <!-- 単一選択：選択済み表示 -->
         <div v-if="!multiple && singleSelectedItem" class="label">
-            <span class="label-text-alt text-success">Selected: {{ singleSelectedItem.name }}</span>
+            <span class="text-success">Selected: {{ singleSelectedItem.name }}</span>
             <button class="btn btn-ghost btn-xs text-error" @click="clearSingle">Change</button>
         </div>
     </div>

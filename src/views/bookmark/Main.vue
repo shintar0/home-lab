@@ -39,7 +39,7 @@
         <!-- 空状態 -->
         <div v-else-if="bookmarks.length === 0" class="text-center text-base-content/50 py-12">
             <span class="material-symbols-outlined text-5xl block mb-2">{{ showHiddenMode ? 'lock' : 'bookmarks'
-            }}</span>
+                }}</span>
             {{ showHiddenMode ? '隠しブックマークがありません' : 'ブックマークがありません' }}
         </div>
 
@@ -95,12 +95,12 @@
 
             <div class="space-y-3">
                 <!-- URL -->
-                <label class="form-control w-full">
+                <label class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">URL <span class="text-error">*</span></span>
+                        <span class="">URL <span class="text-error">*</span></span>
                     </div>
                     <div class="flex gap-2">
-                        <input v-model="form.url" type="url" class="input input-bordered input-sm flex-1"
+                        <input v-model="form.url" type="url" class="input input-sm flex-1"
                             placeholder="https://example.com" @blur="!editingBookmark && autoFetchMeta()" />
                         <!-- 新規作成時のみメタ取得ボタンを表示 -->
                         <button v-if="!editingBookmark" type="button" class="btn btn-sm btn-outline"
@@ -112,23 +112,23 @@
                 </label>
 
                 <!-- タイトル -->
-                <label class="form-control w-full">
+                <label class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">タイトル</span>
-                        <span v-if="!editingBookmark" class="label-text-alt text-base-content/50">URLから自動取得・編集可</span>
+                        <span class="">タイトル</span>
+                        <span v-if="!editingBookmark" class="text-base-content/50">URLから自動取得・編集可</span>
                     </div>
-                    <input v-model="form.title" type="text" class="input input-bordered input-sm w-full"
+                    <input v-model="form.title" type="text" class="input input-sm w-full"
                         :placeholder="fetchingMeta ? '取得中...' : 'ページタイトル'" />
                 </label>
 
                 <!-- サムネイルURL -->
-                <div class="form-control w-full">
+                <div class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">サムネイルURL</span>
-                        <span v-if="!editingBookmark" class="label-text-alt text-base-content/50">URLから自動取得・編集可</span>
+                        <span class="">サムネイルURL</span>
+                        <span v-if="!editingBookmark" class="text-base-content/50">URLから自動取得・編集可</span>
                     </div>
                     <div class="flex gap-2">
-                        <input v-model="form.thumbnail_url" type="text" class="input input-bordered input-sm flex-1"
+                        <input v-model="form.thumbnail_url" type="text" class="input input-sm flex-1"
                             :placeholder="fetchingMeta ? '取得中...' : 'https://example.com/image.jpg'" />
                         <!-- 画像ファイルを選択してbase64変換 -->
                         <label class="btn btn-sm btn-outline" title="画像ファイルを選択">
@@ -145,8 +145,8 @@
                 </div>
 
                 <!-- タグ（オートコンプリート+NEW形式） -->
-                <div class="form-control w-full">
-                    <div class="label py-1"><span class="label-text">タグ</span></div>
+                <div class="w-full">
+                    <div class="label py-1"><span class="">タグ</span></div>
                     <!-- 選択済みタグバッジ -->
                     <div v-if="form.selectedTags.length > 0" class="flex flex-wrap gap-1 mb-2">
                         <span v-for="tag in form.selectedTags" :key="tag.id"
@@ -158,11 +158,11 @@
                     <!-- オートコンプリート入力 -->
                     <div class="dropdown w-full"
                         :class="{ 'dropdown-open': tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0) }">
-                        <input type="text" v-model="tagInput" class="input input-bordered input-sm w-full"
+                        <input type="text" v-model="tagInput" class="input input-sm w-full"
                             placeholder="タグを検索または新規作成..." @focus="tagDropdownOpen = true" @blur="closeTagDropdown"
                             @keydown.enter.prevent="selectOrAddTag" />
                         <ul v-if="tagDropdownOpen && (filteredTagSuggestions.length > 0 || tagInput.trim().length > 0)"
-                            class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
+                            class="dropdown-content z-1 menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
                             <li v-for="tag in filteredTagSuggestions" :key="tag.id">
                                 <a @mousedown="selectExistingTag(tag)">{{ tag.name }}</a>
                             </li>

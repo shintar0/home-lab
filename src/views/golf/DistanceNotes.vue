@@ -27,8 +27,8 @@
                 <div class="relative">
                     <span
                         class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-sm text-base-content/40">search</span>
-                    <input v-model="searchQuery" type="text" placeholder="キーワード検索..."
-                        class="input input-bordered input-xs w-full pl-7" @input="onSearchInput" />
+                    <input v-model="searchQuery" type="text" placeholder="キーワード検索..." class="input input-xs w-full pl-7"
+                        @input="onSearchInput" />
                 </div>
             </div>
 
@@ -118,34 +118,33 @@
                     <div class="max-w-xl space-y-4">
 
                         <!-- タイトル -->
-                        <div class="form-control">
+                        <div class="">
                             <label class="label py-1">
-                                <span class="label-text text-xs font-semibold">タイトル <span
-                                        class="text-error">*</span></span>
+                                <span class="text-xs font-semibold">タイトル <span class="text-error">*</span></span>
                             </label>
-                            <input v-model="editingTitle" type="text" class="input input-bordered w-full"
+                            <input v-model="editingTitle" type="text" class="input w-full"
                                 placeholder="例: 58°フルショット、9Iショートスイング" />
                         </div>
 
                         <!-- ヤード数 -->
-                        <div class="form-control">
+                        <div class="">
                             <label class="label py-1">
-                                <span class="label-text text-xs font-semibold">ヤード数</span>
-                                <span class="label-text-alt text-base-content/50">状況メモ等、距離がない場合は空欄</span>
+                                <span class="text-xs font-semibold">ヤード数</span>
+                                <span class="text-base-content/50">状況メモ等、距離がない場合は空欄</span>
                             </label>
                             <div class="join">
                                 <input v-model.number="editingYards" type="number" min="1" max="500"
-                                    class="input input-bordered join-item w-full" placeholder="例: 70" />
+                                    class="input join-item w-full" placeholder="例: 70" />
                                 <span class="join-item btn btn-disabled no-animation font-bold">Y</span>
                             </div>
                         </div>
 
                         <!-- 詳細メモ -->
-                        <div class="form-control">
+                        <div class="">
                             <label class="label py-1">
-                                <span class="label-text text-xs font-semibold">詳細メモ</span>
+                                <span class="text-xs font-semibold">詳細メモ</span>
                             </label>
-                            <textarea v-model="editingContent" rows="8" class="textarea textarea-bordered w-full"
+                            <textarea v-model="editingContent" rows="8" class="textarea w-full"
                                 placeholder="例: 腰までの高さのスイング、冬場は-10Y補正、左足上がりは1番手上げる"></textarea>
                         </div>
 
@@ -160,21 +159,21 @@
         <div class="modal-box">
             <h3 class="font-bold text-lg mb-4">距離メモを作成</h3>
             <div class="space-y-3">
-                <div class="form-control">
+                <div class="">
                     <label class="label">
-                        <span class="label-text">タイトル <span class="text-error">*</span></span>
+                        <span class="">タイトル <span class="text-error">*</span></span>
                     </label>
-                    <input v-model="newTitle" type="text" placeholder="例: 58°フルショット" class="input input-bordered w-full"
+                    <input v-model="newTitle" type="text" placeholder="例: 58°フルショット" class="input w-full"
                         @keydown.enter="createNote" />
                 </div>
-                <div class="form-control">
+                <div class="">
                     <label class="label">
-                        <span class="label-text">ヤード数</span>
-                        <span class="label-text-alt text-base-content/50">省略可</span>
+                        <span class="">ヤード数</span>
+                        <span class="text-base-content/50">省略可</span>
                     </label>
                     <div class="join">
-                        <input v-model.number="newYards" type="number" min="1" max="500"
-                            class="input input-bordered join-item w-full" placeholder="例: 70" />
+                        <input v-model.number="newYards" type="number" min="1" max="500" class="input join-item w-full"
+                            placeholder="例: 70" />
                         <span class="join-item btn btn-disabled no-animation font-bold">Y</span>
                     </div>
                 </div>

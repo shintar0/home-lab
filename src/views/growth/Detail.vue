@@ -111,20 +111,18 @@
         <dialog id="record_modal" class="modal">
             <div class="modal-box">
                 <h3 class="font-bold text-lg">Add Growth Record</h3>
-                <div class="form-control w-full mt-4">
-                    <label class="label"><span class="label-text">Date</span></label>
-                    <input type="date" v-model="recordForm.record_date" class="input input-bordered w-full" />
+                <div class="w-full mt-4">
+                    <label class="label"><span class="">Date</span></label>
+                    <input type="date" v-model="recordForm.record_date" class="input w-full" />
                 </div>
                 <div class="grid grid-cols-2 gap-4 mt-2">
-                    <div class="form-control w-full">
-                        <label class="label"><span class="label-text">Height (cm)</span></label>
-                        <input type="number" step="0.1" v-model.number="recordForm.height"
-                            class="input input-bordered w-full" />
+                    <div class="w-full">
+                        <label class="label"><span class="">Height (cm)</span></label>
+                        <input type="number" step="0.1" v-model.number="recordForm.height" class="input w-full" />
                     </div>
-                    <div class="form-control w-full">
-                        <label class="label"><span class="label-text">Weight (kg)</span></label>
-                        <input type="number" step="0.1" v-model.number="recordForm.weight"
-                            class="input input-bordered w-full" />
+                    <div class="w-full">
+                        <label class="label"><span class="">Weight (kg)</span></label>
+                        <input type="number" step="0.1" v-model.number="recordForm.weight" class="input w-full" />
                     </div>
                 </div>
                 <div class="modal-action">

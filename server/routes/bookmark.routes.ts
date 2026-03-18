@@ -3,7 +3,7 @@ import asyncHandler from "express-async-handler";
 import * as bookmarksController from "../controllers/bookmark/bookmarks.controller.js";
 import * as bookmarkTagController from "../controllers/bookmark/bookmarkTag.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 // タグ全体管理（/tags は /:id より前に登録してルートの衝突を防ぐ）
 router.get("/tags", asyncHandler(bookmarkTagController.getAllBookmarkTags));

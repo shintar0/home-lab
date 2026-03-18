@@ -4,7 +4,7 @@ import * as childrenController from "../controllers/growth/children.controller.j
 import * as recordsController from "../controllers/growth/records.controller.js";
 import * as standardGrowthDataController from "../controllers/growth/standard-growth-data.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 router.get("/children", asyncHandler(childrenController.getChildrenController));
 router.get(

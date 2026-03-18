@@ -30,7 +30,7 @@
                 style="height: 65vh; min-height: 300px;">
                 <!-- 位置指定モード中のバナー -->
                 <div v-if="pickingClub"
-                    class="absolute inset-0 z-[1000] flex items-start justify-center pointer-events-none">
+                    class="absolute inset-0 z-1000 flex items-start justify-center pointer-events-none">
                     <div
                         class="bg-success text-success-content px-4 py-2 rounded-b-xl text-sm font-medium shadow-lg flex items-center gap-3 pointer-events-auto">
                         <span class="material-symbols-outlined text-sm">my_location</span>
@@ -135,19 +135,18 @@
                     未訪問のゴルフ場を追加
                 </h3>
                 <div class="mt-4 space-y-3">
-                    <div class="form-control">
+                    <div class="">
                         <label class="label">
-                            <span class="label-text">ゴルフ場名 <span class="text-error">*</span></span>
+                            <span class="">ゴルフ場名 <span class="text-error">*</span></span>
                         </label>
-                        <input type="text" class="input input-bordered" placeholder="例: ○○カントリークラブ"
-                            v-model="wishlistForm.name" @keydown.enter="saveUnvisitedClub" />
+                        <input type="text" class="input" placeholder="例: ○○カントリークラブ" v-model="wishlistForm.name"
+                            @keydown.enter="saveUnvisitedClub" />
                     </div>
-                    <div class="form-control">
+                    <div class="">
                         <label class="label">
-                            <span class="label-text">住所（任意）</span>
+                            <span class="">住所（任意）</span>
                         </label>
-                        <input type="text" class="input input-bordered" placeholder="例: 神奈川県○○市..."
-                            v-model="wishlistForm.address" />
+                        <input type="text" class="input" placeholder="例: 神奈川県○○市..." v-model="wishlistForm.address" />
                     </div>
                     <p class="text-xs text-base-content/50">
                         <span class="material-symbols-outlined text-xs align-middle">info</span>

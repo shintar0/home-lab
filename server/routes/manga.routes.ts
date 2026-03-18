@@ -4,7 +4,7 @@ import * as mangaController from "../controllers/manga/manga.controller.js";
 import * as mangaTagController from "../controllers/manga/mangaTag.controller.js";
 import * as mangaThumbnailController from "../controllers/manga/mangaThumbnail.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 // タグ全体管理（/tags は /:id より前に登録してルートの衝突を防ぐ）
 router.get("/tags", asyncHandler(mangaTagController.getAllMangaTags));

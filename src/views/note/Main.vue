@@ -130,12 +130,12 @@
     <dialog ref="newFileModalRef" class="modal">
         <div class="modal-box">
             <h3 class="font-bold text-lg mb-4">新規ファイルを作成</h3>
-            <div class="form-control">
+            <div class="">
                 <label class="label">
-                    <span class="label-text">ファイル名</span>
-                    <span class="label-text-alt text-base-content/50">例: memo.md, notes.md</span>
+                    <span class="">ファイル名</span>
+                    <span class="text-base-content/50">例: memo.md, notes.md</span>
                 </label>
-                <input v-model="newFileName" type="text" placeholder="untitled.md" class="input input-bordered w-full"
+                <input v-model="newFileName" type="text" placeholder="untitled.md" class="input w-full"
                     @keydown.enter="createFile" />
             </div>
             <div class="modal-action">

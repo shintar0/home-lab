@@ -4,7 +4,7 @@ import * as gamesController from "../controllers/mahjong/games.controller.js";
 import * as matchesController from "../controllers/mahjong/matches.controller.js";
 import * as playersController from "../controllers/mahjong/players.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 // Players
 router.get("/players", asyncHandler(playersController.getAllPlayers));

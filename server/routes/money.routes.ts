@@ -7,7 +7,7 @@ import * as itemCategoriesController from "../controllers/money/item-categories.
 import * as monthlyMemosController from "../controllers/money/monthly-memos.controller.js";
 import * as recordsController from "../controllers/money/records.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 // Category Groups
 router.get(

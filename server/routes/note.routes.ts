@@ -2,7 +2,7 @@ import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as filesController from "../controllers/note/files.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 router.get("/", asyncHandler(filesController.getAllNoteFiles));
 router.get("/:id", asyncHandler(filesController.getNoteFile));

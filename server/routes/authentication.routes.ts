@@ -2,7 +2,7 @@ import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as passkeyController from "../controllers/authentication/passkey.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 // パスキー存在確認（認証不要・初回セットアップ判定用）
 router.get(

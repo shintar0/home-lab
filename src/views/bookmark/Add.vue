@@ -11,12 +11,12 @@
         <div class="card bg-base-100 shadow border border-base-200">
             <div class="card-body space-y-3">
                 <!-- URL -->
-                <label class="form-control w-full">
+                <label class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">URL <span class="text-error">*</span></span>
+                        <span class="">URL <span class="text-error">*</span></span>
                     </div>
                     <div class="flex gap-2">
-                        <input v-model="form.url" type="url" class="input input-bordered input-sm flex-1"
+                        <input v-model="form.url" type="url" class="input input-sm flex-1"
                             placeholder="https://example.com" @blur="autoFetchMeta" />
                         <button type="button" class="btn btn-sm btn-outline" :disabled="!form.url || fetchingMeta"
                             @click="autoFetchMeta">
@@ -27,23 +27,23 @@
                 </label>
 
                 <!-- タイトル -->
-                <label class="form-control w-full">
+                <label class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">タイトル</span>
-                        <span class="label-text-alt text-base-content/50">URLから自動取得・編集可</span>
+                        <span class="">タイトル</span>
+                        <span class="text-base-content/50">URLから自動取得・編集可</span>
                     </div>
-                    <input v-model="form.title" type="text" class="input input-bordered input-sm w-full"
+                    <input v-model="form.title" type="text" class="input input-sm w-full"
                         :placeholder="fetchingMeta ? '取得中...' : 'ページタイトル'" />
                 </label>
 
                 <!-- サムネイルURL -->
-                <div class="form-control w-full">
+                <div class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">サムネイルURL</span>
-                        <span class="label-text-alt text-base-content/50">URLから自動取得・編集可</span>
+                        <span class="">サムネイルURL</span>
+                        <span class="text-base-content/50">URLから自動取得・編集可</span>
                     </div>
                     <div class="flex gap-2">
-                        <input v-model="form.thumbnail_url" type="text" class="input input-bordered input-sm flex-1"
+                        <input v-model="form.thumbnail_url" type="text" class="input input-sm flex-1"
                             :placeholder="fetchingMeta ? '取得中...' : 'https://example.com/image.jpg'" />
                         <label class="btn btn-sm btn-outline" title="画像ファイルを選択">
                             <span class="material-symbols-outlined text-sm">upload</span>
@@ -59,8 +59,8 @@
                 </div>
 
                 <!-- タグ（オートコンプリート+NEW形式） -->
-                <div class="form-control w-full">
-                    <div class="label py-1"><span class="label-text">タグ</span></div>
+                <div class="w-full">
+                    <div class="label py-1"><span class="">タグ</span></div>
                     <AutocompleteSelect :options="allTags" v-model="form.selectedTags" :multiple="true"
                         placeholder="タグを検索または新規作成..." :onCreate="createTag" />
                 </div>

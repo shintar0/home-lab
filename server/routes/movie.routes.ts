@@ -4,7 +4,7 @@ import * as movieController from "../controllers/movie/movie.controller.js";
 import * as movieTagController from "../controllers/movie/movieTag.controller.js";
 import * as movieThumbnailController from "../controllers/movie/movieThumbnail.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 // タグ全体管理（/tags は /:id より前に登録してルートの衝突を防ぐ）
 router.get("/tags", asyncHandler(movieTagController.getAllMovieTags));

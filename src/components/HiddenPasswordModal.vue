@@ -1,5 +1,5 @@
 <template>
-    <div class="modal modal-open">
+    <dialog class="modal" open>
         <div class="modal-box max-w-sm">
             <!-- ヘッダー -->
             <div class="flex flex-col items-center gap-3 mb-6">
@@ -19,7 +19,7 @@
             <!-- パスワード入力 -->
             <div class="space-y-3">
                 <input ref="inputRef" v-model="password" type="password" placeholder="Enter password"
-                    class="input input-bordered w-full" :disabled="isLoading" @keyup.enter="handleVerify" />
+                    class="input w-full" :disabled="isLoading" @keyup.enter="handleVerify" />
                 <button class="btn btn-warning w-full" :disabled="isLoading || password.length === 0"
                     @click="handleVerify">
                     <span v-if="isLoading" class="loading loading-spinner loading-sm" />
@@ -37,8 +37,10 @@
                 </button>
             </div>
         </div>
-        <div class="modal-backdrop" @click="emit('cancel')" />
-    </div>
+        <form method="dialog" class="modal-backdrop">
+            <button @click="emit('cancel')">close</button>
+        </form>
+    </dialog>
 </template>
 
 <script setup lang="ts">

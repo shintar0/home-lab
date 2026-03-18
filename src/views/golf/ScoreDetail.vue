@@ -42,9 +42,9 @@
               <h2 class="card-title text-xl">{{ round.club?.name || 'Unknown Club' }}</h2>
               <p class="text-gray-500">{{ formatDate(displayPlayedAt) }}</p>
             </div>
-            <div v-if="editing" class="form-control w-48">
-              <label class="label"><span class="label-text">プレー日</span></label>
-              <input v-model="roundDate" type="date" class="input input-bordered" />
+            <div v-if="editing" class="w-48">
+              <label class="label"><span class="">プレー日</span></label>
+              <input v-model="roundDate" type="date" class="input" />
             </div>
           </div>
 
@@ -82,8 +82,7 @@
                 <td class="font-bold whitespace-nowrap">Par</td>
                 <td v-for="hole in course.holes" :key="hole.holeId">
                   <template v-if="editing">
-                    <input v-model.number="hole.par" type="number" min="3" max="6"
-                      class="input input-bordered input-xs w-14" />
+                    <input v-model.number="hole.par" type="number" min="3" max="6" class="input input-xs w-14" />
                   </template>
                   <template v-else>{{ hole.par }}</template>
                 </td>
@@ -94,8 +93,7 @@
                 <td class="font-bold whitespace-nowrap text-xs text-gray-500">Yard</td>
                 <td v-for="hole in course.holes" :key="hole.holeId" class="text-gray-500 text-xs">
                   <template v-if="editing">
-                    <input v-model.number="hole.yards" type="number" min="0"
-                      class="input input-bordered input-xs w-14" />
+                    <input v-model.number="hole.yards" type="number" min="0" class="input input-xs w-14" />
                   </template>
                   <template v-else>{{ hole.yards != null ? hole.yards + 'y' : '—' }}</template>
                 </td>
@@ -109,8 +107,7 @@
                 <td v-for="hole in course.holes" :key="hole.holeId"
                   :class="!editing ? getScoreClass(hole.strokes, hole.par) : ''">
                   <template v-if="editing">
-                    <input v-model.number="hole.strokes" type="number" min="1"
-                      class="input input-bordered input-xs w-14" />
+                    <input v-model.number="hole.strokes" type="number" min="1" class="input input-xs w-14" />
                   </template>
                   <template v-else>{{ hole.strokes }}</template>
                 </td>
@@ -121,8 +118,7 @@
                 <td class="font-bold whitespace-nowrap">Putt</td>
                 <td v-for="hole in course.holes" :key="hole.holeId" :class="!editing ? getPuttClass(hole.putters) : ''">
                   <template v-if="editing">
-                    <input v-model.number="hole.putters" type="number" min="0"
-                      class="input input-bordered input-xs w-14" />
+                    <input v-model.number="hole.putters" type="number" min="0" class="input input-xs w-14" />
                   </template>
                   <template v-else>{{ hole.putters }}</template>
                 </td>
@@ -143,8 +139,7 @@
                 <td class="font-bold whitespace-nowrap text-xs">ティショット<br>クラブ</td>
                 <td v-for="hole in course.holes" :key="hole.holeId" class="text-xs">
                   <template v-if="editing">
-                    <input v-model="hole.tee_shot_club" type="text" placeholder="1W"
-                      class="input input-bordered input-xs w-14" />
+                    <input v-model="hole.tee_shot_club" type="text" placeholder="1W" class="input input-xs w-14" />
                   </template>
                   <template v-else>{{ hole.tee_shot_club ?? '—' }}</template>
                 </td>
@@ -156,7 +151,7 @@
                 <td v-for="hole in course.holes" :key="hole.holeId">
                   <template v-if="editing">
                     <!-- par=3(ショートホール)と4/5(ミドル/ロング)で選択肢を分ける -->
-                    <select v-model="hole.tee_shot_direction" class="select select-xs select-bordered w-16">
+                    <select v-model="hole.tee_shot_direction" class="select select-xs w-16">
                       <option :value="null">—</option>
                       <template v-if="hole.par === 3">
                         <option value="オーバー">↑オーバー</option>
@@ -175,7 +170,7 @@
                   <template v-else>
                     <span :class="teeDirClass(hole.tee_shot_direction, hole.par)">{{
                       teeDirLabel(hole.tee_shot_direction)
-                    }}</span>
+                      }}</span>
                   </template>
                 </td>
                 <td class="text-xs font-bold">{{ teeDirSummary(course.holes) }}</td>
@@ -185,7 +180,7 @@
                 <td class="font-bold whitespace-nowrap text-xs">当たり</td>
                 <td v-for="hole in course.holes" :key="hole.holeId">
                   <template v-if="editing">
-                    <select v-model="hole.tee_shot_result" class="select select-xs select-bordered w-32">
+                    <select v-model="hole.tee_shot_result" class="select select-xs w-32">
                       <option :value="null">—</option>
                       <option value="ストレート">〇ストレート</option>
                       <option value="ドロー">◐ドロー</option>
@@ -203,7 +198,7 @@
                   </template>
                   <template v-else>
                     <span :class="teeResultClass(hole.tee_shot_result)">{{ teeResultLabel(hole.tee_shot_result)
-                      }}</span>
+                    }}</span>
                   </template>
                 </td>
                 <td></td>
@@ -213,8 +208,7 @@
                 <td class="font-bold whitespace-nowrap text-xs">OB</td>
                 <td v-for="hole in course.holes" :key="hole.holeId">
                   <template v-if="editing">
-                    <input v-model.number="hole.ob" type="number" min="0" max="9"
-                      class="input input-bordered input-xs w-12" />
+                    <input v-model.number="hole.ob" type="number" min="0" max="9" class="input input-xs w-12" />
                   </template>
                   <template v-else>
                     <span :class="hole.ob ? 'text-red-500 font-bold' : 'text-gray-400'">
@@ -229,8 +223,7 @@
                 <td class="font-bold whitespace-nowrap text-xs">バンカー</td>
                 <td v-for="hole in course.holes" :key="hole.holeId">
                   <template v-if="editing">
-                    <input v-model.number="hole.bunker" type="number" min="0" max="9"
-                      class="input input-bordered input-xs w-12" />
+                    <input v-model.number="hole.bunker" type="number" min="0" max="9" class="input input-xs w-12" />
                   </template>
                   <template v-else>
                     <span :class="hole.bunker ? 'text-orange-500 font-bold' : 'text-gray-400'">
@@ -245,8 +238,7 @@
                 <td class="font-bold whitespace-nowrap text-xs">ペナルティ</td>
                 <td v-for="hole in course.holes" :key="hole.holeId">
                   <template v-if="editing">
-                    <input v-model.number="hole.penalty" type="number" min="0" max="9"
-                      class="input input-bordered input-xs w-12" />
+                    <input v-model.number="hole.penalty" type="number" min="0" max="9" class="input input-xs w-12" />
                   </template>
                   <template v-else>
                     <span :class="hole.penalty ? 'text-red-500 font-bold' : 'text-gray-400'">

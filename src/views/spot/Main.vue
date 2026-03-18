@@ -54,7 +54,7 @@
             class="w-full rounded-xl overflow-hidden border border-base-200 shadow relative isolate"
             style="height: 60vh; min-height: 300px;">
             <!-- 位置指定モードの案内（クリックでキャンセル） -->
-            <div v-if="pickingLocation" class="absolute inset-0 z-[1000] flex items-start justify-center">
+            <div v-if="pickingLocation" class="absolute inset-0 z-1000 flex items-start justify-center">
                 <div
                     class="bg-primary text-primary-content px-4 py-2 rounded-b-xl text-sm font-medium shadow-lg mt-0 flex items-center gap-3">
                     <span class="material-symbols-outlined text-sm">my_location</span>
@@ -206,16 +206,16 @@
 
             <div class="space-y-3">
                 <!-- スポット名 -->
-                <label class="form-control w-full">
-                    <div class="label py-1"><span class="label-text">スポット名 <span class="text-error">*</span></span>
+                <label class="w-full">
+                    <div class="label py-1"><span class="">スポット名 <span class="text-error">*</span></span>
                     </div>
-                    <input v-model="form.name" type="text" class="input input-bordered input-sm w-full"
+                    <input v-model="form.name" type="text" class="input input-sm w-full"
                         placeholder="例: 銀座 すきやばし次郎" />
                 </label>
 
                 <!-- ジャンル -->
-                <div class="form-control w-full">
-                    <div class="label py-1"><span class="label-text">ジャンル <span class="text-error">*</span></span></div>
+                <div class="w-full">
+                    <div class="label py-1"><span class="">ジャンル <span class="text-error">*</span></span></div>
                     <div class="flex flex-wrap gap-2">
                         <label v-for="g in genreOptions" :key="g.value" class="flex items-center gap-1 cursor-pointer">
                             <input v-model="form.genre" type="radio" class="radio radio-sm" :value="g.value" />
@@ -225,8 +225,8 @@
                 </div>
 
                 <!-- タグ -->
-                <div class="form-control w-full">
-                    <div class="label py-1"><span class="label-text">タグ</span></div>
+                <div class="w-full">
+                    <div class="label py-1"><span class="">タグ</span></div>
                     <div class="flex flex-wrap gap-1 p-2 border border-base-300 rounded-lg min-h-9">
                         <span v-for="tag in form.tags" :key="tag"
                             class="badge badge-outline badge-sm gap-1 cursor-pointer" @click="removeTag(tag)">{{ tag
@@ -237,20 +237,20 @@
                             @keydown.comma.prevent="addTag" />
                     </div>
                     <div class="label py-0.5"><span
-                            class="label-text-alt text-base-content/50">Enterまたはカンマで追加・タグをクリックで削除</span></div>
+                            class="text-base-content/50">Enterまたはカンマで追加・タグをクリックで削除</span></div>
                 </div>
 
                 <!-- 住所 -->
-                <label class="form-control w-full">
-                    <div class="label py-1"><span class="label-text">住所・場所</span></div>
-                    <input v-model="form.address" type="text" class="input input-bordered input-sm w-full"
+                <label class="w-full">
+                    <div class="label py-1"><span class="">住所・場所</span></div>
+                    <input v-model="form.address" type="text" class="input input-sm w-full"
                         placeholder="例: 東京都中央区銀座4丁目" />
                 </label>
 
                 <!-- 位置情報 -->
-                <div class="form-control w-full">
+                <div class="w-full">
                     <div class="label py-1">
-                        <span class="label-text">位置情報（緯度・経度）</span>
+                        <span class="">位置情報（緯度・経度）</span>
                         <button type="button" class="btn btn-xs" :class="pickingLocation ? 'btn-error' : 'btn-outline'"
                             @click="togglePickLocation">
                             <span class="material-symbols-outlined text-xs">{{ pickingLocation ? 'close' : 'my_location'
@@ -260,43 +260,43 @@
                     </div>
                     <div class="flex gap-2">
                         <input v-model.number="form.lat" type="number" step="any"
-                            class="input input-bordered input-sm flex-1" placeholder="緯度 (例: 35.6812)" />
+                            class="input input-sm flex-1" placeholder="緯度 (例: 35.6812)" />
                         <input v-model.number="form.lng" type="number" step="any"
-                            class="input input-bordered input-sm flex-1" placeholder="経度 (例: 139.7671)" />
+                            class="input input-sm flex-1" placeholder="経度 (例: 139.7671)" />
                     </div>
                 </div>
 
                 <!-- URL -->
-                <label class="form-control w-full">
-                    <div class="label py-1"><span class="label-text">URL（食べログ・公式サイトなど）</span></div>
-                    <input v-model="form.url" type="url" class="input input-bordered input-sm w-full"
+                <label class="w-full">
+                    <div class="label py-1"><span class="">URL（食べログ・公式サイトなど）</span></div>
+                    <input v-model="form.url" type="url" class="input input-sm w-full"
                         placeholder="https://tabelog.com/..." />
                 </label>
 
                 <!-- メモ -->
-                <label class="form-control w-full">
-                    <div class="label py-1"><span class="label-text">メモ</span></div>
-                    <textarea v-model="form.memo" class="textarea textarea-bordered textarea-sm w-full" rows="2"
+                <label class="w-full">
+                    <div class="label py-1"><span class="">メモ</span></div>
+                    <textarea v-model="form.memo" class="textarea textarea-sm w-full" rows="2"
                         placeholder="気になった理由、次回の注文候補など..." />
                 </label>
 
                 <!-- 訪問済みチェック -->
-                <div class="form-control">
+                <div class="">
                     <label class="label cursor-pointer justify-start gap-2">
                         <input v-model="form.visited" type="checkbox" class="checkbox checkbox-sm checkbox-success" />
-                        <span class="label-text font-medium">訪問済み</span>
+                        <span class="font-medium">訪問済み</span>
                     </label>
                 </div>
 
                 <!-- 訪問済みの場合のみ表示 -->
                 <template v-if="form.visited">
-                    <label class="form-control w-full">
-                        <div class="label py-1"><span class="label-text">訪問日</span></div>
-                        <input v-model="form.visited_date" type="date" class="input input-bordered input-sm w-full" />
+                    <label class="w-full">
+                        <div class="label py-1"><span class="">訪問日</span></div>
+                        <input v-model="form.visited_date" type="date" class="input input-sm w-full" />
                     </label>
 
-                    <div class="form-control w-full">
-                        <div class="label py-1"><span class="label-text">満足度</span></div>
+                    <div class="w-full">
+                        <div class="label py-1"><span class="">満足度</span></div>
                         <div class="flex gap-1">
                             <button v-for="n in 5" :key="n" type="button"
                                 @click="form.rating = form.rating === n ? null : n">

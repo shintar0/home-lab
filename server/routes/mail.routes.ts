@@ -2,7 +2,7 @@ import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as mailBlacklistController from "../controllers/mail/mailBlacklist.controller.js";
 
-const router = Router();
+const router: Router = Router();
 
 router.get(
 	"/blacklist",

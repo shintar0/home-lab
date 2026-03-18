@@ -1,5 +1,5 @@
 <template>
-    <div class="modal modal-open">
+    <dialog class="modal" open>
         <div class="modal-box max-w-sm">
             <!-- ヘッダー -->
             <div class="flex flex-col items-center gap-3 mb-6">
@@ -26,7 +26,7 @@
             </button>
         </div>
         <div class="modal-backdrop" />
-    </div>
+    </dialog>
 </template>
 
 <script setup lang="ts">

@@ -10,19 +10,18 @@
     <div class="card bg-base-100 shadow border border-base-200">
       <div class="card-body space-y-4">
         <!-- タイトル -->
-        <label class="form-control w-full">
-          <div class="label"><span class="label-text">タイトル</span></div>
-          <input v-model="title" type="text" class="input input-bordered w-full" placeholder="漫画のタイトルを入力"
-            :disabled="uploading" />
+        <label class="w-full">
+          <div class="label"><span class="">タイトル</span></div>
+          <input v-model="title" type="text" class="input w-full" placeholder="漫画のタイトルを入力" :disabled="uploading" />
         </label>
 
         <!-- ファイル選択 -->
-        <label class="form-control w-full">
-          <div class="label"><span class="label-text">ページ画像（複数選択可）</span></div>
-          <input type="file" class="file-input file-input-bordered w-full" accept="image/jpeg,image/png" multiple
-            :disabled="uploading" @change="onFilesChange" />
+        <label class="w-full">
+          <div class="label"><span class="">ページ画像（複数選択可）</span></div>
+          <input type="file" class="file-input w-full" accept="image/jpeg,image/png" multiple :disabled="uploading"
+            @change="onFilesChange" />
           <div class="label">
-            <span class="label-text-alt text-base-content/50">
+            <span class="text-base-content/50">
               ファイル名順でページ番号を割り当てます
             </span>
           </div>
@@ -60,8 +59,8 @@
         </div>
 
         <!-- タグ（オートコンプリート+NEW形式） -->
-        <div class="form-control w-full">
-          <div class="label py-1"><span class="label-text">タグ</span></div>
+        <div class="w-full">
+          <div class="label py-1"><span class="">タグ</span></div>
           <AutocompleteSelect :options="allTags" v-model="selectedTags" :multiple="true" placeholder="タグを検索または新規作成..."
             :disabled="uploading" :onCreate="createTag" />
         </div>

@@ -51,9 +51,10 @@
         <div class="modal-box">
             <h3 class="font-bold text-lg mb-4">タグ管理</h3>
             <div class="flex gap-2 mb-4">
-                <input v-model="newTagName" type="text" placeholder="新しいタグ名" class="input input-bordered input-sm flex-1"
+                <input v-model="newTagName" type="text" placeholder="新しいタグ名" class="input input-sm flex-1"
                     @keydown.enter="executeCreateTag" />
-                <button class="btn btn-primary btn-sm" :disabled="!newTagName.trim() || tagSaving" @click="executeCreateTag">
+                <button class="btn btn-primary btn-sm" :disabled="!newTagName.trim() || tagSaving"
+                    @click="executeCreateTag">
                     <span v-if="tagSaving" class="loading loading-spinner loading-xs"></span>
                     追加
                 </button>
@@ -63,7 +64,8 @@
                 <li v-for="tag in allTags" :key="tag.id"
                     class="flex items-center justify-between py-1 border-b border-base-200">
                     <span class="text-sm">{{ tag.name }}</span>
-                    <button class="btn btn-ghost btn-xs text-error" :disabled="tagSaving" @click="executeDeleteTag(tag.id)">
+                    <button class="btn btn-ghost btn-xs text-error" :disabled="tagSaving"
+                        @click="executeDeleteTag(tag.id)">
                         <span class="material-symbols-outlined text-sm">delete</span>
                     </button>
                 </li>

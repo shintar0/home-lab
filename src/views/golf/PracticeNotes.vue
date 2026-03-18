@@ -141,18 +141,18 @@
         <div class="modal-box">
             <h3 class="font-bold text-lg mb-4">練習日記を作成</h3>
             <div class="space-y-3">
-                <div class="form-control">
+                <div class="">
                     <label class="label">
-                        <span class="label-text">練習日 <span class="text-error">*</span></span>
+                        <span class="">練習日 <span class="text-error">*</span></span>
                     </label>
-                    <input v-model="newDate" type="date" class="input input-bordered w-full" required />
+                    <input v-model="newDate" type="date" class="input w-full" required />
                 </div>
-                <div class="form-control">
+                <div class="">
                     <label class="label">
-                        <span class="label-text">タイトル <span class="text-error">*</span></span>
+                        <span class="">タイトル <span class="text-error">*</span></span>
                     </label>
-                    <input v-model="newTitle" type="text" placeholder="例: ドライバー練習、アプローチ特訓"
-                        class="input input-bordered w-full" @keydown.enter="createNote" />
+                    <input v-model="newTitle" type="text" placeholder="例: ドライバー練習、アプローチ特訓" class="input w-full"
+                        @keydown.enter="createNote" />
                 </div>
             </div>
             <div class="modal-action">

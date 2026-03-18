@@ -20,73 +20,67 @@
                     <h2 class="card-title text-base">対局設定</h2>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <label class="form-control">
-                            <div class="label"><span class="label-text">対局日時</span></div>
-                            <input v-model="matchForm.played_at" type="datetime-local" class="input input-bordered" />
+                        <label class="">
+                            <div class="label"><span class="">対局日時</span></div>
+                            <input v-model="matchForm.played_at" type="datetime-local" class="input" />
                         </label>
 
-                        <label class="form-control">
-                            <div class="label"><span class="label-text">対局名（任意）</span></div>
-                            <input v-model="matchForm.name" type="text" placeholder="例: 第1回夜麻雀"
-                                class="input input-bordered" />
+                        <label class="">
+                            <div class="label"><span class="">対局名（任意）</span></div>
+                            <input v-model="matchForm.name" type="text" placeholder="例: 第1回夜麻雀" class="input" />
                         </label>
 
-                        <label class="form-control">
-                            <div class="label"><span class="label-text">場所（任意）</span></div>
-                            <input v-model="matchForm.location" type="text" placeholder="例: 渋谷"
-                                class="input input-bordered" />
+                        <label class="">
+                            <div class="label"><span class="">場所（任意）</span></div>
+                            <input v-model="matchForm.location" type="text" placeholder="例: 渋谷" class="input" />
                         </label>
 
-                        <label class="form-control">
-                            <div class="label"><span class="label-text">種類</span></div>
-                            <select v-model.number="matchForm.match_type" class="select select-bordered">
+                        <label class="">
+                            <div class="label"><span class="">種類</span></div>
+                            <select v-model.number="matchForm.match_type" class="select">
                                 <option :value="4">4麻</option>
                                 <option :value="3">3麻</option>
                             </select>
                         </label>
 
-                        <label class="form-control">
-                            <div class="label"><span class="label-text">ゲーム代（P）</span></div>
-                            <input v-model.number="matchForm.game_fee" type="number" min="0"
-                                class="input input-bordered" />
+                        <label class="">
+                            <div class="label"><span class="">ゲーム代（P）</span></div>
+                            <input v-model.number="matchForm.game_fee" type="number" min="0" class="input" />
                         </label>
 
-                        <label class="form-control">
-                            <div class="label"><span class="label-text">レート（P/千点）</span></div>
-                            <input v-model.number="matchForm.rate" type="number" min="0" class="input input-bordered" />
+                        <label class="">
+                            <div class="label"><span class="">レート（P/千点）</span></div>
+                            <input v-model.number="matchForm.rate" type="number" min="0" class="input" />
                         </label>
 
-                        <label class="form-control">
-                            <div class="label"><span class="label-text">チップレート（P/枚）</span></div>
-                            <input v-model.number="matchForm.chip_rate" type="number" min="0"
-                                class="input input-bordered" />
+                        <label class="">
+                            <div class="label"><span class="">チップレート（P/枚）</span></div>
+                            <input v-model.number="matchForm.chip_rate" type="number" min="0" class="input" />
                         </label>
 
-                        <label class="form-control">
-                            <div class="label"><span class="label-text">順位ウマ</span></div>
-                            <select v-model="matchForm.uma_type" class="select select-bordered">
+                        <label class="">
+                            <div class="label"><span class="">順位ウマ</span></div>
+                            <select v-model="matchForm.uma_type" class="select">
                                 <option value="none">なし</option>
                                 <option value="10-20">10-20</option>
                             </select>
                         </label>
 
-                        <label class="form-control">
-                            <div class="label"><span class="label-text">飛び閾値（点）</span></div>
-                            <input v-model.number="matchForm.fly_threshold" type="number"
-                                class="input input-bordered" />
+                        <label class="">
+                            <div class="label"><span class="">飛び閾値（点）</span></div>
+                            <input v-model.number="matchForm.fly_threshold" type="number" class="input" />
                         </label>
 
-                        <label class="form-control">
-                            <div class="label"><span class="label-text">沈みウマ（点）</span></div>
-                            <input v-model.number="matchForm.bottom_uma" type="number" min="0"
-                                class="input input-bordered" />
+                        <label class="">
+                            <div class="label"><span class="">沈みウマ（点）</span></div>
+                            <input v-model.number="matchForm.bottom_uma" type="number" min="0" class="input" />
                         </label>
                     </div>
 
                     <!-- 参加プレーヤー選択 -->
-                    <div class="form-control">
-                        <div class="label"><span class="label-text">参加プレーヤー（{{ matchForm.match_type === 4 ? '4人' : '3人'
-                                }}）</span></div>
+                    <div class="">
+                        <div class="label"><span class="">参加プレーヤー（{{ matchForm.match_type === 4 ? '4人' : '3人'
+                        }}）</span></div>
                         <div class="flex flex-wrap gap-2">
                             <label v-for="player in allPlayers" :key="player.id"
                                 class="flex items-center gap-2 cursor-pointer">
@@ -155,11 +149,13 @@
                                         <td class="text-right">
                                             <div class="flex items-center gap-2 justify-end">
                                                 <input v-model.number="scoreRow.score" type="number"
-                                                    class="input input-bordered input-sm w-24 text-right"
+                                                    class="input input-sm w-24 text-right"
                                                     @change="saveGameScore(gIdx)" />
-                                                <span class="text-xs text-base-content/50 whitespace-nowrap w-16 text-right">
+                                                <span
+                                                    class="text-xs text-base-content/50 whitespace-nowrap w-16 text-right">
                                                     <template v-if="getKaeshiScore(game, scoreRow.player_id) !== null">
-                                                        → {{ getKaeshiScore(game, scoreRow.player_id)!.toLocaleString() }}
+                                                        → {{ getKaeshiScore(game, scoreRow.player_id)!.toLocaleString()
+                                                        }}
                                                     </template>
                                                 </span>
                                             </div>
@@ -168,10 +164,11 @@
                                 </tbody>
                             </table>
                         </div>
-                        <div v-if="getScoreSum(gIdx) !== expectedScoreTotal"
-                            class="alert alert-warning py-2 text-sm">
+                        <div v-if="getScoreSum(gIdx) !== expectedScoreTotal" class="alert alert-warning py-2 text-sm">
                             <span class="material-symbols-outlined text-sm">warning</span>
-                            合計が {{ expectedScoreTotal.toLocaleString() }} 点になっていません（現在: {{ getScoreSum(gIdx).toLocaleString() }} 点）。計算が間違っていませんか？
+                            合計が {{ expectedScoreTotal.toLocaleString() }} 点になっていません（現在: {{
+                                getScoreSum(gIdx).toLocaleString() }}
+                            点）。計算が間違っていませんか？
                         </div>
                     </div>
                 </div>
@@ -206,8 +203,7 @@
                                     </td>
                                     <td class="text-right">
                                         <input v-model.number="matchForm.chips[i]" type="number"
-                                            :placeholder="String(BASE_CHIP)"
-                                            class="input input-bordered input-sm w-24 text-right"
+                                            :placeholder="String(BASE_CHIP)" class="input input-sm w-24 text-right"
                                             @change="saveMatch" />
                                     </td>
                                 </tr>
@@ -216,7 +212,9 @@
                         <div v-if="matchForm.player_ids.length > 0 && chipSum !== BASE_CHIP * matchForm.player_ids.length"
                             class="alert alert-warning py-2 text-sm">
                             <span class="material-symbols-outlined text-sm">warning</span>
-                            合計が {{ (BASE_CHIP * matchForm.player_ids.length).toLocaleString() }} 枚になっていません（現在: {{ chipSum }} 枚）。計算が間違っていませんか？
+                            合計が {{ (BASE_CHIP * matchForm.player_ids.length).toLocaleString() }} 枚になっていません（現在: {{
+                            chipSum }}
+                            枚）。計算が間違っていませんか？
                         </div>
                     </div>
                 </div>
