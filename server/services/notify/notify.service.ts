@@ -1,6 +1,10 @@
 import { db } from "../../db.js";
 import { InternalServerError } from "../../errors/InternalServerError.js";
 import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail.js";
+import {
+	fetchKantoPollenForecast,
+	POLLEN_LEVEL_EMOJI,
+} from "../../lib/pollen.js";
 import logger from "../../logger.js";
 import { getTodayAnniversaryDays } from "../../services/anniversary/days.service.js";
 import { getChildren } from "../../services/growth/children.service.js";
@@ -275,3 +279,42 @@ export const executeGmailNotificationJob =
 			message: `${notifiedCount}件の新着メールを通知しました（ブラックリストによりスキップ: ${blacklistedCount}件）`,
 		};
 	};
+
+/**
+ * 花粉飛散予報通知ジョブ
+ * tenki.jp から翌日の関東・甲信地方の花粉予報を取得して Slack へ通知する
+ */
+export const executePollenForecastJob = async (): Promise<NotifyJobResult> => {
+	try {
+		const forecast = await fetchKantoPollenForecast();
+		if (forecast.entries.length === 0) {
+			return {
+				job: "pollenForecast",
+				executed: false,
+				message: "花粉予報データが取得できませんでした",
+			};
+		}
+		const lines = forecast.entries
+			.map((e) => {
+				const emoji = POLLEN_LEVEL_EMOJI[e.level] ?? "";
+				return `${emoji} ${e.prefecture}（${e.city}）: ${e.level}`;
+			})
+			.join("\n");
+		const text = `🌸 明日（${forecast.dateLabel}）の関東・甲信地方 花粉飛散予報\n${lines}\n<https://tenki.jp/pollen/week/3/|詳細を見る>`;
+		await postToSlack(text);
+		return {
+			job: "pollenForecast",
+			executed: true,
+			message: `${forecast.entries.length}件の花粉予報を通知しました`,
+		};
+	} catch (err) {
+		logger.error("花粉予報ジョブでエラーが発生しました:", err);
+		return {
+			job: "pollenForecast",
+			executed: false,
+			message: `花粉予報の取得に失敗しました: ${
+				err instanceof Error ? err.message : "不明なエラー"
+			}`,
+		};
+	}
+};

@@ -3,15 +3,29 @@ import { mailBlacklist, notifiedMails } from "../../../db/schema/mail.js";
 import { histories, menus, stores } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
 import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail";
+import { fetchKantoPollenForecast } from "../../lib/pollen.js";
 import {
 	executeDinnerRecommendationJob,
 	executeGmailNotificationJob,
 	executeMoneyJob,
+	executePollenForecastJob,
 } from "./notify.service.js";
 
 vi.mock("../../lib/gmail", () => ({
 	fetchUnreadMessages: vi.fn(),
 	fetchMessageDetail: vi.fn(),
+}));
+
+vi.mock("../../lib/pollen.js", () => ({
+	fetchKantoPollenForecast: vi.fn(),
+	POLLEN_LEVEL_EMOJI: {
+		飛散開始前: "⚪",
+		少ない: "🟢",
+		やや多い: "🟡",
+		多い: "🟠",
+		非常に多い: "🔴",
+		極めて多い: "🆘",
+	},
 }));
 
 describe("notify.service", () => {
@@ -343,6 +357,70 @@ describe("notify.service", () => {
 				message:
 					"1件の新着メールを通知しました（ブラックリストによりスキップ: 1件）",
 			});
+		});
+	});
+
+	describe("executePollenForecastJob", () => {
+		it("予報データを取得できた場合 → Slack通知を送信して executed:true を返す", async () => {
+			vi.mocked(fetchKantoPollenForecast).mockResolvedValue({
+				dateLabel: "19日(木)",
+				entries: [
+					{
+						prefecture: "東京都",
+						city: "千代田区",
+						level: "多い",
+					},
+					{
+						prefecture: "神奈川県",
+						city: "横浜市",
+						level: "非常に多い",
+					},
+				],
+			});
+
+			const result = await executePollenForecastJob();
+
+			expect(result).toEqual({
+				job: "pollenForecast",
+				executed: true,
+				message: "2件の花粉予報を通知しました",
+			});
+			expect(fetchMock).toHaveBeenCalledOnce();
+			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+			expect(body.text).toContain("19日(木)");
+			expect(body.text).toContain("東京都");
+			expect(body.text).toContain("神奈川県");
+		});
+
+		it("予報データが空の場合 → Slackを呼ばずに executed:false を返す", async () => {
+			vi.mocked(fetchKantoPollenForecast).mockResolvedValue({
+				dateLabel: "19日(木)",
+				entries: [],
+			});
+
+			const result = await executePollenForecastJob();
+
+			expect(result).toEqual({
+				job: "pollenForecast",
+				executed: false,
+				message: "花粉予報データが取得できませんでした",
+			});
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
+
+		it("取得失敗時 → Slackを呼ばずに executed:false を返す", async () => {
+			vi.mocked(fetchKantoPollenForecast).mockRejectedValue(
+				new Error("ネットワークエラー"),
+			);
+
+			const result = await executePollenForecastJob();
+
+			expect(result).toEqual({
+				job: "pollenForecast",
+				executed: false,
+				message: "花粉予報の取得に失敗しました: ネットワークエラー",
+			});
+			expect(fetchMock).not.toHaveBeenCalled();
 		});
 	});
 });

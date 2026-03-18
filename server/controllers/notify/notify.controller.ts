@@ -5,6 +5,7 @@ import {
 	executeGmailNotificationJob,
 	executeGrowthJob,
 	executeMoneyJob,
+	executePollenForecastJob,
 } from "../../services/notify/notify.service.js";
 
 export const sendMinutelyNotification = async (): Promise<void> => {
@@ -25,5 +26,11 @@ export const runDaily0900Jobs = async () => {
 export const runDaily1200Jobs = async () => {
 	const results = await Promise.all([executeDinnerRecommendationJob()]);
 	logger.info("Daily 1200 job results:", results);
+	return results;
+};
+
+export const runDaily1800Jobs = async () => {
+	const results = await Promise.all([executePollenForecastJob()]);
+	logger.info("Daily 1800 job results:", results);
 	return results;
 };

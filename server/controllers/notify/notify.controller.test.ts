@@ -6,15 +6,18 @@ import { db } from "../../db.js";
 import {
 	executeGmailNotificationJob,
 	executeMoneyJob,
+	executePollenForecastJob,
 } from "../../services/notify/notify.service.js";
 import {
 	runDaily0900Jobs,
 	runDaily1200Jobs,
+	runDaily1800Jobs,
 	sendMinutelyNotification,
 } from "./notify.controller.js";
 
 // moneyジョブは実行日（第二月曜日）に依存するため、controllerテストではデフォルトを未実行で固定する
 // gmailJobはGmail APIへの外部通信を伴うためモックに置き換える
+// pollenJobはtenki.jpへの外部通信を伴うためモックに置き換える
 vi.mock("../../services/notify/notify.service.js", async () => {
 	const actual = await vi.importActual<
 		typeof import("../../services/notify/notify.service.js")
@@ -30,6 +33,11 @@ vi.mock("../../services/notify/notify.service.js", async () => {
 			job: "gmailNotification",
 			executed: false,
 			message: "未読メールはありません",
+		}),
+		executePollenForecastJob: vi.fn().mockResolvedValue({
+			job: "pollenForecast",
+			executed: false,
+			message: "テストのため未実行",
 		}),
 	};
 });
@@ -342,6 +350,20 @@ describe("notify.controller", () => {
 			await db.insert(menus).values([{ name: "カレーライス" }]);
 
 			await expect(runDaily1200Jobs()).rejects.toThrow();
+		});
+	});
+
+	describe("runDaily1800Jobs", () => {
+		it("1ジョブの結果が配列で返る", async () => {
+			const results = await runDaily1800Jobs();
+			expect(results).toHaveLength(1);
+			expect(results[0].job).toBe("pollenForecast");
+		});
+
+		it("executePollenForecastJob が1回呼ばれる", async () => {
+			vi.mocked(executePollenForecastJob).mockClear();
+			await runDaily1800Jobs();
+			expect(executePollenForecastJob).toHaveBeenCalledOnce();
 		});
 	});
 });
