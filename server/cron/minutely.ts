@@ -3,9 +3,9 @@ import { sendMinutelyNotification } from "../controllers/notify/notify.controlle
 import logger from "../logger.js";
 
 export function registerMinutelyCron() {
-	// 5分ごとに実行
+	// 15分ごとに実行
 	CronJob.from({
-		cronTime: "*/5 * * * *",
+		cronTime: "*/15 * * * *",
 		onTick: async () => {
 			logger.info("Running minutely cron job");
 			try {
@@ -18,5 +18,5 @@ export function registerMinutelyCron() {
 		start: true,
 	});
 
-	logger.info("Cron job scheduled: Every 5 minutes");
+	logger.info("Cron job scheduled: Every 15 minutes");
 }
