@@ -80,6 +80,34 @@ export const createRecord = async (
 };
 
 /**
+ * 成長記録の更新
+ *
+ * @param id 更新する記録のID
+ * @param data 更新する内容
+ * @returns 更新された記録データ
+ */
+export const updateRecord = async (
+	id: number,
+	data: Partial<Omit<Records, "id" | "created_at" | "updated_at">>,
+): Promise<Records> => {
+	return request<Records>(`/growth/records/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * 成長記録の削除
+ *
+ * @param id 削除する記録のID
+ */
+export const deleteRecord = async (id: number): Promise<void> => {
+	return request<void>(`/growth/records/${id}`, {
+		method: "DELETE",
+	});
+};
+
+/**
  * 標準発育値の取得
  *
  * @param params フィルタリング条件（性別）

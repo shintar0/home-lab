@@ -105,12 +105,50 @@
                     </div>
                 </div>
             </div>
+        <!-- 記録一覧 -->
+            <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-base mb-2">Records</h2>
+                    <div v-if="sortedRecords.length === 0" class="text-center py-4 text-gray-500 text-sm">
+                        No records yet.
+                    </div>
+                    <div v-else class="overflow-x-auto">
+                        <table class="table table-xs w-full">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Age</th>
+                                    <th>Height</th>
+                                    <th>Weight</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="record in [...sortedRecords].reverse()" :key="record.id">
+                                    <td>{{ formatDate(record.record_date) }}</td>
+                                    <td class="text-gray-500">{{ getAgeAt(record.record_date) }}</td>
+                                    <td>{{ record.height != null ? `${record.height} cm` : '-' }}</td>
+                                    <td>{{ record.weight != null ? `${formatWeight(record.weight).value} ${formatWeight(record.weight).unit}` : '-' }}</td>
+                                    <td class="flex gap-1 justify-end">
+                                        <button class="btn btn-xs btn-ghost" @click="openEditModal(record)">
+                                            <span class="material-symbols-outlined text-sm">edit</span>
+                                        </button>
+                                        <button class="btn btn-xs btn-ghost text-error" @click="confirmDeleteRecord(record)">
+                                            <span class="material-symbols-outlined text-sm">delete</span>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- Add Record Modal -->
+        <!-- 成長記録追加・編集モーダル -->
         <dialog id="record_modal" class="modal">
             <div class="modal-box">
-                <h3 class="font-bold text-lg">Add Growth Record</h3>
+                <h3 class="font-bold text-lg">{{ editingRecordId ? 'Edit Growth Record' : 'Add Growth Record' }}</h3>
                 <div class="w-full mt-4">
                     <label class="label"><span class="">Date</span></label>
                     <input type="date" v-model="recordForm.record_date" class="input w-full" />
@@ -132,6 +170,25 @@
                     <button class="btn btn-primary" @click="saveRecord" :disabled="recordSaving">
                         <span v-if="recordSaving" class="loading loading-spinner"></span>
                         Save
+                    </button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- 削除確認モーダル -->
+        <dialog id="delete_record_modal" class="modal">
+            <div class="modal-box">
+                <h3 class="font-bold text-lg">記録の削除</h3>
+                <p class="py-4 text-sm">
+                    {{ deletingRecord ? formatDate(deletingRecord.record_date) : '' }} の記録を削除しますか？
+                </p>
+                <div class="modal-action">
+                    <form method="dialog">
+                        <button class="btn">キャンセル</button>
+                    </form>
+                    <button class="btn btn-error" @click="executeDeleteRecord" :disabled="recordDeleting">
+                        <span v-if="recordDeleting" class="loading loading-spinner"></span>
+                        削除
                     </button>
                 </div>
             </div>
@@ -185,6 +242,11 @@ const recordsList = ref<Records[]>([]);
 const standardGrowthDataList = ref<StandardGrowthData[]>([]);
 
 const recordSaving = ref(false);
+// 編集中の記録ID（nullの場合は新規登録モード）
+const editingRecordId = ref<number | null>(null);
+const recordDeleting = ref(false);
+const deletingRecord = ref<Records | null>(null);
+
 const recordForm = ref({
     record_date: toJSTDateString(),
     height: undefined as number | undefined,
@@ -480,8 +542,9 @@ const weightChartData = computed<ChartData<'line'>>(() => {
 
 
 
-// 成長記録モーダルの表示
+// 成長記録モーダルの表示（新規登録）
 const openRecordModal = () => {
+    editingRecordId.value = null;
     recordForm.value = {
         record_date: toJSTDateString(),
         height: undefined,
@@ -490,24 +553,71 @@ const openRecordModal = () => {
     (document.getElementById("record_modal") as HTMLDialogElement)?.showModal();
 };
 
-// 成長記録の保存
+// 成長記録モーダルの表示（編集）
+const openEditModal = (record: Records) => {
+    editingRecordId.value = record.id;
+    recordForm.value = {
+        record_date: toJSTDateString(new Date(record.record_date)),
+        height: record.height ?? undefined,
+        weight: record.weight ?? undefined,
+    };
+    (document.getElementById("record_modal") as HTMLDialogElement)?.showModal();
+};
+
+// 成長記録の保存（新規登録・編集共用）
 const saveRecord = async () => {
     if (!childId || (recordForm.value.height == null && recordForm.value.weight == null)) return;
     recordSaving.value = true;
     try {
-        const newRecord = await growthApi.createRecord({
-            child_id: childId,
-            record_date: new Date(recordForm.value.record_date),
-            height: recordForm.value.height ?? null,
-            weight: recordForm.value.weight ?? null,
-        });
-        recordsList.value.push(newRecord);
+        if (editingRecordId.value != null) {
+            // 編集モード
+            const updated = await growthApi.updateRecord(editingRecordId.value, {
+                child_id: childId,
+                record_date: new Date(recordForm.value.record_date),
+                height: recordForm.value.height ?? null,
+                weight: recordForm.value.weight ?? null,
+            });
+            const idx = recordsList.value.findIndex(r => r.id === editingRecordId.value);
+            if (idx !== -1) recordsList.value[idx] = updated;
+        } else {
+            // 新規登録モード
+            const newRecord = await growthApi.createRecord({
+                child_id: childId,
+                record_date: new Date(recordForm.value.record_date),
+                height: recordForm.value.height ?? null,
+                weight: recordForm.value.weight ?? null,
+            });
+            recordsList.value.push(newRecord);
+        }
         (document.getElementById("record_modal") as HTMLDialogElement)?.close();
     } catch (e) {
         console.error(e);
         alert("Failed to save record");
     } finally {
         recordSaving.value = false;
+    }
+};
+
+// 削除確認モーダルを表示
+const confirmDeleteRecord = (record: Records) => {
+    deletingRecord.value = record;
+    (document.getElementById("delete_record_modal") as HTMLDialogElement)?.showModal();
+};
+
+// 記録の削除実行
+const executeDeleteRecord = async () => {
+    if (!deletingRecord.value) return;
+    recordDeleting.value = true;
+    try {
+        await growthApi.deleteRecord(deletingRecord.value.id);
+        recordsList.value = recordsList.value.filter(r => r.id !== deletingRecord.value!.id);
+        (document.getElementById("delete_record_modal") as HTMLDialogElement)?.close();
+        deletingRecord.value = null;
+    } catch (e) {
+        console.error(e);
+        alert("Failed to delete record");
+    } finally {
+        recordDeleting.value = false;
     }
 };
 
