@@ -64,8 +64,8 @@
                         <div class="stats shadow stats-vertical lg:stats-horizontal bg-base-200">
                             <div class="stat p-2 place-items-center">
                                 <div class="stat-title text-xs">Weight</div>
-                                <div class="stat-value text-xl">{{ lastRecord.weight ?? '-' }} <span
-                                        class="text-xs font-normal">kg</span>
+                                <div class="stat-value text-xl">{{ formatWeight(lastRecord.weight).value }} <span
+                                        class="text-xs font-normal">{{ formatWeight(lastRecord.weight).unit }}</span>
                                 </div>
                             </div>
                         </div>
@@ -101,7 +101,7 @@
                     <div class="h-80 relative w-full">
                         <Line v-if="chartType === 'height'" :data="heightChartData"
                             :options="activeChartOptions('Height (cm)')" />
-                        <Line v-else :data="weightChartData" :options="activeChartOptions('Weight (kg)')" />
+                        <Line v-else :data="weightChartData" :options="activeChartOptions(`Weight (${weightDisplayUnit})`)" />
                     </div>
                 </div>
             </div>
@@ -203,6 +203,25 @@ const lastRecord = computed(() => {
     const list = sortedRecords.value;
     return list.length > 0 ? list[list.length - 1] : null;
 });
+
+// kg値を適切な単位にフォーマット（10kg未満はg表示）
+const formatWeight = (kg: number | null | undefined): { value: string; unit: string } => {
+    if (kg == null) return { value: '-', unit: '' };
+    if (kg < 10) {
+        // 乳幼児期はg単位で表示
+        return { value: String(Math.round(kg * 1000)), unit: 'g' };
+    }
+    return { value: String(kg), unit: 'kg' };
+};
+
+// 最新記録の体重を基準にグラフ全体の表示単位を決定
+const weightDisplayUnit = computed<'kg' | 'g'>(() => {
+    const w = lastRecord.value?.weight;
+    return w != null && w < 10 ? 'g' : 'kg';
+});
+
+// 表示単位に対応するスケール係数（g表示のとき×1000）
+const weightScale = computed(() => weightDisplayUnit.value === 'g' ? 1000 : 1);
 
 // 年齢計算ロジック
 const calculateAge = (birth: string | Date, target: string | Date = new Date()) => {
@@ -389,19 +408,27 @@ const heightChartData = computed<ChartData<'line'>>(() => {
 // 体重チャートデータ
 const weightChartData = computed<ChartData<'line'>>(() => {
     const maxMonths = chartMaxMonths.value;
+    const scale = weightScale.value;
+    const unit = weightDisplayUnit.value;
     const stdMap = new Map(standardRows.value.map(r => [r[0], { mean: r[3], sd: r[4] }]));
     const labels = Array.from({ length: maxMonths + 1 }, (_, i) => String(i));
 
     const sdUpper = labels.map((_, m) => {
         const s = stdMap.get(m);
-        return s?.mean != null && s?.sd != null ? s.mean + s.sd : null;
+        return s?.mean != null && s?.sd != null ? (s.mean + s.sd) * scale : null;
     });
     const sdLower = labels.map((_, m) => {
         const s = stdMap.get(m);
-        return s?.mean != null && s?.sd != null ? s.mean - s.sd : null;
+        return s?.mean != null && s?.sd != null ? (s.mean - s.sd) * scale : null;
     });
-    const meanLine = labels.map((_, m) => stdMap.get(m)?.mean ?? null);
-    const childWeights = labels.map((_, m) => childRecordsByMonth.value.weight[m] ?? null);
+    const meanLine = labels.map((_, m) => {
+        const v = stdMap.get(m)?.mean;
+        return v != null ? v * scale : null;
+    });
+    const childWeights = labels.map((_, m) => {
+        const v = childRecordsByMonth.value.weight[m];
+        return v != null ? v * scale : null;
+    });
 
     return {
         labels,
@@ -437,7 +464,7 @@ const weightChartData = computed<ChartData<'line'>>(() => {
                 tension: 0.3,
             },
             {
-                label: 'Weight (kg)',
+                label: `Weight (${unit})`,
                 data: childWeights,
                 fill: false,
                 borderColor: 'rgb(255, 99, 132)',

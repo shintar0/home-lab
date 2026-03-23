@@ -19,8 +19,8 @@
                         </div>
                         <div>
                             <div class="text-xs text-gray-500 uppercase">Weight</div>
-                            <div class="text-2xl font-bold">{{ data.weight }} <span
-                                    class="text-sm font-normal">kg</span></div>
+                            <div class="text-2xl font-bold">{{ formatWeight(data.weight).value }} <span
+                                    class="text-sm font-normal">{{ formatWeight(data.weight).unit }}</span></div>
                         </div>
                     </div>
                 </div>
@@ -53,5 +53,14 @@ defineProps<{
 const formatDate = (dateStr: string | Date | null | undefined) => {
     if (!dateStr) return "";
     return new Date(dateStr).toLocaleDateString("ja-JP");
+};
+
+// kg値を適切な単位にフォーマット（10kg未満はg表示）
+const formatWeight = (kg: number | null | undefined): { value: string; unit: string } => {
+    if (kg == null) return { value: '-', unit: '' };
+    if (kg < 10) {
+        return { value: String(Math.round(kg * 1000)), unit: 'g' };
+    }
+    return { value: String(kg), unit: 'kg' };
 };
 </script>
