@@ -1,10 +1,8 @@
 import {
 	clubs,
 	courses,
-	distanceNotes,
 	holes,
 	myClubs,
-	practiceNotes,
 	roundCourses,
 	rounds,
 	scores,
@@ -206,25 +204,3 @@ export type RoundBulkUpdateResult = RoundBulkCreateResult;
  * @property updated_at - 更新日時
  */
 export type MyClubs = typeof myClubs.$inferSelect;
-
-/**
- * 練習日記（schema: golf, table: practice_notes）
- * @property id - 日記ID（主キー）
- * @property title - タイトル
- * @property content - 本文（Markdown形式）
- * @property practiced_at - 練習日
- * @property created_at - 作成日時
- * @property updated_at - 更新日時
- */
-export type PracticeNote = typeof practiceNotes.$inferSelect;
-
-/**
- * 距離メモ（schema: golf, table: distance_notes）
- * @property id - メモID（主キー）
- * @property title - タイトル（例: 58°フルショット、冬場の補正）
- * @property yards - 目安の飛距離（ヤード）。距離が定まらない状況メモの場合はnull
- * @property content - 詳細メモ（打ち方の説明、状況の補足など）
- * @property created_at - 作成日時
- * @property updated_at - 更新日時
- */
-export type DistanceNote = typeof distanceNotes.$inferSelect;

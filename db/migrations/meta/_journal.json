@@ -344,6 +344,13 @@
 			"when": 1773765178291,
 			"tag": "0048_bookmark_tag_normalization",
 			"breakpoints": true
+		},
+		{
+			"idx": 49,
+			"version": "7",
+			"when": 1774434292753,
+			"tag": "0049_remove_distance_notes_and_practice_notes",
+			"breakpoints": true
 		}
 	]
 }

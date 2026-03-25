@@ -1,11 +1,9 @@
 import type {
 	Clubs,
 	Courses,
-	DistanceNote,
 	GolfSummary,
 	Holes,
 	MyClubs,
-	PracticeNote,
 	RoundBulkCreateResult,
 	RoundBulkUpdateResult,
 	RoundDetail,
@@ -296,141 +294,6 @@ export const updateMyClub = async (
  */
 export const deleteMyClub = async (id: number): Promise<void> => {
 	return request<void>(`/golf/my-clubs/${id}`, {
-		method: "DELETE",
-	});
-};
-
-/**
- * 練習日記一覧の取得
- *
- * @returns 練習日記の配列（練習日降順）
- */
-export const getPracticeNotes = async (): Promise<PracticeNote[]> => {
-	return request<PracticeNote[]>("/golf/practice-notes");
-};
-
-/**
- * 練習日記の個別取得
- *
- * @param id 練習日記ID
- * @returns 練習日記
- */
-export const getPracticeNoteById = async (
-	id: number,
-): Promise<PracticeNote> => {
-	return request<PracticeNote>(`/golf/practice-notes/${id}`);
-};
-
-/**
- * 練習日記の作成
- *
- * @param data 練習日記データ
- * @returns 作成された練習日記
- */
-export const createPracticeNote = async (data: {
-	title: string;
-	content?: string;
-	practiced_at: string;
-}): Promise<PracticeNote> => {
-	return request<PracticeNote>("/golf/practice-notes", {
-		method: "POST",
-		body: JSON.stringify(data),
-	});
-};
-
-/**
- * 練習日記の更新
- *
- * @param id 練習日記ID
- * @param data 更新データ
- * @returns 更新された練習日記
- */
-export const updatePracticeNote = async (
-	id: number,
-	data: { title: string; content: string; practiced_at: string },
-): Promise<PracticeNote> => {
-	return request<PracticeNote>(`/golf/practice-notes/${id}`, {
-		method: "PUT",
-		body: JSON.stringify(data),
-	});
-};
-
-/**
- * 練習日記の削除
- *
- * @param id 練習日記ID
- */
-export const deletePracticeNote = async (id: number): Promise<void> => {
-	return request<void>(`/golf/practice-notes/${id}`, {
-		method: "DELETE",
-	});
-};
-
-/**
- * 距離メモ一覧の取得
- *
- * @param q キーワード検索（省略時は全件取得）
- * @returns 距離メモの配列（作成日降順）
- */
-export const getDistanceNotes = async (q?: string): Promise<DistanceNote[]> => {
-	return request<DistanceNote[]>("/golf/distance-notes", {
-		params: q ? { q } : undefined,
-	});
-};
-
-/**
- * 距離メモの個別取得
- *
- * @param id 距離メモID
- * @returns 距離メモ
- */
-export const getDistanceNoteById = async (
-	id: number,
-): Promise<DistanceNote> => {
-	return request<DistanceNote>(`/golf/distance-notes/${id}`);
-};
-
-/**
- * 距離メモの作成
- *
- * @param data 距離メモデータ
- * @returns 作成された距離メモ
- */
-export const createDistanceNote = async (data: {
-	title: string;
-	yards?: number | null;
-	content?: string;
-}): Promise<DistanceNote> => {
-	return request<DistanceNote>("/golf/distance-notes", {
-		method: "POST",
-		body: JSON.stringify(data),
-	});
-};
-
-/**
- * 距離メモの更新
- *
- * @param id 距離メモID
- * @param data 更新データ
- * @returns 更新された距離メモ
- */
-export const updateDistanceNote = async (
-	id: number,
-	data: { title: string; yards: number | null; content: string },
-): Promise<DistanceNote> => {
-	return request<DistanceNote>(`/golf/distance-notes/${id}`, {
-		method: "PUT",
-		body: JSON.stringify(data),
-	});
-};
-
-/**
- * 距離メモの削除
- *
- * @param id 距離メモID
- */
-export const deleteDistanceNote = async (id: number): Promise<void> => {
-	return request<void>(`/golf/distance-notes/${id}`, {
 		method: "DELETE",
 	});
 };

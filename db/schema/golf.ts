@@ -1,6 +1,5 @@
 import {
 	boolean,
-	date,
 	doublePrecision,
 	integer,
 	pgSchema,
@@ -100,26 +99,6 @@ export const myClubs = golfSchema.table("my_clubs", {
 	product_name: text("product_name"), // 製品名（例: AiSmoke, Vokey SM10）
 	club_number: text("club_number").notNull(), // 番手（例: 1W, 5I, SW, LW）
 	loft_angle: doublePrecision("loft_angle"), // ロフト角（例: 22.0, 48.0）
-	created_at: timestamp("created_at").notNull().defaultNow(),
-	updated_at: timestamp("updated_at").notNull().defaultNow(),
-});
-
-// 練習日記テーブル（日々の練習内容をメモするための日記）
-export const practiceNotes = golfSchema.table("practice_notes", {
-	id: serial("id").primaryKey(),
-	title: text("title").notNull(), // 日記のタイトル（例: ドライバー練習）
-	content: text("content").notNull().default(""), // 本文（Markdown形式）
-	practiced_at: date("practiced_at").notNull(), // 練習日
-	created_at: timestamp("created_at").notNull().defaultNow(),
-	updated_at: timestamp("updated_at").notNull().defaultNow(),
-});
-
-// 距離メモテーブル（クラブ・状況別の飛距離や打ち方をメモするための情報）
-export const distanceNotes = golfSchema.table("distance_notes", {
-	id: serial("id").primaryKey(),
-	title: text("title").notNull(), // メモのタイトル（例: 58°フルショット、冬場の補正）
-	yards: integer("yards"), // 目安の飛距離（ヤード）。状況メモなど距離が不定の場合はnull
-	content: text("content").notNull().default(""), // 詳細メモ（例: 腰までの高さのスイング、-10Y補正）
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
