@@ -118,7 +118,7 @@
                     <!-- Markdownプレビュー -->
                     <div v-if="isMarkdown(activeFile.name) && viewMode !== 'editor'"
                         class="flex-1 overflow-auto min-w-0 p-4">
-                        <!-- biome-ignore lint/security/noDangerouslySetInnerHtml: marked でサニタイズ済みのHTMLを表示するための意図的な使用 -->
+                        <!-- biome-ignore lint/security/noDangerouslySetInnerHtml: markdown-it でレンダリングしたHTMLを表示するための意図的な使用 -->
                         <div class="prose prose-sm max-w-none dark:prose-invert" v-html="renderedMarkdown"></div>
                     </div>
                 </div>
@@ -169,7 +169,7 @@ import { syntaxHighlighting, defaultHighlightStyle } from "@codemirror/language"
 import { EditorState } from "@codemirror/state";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { EditorView, keymap, lineNumbers } from "@codemirror/view";
-import { marked } from "marked";
+import MarkdownIt from "markdown-it";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { createNoteFile, deleteNoteFile, getNoteFile, getNoteFiles, updateNoteFile } from "../../api/note";
 import { STORAGE_KEYS, loadFromStorage, saveToStorage } from "../../utils/storage";
@@ -268,9 +268,10 @@ const replaceEditorContent = (content: string): void => {
 };
 
 // --- Markdownプレビュー ---
+const md = new MarkdownIt({ html: false, linkify: true, typographer: true });
 const renderedMarkdown = computed((): string => {
     if (!activeFile.value || !isMarkdown(activeFile.value.name)) return "";
-    return marked.parse(currentContent.value) as string;
+    return md.render(currentContent.value);
 });
 
 // --- ユーティリティ ---
