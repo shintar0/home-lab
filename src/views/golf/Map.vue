@@ -25,8 +25,7 @@
 
         <div v-else>
             <!-- 地図 -->
-            <div ref="mapContainer"
-                class="w-full rounded-xl overflow-hidden border border-base-200 shadow relative isolate"
+            <div class="w-full rounded-xl overflow-hidden border border-base-200 shadow relative isolate"
                 style="height: 65vh; min-height: 300px;">
                 <!-- 位置指定モード中のバナー -->
                 <div v-if="pickingClub"
@@ -41,6 +40,54 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- OpenLayers マップ -->
+                <ol-map ref="mapRef" style="width: 100%; height: 100%;" :loadTilesWhileAnimating="true"
+                    :loadTilesWhileInteracting="true" @rendercomplete="handleRenderComplete"
+                    @singleclick="handleMapSingleClick">
+                    <ol-view ref="viewRef" :center="initialCenter" :zoom="6" projection="EPSG:3857" />
+                    <ol-tile-layer>
+                        <ol-source-osm />
+                    </ol-tile-layer>
+
+                    <!-- 行ったゴルフ場のマーカー（緑ピン） -->
+                    <ol-overlay v-for="club in locatedVisitedClubs" :key="`v-${club.id}`"
+                        :position="fromLonLat([club.longitude!, club.latitude!])" :offset="[-18, -42]"
+                        :stopEvent="false">
+                        <div :style="{ pointerEvents: pickingClub ? 'none' : 'auto' }" class="cursor-pointer"
+                            :title="club.name" @click.stop="openDetail(club)">
+                            <div
+                                style="width:36px; height:42px; position:relative; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
+                                <svg viewBox="0 0 36 42" fill="#16a34a" xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z" />
+                                    <circle cx="18" cy="18" r="10" fill="white" opacity="0.9" />
+                                </svg>
+                                <span class="material-symbols-outlined"
+                                    style="position:absolute; top:6px; left:50%; transform: translateX(-50%); font-size:16px; color:#16a34a; font-variation-settings: 'FILL' 1;">sports_golf</span>
+                            </div>
+                        </div>
+                    </ol-overlay>
+
+                    <!-- 未訪問ゴルフ場のマーカー（アンバーピン） -->
+                    <ol-overlay v-for="club in locatedUnvisitedClubs" :key="`u-${club.id}`"
+                        :position="fromLonLat([club.longitude!, club.latitude!])" :offset="[-18, -42]"
+                        :stopEvent="false">
+                        <div :style="{ pointerEvents: pickingClub ? 'none' : 'auto' }" class="cursor-pointer"
+                            :title="`未訪問: ${club.name}`" @click.stop="openDetail(club)">
+                            <div
+                                style="width:36px; height:42px; position:relative; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
+                                <svg viewBox="0 0 36 42" fill="#d97706" xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z" />
+                                    <circle cx="18" cy="18" r="10" fill="white" opacity="0.9" />
+                                </svg>
+                                <span class="material-symbols-outlined"
+                                    style="position:absolute; top:6px; left:50%; transform: translateX(-50%); font-size:16px; color:#d97706; font-variation-settings: 'FILL' 1;">star</span>
+                            </div>
+                        </div>
+                    </ol-overlay>
+                </ol-map>
             </div>
 
             <!-- 座標未設定（行ったゴルフ場） -->
@@ -169,9 +216,12 @@
 </template>
 
 <script setup lang="ts">
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import { boundingExtent } from "ol/extent";
+import type MapBrowserEvent from "ol/MapBrowserEvent";
+import { fromLonLat, toLonLat } from "ol/proj";
+import type View from "ol/View";
+import type { Map as OlMap } from "ol";
+import { computed, onMounted, ref, watch } from "vue";
 import * as golfApi from "../../api/golf";
 import type { Clubs, Courses, RoundWithCourses } from "../../../types/golf";
 
@@ -186,10 +236,12 @@ const pickingClub = ref<Clubs | null>(null);
 // ---- モーダル ----
 const detailModalRef = ref<HTMLDialogElement | null>(null);
 
-// ---- 地図 ----
-const mapContainer = ref<HTMLElement | null>(null);
-let map: L.Map | null = null;
-const markers = new Map<number, L.Marker>();
+// ---- OpenLayers ----
+const mapRef = ref<{ map: OlMap } | null>(null);
+const viewRef = ref<{ view: View } | null>(null);
+// 初期中心座標（日本中央付近）
+const initialCenter = fromLonLat([137.0, 36.5]);
+let initialFitDone = false;
 
 // ---- 行きたいリスト追加フォーム ----
 const wishlistModalRef = ref<HTMLDialogElement | null>(null);
@@ -241,136 +293,61 @@ const roundCountByClub = (clubId: number): number => {
     ).length;
 };
 
-// ---- ピンアイコン（行ったゴルフ場: 緑） ----
-function createGolfPinIcon(): L.DivIcon {
-    return L.divIcon({
-        className: "",
-        html: `
-      <div style="
-        width:36px; height:42px; position:relative;
-        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
-      ">
-        <svg viewBox="0 0 36 42" fill="#16a34a" xmlns="http://www.w3.org/2000/svg">
-          <path d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z"/>
-          <circle cx="18" cy="18" r="10" fill="white" opacity="0.9"/>
-        </svg>
-        <span class="material-symbols-outlined" style="
-          position:absolute; top:6px; left:50%;
-          transform: translateX(-50%);
-          font-size:16px; color:#16a34a;
-          font-variation-settings: 'FILL' 1;
-        ">sports_golf</span>
-      </div>
-    `,
-        iconSize: [36, 42],
-        iconAnchor: [18, 42],
-        popupAnchor: [0, -42],
-    });
+// 座標ありの行ったゴルフ場
+const locatedVisitedClubs = computed(() =>
+    visitedClubs.value.filter((c) => c.latitude != null && c.longitude != null),
+);
+
+// 座標ありの未訪問ゴルフ場
+const locatedUnvisitedClubs = computed(() =>
+    unvisitedClubs.value.filter((c) => c.latitude != null && c.longitude != null),
+);
+
+// ---- 初回描画後に全マーカーが収まるようにフィット ----
+function handleRenderComplete() {
+    if (initialFitDone) return;
+    fitToMarkers();
+    initialFitDone = true;
 }
 
-// ---- ピンアイコン（未訪問ゴルフ場: アンバー） ----
-function createUnvisitedPinIcon(): L.DivIcon {
-    return L.divIcon({
-        className: "",
-        html: `
-      <div style="
-        width:36px; height:42px; position:relative;
-        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
-      ">
-        <svg viewBox="0 0 36 42" fill="#d97706" xmlns="http://www.w3.org/2000/svg">
-          <path d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z"/>
-          <circle cx="18" cy="18" r="10" fill="white" opacity="0.9"/>
-        </svg>
-        <span class="material-symbols-outlined" style="
-          position:absolute; top:6px; left:50%;
-          transform: translateX(-50%);
-          font-size:16px; color:#d97706;
-          font-variation-settings: 'FILL' 1;
-        ">star</span>
-      </div>
-    `,
-        iconSize: [36, 42],
-        iconAnchor: [18, 42],
-        popupAnchor: [0, -42],
-    });
-}
-function initMap() {
-    if (!mapContainer.value || map) return;
-
-    map = L.map(mapContainer.value).setView([36.5, 137.0], 6);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution:
-            "© <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors",
-        maxZoom: 19,
-    }).addTo(map);
-
-    map.on("click", (e: L.LeafletMouseEvent) => {
-        if (!pickingClub.value) return;
-        handleMapClick(e.latlng.lat, e.latlng.lng);
-    });
-
-    updateMarkers();
-}
-
-// ---- マーカー更新 ----
-function updateMarkers() {
-    if (!map) return;
-
-    markers.forEach((m) => m.remove());
-    markers.clear();
-
-    visitedClubs.value
-        .filter((c) => c.latitude != null && c.longitude != null)
-        .forEach((club) => {
-            const marker = L.marker([club.latitude!, club.longitude!], {
-                icon: createGolfPinIcon(),
-            })
-                .addTo(map!)
-                .bindTooltip(club.name, { permanent: false, direction: "top" })
-                .on("click", () => openDetail(club));
-            markers.set(club.id, marker);
-        });
-
-    // 未訪問クラブのマーカーを追加（アンバー色のピン）
-    unvisitedClubs.value
-        .filter((c) => c.latitude != null && c.longitude != null)
-        .forEach((club) => {
-            const marker = L.marker([club.latitude!, club.longitude!], {
-                icon: createUnvisitedPinIcon(),
-            })
-                .addTo(map!)
-                .bindTooltip(`未訪問: ${club.name}`, { permanent: false, direction: "top" })
-                .on("click", () => openDetail(club));
-            markers.set(club.id, marker);
-        });
-
-    // 座標ありの全クラブ（visited + wishlist）に fitBounds
+// ---- マップの全マーカーが収まる範囲にビューをフィット ----
+function fitToMarkers() {
     const allLocated = allClubs.value.filter(
         (c) => c.latitude != null && c.longitude != null,
     );
-    if (allLocated.length > 0 && map) {
-        const bounds = L.latLngBounds(
-            allLocated.map((c) => [c.latitude!, c.longitude!] as [number, number]),
-        );
-        map.fitBounds(bounds, { padding: [48, 48], maxZoom: 13 });
-    }
+    if (allLocated.length === 0) return;
+    const coords = allLocated.map((c) => fromLonLat([c.longitude!, c.latitude!]));
+    const extent = boundingExtent(coords);
+    viewRef.value?.view.fit(extent, { padding: [48, 48, 48, 48], maxZoom: 13 });
 }
+
+// ---- マップシングルクリック（位置指定モード時のみ座標を取得） ----
+function handleMapSingleClick(event: MapBrowserEvent<PointerEvent>) {
+    if (!pickingClub.value) return;
+    const [lng, lat] = toLonLat(event.coordinate);
+    handleMapClick(lat, lng);
+}
+
+// ---- 位置指定モードの切り替えに合わせてカーソルを変更 ----
+watch(pickingClub, (club) => {
+    const viewport = mapRef.value?.map.getViewport() as HTMLElement | undefined;
+    if (viewport) {
+        viewport.style.cursor = club ? "crosshair" : "";
+    }
+});
 
 // ---- 位置指定 ----
 function startPicking(club: Clubs) {
     pickingClub.value = club;
-    map?.getContainer().classList.add("cursor-crosshair");
 }
 
 function startPickingFromModal(club: Clubs) {
     detailModalRef.value?.close();
     pickingClub.value = club;
-    map?.getContainer().classList.add("cursor-crosshair");
 }
 
 function cancelPicking() {
     pickingClub.value = null;
-    map?.getContainer().classList.remove("cursor-crosshair");
 }
 
 async function handleMapClick(lat: number, lng: number) {
@@ -378,7 +355,6 @@ async function handleMapClick(lat: number, lng: number) {
     if (!club) return;
 
     pickingClub.value = null;
-    map?.getContainer().classList.remove("cursor-crosshair");
 
     const updated = await golfApi.updateClub(club.id, {
         name: club.name,
@@ -390,8 +366,6 @@ async function handleMapClick(lat: number, lng: number) {
     // ローカル状態を更新
     const idx = allClubs.value.findIndex((c) => c.id === updated.id);
     if (idx !== -1) allClubs.value[idx] = updated;
-
-    updateMarkers();
 }
 
 // ---- 詳細モーダル ----
@@ -423,7 +397,6 @@ async function saveUnvisitedClub() {
         allClubs.value = [...allClubs.value, newClub];
         wishlistModalRef.value?.close();
         wishlistForm.value = { name: "", address: "" };
-        updateMarkers();
         // 追加後すぐに位置設定モードへ
         startPicking(newClub);
     } finally {
@@ -435,7 +408,6 @@ async function deleteUnvisitedClub(club: Clubs) {
     await golfApi.deleteClub(club.id);
     allClubs.value = allClubs.value.filter((c) => c.id !== club.id);
     detailModalRef.value?.close();
-    updateMarkers();
 }
 
 // ---- データ取得 ----
@@ -452,13 +424,5 @@ onMounted(async () => {
     } finally {
         loading.value = false;
     }
-
-    await nextTick();
-    initMap();
-});
-
-onUnmounted(() => {
-    map?.remove();
-    map = null;
 });
 </script>

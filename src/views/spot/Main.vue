@@ -50,7 +50,7 @@
         </div>
 
         <!-- 地図ビュー -->
-        <div v-show="viewMode === 'map'" ref="mapContainer"
+        <div v-show="viewMode === 'map'"
             class="w-full rounded-xl overflow-hidden border border-base-200 shadow relative isolate"
             style="height: 60vh; min-height: 300px;">
             <!-- 位置指定モードの案内（クリックでキャンセル） -->
@@ -65,6 +65,34 @@
                     </button>
                 </div>
             </div>
+
+            <!-- OpenLayers マップ -->
+            <ol-map ref="mapRef" style="width: 100%; height: 100%;" :loadTilesWhileAnimating="true"
+                :loadTilesWhileInteracting="true" @singleclick="handleMapSingleClick">
+                <ol-view ref="viewRef" :center="initialCenter" :zoom="12" projection="EPSG:3857" />
+                <ol-tile-layer>
+                    <ol-source-osm />
+                </ol-tile-layer>
+
+                <!-- スポットマーカー（フィルタ済みかつ座標あり） -->
+                <ol-overlay v-for="spot in locatedFilteredSpots" :key="spot.id"
+                    :position="fromLonLat([spot.lng!, spot.lat!])" :offset="[-18, -42]" :stopEvent="false">
+                    <div :style="{ pointerEvents: pickingLocation ? 'none' : 'auto' }" class="cursor-pointer"
+                        :title="spot.name" @click.stop="openDetail(spot)">
+                        <div
+                            style="width:36px; height:42px; position:relative; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
+                            <svg viewBox="0 0 36 42" :fill="genreColor(spot.genre)" xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z" />
+                                <circle cx="18" cy="18" r="10" fill="white" opacity="0.9" />
+                            </svg>
+                            <span class="material-symbols-outlined"
+                                :style="{ position: 'absolute', top: '6px', left: '50%', transform: 'translateX(-50%)', fontSize: '16px', color: genreColor(spot.genre), fontVariationSettings: '\'FILL\' 1' }">{{
+                                genreIcon(spot.genre) }}</span>
+                        </div>
+                    </div>
+                </ol-overlay>
+            </ol-map>
         </div>
 
         <!-- 一覧ビュー -->
@@ -103,7 +131,7 @@
                         <!-- タグ -->
                         <div v-if="spot.tags && spot.tags.length > 0" class="flex flex-wrap gap-1">
                             <span v-for="tag in spot.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                                }}</span>
+                            }}</span>
                         </div>
                         <!-- 評価（訪問済みのみ） -->
                         <div v-if="spot.visited && spot.rating" class="flex items-center gap-0.5">
@@ -209,8 +237,7 @@
                 <label class="w-full">
                     <div class="label py-1"><span class="">スポット名 <span class="text-error">*</span></span>
                     </div>
-                    <input v-model="form.name" type="text" class="input input-sm w-full"
-                        placeholder="例: 銀座 すきやばし次郎" />
+                    <input v-model="form.name" type="text" class="input input-sm w-full" placeholder="例: 銀座 すきやばし次郎" />
                 </label>
 
                 <!-- ジャンル -->
@@ -236,8 +263,7 @@
                             placeholder="タグを入力してEnter" @keydown.enter.prevent="addTag"
                             @keydown.comma.prevent="addTag" />
                     </div>
-                    <div class="label py-0.5"><span
-                            class="text-base-content/50">Enterまたはカンマで追加・タグをクリックで削除</span></div>
+                    <div class="label py-0.5"><span class="text-base-content/50">Enterまたはカンマで追加・タグをクリックで削除</span></div>
                 </div>
 
                 <!-- 住所 -->
@@ -254,15 +280,15 @@
                         <button type="button" class="btn btn-xs" :class="pickingLocation ? 'btn-error' : 'btn-outline'"
                             @click="togglePickLocation">
                             <span class="material-symbols-outlined text-xs">{{ pickingLocation ? 'close' : 'my_location'
-                                }}</span>
+                            }}</span>
                             {{ pickingLocation ? 'キャンセル' : '地図で指定' }}
                         </button>
                     </div>
                     <div class="flex gap-2">
-                        <input v-model.number="form.lat" type="number" step="any"
-                            class="input input-sm flex-1" placeholder="緯度 (例: 35.6812)" />
-                        <input v-model.number="form.lng" type="number" step="any"
-                            class="input input-sm flex-1" placeholder="経度 (例: 139.7671)" />
+                        <input v-model.number="form.lat" type="number" step="any" class="input input-sm flex-1"
+                            placeholder="緯度 (例: 35.6812)" />
+                        <input v-model.number="form.lng" type="number" step="any" class="input input-sm flex-1"
+                            placeholder="経度 (例: 139.7671)" />
                     </div>
                 </div>
 
@@ -324,9 +350,10 @@
 </template>
 
 <script setup lang="ts">
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
+import type MapBrowserEvent from "ol/MapBrowserEvent";
+import { fromLonLat, toLonLat } from "ol/proj";
+import type { Map as OlMap } from "ol";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import * as spotApi from "../../api/spot";
 import type { Spot, SpotGenre } from "../../../types/spot";
 
@@ -342,10 +369,10 @@ const editingSpot = ref<Spot | null>(null);
 const pickingLocation = ref(false);
 const tagInput = ref("");
 
-// ---- マップ ----
-const mapContainer = ref<HTMLElement | null>(null);
-let map: L.Map | null = null;
-const markers = new Map<number, L.Marker>();
+// ---- OpenLayers ----
+const mapRef = ref<{ map: OlMap } | null>(null);
+// 初期中心座標（東京付近）
+const initialCenter = fromLonLat([139.487464, 35.727744]);
 
 // ---- モーダル ----
 const detailModalRef = ref<HTMLDialogElement | null>(null);
@@ -403,92 +430,33 @@ const filteredSpots = computed(() => {
     });
 });
 
-// ---- 地図の初期化 ----
-function initMap() {
-    if (!mapContainer.value || map) return;
+// 座標あり × フィルタ済みスポット（マーカー描画用）
+const locatedFilteredSpots = computed(() =>
+    filteredSpots.value.filter((s) => s.lat != null && s.lng != null),
+);
 
-    map = L.map(mapContainer.value).setView([35.727744, 139.487464], 12);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "© <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors",
-        maxZoom: 19,
-    }).addTo(map);
-
-    // 地図クリックで位置を指定
-    map.on("click", (e: L.LeafletMouseEvent) => {
-        if (!pickingLocation.value) return;
-        form.lat = Math.round(e.latlng.lat * 1e6) / 1e6;
-        form.lng = Math.round(e.latlng.lng * 1e6) / 1e6;
-        pickingLocation.value = false;
-        map?.getContainer().classList.remove("cursor-crosshair");
-        // 位置指定完了後にフォームモーダルを再表示
-        formModalRef.value?.showModal();
-    });
-
-    updateMarkers();
+// ---- マップシングルクリック（位置指定モード時のみ座標を取得） ----
+function handleMapSingleClick(event: MapBrowserEvent<PointerEvent>) {
+    if (!pickingLocation.value) return;
+    const [lng, lat] = toLonLat(event.coordinate);
+    form.lat = Math.round(lat * 1e6) / 1e6;
+    form.lng = Math.round(lng * 1e6) / 1e6;
+    pickingLocation.value = false;
+    // 位置指定完了後にフォームモーダルを再表示
+    formModalRef.value?.showModal();
 }
 
-// ---- マーカー生成 ----
-function createPinIcon(genre: string): L.DivIcon {
-    const color = genreColor(genre);
-    const icon = genreIcon(genre);
-    return L.divIcon({
-        className: "",
-        html: `
-            <div style="
-                width:36px; height:42px; position:relative;
-                filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
-            ">
-                <svg viewBox="0 0 36 42" fill="${color}" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z"/>
-                    <circle cx="18" cy="18" r="10" fill="white" opacity="0.9"/>
-                </svg>
-                <span class="material-symbols-outlined" style="
-                    position:absolute; top:6px; left:50%;
-                    transform: translateX(-50%);
-                    font-size:16px; color:${color};
-                    font-variation-settings: 'FILL' 1;
-                ">${icon}</span>
-            </div>
-        `,
-        iconSize: [36, 42],
-        iconAnchor: [18, 42],
-        popupAnchor: [0, -42],
-    });
-}
-
-// ---- マーカー更新 ----
-function updateMarkers() {
-    if (!map) return;
-
-    // 既存マーカーを削除
-    markers.forEach((m) => m.remove());
-    markers.clear();
-
-    // フィルタ済みスポットのうち位置情報があるものを表示
-    filteredSpots.value
-        .filter((s) => s.lat != null && s.lng != null)
-        .forEach((spot) => {
-            const marker = L.marker([spot.lat!, spot.lng!], {
-                icon: createPinIcon(spot.genre),
-            })
-                .addTo(map!)
-                .on("click", () => openDetail(spot));
-            markers.set(spot.id, marker);
-        });
-}
-
-// フィルタ変更時にマーカーを更新
-watch(filteredSpots, () => updateMarkers(), { deep: false });
+// ---- 位置指定モードの切り替えに合わせてカーソルを変更 ----
+watch(pickingLocation, (picking) => {
+    const viewport = mapRef.value?.map.getViewport() as HTMLElement | undefined;
+    if (viewport) {
+        viewport.style.cursor = picking ? "crosshair" : "";
+    }
+});
 
 // ---- 表示切り替え ----
-async function switchToMap() {
+function switchToMap() {
     viewMode.value = "map";
-    await nextTick();
-    if (!map && mapContainer.value) {
-        initMap();
-    } else {
-        map?.invalidateSize();
-    }
 }
 
 // ---- データ取得 ----
@@ -569,10 +537,8 @@ async function togglePickLocation() {
     if (pickingLocation.value) {
         // フォームモーダルを一時的に閉じて地図クリックを受け取れるようにする
         formModalRef.value?.close();
-        await switchToMap();
-        map?.getContainer().classList.add("cursor-crosshair");
+        switchToMap();
     } else {
-        map?.getContainer().classList.remove("cursor-crosshair");
         // キャンセル時はフォームモーダルを再表示
         formModalRef.value?.showModal();
     }
@@ -628,12 +594,5 @@ function formatDate(d: string | null): string {
 // ---- ライフサイクル ----
 onMounted(async () => {
     await fetchSpots();
-    await nextTick();
-    initMap();
-});
-
-onUnmounted(() => {
-    map?.remove();
-    map = null;
 });
 </script>
