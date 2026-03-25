@@ -9,8 +9,9 @@
         <span class="material-symbols-outlined">description</span> Score Detail
       </h1>
       <div class="flex items-center gap-2">
-        <button v-if="!editing" class="btn btn-sm" :disabled="loading || !round" @click="startEdit">
-          Edit
+        <button v-if="!editing" class="btn btn-sm" :disabled="loading || loadingHoles || !round" @click="startEdit">
+          <span v-if="loadingHoles" class="loading loading-spinner loading-xs" />
+          <span v-else>{{ isUnplayed ? 'スコアを入力' : 'Edit' }}</span>
         </button>
         <button v-if="!editing" class="btn btn-error btn-sm" :disabled="loading || deleting || !round"
           @click="onDelete">
@@ -41,6 +42,7 @@
             <div>
               <h2 class="card-title text-xl">{{ round.club?.name || 'Unknown Club' }}</h2>
               <p class="text-gray-500">{{ formatDate(displayPlayedAt) }}</p>
+              <span v-if="isUnplayed && !editing" class="badge badge-warning mt-1">未プレー</span>
             </div>
             <div v-if="editing" class="w-48">
               <label class="label"><span class="">プレー日</span></label>
@@ -48,7 +50,7 @@
             </div>
           </div>
 
-          <div class="stats shadow mt-4">
+          <div v-if="!isUnplayed || editing" class="stats shadow mt-4">
             <div class="stat">
               <div class="stat-title">Total Score</div>
               <div class="stat-value">{{ totalScore }}</div>
@@ -62,236 +64,254 @@
       </div>
 
       <!-- Score Cards -->
-      <div v-for="course in displayCourses" :key="course.id"
-        class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
-        <div class="card-body p-4 sm:p-8">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="card-title text-lg">{{ course.name }} Course</h3>
+      <template v-if="!isUnplayed || editing">
+        <div v-for="course in displayCourses" :key="course.id"
+          class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
+          <div class="card-body p-4 sm:p-8">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="card-title text-lg">{{ course.name }} Course</h3>
+            </div>
+            <table class="table table-xs sm:table-sm text-center">
+              <thead>
+                <tr>
+                  <th>Hole</th>
+                  <th v-for="hole in course.holes" :key="hole.holeId">{{ hole.holeNumber }}</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Par -->
+                <tr>
+                  <td class="font-bold whitespace-nowrap">Par</td>
+                  <td v-for="hole in course.holes" :key="hole.holeId">
+                    <template v-if="editing">
+                      <input v-model.number="hole.par" type="number" min="3" max="6" class="input input-xs w-14" />
+                    </template>
+                    <template v-else>{{ hole.par }}</template>
+                  </td>
+                  <td class="font-bold">{{ sum(course.holes, 'par') }}</td>
+                </tr>
+                <!-- Yard -->
+                <tr>
+                  <td class="font-bold whitespace-nowrap text-xs text-gray-500">Yard</td>
+                  <td v-for="hole in course.holes" :key="hole.holeId" class="text-gray-500 text-xs">
+                    <template v-if="editing">
+                      <input v-model.number="hole.yards" type="number" min="0" class="input input-xs w-14" />
+                    </template>
+                    <template v-else>{{ hole.yards != null ? hole.yards + 'y' : '—' }}</template>
+                  </td>
+                  <td class="text-gray-500 text-xs font-bold">
+                    {{ sum(course.holes, 'yards') > 0 ? sum(course.holes, 'yards').toLocaleString() + 'y' : '—' }}
+                  </td>
+                </tr>
+                <!-- Score（自分） -->
+                <tr class="bg-base-200">
+                  <td class="font-bold whitespace-nowrap">自分</td>
+                  <td v-for="hole in course.holes" :key="hole.holeId"
+                    :class="!editing ? getScoreClass(hole.strokes ?? undefined, hole.par) : ''">
+                    <template v-if="editing">
+                      <input v-model.number="hole.strokes" type="number" min="1" class="input input-xs w-14" />
+                    </template>
+                    <template v-else>{{ hole.strokes }}</template>
+                  </td>
+                  <td class="font-bold">{{ sum(course.holes, 'strokes') }}</td>
+                </tr>
+                <!-- Putts -->
+                <tr>
+                  <td class="font-bold whitespace-nowrap">Putt</td>
+                  <td v-for="hole in course.holes" :key="hole.holeId"
+                    :class="!editing ? getPuttClass(hole.putters) : ''">
+                    <template v-if="editing">
+                      <input v-model.number="hole.putters" type="number" min="0" class="input input-xs w-14" />
+                    </template>
+                    <template v-else>{{ hole.putters }}</template>
+                  </td>
+                  <td class="font-bold">{{ sum(course.holes, 'putters') }}</td>
+                </tr>
+                <!-- スコア指標（表示のみ） -->
+                <tr v-if="!editing">
+                  <td></td>
+                  <td v-for="hole in course.holes" :key="hole.holeId" class="text-center">
+                    <span :class="scoreIndicatorClass((hole.strokes ?? 0) - hole.par)">
+                      {{ scoreIndicatorText((hole.strokes ?? 0) - hole.par) }}
+                    </span>
+                  </td>
+                  <td class="font-bold text-sm">{{ overUnderStr(course.holes) }}</td>
+                </tr>
+                <!-- ティショットクラブ -->
+                <tr>
+                  <td class="font-bold whitespace-nowrap text-xs">ティショット<br>クラブ</td>
+                  <td v-for="hole in course.holes" :key="hole.holeId" class="text-xs">
+                    <template v-if="editing">
+                      <input v-model="hole.tee_shot_club" type="text" placeholder="1W" class="input input-xs w-14" />
+                    </template>
+                    <template v-else>{{ hole.tee_shot_club ?? '—' }}</template>
+                  </td>
+                  <td></td>
+                </tr>
+                <!-- 打球方向 -->
+                <tr>
+                  <td class="font-bold whitespace-nowrap text-xs">打球方向</td>
+                  <td v-for="hole in course.holes" :key="hole.holeId">
+                    <template v-if="editing">
+                      <!-- par=3(ショートホール)と4/5(ミドル/ロング)で選択肢を分ける -->
+                      <select v-model="hole.tee_shot_direction" class="select select-xs w-16">
+                        <option :value="null">—</option>
+                        <template v-if="hole.par === 3">
+                          <option value="オーバー">↑オーバー</option>
+                          <option value="左">←左</option>
+                          <option value="ワンオン">○1on</option>
+                          <option value="右">→右</option>
+                          <option value="ショート">↓ショート</option>
+                        </template>
+                        <template v-else>
+                          <option value="左">←左</option>
+                          <option value="FW">FW</option>
+                          <option value="右">→右</option>
+                        </template>
+                      </select>
+                    </template>
+                    <template v-else>
+                      <span :class="teeDirClass(hole.tee_shot_direction, hole.par)">{{
+                        teeDirLabel(hole.tee_shot_direction)
+                        }}</span>
+                    </template>
+                  </td>
+                  <td class="text-xs font-bold">{{ teeDirSummary(course.holes) }}</td>
+                </tr>
+                <!-- 当たり -->
+                <tr>
+                  <td class="font-bold whitespace-nowrap text-xs">当たり</td>
+                  <td v-for="hole in course.holes" :key="hole.holeId">
+                    <template v-if="editing">
+                      <select v-model="hole.tee_shot_result" class="select select-xs w-32">
+                        <option :value="null">—</option>
+                        <option value="ストレート">〇ストレート</option>
+                        <option value="ドロー">◐ドロー</option>
+                        <option value="フェード">◑フェード</option>
+                        <option value="フック">↰フック</option>
+                        <option value="スライス">↱スライス</option>
+                        <option value="引っ掛け">↖引っ掛け</option>
+                        <option value="プッシュアウト">↗プッシュアウト</option>
+                        <option value="チーピン">←チーピン</option>
+                        <option value="プッシュスライス">→プッシュスライス</option>
+                        <option value="シャンク">×シャンク</option>
+                        <option value="テンプラ">⇈テンプラ</option>
+                        <option value="トップ">⇊トップ</option>
+                      </select>
+                    </template>
+                    <template v-else>
+                      <span :class="teeResultClass(hole.tee_shot_result)">{{ teeResultLabel(hole.tee_shot_result)
+                        }}</span>
+                    </template>
+                  </td>
+                  <td></td>
+                </tr>
+                <!-- OB -->
+                <tr>
+                  <td class="font-bold whitespace-nowrap text-xs">OB</td>
+                  <td v-for="hole in course.holes" :key="hole.holeId">
+                    <template v-if="editing">
+                      <input v-model.number="hole.ob" type="number" min="0" max="9" class="input input-xs w-12" />
+                    </template>
+                    <template v-else>
+                      <span :class="hole.ob ? 'text-red-500 font-bold' : 'text-gray-400'">
+                        {{ hole.ob ? hole.ob : '—' }}
+                      </span>
+                    </template>
+                  </td>
+                  <td class="text-xs font-bold">{{ countTotal(course.holes, 'ob') }}</td>
+                </tr>
+                <!-- バンカー -->
+                <tr>
+                  <td class="font-bold whitespace-nowrap text-xs">バンカー</td>
+                  <td v-for="hole in course.holes" :key="hole.holeId">
+                    <template v-if="editing">
+                      <input v-model.number="hole.bunker" type="number" min="0" max="9" class="input input-xs w-12" />
+                    </template>
+                    <template v-else>
+                      <span :class="hole.bunker ? 'text-orange-500 font-bold' : 'text-gray-400'">
+                        {{ hole.bunker ? hole.bunker : '—' }}
+                      </span>
+                    </template>
+                  </td>
+                  <td class="text-xs font-bold">{{ countTotal(course.holes, 'bunker') }}</td>
+                </tr>
+                <!-- ペナルティ -->
+                <tr>
+                  <td class="font-bold whitespace-nowrap text-xs">ペナルティ</td>
+                  <td v-for="hole in course.holes" :key="hole.holeId">
+                    <template v-if="editing">
+                      <input v-model.number="hole.penalty" type="number" min="0" max="9" class="input input-xs w-12" />
+                    </template>
+                    <template v-else>
+                      <span :class="hole.penalty ? 'text-red-500 font-bold' : 'text-gray-400'">
+                        {{ hole.penalty ? hole.penalty : '—' }}
+                      </span>
+                    </template>
+                  </td>
+                  <td class="text-xs font-bold">{{ countTotal(course.holes, 'penalty') }}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <table class="table table-xs sm:table-sm text-center">
-            <thead>
-              <tr>
-                <th>Hole</th>
-                <th v-for="hole in course.holes" :key="hole.holeId">{{ hole.holeNumber }}</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <!-- Par -->
-              <tr>
-                <td class="font-bold whitespace-nowrap">Par</td>
-                <td v-for="hole in course.holes" :key="hole.holeId">
-                  <template v-if="editing">
-                    <input v-model.number="hole.par" type="number" min="3" max="6" class="input input-xs w-14" />
-                  </template>
-                  <template v-else>{{ hole.par }}</template>
-                </td>
-                <td class="font-bold">{{ sum(course.holes, 'par') }}</td>
-              </tr>
-              <!-- Yard -->
-              <tr>
-                <td class="font-bold whitespace-nowrap text-xs text-gray-500">Yard</td>
-                <td v-for="hole in course.holes" :key="hole.holeId" class="text-gray-500 text-xs">
-                  <template v-if="editing">
-                    <input v-model.number="hole.yards" type="number" min="0" class="input input-xs w-14" />
-                  </template>
-                  <template v-else>{{ hole.yards != null ? hole.yards + 'y' : '—' }}</template>
-                </td>
-                <td class="text-gray-500 text-xs font-bold">
-                  {{ sum(course.holes, 'yards') > 0 ? sum(course.holes, 'yards').toLocaleString() + 'y' : '—' }}
-                </td>
-              </tr>
-              <!-- Score（自分） -->
-              <tr class="bg-base-200">
-                <td class="font-bold whitespace-nowrap">自分</td>
-                <td v-for="hole in course.holes" :key="hole.holeId"
-                  :class="!editing ? getScoreClass(hole.strokes, hole.par) : ''">
-                  <template v-if="editing">
-                    <input v-model.number="hole.strokes" type="number" min="1" class="input input-xs w-14" />
-                  </template>
-                  <template v-else>{{ hole.strokes }}</template>
-                </td>
-                <td class="font-bold">{{ sum(course.holes, 'strokes') }}</td>
-              </tr>
-              <!-- Putts -->
-              <tr>
-                <td class="font-bold whitespace-nowrap">Putt</td>
-                <td v-for="hole in course.holes" :key="hole.holeId" :class="!editing ? getPuttClass(hole.putters) : ''">
-                  <template v-if="editing">
-                    <input v-model.number="hole.putters" type="number" min="0" class="input input-xs w-14" />
-                  </template>
-                  <template v-else>{{ hole.putters }}</template>
-                </td>
-                <td class="font-bold">{{ sum(course.holes, 'putters') }}</td>
-              </tr>
-              <!-- スコア指標（表示のみ） -->
-              <tr v-if="!editing">
-                <td></td>
-                <td v-for="hole in course.holes" :key="hole.holeId" class="text-center">
-                  <span :class="scoreIndicatorClass(hole.strokes - hole.par)">
-                    {{ scoreIndicatorText(hole.strokes - hole.par) }}
-                  </span>
-                </td>
-                <td class="font-bold text-sm">{{ overUnderStr(course.holes) }}</td>
-              </tr>
-              <!-- ティショットクラブ -->
-              <tr>
-                <td class="font-bold whitespace-nowrap text-xs">ティショット<br>クラブ</td>
-                <td v-for="hole in course.holes" :key="hole.holeId" class="text-xs">
-                  <template v-if="editing">
-                    <input v-model="hole.tee_shot_club" type="text" placeholder="1W" class="input input-xs w-14" />
-                  </template>
-                  <template v-else>{{ hole.tee_shot_club ?? '—' }}</template>
-                </td>
-                <td></td>
-              </tr>
-              <!-- 打球方向 -->
-              <tr>
-                <td class="font-bold whitespace-nowrap text-xs">打球方向</td>
-                <td v-for="hole in course.holes" :key="hole.holeId">
-                  <template v-if="editing">
-                    <!-- par=3(ショートホール)と4/5(ミドル/ロング)で選択肢を分ける -->
-                    <select v-model="hole.tee_shot_direction" class="select select-xs w-16">
-                      <option :value="null">—</option>
-                      <template v-if="hole.par === 3">
-                        <option value="オーバー">↑オーバー</option>
-                        <option value="左">←左</option>
-                        <option value="ワンオン">○1on</option>
-                        <option value="右">→右</option>
-                        <option value="ショート">↓ショート</option>
-                      </template>
-                      <template v-else>
-                        <option value="左">←左</option>
-                        <option value="FW">FW</option>
-                        <option value="右">→右</option>
-                      </template>
-                    </select>
-                  </template>
-                  <template v-else>
-                    <span :class="teeDirClass(hole.tee_shot_direction, hole.par)">{{
-                      teeDirLabel(hole.tee_shot_direction)
-                      }}</span>
-                  </template>
-                </td>
-                <td class="text-xs font-bold">{{ teeDirSummary(course.holes) }}</td>
-              </tr>
-              <!-- 当たり -->
-              <tr>
-                <td class="font-bold whitespace-nowrap text-xs">当たり</td>
-                <td v-for="hole in course.holes" :key="hole.holeId">
-                  <template v-if="editing">
-                    <select v-model="hole.tee_shot_result" class="select select-xs w-32">
-                      <option :value="null">—</option>
-                      <option value="ストレート">〇ストレート</option>
-                      <option value="ドロー">◐ドロー</option>
-                      <option value="フェード">◑フェード</option>
-                      <option value="フック">↰フック</option>
-                      <option value="スライス">↱スライス</option>
-                      <option value="引っ掛け">↖引っ掛け</option>
-                      <option value="プッシュアウト">↗プッシュアウト</option>
-                      <option value="チーピン">←チーピン</option>
-                      <option value="プッシュスライス">→プッシュスライス</option>
-                      <option value="シャンク">×シャンク</option>
-                      <option value="テンプラ">⇈テンプラ</option>
-                      <option value="トップ">⇊トップ</option>
-                    </select>
-                  </template>
-                  <template v-else>
-                    <span :class="teeResultClass(hole.tee_shot_result)">{{ teeResultLabel(hole.tee_shot_result)
-                    }}</span>
-                  </template>
-                </td>
-                <td></td>
-              </tr>
-              <!-- OB -->
-              <tr>
-                <td class="font-bold whitespace-nowrap text-xs">OB</td>
-                <td v-for="hole in course.holes" :key="hole.holeId">
-                  <template v-if="editing">
-                    <input v-model.number="hole.ob" type="number" min="0" max="9" class="input input-xs w-12" />
-                  </template>
-                  <template v-else>
-                    <span :class="hole.ob ? 'text-red-500 font-bold' : 'text-gray-400'">
-                      {{ hole.ob ? hole.ob : '—' }}
-                    </span>
-                  </template>
-                </td>
-                <td class="text-xs font-bold">{{ countTotal(course.holes, 'ob') }}</td>
-              </tr>
-              <!-- バンカー -->
-              <tr>
-                <td class="font-bold whitespace-nowrap text-xs">バンカー</td>
-                <td v-for="hole in course.holes" :key="hole.holeId">
-                  <template v-if="editing">
-                    <input v-model.number="hole.bunker" type="number" min="0" max="9" class="input input-xs w-12" />
-                  </template>
-                  <template v-else>
-                    <span :class="hole.bunker ? 'text-orange-500 font-bold' : 'text-gray-400'">
-                      {{ hole.bunker ? hole.bunker : '—' }}
-                    </span>
-                  </template>
-                </td>
-                <td class="text-xs font-bold">{{ countTotal(course.holes, 'bunker') }}</td>
-              </tr>
-              <!-- ペナルティ -->
-              <tr>
-                <td class="font-bold whitespace-nowrap text-xs">ペナルティ</td>
-                <td v-for="hole in course.holes" :key="hole.holeId">
-                  <template v-if="editing">
-                    <input v-model.number="hole.penalty" type="number" min="0" max="9" class="input input-xs w-12" />
-                  </template>
-                  <template v-else>
-                    <span :class="hole.penalty ? 'text-red-500 font-bold' : 'text-gray-400'">
-                      {{ hole.penalty ? hole.penalty : '—' }}
-                    </span>
-                  </template>
-                </td>
-                <td class="text-xs font-bold">{{ countTotal(course.holes, 'penalty') }}</td>
-              </tr>
-            </tbody>
-          </table>
+        </div>
+      </template>
+
+      <!-- 未プレーの場合のスコア入力促進 -->
+      <div v-if="isUnplayed && !editing" class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
+        <div class="card-body text-center py-10">
+          <span class="material-symbols-outlined text-4xl text-gray-400">sports_golf</span>
+          <p class="mt-4 text-gray-500">スコアがまだ入力されていません</p>
+          <p class="text-sm text-gray-400 mt-1">プレー後にスコアを入力してください</p>
+          <button class="btn btn-primary mt-6" :disabled="loadingHoles" @click="startEdit">
+            <span v-if="loadingHoles" class="loading loading-spinner loading-xs" />
+            スコアを入力する
+          </button>
         </div>
       </div>
 
       <!-- スコア凡例 -->
-      <div class="flex flex-wrap gap-2 text-xs px-1">
-        <span class="text-yellow-400 font-bold">☆ アルバトロス</span>
-        <span class="text-yellow-500 font-bold">◎ イーグル</span>
-        <span class="text-red-500 font-bold">○ バーディ</span>
-        <span class="text-gray-400">— パー</span>
-        <span class="text-blue-500">△ ボギー</span>
-        <span class="text-orange-400">□ ダブルボギー</span>
-        <span class="bg-green-500 text-white px-1 rounded">+3 トリプルボギー</span>
-        <span class="bg-gray-600 text-white px-1 rounded">+4 以上</span>
-      </div>
-      <!-- 打球方向凡例 -->
-      <div class="flex flex-wrap gap-3 text-xs px-1">
-        <span class="text-gray-500 font-semibold">ミドル/ロング:</span>
-        <span class="text-orange-400">← 左</span>
-        <span class="text-green-600 font-bold">○ FW</span>
-        <span class="text-orange-400">→ 右</span>
-        <span class="text-gray-500 font-semibold ml-2">ショート:</span>
-        <span class="text-orange-400">↑ オーバー</span>
-        <span class="text-red-500">← 左</span>
-        <span class="text-green-600 font-bold">○ ワンオン</span>
-        <span class="text-red-500">→ 右</span>
-        <span class="text-orange-400">↓ ショート</span>
-      </div>
-      <!-- 当たり凡例 -->
-      <div class="flex flex-wrap gap-2 text-xs px-1">
-        <span class="text-green-600 font-bold">〇 ストレート</span>
-        <span class="text-blue-500">◐ ドロー</span>
-        <span class="text-blue-500">◑ フェード</span>
-        <span class="text-orange-400">↰ フック</span>
-        <span class="text-orange-400">↱ スライス</span>
-        <span class="text-orange-400">↖ 引っ掛け</span>
-        <span class="text-orange-400">↗ プッシュアウト</span>
-        <span class="text-orange-400">← チーピン</span>
-        <span class="text-orange-400">→ プッシュスライス</span>
-        <span class="text-red-500">× シャンク</span>
-        <span class="text-red-500">⇈ テンプラ</span>
-        <span class="text-red-500">⇊ トップ</span>
-      </div>
+      <template v-if="!isUnplayed || editing">
+        <div class="flex flex-wrap gap-2 text-xs px-1">
+          <span class="text-yellow-400 font-bold">☆ アルバトロス</span>
+          <span class="text-yellow-500 font-bold">◎ イーグル</span>
+          <span class="text-red-500 font-bold">○ バーディ</span>
+          <span class="text-gray-400">— パー</span>
+          <span class="text-blue-500">△ ボギー</span>
+          <span class="text-orange-400">□ ダブルボギー</span>
+          <span class="bg-green-500 text-white px-1 rounded">+3 トリプルボギー</span>
+          <span class="bg-gray-600 text-white px-1 rounded">+4 以上</span>
+        </div>
+        <!-- 打球方向凡例 -->
+        <div class="flex flex-wrap gap-3 text-xs px-1">
+          <span class="text-gray-500 font-semibold">ミドル/ロング:</span>
+          <span class="text-orange-400">← 左</span>
+          <span class="text-green-600 font-bold">○ FW</span>
+          <span class="text-orange-400">→ 右</span>
+          <span class="text-gray-500 font-semibold ml-2">ショート:</span>
+          <span class="text-orange-400">↑ オーバー</span>
+          <span class="text-red-500">← 左</span>
+          <span class="text-green-600 font-bold">○ ワンオン</span>
+          <span class="text-red-500">→ 右</span>
+          <span class="text-orange-400">↓ ショート</span>
+        </div>
+        <!-- 当たり凡例 -->
+        <div class="flex flex-wrap gap-2 text-xs px-1">
+          <span class="text-green-600 font-bold">〇 ストレート</span>
+          <span class="text-blue-500">◐ ドロー</span>
+          <span class="text-blue-500">◑ フェード</span>
+          <span class="text-orange-400">↰ フック</span>
+          <span class="text-orange-400">↱ スライス</span>
+          <span class="text-orange-400">↖ 引っ掛け</span>
+          <span class="text-orange-400">↗ プッシュアウト</span>
+          <span class="text-orange-400">← チーピン</span>
+          <span class="text-orange-400">→ プッシュスライス</span>
+          <span class="text-red-500">× シャンク</span>
+          <span class="text-red-500">⇈ テンプラ</span>
+          <span class="text-red-500">⇊ トップ</span>
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -308,7 +328,7 @@ type HoleForm = {
   holeNumber: number;
   par: number;
   yards: number | null;
-  strokes: number;
+  strokes: number | null;
   putters: number;
   tee_shot_club: string | null;
   tee_shot_direction: string | null;
@@ -336,8 +356,15 @@ const courseForms = ref<CourseForm[]>([]);
 const editing = ref(false);
 const saving = ref(false);
 const deleting = ref(false);
+const loadingHoles = ref(false);
 
 const displayPlayedAt = computed(() => roundDate.value || round.value?.played_at);
+
+// スコアが0件のコースしかない場合が「未プレー」状態
+const isUnplayed = computed(() => {
+  if (!round.value) return false;
+  return round.value.courses.length > 0 && round.value.courses.every((c) => c.holes.length === 0);
+});
 
 const formatDate = (date: Date | string | undefined) => {
   if (!date) return "-";
@@ -530,6 +557,34 @@ const countTotal = (items: HoleForm[], key: "ob" | "bunker" | "penalty") => {
   return total > 0 ? `${total}回` : "—";
 };
 
+// 未プレーラウンド: ホール定義をAPIから取得してスコア空のフォームを構築
+const initFormsUnplayed = async (data: RoundDetail) => {
+  const forms: CourseForm[] = [];
+  for (const course of data.courses) {
+    const holeData = await golfApi.getHoles(course.id);
+    holeData.sort((a, b) => a.hole_number - b.hole_number);
+    forms.push({
+      courseId: course.id,
+      courseName: course.name,
+      holes: holeData.map((hole) => ({
+        holeId: hole.id,
+        holeNumber: hole.hole_number,
+        par: hole.par,
+        yards: hole.yards ?? null,
+        strokes: null,
+        putters: 0,
+        tee_shot_club: null,
+        tee_shot_direction: null,
+        tee_shot_result: null,
+        ob: null,
+        bunker: null,
+        penalty: null,
+      })),
+    });
+  }
+  courseForms.value = forms;
+};
+
 const setFormsFromRound = (data: RoundDetail) => {
   roundDate.value = new Date(data.played_at).toISOString().split("T")[0];
   courseForms.value = data.courses.map((course) => ({
@@ -567,10 +622,19 @@ const fetchRound = async () => {
   }
 };
 
-const startEdit = () => {
+const startEdit = async () => {
   if (!round.value) return;
-  setFormsFromRound(round.value);
-  editing.value = true;
+  loadingHoles.value = true;
+  try {
+    if (isUnplayed.value) {
+      await initFormsUnplayed(round.value);
+    } else {
+      setFormsFromRound(round.value);
+    }
+    editing.value = true;
+  } finally {
+    loadingHoles.value = false;
+  }
 };
 
 const cancelEdit = () => {
@@ -595,17 +659,19 @@ const buildUpdatePayload = (): RoundBulkUpdateInput | null => {
       })),
     })),
     scores: courseForms.value.flatMap((course) =>
-      course.holes.map((hole) => ({
-        hole_id: hole.holeId,
-        strokes: Number(hole.strokes),
-        putters: Number(hole.putters),
-        tee_shot_club: hole.tee_shot_club ?? undefined,
-        tee_shot_direction: hole.tee_shot_direction ?? undefined,
-        tee_shot_result: hole.tee_shot_result ?? undefined,
-        ob: hole.ob ?? undefined,
-        bunker: hole.bunker ?? undefined,
-        penalty: hole.penalty ?? undefined,
-      })),
+      course.holes
+        .filter((hole) => hole.strokes !== null && hole.strokes > 0)
+        .map((hole) => ({
+          hole_id: hole.holeId,
+          strokes: hole.strokes as number,
+          putters: Number(hole.putters),
+          tee_shot_club: hole.tee_shot_club ?? undefined,
+          tee_shot_direction: hole.tee_shot_direction ?? undefined,
+          tee_shot_result: hole.tee_shot_result ?? undefined,
+          ob: hole.ob ?? undefined,
+          bunker: hole.bunker ?? undefined,
+          penalty: hole.penalty ?? undefined,
+        })),
     ),
   };
 };

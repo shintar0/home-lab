@@ -7,6 +7,7 @@ import type { Clubs, Courses, Holes } from "../../../types/golf";
 
 const router = useRouter();
 const loading = ref(false);
+const provisionalSaving = ref(false);
 const roundDate = ref(toJSTDateString());
 
 const clubs = ref<Clubs[]>([]);
@@ -125,6 +126,33 @@ const openCourseModal = () => {
     if (modal) modal.showModal();
 };
 
+// コースペイロードを組み立てるヘルパー
+const buildCoursesPayload = () => {
+    const payload = [
+        {
+            type: "existing" as const,
+            course_id: selectedCourseId1.value!,
+            pars: course1Pars.value.map((par, i) => ({
+                hole_number: i + 1,
+                par: Number(par),
+                yards: course1Yards.value[i] != null ? Number(course1Yards.value[i]) : undefined,
+            }))
+        }
+    ];
+    if (selectedCourseId2.value) {
+        payload.push({
+            type: "existing" as const,
+            course_id: selectedCourseId2.value,
+            pars: course2Pars.value.map((par, i) => ({
+                hole_number: i + 1,
+                par: Number(par),
+                yards: course2Yards.value[i] != null ? Number(course2Yards.value[i]) : undefined,
+            }))
+        });
+    }
+    return payload;
+};
+
 // スコアの保存
 const save = async () => {
     if (!selectedClubId.value || !selectedCourseId1.value) return;
@@ -180,47 +208,37 @@ const save = async () => {
             }
         }
 
-        const coursesPayload = [
-            {
-                type: "existing" as const,
-                course_id: selectedCourseId1.value,
-                pars: course1Pars.value.map((par, i) => ({
-                    hole_number: i + 1,
-                    par: Number(par),
-                    yards: course1Yards.value[i] != null ? Number(course1Yards.value[i]) : undefined,
-                }))
-            }
-        ];
-
-        if (selectedCourseId2.value) {
-            coursesPayload.push({
-                type: "existing" as const,
-                course_id: selectedCourseId2.value,
-                pars: course2Pars.value.map((par, i) => ({
-                    hole_number: i + 1,
-                    par: Number(par),
-                    yards: course2Yards.value[i] != null ? Number(course2Yards.value[i]) : undefined,
-                }))
-            });
-        }
-
-        const payload = {
+        await golfApi.createRoundBulk({
             played_at: new Date(roundDate.value),
-            club: {
-                type: "existing" as const,
-                club_id: selectedClubId.value,
-            },
-            courses: coursesPayload,
+            club: { type: "existing" as const, club_id: selectedClubId.value },
+            courses: buildCoursesPayload(),
             scores: scoresInputs
-        };
-
-        await golfApi.createRoundBulk(payload);
+        });
         router.push("/golf");
     } catch (e) {
         console.error(e);
         alert("Failed to save round.");
     } finally {
         loading.value = false;
+    }
+};
+
+// 仮保存（スコアなしでラウンド情報だけ保存）
+const saveProvisional = async () => {
+    if (!selectedClubId.value || !selectedCourseId1.value) return;
+    provisionalSaving.value = true;
+    try {
+        await golfApi.createRoundBulk({
+            played_at: new Date(roundDate.value),
+            club: { type: "existing" as const, club_id: selectedClubId.value },
+            courses: buildCoursesPayload(),
+        });
+        router.push("/golf/scores");
+    } catch (e) {
+        console.error(e);
+        alert("仮保存に失敗しました。");
+    } finally {
+        provisionalSaving.value = false;
     }
 };
 
@@ -285,10 +303,17 @@ onMounted(() => {
                 </router-link>
                 <span class="material-symbols-outlined">sports_golf</span> Input Score
             </h1>
-            <button class="btn btn-primary" @click="save" :disabled="loading">
-                <span v-if="loading" class="loading loading-spinner"></span>
-                Save
-            </button>
+            <div class="flex gap-2">
+                <button class="btn btn-outline btn-sm" @click="saveProvisional"
+                    :disabled="provisionalSaving || loading || !selectedClubId || !selectedCourseId1">
+                    <span v-if="provisionalSaving" class="loading loading-spinner loading-xs"></span>
+                    仮保存
+                </button>
+                <button class="btn btn-primary" @click="save" :disabled="loading || provisionalSaving">
+                    <span v-if="loading" class="loading loading-spinner loading-xs"></span>
+                    Save
+                </button>
+            </div>
         </div>
 
         <!-- Date -->

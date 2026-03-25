@@ -36,6 +36,7 @@
                                 <span v-if="getRank(round.id)" class="mr-0.5">{{ rankLabel[getRank(round.id)!] }}</span>
                                 {{ round.total_score }} / {{ round.total_putters }}P
                             </span>
+                            <span v-else class="badge badge-warning badge-outline text-xs">未プレー</span>
                         </h2>
                         <div class="text-sm text-gray-600 dark:text-gray-400 mt-2">
                             <div class="font-bold mb-1">{{ getClubName(round) }}</div>
