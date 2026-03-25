@@ -27,28 +27,8 @@
                 <!-- ジャンル選択・追加 -->
                 <div class="w-full">
                     <label class="label block mb-1"><span class="">ジャンル</span></label>
-
-                    <!-- インクリメンタルサーチ -->
-                    <div class="dropdown w-full" :class="{ 'dropdown-open': genreOpen && filteredGenres.length > 0 }">
-                        <input type="text" v-model="genreInput" class="input w-full" placeholder="ジャンルを検索または新規追加..."
-                            @focus="genreOpen = true" @blur="closeGenreDropdown"
-                            @keydown.enter.prevent="selectOrAddGenre" />
-                        <ul v-if="genreOpen && filteredGenres.length > 0"
-                            class="dropdown-content z-1 menu p-2 shadow bg-base-100 rounded-box w-full max-h-48 overflow-y-auto">
-                            <li v-for="g in filteredGenres" :key="g.id">
-                                <a @mousedown="selectGenre(g)">{{ g.name }}</a>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- 選択済みジャンル -->
-                    <div class="flex flex-wrap gap-2 mt-2" v-if="selectedGenres.length > 0">
-                        <div v-for="g in selectedGenres" :key="g.id" class="badge badge-secondary gap-1 cursor-pointer"
-                            @click="removeGenre(g.id)">
-                            {{ g.name }}
-                            <span class="material-symbols-outlined text-xs">close</span>
-                        </div>
-                    </div>
+                    <AutocompleteSelect :options="allGenres" v-model="selectedGenres" :multiple="true"
+                        placeholder="ジャンルを検索または新規追加..." :onCreate="handleCreateGenre" />
                 </div>
 
                 <div class="card-actions justify-end mt-4">
@@ -77,6 +57,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import * as anniversaryApi from "../../api/anniversary";
 import { toJSTDateString } from "../../utils/date";
 import type { Genres } from "../../../types/anniversary";
@@ -92,62 +73,17 @@ const form = ref({
 // ジャンル関連
 const allGenres = ref<Genres[]>([]);
 const selectedGenres = ref<Genres[]>([]);
-const genreInput = ref("");
-const genreOpen = ref(false);
 
-const filteredGenres = computed(() => {
-    const q = genreInput.value.toLowerCase();
-    return allGenres.value.filter(
-        (g) =>
-            g.name.toLowerCase().includes(q) &&
-            !selectedGenres.value.some((s) => s.id === g.id),
-    );
-});
+// 新規ジャンルを作成してリストに追加
+const handleCreateGenre = async (name: string): Promise<Genres> => {
+    const created = await anniversaryApi.createGenre({ name });
+    allGenres.value.push(created);
+    return created;
+};
 
 const canSave = computed(
     () => form.value.date.trim() !== "" && form.value.name.trim() !== "",
 );
-
-const closeGenreDropdown = () => {
-    setTimeout(() => {
-        genreOpen.value = false;
-    }, 200);
-};
-
-const selectGenre = (g: Genres) => {
-    if (!selectedGenres.value.some((s) => s.id === g.id)) {
-        selectedGenres.value.push(g);
-    }
-    genreInput.value = "";
-    genreOpen.value = false;
-};
-
-const selectOrAddGenre = async () => {
-    const name = genreInput.value.trim();
-    if (!name) return;
-
-    // 既存ジャンルの中から一致するものを探す
-    const existing = allGenres.value.find(
-        (g) => g.name.toLowerCase() === name.toLowerCase(),
-    );
-    if (existing) {
-        selectGenre(existing);
-        return;
-    }
-
-    // 新規ジャンルを作成
-    try {
-        const created = await anniversaryApi.createGenre({ name });
-        allGenres.value.push(created);
-        selectGenre(created);
-    } catch (e) {
-        console.error(e);
-    }
-};
-
-const removeGenre = (id: number) => {
-    selectedGenres.value = selectedGenres.value.filter((g) => g.id !== id);
-};
 
 const save = async () => {
     if (!canSave.value) return;
@@ -182,7 +118,6 @@ const resetForm = () => {
         name: "",
     };
     selectedGenres.value = [];
-    genreInput.value = "";
 };
 
 const goToTop = () => {

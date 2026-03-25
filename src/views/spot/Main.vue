@@ -121,7 +121,7 @@
                         <!-- タグ -->
                         <div v-if="spot.tags && spot.tags.length > 0" class="flex flex-wrap gap-1">
                             <span v-for="tag in spot.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                                }}</span>
+                            }}</span>
                         </div>
                         <!-- 評価（訪問済みのみ） -->
                         <div v-if="spot.visited && spot.rating" class="flex items-center gap-0.5">
@@ -232,7 +232,8 @@
 
                 <!-- ジャンル -->
                 <div class="w-full">
-                    <div class="label block mb-1 py-1"><span class="">ジャンル <span class="text-error">*</span></span></div>
+                    <div class="label block mb-1 py-1"><span class="">ジャンル <span class="text-error">*</span></span>
+                    </div>
                     <div class="flex flex-wrap gap-2">
                         <label v-for="g in genreOptions" :key="g.value" class="flex items-center gap-1 cursor-pointer">
                             <input v-model="form.genre" type="radio" class="radio radio-sm" :value="g.value" />
@@ -244,16 +245,8 @@
                 <!-- タグ -->
                 <div class="w-full">
                     <div class="label block mb-1 py-1"><span class="">タグ</span></div>
-                    <div class="flex flex-wrap gap-1 p-2 border border-base-300 rounded-lg min-h-9">
-                        <span v-for="tag in form.tags" :key="tag"
-                            class="badge badge-outline badge-sm gap-1 cursor-pointer" @click="removeTag(tag)">{{ tag
-                            }}<span class="material-symbols-outlined text-xs">close</span></span>
-                        <input v-model="tagInput" type="text"
-                            class="input input-xs flex-1 min-w-20 border-none p-0 focus:outline-none"
-                            placeholder="タグを入力してEnter" @keydown.enter.prevent="addTag"
-                            @keydown.comma.prevent="addTag" />
-                    </div>
-                    <div class="label block mb-1 py-0.5"><span class="text-base-content/50">Enterまたはカンマで追加・タグをクリックで削除</span></div>
+                    <AutocompleteSelect :options="allTagOptions" v-model="selectedTagObjects" :multiple="true"
+                        placeholder="タグを検索または新規追加..." :onCreate="createSpotTag" />
                 </div>
 
                 <!-- 住所 -->
@@ -270,7 +263,7 @@
                         <button type="button" class="btn btn-xs" :class="pickingLocation ? 'btn-error' : 'btn-outline'"
                             @click="togglePickLocation">
                             <span class="material-symbols-outlined text-xs">{{ pickingLocation ? 'close' : 'my_location'
-                                }}</span>
+                            }}</span>
                             {{ pickingLocation ? 'キャンセル' : '地図で指定' }}
                         </button>
                     </div>
@@ -345,6 +338,7 @@ import { fromLonLat, toLonLat } from "ol/proj";
 import type { Map as OlMap } from "ol";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import MapPinIcon from "../../components/MapPinIcon.vue";
+import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import * as spotApi from "../../api/spot";
 import type { Spot, SpotGenre } from "../../../types/spot";
 
@@ -358,7 +352,8 @@ const visitedFilter = ref<boolean | undefined>(undefined);
 const selectedSpot = ref<Spot | null>(null);
 const editingSpot = ref<Spot | null>(null);
 const pickingLocation = ref(false);
-const tagInput = ref("");
+// フォームで選択中のタグオブジェクト（AutocompleteSelect用）
+const selectedTagObjects = ref<{ id: number; name: string }[]>([]);
 
 // ---- OpenLayers ----
 const mapRef = ref<{ map: OlMap } | null>(null);
@@ -411,6 +406,18 @@ function genreBadge(genre: string) {
     };
     return map[genre] ?? "badge-ghost";
 }
+
+// ---- タグオプション（既存スポットのタグを収集） ----
+const allTagOptions = computed((): { id: number; name: string }[] => {
+    const names = new Set<string>();
+    allSpots.value.forEach((s) => s.tags?.forEach((t) => names.add(t)));
+    return Array.from(names).map((name, i) => ({ id: i + 1, name }));
+});
+
+// 新規タグ作成（DBへの保存なし - スポット保存時に tags 配列に含まれる）
+const createSpotTag = async (name: string): Promise<{ id: number; name: string }> => {
+    return { id: Date.now() * -1, name };
+};
 
 // ---- フィルタリング ----
 const filteredSpots = computed(() => {
@@ -484,7 +491,7 @@ function openDetail(spot: Spot) {
 function openAddModal() {
     editingSpot.value = null;
     Object.assign(form, initialForm());
-    tagInput.value = "";
+    selectedTagObjects.value = [];
     formModalRef.value?.showModal();
     // 地図ビューに切り替えて位置指定できるように
     if (viewMode.value !== "map") switchToMap();
@@ -506,20 +513,9 @@ function openEditModal(spot: Spot) {
         visited_date: spot.visited_date ?? null,
         rating: spot.rating ?? null,
     });
-    tagInput.value = "";
+    // タグオブジェクトを初期化（既存タグを仮想オブジェクトに変換）
+    selectedTagObjects.value = (spot.tags ?? []).map((name, i) => ({ id: -(i + 1), name }));
     formModalRef.value?.showModal();
-}
-
-// ---- タグ操作 ----
-function addTag() {
-    const t = tagInput.value.trim().replace(/,$/, "");
-    if (t && !form.tags.includes(t)) {
-        form.tags.push(t);
-    }
-    tagInput.value = "";
-}
-function removeTag(tag: string) {
-    form.tags = form.tags.filter((t) => t !== tag);
 }
 
 // ---- 位置指定モード ----
@@ -543,7 +539,7 @@ async function handleSave() {
         const body: spotApi.SpotBody = {
             name: form.name,
             genre: form.genre,
-            tags: form.tags.length > 0 ? form.tags : null,
+            tags: selectedTagObjects.value.length > 0 ? selectedTagObjects.value.map((t) => t.name) : null,
             lat: form.lat,
             lng: form.lng,
             address: form.address || null,
