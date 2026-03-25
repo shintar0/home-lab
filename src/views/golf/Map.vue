@@ -52,38 +52,38 @@
 
                     <!-- 行ったゴルフ場のマーカー（緑ピン） -->
                     <ol-overlay v-for="club in locatedVisitedClubs" :key="`v-${club.id}`"
-                        :position="fromLonLat([club.longitude!, club.latitude!])" :offset="[-18, -42]"
-                        :stopEvent="false">
+                        :position="fromLonLat([club.longitude!, club.latitude!])" :stopEvent="false">
                         <div :style="{ pointerEvents: pickingClub ? 'none' : 'auto' }" class="cursor-pointer"
                             :title="club.name" @click.stop="openDetail(club)">
                             <div
-                                style="width:36px; height:42px; position:relative; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
-                                <svg viewBox="0 0 36 42" fill="#16a34a" xmlns="http://www.w3.org/2000/svg">
+                                style="width:36px; height:42px; position:relative; transform: translate(-50%, -43%); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
+                                <svg viewBox="0 0 36 42" fill="#16a34a" xmlns="http://www.w3.org/2000/svg" width="36"
+                                    height="42" style="display:block;">
                                     <path
                                         d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z" />
                                     <circle cx="18" cy="18" r="10" fill="white" opacity="0.9" />
                                 </svg>
                                 <span class="material-symbols-outlined"
-                                    style="position:absolute; top:6px; left:50%; transform: translateX(-50%); font-size:16px; color:#16a34a; font-variation-settings: 'FILL' 1;">sports_golf</span>
+                                    style="position:absolute; top:18px; left:50%; transform: translate(-50%, -50%); font-size:16px; color:#16a34a; font-variation-settings: 'FILL' 1;">sports_golf</span>
                             </div>
                         </div>
                     </ol-overlay>
 
                     <!-- 未訪問ゴルフ場のマーカー（アンバーピン） -->
                     <ol-overlay v-for="club in locatedUnvisitedClubs" :key="`u-${club.id}`"
-                        :position="fromLonLat([club.longitude!, club.latitude!])" :offset="[-18, -42]"
-                        :stopEvent="false">
+                        :position="fromLonLat([club.longitude!, club.latitude!])" :stopEvent="false">
                         <div :style="{ pointerEvents: pickingClub ? 'none' : 'auto' }" class="cursor-pointer"
                             :title="`未訪問: ${club.name}`" @click.stop="openDetail(club)">
                             <div
-                                style="width:36px; height:42px; position:relative; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
-                                <svg viewBox="0 0 36 42" fill="#d97706" xmlns="http://www.w3.org/2000/svg">
+                                style="width:36px; height:42px; position:relative; transform: translate(-50%, -43%); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
+                                <svg viewBox="0 0 36 42" fill="#d97706" xmlns="http://www.w3.org/2000/svg" width="36"
+                                    height="42" style="display:block;">
                                     <path
                                         d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z" />
                                     <circle cx="18" cy="18" r="10" fill="white" opacity="0.9" />
                                 </svg>
                                 <span class="material-symbols-outlined"
-                                    style="position:absolute; top:6px; left:50%; transform: translateX(-50%); font-size:16px; color:#d97706; font-variation-settings: 'FILL' 1;">star</span>
+                                    style="position:absolute; top:18px; left:50%; transform: translate(-50%, -50%); font-size:16px; color:#d97706; font-variation-settings: 'FILL' 1;">star</span>
                             </div>
                         </div>
                     </ol-overlay>

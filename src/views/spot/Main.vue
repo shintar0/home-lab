@@ -76,19 +76,20 @@
 
                 <!-- スポットマーカー（フィルタ済みかつ座標あり） -->
                 <ol-overlay v-for="spot in locatedFilteredSpots" :key="spot.id"
-                    :position="fromLonLat([spot.lng!, spot.lat!])" :offset="[-18, -42]" :stopEvent="false">
+                    :position="fromLonLat([spot.lng!, spot.lat!])" :stopEvent="false">
                     <div :style="{ pointerEvents: pickingLocation ? 'none' : 'auto' }" class="cursor-pointer"
                         :title="spot.name" @click.stop="openDetail(spot)">
                         <div
-                            style="width:36px; height:42px; position:relative; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
-                            <svg viewBox="0 0 36 42" :fill="genreColor(spot.genre)" xmlns="http://www.w3.org/2000/svg">
+                            style="width:36px; height:42px; position:relative; transform: translate(-50%, -43%); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
+                            <svg viewBox="0 0 36 42" :fill="genreColor(spot.genre)" xmlns="http://www.w3.org/2000/svg"
+                                width="36" height="42" style="display:block;">
                                 <path
                                     d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z" />
                                 <circle cx="18" cy="18" r="10" fill="white" opacity="0.9" />
                             </svg>
                             <span class="material-symbols-outlined"
-                                :style="{ position: 'absolute', top: '6px', left: '50%', transform: 'translateX(-50%)', fontSize: '16px', color: genreColor(spot.genre), fontVariationSettings: '\'FILL\' 1' }">{{
-                                genreIcon(spot.genre) }}</span>
+                                :style="{ position: 'absolute', top: '18px', left: '50%', transform: 'translate(-50%, -50%)', fontSize: '16px', color: genreColor(spot.genre), fontVariationSettings: '\'FILL\' 1' }">{{
+                                    genreIcon(spot.genre) }}</span>
                         </div>
                     </div>
                 </ol-overlay>
