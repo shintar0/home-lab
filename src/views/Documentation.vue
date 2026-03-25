@@ -102,90 +102,54 @@ const currentDoc = computed(
 
     <!-- マークダウン表示 -->
     <div class="card bg-base-100 shadow-xl">
-      <div class="card-body prose max-w-none">
-        <component :is="currentDoc" />
+      <div class="card-body">
+        <div class="markdown-body">
+          <component :is="currentDoc" />
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <style>
+@import "github-markdown-css/github-markdown.css";
 @reference "../style.css";
 
-/* マークダウンのスタイル調整 */
-.prose {
-  max-width: 100% !important;
+/*
+ * github-markdown-css の色変数を DaisyUI のテーマ変数に橋渡しする。
+ * これにより、DaisyUI のテーマを切り替えると markdown-body の配色も追従する。
+ */
+.markdown-body {
+  --bgColor-default: var(--color-base-100);
+  --fgColor-default: var(--color-base-content);
+  --bgColor-muted: var(--color-base-200);
+  --borderColor-default: var(--color-base-300);
+  --borderColor-muted: var(--color-base-300);
+  --bgColor-neutral-muted: color-mix(in oklch, var(--color-base-300) 50%, transparent);
 }
 
-.prose h1 {
-  @apply text-3xl font-bold mt-8 mb-4 border-b-2 border-base-300 pb-2;
+/* バッジ等インライン画像が縦積みになる問題を修正 */
+.markdown-body img {
+  display: inline;
+  vertical-align: middle;
 }
 
-.prose h2 {
-  @apply text-2xl font-bold mt-6 mb-3 border-b border-base-300 pb-2;
+/* Tailwind の preflight が list-style: none をリセットするため、明示的に上書きする */
+.markdown-body ul {
+  list-style: disc;
+  padding-left: 2em;
 }
 
-.prose h3 {
-  @apply text-xl font-bold mt-4 mb-2;
+.markdown-body ol {
+  list-style: decimal;
+  padding-left: 2em;
 }
 
-.prose h4 {
-  @apply text-lg font-semibold mt-3 mb-2;
+.markdown-body li>ul {
+  list-style: circle;
 }
 
-.prose p {
-  @apply my-3;
-}
-
-.prose ul {
-  @apply list-disc list-inside my-3 ml-4;
-}
-
-.prose ol {
-  @apply list-decimal list-inside my-3 ml-4;
-}
-
-.prose li {
-  @apply my-1;
-}
-
-.prose code {
-  @apply bg-base-200 px-1 py-0.5 rounded text-sm;
-}
-
-.prose pre {
-  @apply bg-base-200 p-4 rounded-lg overflow-x-auto my-4;
-}
-
-.prose pre code {
-  @apply bg-transparent p-0;
-}
-
-.prose blockquote {
-  @apply border-l-4 border-primary pl-4 italic my-4;
-}
-
-.prose table {
-  @apply w-full border-collapse my-4;
-}
-
-.prose th {
-  @apply bg-base-200 p-2 border border-base-300 font-semibold text-left;
-}
-
-.prose td {
-  @apply p-2 border border-base-300;
-}
-
-.prose a {
-  @apply text-primary hover:underline;
-}
-
-.prose strong {
-  @apply font-bold;
-}
-
-.prose em {
-  @apply italic;
+.markdown-body li>ul>li>ul {
+  list-style: square;
 }
 </style>
