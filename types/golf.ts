@@ -1,5 +1,7 @@
 import {
+	clubClubTags,
 	clubs,
+	clubTags,
 	courses,
 	holes,
 	myClubs,
@@ -20,6 +22,18 @@ import {
  * @property updated_at - 更新日時
  */
 export type Clubs = typeof clubs.$inferSelect;
+
+/** ゴルフ場タグ（schema: golf, table: club_tags） */
+export type ClubTag = typeof clubTags.$inferSelect;
+
+/** ゴルフ場タグ中間テーブル（schema: golf, table: club_club_tags） */
+export type ClubClubTag = typeof clubClubTags.$inferSelect;
+
+/** タグ付きゴルフ場（一覧取得・詳細モーダルのレスポンス用） */
+export interface ClubWithTags extends Clubs {
+	/** 紐付けられたタグ一覧 */
+	tags: ClubTag[];
+}
 
 /**
  * コース（schema: golf, table: courses）

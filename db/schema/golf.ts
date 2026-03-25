@@ -6,6 +6,8 @@ import {
 	serial,
 	text,
 	timestamp,
+	unique,
+	varchar,
 } from "drizzle-orm/pg-core";
 
 // `golf`スキーマのテーブル
@@ -23,6 +25,35 @@ export const clubs = golfSchema.table("clubs", {
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
+
+// ゴルフ場タグテーブル
+export const clubTags = golfSchema.table(
+	"club_tags",
+	{
+		id: serial("id").primaryKey(),
+		name: varchar("name", { length: 50 }).notNull(),
+		created_at: timestamp("created_at").notNull().defaultNow(),
+		updated_at: timestamp("updated_at").notNull().defaultNow(),
+	},
+	(t) => [unique().on(t.name)],
+);
+
+// ゴルフ場とタグの中間テーブル
+export const clubClubTags = golfSchema.table(
+	"club_club_tags",
+	{
+		id: serial("id").primaryKey(),
+		club_id: integer("club_id")
+			.references(() => clubs.id, { onDelete: "cascade" })
+			.notNull(),
+		tag_id: integer("tag_id")
+			.references(() => clubTags.id, { onDelete: "cascade" })
+			.notNull(),
+		created_at: timestamp("created_at").notNull().defaultNow(),
+		updated_at: timestamp("updated_at").notNull().defaultNow(),
+	},
+	(t) => [unique().on(t.club_id, t.tag_id)],
+);
 
 // コーステーブル
 export const courses = golfSchema.table("courses", {

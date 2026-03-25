@@ -133,6 +133,42 @@
                         {{ selectedClub.latitude.toFixed(5) }}, {{ selectedClub.longitude.toFixed(5) }}
                     </div>
                 </div>
+
+                <!-- タグ表示・編集エリア -->
+                <div class="mt-3">
+                    <div class="flex items-center gap-1 mb-1">
+                        <span class="material-symbols-outlined text-sm text-base-content/60">label</span>
+                        <span class="text-xs text-base-content/60">タグ</span>
+                    </div>
+                    <!-- タグ編集モードでない場合：バッジ表示 + 編集ボタン -->
+                    <div v-if="!tagEditMode" class="flex flex-wrap gap-1 items-center min-h-6">
+                        <span v-if="selectedClub.tags && selectedClub.tags.length > 0"
+                            v-for="tag in selectedClub.tags" :key="tag.id"
+                            class="badge badge-outline badge-sm">{{ tag.name }}</span>
+                        <span v-else class="text-xs text-base-content/40">タグなし</span>
+                        <button class="btn btn-ghost btn-xs ml-1" @click="startTagEdit">
+                            <span class="material-symbols-outlined text-xs">edit</span>
+                        </button>
+                    </div>
+                    <!-- タグ編集モード：AutocompleteSelect -->
+                    <div v-else class="space-y-2">
+                        <AutocompleteSelect
+                            :options="allClubTags"
+                            v-model="editingTags"
+                            :multiple="true"
+                            placeholder="タグを検索または新規追加..."
+                            :onCreate="createClubTagAndAdd"
+                        />
+                        <div class="flex gap-1 justify-end">
+                            <button class="btn btn-xs btn-ghost" @click="cancelTagEdit">キャンセル</button>
+                            <button class="btn btn-xs btn-primary" :disabled="savingTags" @click="saveClubTags">
+                                <span class="loading loading-spinner loading-xs" v-if="savingTags"></span>
+                                保存
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="modal-action flex gap-2 flex-wrap">
                     <button v-if="selectedClub.latitude && selectedClub.longitude" class="btn btn-sm btn-outline gap-1"
                         @click="openGoogleMaps(selectedClub.latitude!, selectedClub.longitude!, selectedClub.name)">
@@ -148,7 +184,7 @@
                         <span class="material-symbols-outlined text-sm">delete</span>
                         削除
                     </button>
-                    <button class="btn btn-sm btn-ghost ml-auto" @click="detailModalRef?.close()">閉じる</button>
+                    <button class="btn btn-sm btn-ghost ml-auto" @click="closeDetailModal">閉じる</button>
                 </div>
             </div>
             <form method="dialog" class="modal-backdrop"><button>close</button></form>
@@ -174,6 +210,18 @@
                             <span class="">住所（任意）</span>
                         </label>
                         <input type="text" class="input" placeholder="例: 神奈川県○○市..." v-model="wishlistForm.address" />
+                    </div>
+                    <div class="">
+                        <label class="label block mb-1">
+                            <span class="">タグ（任意）</span>
+                        </label>
+                        <AutocompleteSelect
+                            :options="allClubTags"
+                            v-model="wishlistForm.tags"
+                            :multiple="true"
+                            placeholder="タグを検索または新規追加..."
+                            :onCreate="createClubTagLocal"
+                        />
                     </div>
                     <p class="text-xs text-base-content/50">
                         <span class="material-symbols-outlined text-xs align-middle">info</span>
@@ -203,16 +251,18 @@ import type View from "ol/View";
 import type { Map as OlMap } from "ol";
 import { computed, onMounted, ref, watch } from "vue";
 import MapPinIcon from "../../components/MapPinIcon.vue";
+import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import * as golfApi from "../../api/golf";
-import type { Clubs, Courses, RoundWithCourses } from "../../../types/golf";
+import type { ClubTag, ClubWithTags, Courses, RoundWithCourses } from "../../../types/golf";
 
 // ---- 状態 ----
 const loading = ref(true);
-const allClubs = ref<Clubs[]>([]);
+const allClubs = ref<ClubWithTags[]>([]);
+const allClubTags = ref<ClubTag[]>([]);
 const allCourses = ref<Courses[]>([]);
 const allRounds = ref<RoundWithCourses[]>([]);
-const selectedClub = ref<Clubs | null>(null);
-const pickingClub = ref<Clubs | null>(null);
+const selectedClub = ref<ClubWithTags | null>(null);
+const pickingClub = ref<ClubWithTags | null>(null);
 
 // ---- モーダル ----
 const detailModalRef = ref<HTMLDialogElement | null>(null);
@@ -226,8 +276,17 @@ let initialFitDone = false;
 
 // ---- 行きたいリスト追加フォーム ----
 const wishlistModalRef = ref<HTMLDialogElement | null>(null);
-const wishlistForm = ref({ name: "", address: "" });
+const wishlistForm = ref<{
+    name: string;
+    address: string;
+    tags: ClubTag[];
+}>({ name: "", address: "", tags: [] });
 const savingWishlist = ref(false);
+
+// ---- タグ編集（詳細モーダル） ----
+const tagEditMode = ref(false);
+const editingTags = ref<ClubTag[]>([]);
+const savingTags = ref(false);
 
 // ---- ラウンドを持つクラブIDの集合 ----
 const visitedClubIds = computed<Set<number>>(() => {
@@ -318,11 +377,11 @@ watch(pickingClub, (club) => {
 });
 
 // ---- 位置指定 ----
-function startPicking(club: Clubs) {
+function startPicking(club: ClubWithTags) {
     pickingClub.value = club;
 }
 
-function startPickingFromModal(club: Clubs) {
+function startPickingFromModal(club: ClubWithTags) {
     detailModalRef.value?.close();
     pickingClub.value = club;
 }
@@ -344,15 +403,23 @@ async function handleMapClick(lat: number, lng: number) {
         longitude: Math.round(lng * 1e6) / 1e6,
     });
 
-    // ローカル状態を更新
+    // ローカル状態を更新（タグは引き継ぎ）
+    const updatedWithTags: ClubWithTags = { ...updated, tags: club.tags };
     const idx = allClubs.value.findIndex((c) => c.id === updated.id);
-    if (idx !== -1) allClubs.value[idx] = updated;
+    if (idx !== -1) allClubs.value[idx] = updatedWithTags;
 }
 
 // ---- 詳細モーダル ----
-function openDetail(club: Clubs) {
+function openDetail(club: ClubWithTags) {
     selectedClub.value = club;
+    tagEditMode.value = false;
     detailModalRef.value?.showModal();
+}
+
+// 詳細モーダルを閉じる（タグ編集モードもリセット）
+function closeDetailModal() {
+    tagEditMode.value = false;
+    detailModalRef.value?.close();
 }
 
 // ---- Google Maps ----
@@ -370,36 +437,117 @@ async function saveUnvisitedClub() {
     if (!wishlistForm.value.name.trim() || savingWishlist.value) return;
     savingWishlist.value = true;
     try {
+        // クラブ作成
         const newClub = await golfApi.createClub({
             name: wishlistForm.value.name.trim(),
             address: wishlistForm.value.address || undefined,
             // visited はデフォルト false（未訪問）なので明示しない
         });
-        allClubs.value = [...allClubs.value, newClub];
+
+        // 選択されたタグをattach
+        const attachedTags: ClubTag[] = [];
+        for (const tag of wishlistForm.value.tags) {
+            if (tag.id < 0) {
+                // 新規タグを作成してからattach
+                const newTag = await golfApi.createClubTag({ name: tag.name });
+                await golfApi.attachTagToClub(newClub.id, newTag.id);
+                allClubTags.value = [...allClubTags.value, newTag].sort((a, b) => a.name.localeCompare(b.name));
+                attachedTags.push(newTag);
+            } else {
+                await golfApi.attachTagToClub(newClub.id, tag.id);
+                attachedTags.push(tag);
+            }
+        }
+
+        const newClubWithTags: ClubWithTags = { ...newClub, tags: attachedTags };
+        allClubs.value = [...allClubs.value, newClubWithTags];
         wishlistModalRef.value?.close();
-        wishlistForm.value = { name: "", address: "" };
+        wishlistForm.value = { name: "", address: "", tags: [] };
         // 追加後すぐに位置設定モードへ
-        startPicking(newClub);
+        startPicking(newClubWithTags);
     } finally {
         savingWishlist.value = false;
     }
 }
 
-async function deleteUnvisitedClub(club: Clubs) {
+async function deleteUnvisitedClub(club: ClubWithTags) {
     await golfApi.deleteClub(club.id);
     allClubs.value = allClubs.value.filter((c) => c.id !== club.id);
+    tagEditMode.value = false;
     detailModalRef.value?.close();
+}
+
+// ---- タグ編集 ----
+
+/** 全タグまたはフォーム内タグを新規登録する（wishlistForm用: APIコールなしの仮オブジェクト） */
+const createClubTagLocal = async (name: string): Promise<ClubTag> => {
+    return { id: Date.now() * -1, name, created_at: new Date(), updated_at: new Date() };
+};
+
+/** 詳細モーダルのタグ編集用: 新規タグは即時API又入 */
+const createClubTagAndAdd = async (name: string): Promise<ClubTag> => {
+    const newTag = await golfApi.createClubTag({ name });
+    allClubTags.value = [...allClubTags.value, newTag].sort((a, b) => a.name.localeCompare(b.name));
+    return newTag;
+};
+
+function startTagEdit() {
+    if (!selectedClub.value) return;
+    editingTags.value = [...selectedClub.value.tags];
+    tagEditMode.value = true;
+}
+
+function cancelTagEdit() {
+    tagEditMode.value = false;
+}
+
+async function saveClubTags() {
+    if (!selectedClub.value || savingTags.value) return;
+    savingTags.value = true;
+    try {
+        const club = selectedClub.value;
+        const originalTagIds = new Set(club.tags.map((t) => t.id));
+        const editingIds = new Set(editingTags.value.filter((t) => t.id > 0).map((t) => t.id));
+
+        // 削除されたタグをdetach
+        for (const tag of club.tags) {
+            if (!editingIds.has(tag.id)) {
+                await golfApi.detachTagFromClub(club.id, tag.id);
+            }
+        }
+
+        // 追加されたタグをattach（新規タグは作成済み）
+        const finalTags: ClubTag[] = [];
+        for (const tag of editingTags.value) {
+            if (!originalTagIds.has(tag.id)) {
+                // 新規タグ（createClubTagAndAddで既に登録済み）または既存タグをattach
+                await golfApi.attachTagToClub(club.id, tag.id);
+            }
+            finalTags.push(tag);
+        }
+
+        // ローカルのclubsのtagsUpdating
+        const updatedClub: ClubWithTags = { ...club, tags: finalTags };
+        const idx = allClubs.value.findIndex((c) => c.id === club.id);
+        if (idx !== -1) allClubs.value[idx] = updatedClub;
+        selectedClub.value = updatedClub;
+        tagEditMode.value = false;
+    } finally {
+        savingTags.value = false;
+    }
 }
 
 // ---- データ取得 ----
 onMounted(async () => {
     try {
-        const [clubs, courses, rounds] = await Promise.all([
+        const [clubs, clubTags, courses, rounds] = await Promise.all([
             golfApi.getClubs(),
+            golfApi.getClubTags(),
             golfApi.getCourses(),
             golfApi.getRounds(),
         ]);
         allClubs.value = clubs;
+        allClubTags.value = clubTags;
         allCourses.value = courses;
         allRounds.value = rounds;
     } finally {

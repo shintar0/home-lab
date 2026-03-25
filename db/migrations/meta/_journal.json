@@ -351,6 +351,13 @@
 			"when": 1774434292753,
 			"tag": "0049_remove_distance_notes_and_practice_notes",
 			"breakpoints": true
+		},
+		{
+			"idx": 50,
+			"version": "7",
+			"when": 1774481833554,
+			"tag": "0050_add_club_tags_intermediate_table",
+			"breakpoints": true
 		}
 	]
 }

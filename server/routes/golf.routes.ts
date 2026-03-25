@@ -1,6 +1,7 @@
 import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as clubsController from "../controllers/golf/clubs.controller.js";
+import * as clubTagController from "../controllers/golf/clubTag.controller.js";
 import * as coursesController from "../controllers/golf/courses.controller.js";
 import * as holesController from "../controllers/golf/holes.controller.js";
 import * as myClubsController from "../controllers/golf/my-clubs.controller.js";
@@ -14,12 +15,31 @@ const router: Router = Router();
 // Summary
 router.get("/summary", asyncHandler(summaryController.getSummary));
 
+// タグ全体管理（/clubs/tags は /clubs/:id より前に登録してルートの衝突を防ぐ）
+router.get("/clubs/tags", asyncHandler(clubTagController.getAllClubTags));
+router.post("/clubs/tags", asyncHandler(clubTagController.createClubTag));
+router.delete(
+	"/clubs/tags/:tagId",
+	asyncHandler(clubTagController.deleteClubTag),
+);
+
 // Clubs
 router.get("/clubs", asyncHandler(clubsController.getAllClubs));
 router.get("/clubs/:id", asyncHandler(clubsController.getClubById));
 router.post("/clubs", asyncHandler(clubsController.createClub));
 router.put("/clubs/:id", asyncHandler(clubsController.updateClub));
 router.delete("/clubs/:id", asyncHandler(clubsController.deleteClub));
+
+// ゴルフ場別タグ管理
+router.get(
+	"/clubs/:id/tags",
+	asyncHandler(clubTagController.getClubTagsByClubId),
+);
+router.post("/clubs/:id/tags", asyncHandler(clubTagController.attachTagToClub));
+router.delete(
+	"/clubs/:id/tags/:tagId",
+	asyncHandler(clubTagController.detachTagFromClub),
+);
 
 // Courses
 router.get("/courses", asyncHandler(coursesController.getAllCourses));

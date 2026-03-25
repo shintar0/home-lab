@@ -1,17 +1,46 @@
-import { eq } from "drizzle-orm";
-import { clubs } from "../../../db/schema/golf.js";
-import type { Clubs } from "../../../types/golf.js";
+import { eq, inArray } from "drizzle-orm";
+import { clubClubTags, clubs, clubTags } from "../../../db/schema/golf.js";
+import type { Clubs, ClubTag, ClubWithTags } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**
- * [一覧取得] 全ゴルフ場を取得
+ * [一覧取得] 全ゴルフ場をタグ付きで取得
  * @param db Drizzle ORMのDBインスタンス
- * @return 全ゴルフ場の配列
+ * @return 全ゴルフ場（タグ付き）の配列
  */
 export const getClubs = async (
 	db: typeof import("../../db").db,
-): Promise<Clubs[]> => {
-	return await db.select().from(clubs);
+): Promise<ClubWithTags[]> => {
+	const clubRows = await db.select().from(clubs);
+
+	if (clubRows.length === 0) {
+		return [];
+	}
+
+	// 取得したゴルフ場に紐づくタグを一括取得してマージする
+	const clubIds = clubRows.map((c) => c.id);
+	const tagRows = await db
+		.select({
+			club_id: clubClubTags.club_id,
+			tag: clubTags,
+		})
+		.from(clubClubTags)
+		.innerJoin(clubTags, eq(clubClubTags.tag_id, clubTags.id))
+		.where(inArray(clubClubTags.club_id, clubIds))
+		.orderBy(clubTags.name);
+
+	// club_id をキーにタグをグループ化する
+	const tagsByClubId = new Map<number, ClubTag[]>();
+	for (const row of tagRows) {
+		const list = tagsByClubId.get(row.club_id) ?? [];
+		list.push(row.tag);
+		tagsByClubId.set(row.club_id, list);
+	}
+
+	return clubRows.map((c) => ({
+		...c,
+		tags: tagsByClubId.get(c.id) ?? [],
+	}));
 };
 
 /**

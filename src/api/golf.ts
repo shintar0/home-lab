@@ -1,5 +1,8 @@
 import type {
+	ClubClubTag,
 	Clubs,
+	ClubTag,
+	ClubWithTags,
 	Courses,
 	GolfSummary,
 	Holes,
@@ -29,12 +32,12 @@ export const getSummary = async (params?: {
 };
 
 /**
- * ゴルフ場一覧の取得
+ * ゴルフ場一覧の取得（タグ付き）
  *
  * @returns ゴルフ場情報の配列
  */
-export const getClubs = async (): Promise<Clubs[]> => {
-	return request<Clubs[]>("/golf/clubs");
+export const getClubs = async (): Promise<ClubWithTags[]> => {
+	return request<ClubWithTags[]>("/golf/clubs");
 };
 
 /**
@@ -74,6 +77,71 @@ export const updateClub = async (
 	return request<Clubs>(`/golf/clubs/${id}`, {
 		method: "PUT",
 		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * ゴルフ場タグ一覧の取得
+ *
+ * @returns タグ情報の配列
+ */
+export const getClubTags = async (): Promise<ClubTag[]> => {
+	return request<ClubTag[]>("/golf/clubs/tags");
+};
+
+/**
+ * ゴルフ場タグの新規作成
+ *
+ * @param data タグデータ
+ * @returns 作成されたタグ
+ */
+export const createClubTag = async (data: {
+	name: string;
+}): Promise<ClubTag> => {
+	return request<ClubTag>("/golf/clubs/tags", {
+		method: "POST",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * ゴルフ場タグの削除
+ *
+ * @param tagId 削除するタグID
+ */
+export const deleteClubTag = async (tagId: number): Promise<void> => {
+	await request<void>(`/golf/clubs/tags/${tagId}`, { method: "DELETE" });
+};
+
+/**
+ * ゴルフ場にタグを付ける
+ *
+ * @param clubId ゴルフ場ID
+ * @param tagId タグID
+ * @returns 作成された紐付けレコード
+ */
+export const attachTagToClub = async (
+	clubId: number,
+	tagId: number,
+): Promise<ClubClubTag> => {
+	return request<ClubClubTag>(`/golf/clubs/${clubId}/tags`, {
+		method: "POST",
+		body: JSON.stringify({ tag_id: tagId }),
+	});
+};
+
+/**
+ * ゴルフ場からタグを外す
+ *
+ * @param clubId ゴルフ場ID
+ * @param tagId タグID
+ */
+export const detachTagFromClub = async (
+	clubId: number,
+	tagId: number,
+): Promise<void> => {
+	await request<void>(`/golf/clubs/${clubId}/tags/${tagId}`, {
+		method: "DELETE",
 	});
 };
 
