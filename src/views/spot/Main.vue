@@ -79,18 +79,7 @@
                     :position="fromLonLat([spot.lng!, spot.lat!])" :stopEvent="false">
                     <div :style="{ pointerEvents: pickingLocation ? 'none' : 'auto' }" class="cursor-pointer"
                         :title="spot.name" @click.stop="openDetail(spot)">
-                        <div
-                            style="width:36px; height:42px; position:relative; transform: translate(-50%, -43%); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
-                            <svg viewBox="0 0 36 42" :fill="genreColor(spot.genre)" xmlns="http://www.w3.org/2000/svg"
-                                width="36" height="42" style="display:block;">
-                                <path
-                                    d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z" />
-                                <circle cx="18" cy="18" r="10" fill="white" opacity="0.9" />
-                            </svg>
-                            <span class="material-symbols-outlined"
-                                :style="{ position: 'absolute', top: '18px', left: '50%', transform: 'translate(-50%, -50%)', fontSize: '16px', color: genreColor(spot.genre), fontVariationSettings: '\'FILL\' 1' }">{{
-                                    genreIcon(spot.genre) }}</span>
-                        </div>
+                        <MapPinIcon :color="genreColor(spot.genre)" :icon="genreIcon(spot.genre)" />
                     </div>
                 </ol-overlay>
             </ol-map>
@@ -132,7 +121,7 @@
                         <!-- タグ -->
                         <div v-if="spot.tags && spot.tags.length > 0" class="flex flex-wrap gap-1">
                             <span v-for="tag in spot.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                            }}</span>
+                                }}</span>
                         </div>
                         <!-- 評価（訪問済みのみ） -->
                         <div v-if="spot.visited && spot.rating" class="flex items-center gap-0.5">
@@ -281,7 +270,7 @@
                         <button type="button" class="btn btn-xs" :class="pickingLocation ? 'btn-error' : 'btn-outline'"
                             @click="togglePickLocation">
                             <span class="material-symbols-outlined text-xs">{{ pickingLocation ? 'close' : 'my_location'
-                            }}</span>
+                                }}</span>
                             {{ pickingLocation ? 'キャンセル' : '地図で指定' }}
                         </button>
                     </div>
@@ -355,6 +344,7 @@ import type MapBrowserEvent from "ol/MapBrowserEvent";
 import { fromLonLat, toLonLat } from "ol/proj";
 import type { Map as OlMap } from "ol";
 import { computed, onMounted, reactive, ref, watch } from "vue";
+import MapPinIcon from "../../components/MapPinIcon.vue";
 import * as spotApi from "../../api/spot";
 import type { Spot, SpotGenre } from "../../../types/spot";
 

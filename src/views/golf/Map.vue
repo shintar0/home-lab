@@ -55,17 +55,7 @@
                         :position="fromLonLat([club.longitude!, club.latitude!])" :stopEvent="false">
                         <div :style="{ pointerEvents: pickingClub ? 'none' : 'auto' }" class="cursor-pointer"
                             :title="club.name" @click.stop="openDetail(club)">
-                            <div
-                                style="width:36px; height:42px; position:relative; transform: translate(-50%, -43%); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
-                                <svg viewBox="0 0 36 42" fill="#16a34a" xmlns="http://www.w3.org/2000/svg" width="36"
-                                    height="42" style="display:block;">
-                                    <path
-                                        d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z" />
-                                    <circle cx="18" cy="18" r="10" fill="white" opacity="0.9" />
-                                </svg>
-                                <span class="material-symbols-outlined"
-                                    style="position:absolute; top:18px; left:50%; transform: translate(-50%, -50%); font-size:16px; color:#16a34a; font-variation-settings: 'FILL' 1;">sports_golf</span>
-                            </div>
+                            <MapPinIcon color="#16a34a" icon="sports_golf" />
                         </div>
                     </ol-overlay>
 
@@ -74,17 +64,7 @@
                         :position="fromLonLat([club.longitude!, club.latitude!])" :stopEvent="false">
                         <div :style="{ pointerEvents: pickingClub ? 'none' : 'auto' }" class="cursor-pointer"
                             :title="`未訪問: ${club.name}`" @click.stop="openDetail(club)">
-                            <div
-                                style="width:36px; height:42px; position:relative; transform: translate(-50%, -43%); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
-                                <svg viewBox="0 0 36 42" fill="#d97706" xmlns="http://www.w3.org/2000/svg" width="36"
-                                    height="42" style="display:block;">
-                                    <path
-                                        d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24S36 31.5 36 18C36 8.06 27.94 0 18 0z" />
-                                    <circle cx="18" cy="18" r="10" fill="white" opacity="0.9" />
-                                </svg>
-                                <span class="material-symbols-outlined"
-                                    style="position:absolute; top:18px; left:50%; transform: translate(-50%, -50%); font-size:16px; color:#d97706; font-variation-settings: 'FILL' 1;">star</span>
-                            </div>
+                            <MapPinIcon color="#d97706" icon="star" />
                         </div>
                     </ol-overlay>
                 </ol-map>
@@ -222,6 +202,7 @@ import { fromLonLat, toLonLat } from "ol/proj";
 import type View from "ol/View";
 import type { Map as OlMap } from "ol";
 import { computed, onMounted, ref, watch } from "vue";
+import MapPinIcon from "../../components/MapPinIcon.vue";
 import * as golfApi from "../../api/golf";
 import type { Clubs, Courses, RoundWithCourses } from "../../../types/golf";
 
