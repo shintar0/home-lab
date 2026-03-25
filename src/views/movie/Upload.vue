@@ -11,13 +11,13 @@
       <div class="card-body space-y-4">
         <!-- タイトル -->
         <label class="w-full">
-          <div class="label"><span class="">タイトル</span></div>
+          <div class="label block mb-1"><span class="">タイトル</span></div>
           <input v-model="title" type="text" class="input w-full" placeholder="動画のタイトルを入力" :disabled="uploading" />
         </label>
 
         <!-- ファイル選択 -->
         <label class="w-full">
-          <div class="label"><span class="">動画ファイル（MP4）</span></div>
+          <div class="label block mb-1"><span class="">動画ファイル（MP4）</span></div>
           <input type="file" class="file-input w-full" accept="video/mp4" :disabled="uploading"
             @change="onFileChange" />
         </label>
@@ -48,7 +48,7 @@
 
         <!-- タグ（オートコンプリート+NEW形式） -->
         <div class="w-full">
-          <div class="label py-1"><span class="">タグ</span></div>
+          <div class="label block mb-1 py-1"><span class="">タグ</span></div>
           <AutocompleteSelect :options="allTags" v-model="selectedTags" :multiple="true" placeholder="タグを検索または新規作成..."
             :disabled="uploading" :onCreate="createTag" />
         </div>

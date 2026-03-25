@@ -86,7 +86,7 @@ const currentDoc = computed(
       <div class="card-body">
         <h3 class="card-title mb-4">ドキュメント選択</h3>
 
-        <label class="label">
+        <label class="label block mb-1">
           <span class="">ドキュメント</span>
         </label>
         <select v-model="selectedMode" class="select w-full">

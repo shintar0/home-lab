@@ -45,7 +45,7 @@
               <span v-if="isUnplayed && !editing" class="badge badge-warning mt-1">未プレー</span>
             </div>
             <div v-if="editing" class="w-48">
-              <label class="label"><span class="">プレー日</span></label>
+              <label class="label block mb-1"><span class="">プレー日</span></label>
               <input v-model="roundDate" type="date" class="input" />
             </div>
           </div>

@@ -51,18 +51,18 @@
             <div class="modal-box">
                 <h3 class="font-bold text-lg">{{ editMode ? '子供情報を編集' : '子供を追加' }}</h3>
                 <div class="w-full mt-4">
-                    <label class="label"><span class="">名前</span></label>
+                    <label class="label block mb-1"><span class="">名前</span></label>
                     <input type="text" v-model="form.name" class="input w-full" />
                 </div>
                 <div class="w-full mt-2">
-                    <label class="label"><span class="">性別</span></label>
+                    <label class="label block mb-1"><span class="">性別</span></label>
                     <select class="select w-full" v-model="form.sex">
                         <option value="male">男の子</option>
                         <option value="female">女の子</option>
                     </select>
                 </div>
                 <div class="w-full mt-2">
-                    <label class="label"><span class="">生年月日</span></label>
+                    <label class="label block mb-1"><span class="">生年月日</span></label>
                     <input type="date" v-model="form.birth_date" class="input w-full" />
                 </div>
                 <div class="modal-action">

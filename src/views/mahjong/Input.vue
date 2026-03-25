@@ -21,22 +21,22 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <label class="">
-                            <div class="label"><span class="">対局日時</span></div>
+                            <div class="label block mb-1"><span class="">対局日時</span></div>
                             <input v-model="matchForm.played_at" type="datetime-local" class="input" />
                         </label>
 
                         <label class="">
-                            <div class="label"><span class="">対局名（任意）</span></div>
+                            <div class="label block mb-1"><span class="">対局名（任意）</span></div>
                             <input v-model="matchForm.name" type="text" placeholder="例: 第1回夜麻雀" class="input" />
                         </label>
 
                         <label class="">
-                            <div class="label"><span class="">場所（任意）</span></div>
+                            <div class="label block mb-1"><span class="">場所（任意）</span></div>
                             <input v-model="matchForm.location" type="text" placeholder="例: 渋谷" class="input" />
                         </label>
 
                         <label class="">
-                            <div class="label"><span class="">種類</span></div>
+                            <div class="label block mb-1"><span class="">種類</span></div>
                             <select v-model.number="matchForm.match_type" class="select">
                                 <option :value="4">4麻</option>
                                 <option :value="3">3麻</option>
@@ -44,22 +44,22 @@
                         </label>
 
                         <label class="">
-                            <div class="label"><span class="">ゲーム代（P）</span></div>
+                            <div class="label block mb-1"><span class="">ゲーム代（P）</span></div>
                             <input v-model.number="matchForm.game_fee" type="number" min="0" class="input" />
                         </label>
 
                         <label class="">
-                            <div class="label"><span class="">レート（P/千点）</span></div>
+                            <div class="label block mb-1"><span class="">レート（P/千点）</span></div>
                             <input v-model.number="matchForm.rate" type="number" min="0" class="input" />
                         </label>
 
                         <label class="">
-                            <div class="label"><span class="">チップレート（P/枚）</span></div>
+                            <div class="label block mb-1"><span class="">チップレート（P/枚）</span></div>
                             <input v-model.number="matchForm.chip_rate" type="number" min="0" class="input" />
                         </label>
 
                         <label class="">
-                            <div class="label"><span class="">順位ウマ</span></div>
+                            <div class="label block mb-1"><span class="">順位ウマ</span></div>
                             <select v-model="matchForm.uma_type" class="select">
                                 <option value="none">なし</option>
                                 <option value="10-20">10-20</option>
@@ -67,19 +67,19 @@
                         </label>
 
                         <label class="">
-                            <div class="label"><span class="">飛び閾値（点）</span></div>
+                            <div class="label block mb-1"><span class="">飛び閾値（点）</span></div>
                             <input v-model.number="matchForm.fly_threshold" type="number" class="input" />
                         </label>
 
                         <label class="">
-                            <div class="label"><span class="">沈みウマ（点）</span></div>
+                            <div class="label block mb-1"><span class="">沈みウマ（点）</span></div>
                             <input v-model.number="matchForm.bottom_uma" type="number" min="0" class="input" />
                         </label>
                     </div>
 
                     <!-- 参加プレーヤー選択 -->
                     <div class="">
-                        <div class="label"><span class="">参加プレーヤー（{{ matchForm.match_type === 4 ? '4人' : '3人'
+                        <div class="label block mb-1"><span class="">参加プレーヤー（{{ matchForm.match_type === 4 ? '4人' : '3人'
                         }}）</span></div>
                         <div class="flex flex-wrap gap-2">
                             <label v-for="player in allPlayers" :key="player.id"

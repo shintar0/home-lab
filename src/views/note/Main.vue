@@ -131,7 +131,7 @@
         <div class="modal-box">
             <h3 class="font-bold text-lg mb-4">新規ファイルを作成</h3>
             <div class="">
-                <label class="label">
+                <label class="label block mb-1">
                     <span class="">ファイル名</span>
                     <span class="text-base-content/50">例: memo.md, notes.md</span>
                 </label>

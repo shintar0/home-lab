@@ -14,19 +14,19 @@
 
                 <!-- 日付 -->
                 <div class="w-full">
-                    <label class="label"><span class="">日付</span></label>
+                    <label class="label block mb-1"><span class="">日付</span></label>
                     <input type="date" v-model="form.date" class="input w-full" />
                 </div>
 
                 <!-- 名前 -->
                 <div class="w-full">
-                    <label class="label"><span class="">記念日の名前</span></label>
+                    <label class="label block mb-1"><span class="">記念日の名前</span></label>
                     <input type="text" v-model="form.name" class="input w-full" placeholder="例）結婚記念日、出会い記念日" />
                 </div>
 
                 <!-- ジャンル選択・追加 -->
                 <div class="w-full">
-                    <label class="label"><span class="">ジャンル</span></label>
+                    <label class="label block mb-1"><span class="">ジャンル</span></label>
 
                     <!-- インクリメンタルサーチ -->
                     <div class="dropdown w-full" :class="{ 'dropdown-open': genreOpen && filteredGenres.length > 0 }">

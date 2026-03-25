@@ -82,7 +82,7 @@
 						</h2>
 
 						<div class="w-full">
-							<label class="label">
+							<label class="label block mb-1">
 								<span class="">Cash</span>
 							</label>
 							<input type="number" v-model.number="assetsInput.cash" class="input w-full" placeholder="0"
@@ -90,7 +90,7 @@
 						</div>
 
 						<div class="w-full">
-							<label class="label">
+							<label class="label block mb-1">
 								<span class="">Investment</span>
 							</label>
 							<input type="number" v-model.number="assetsInput.investment" class="input w-full"
@@ -98,7 +98,7 @@
 						</div>
 
 						<div class="w-full">
-							<label class="label">
+							<label class="label block mb-1">
 								<span class="">Points</span>
 							</label>
 							<input type="number" v-model.number="assetsInput.points" class="input w-full"
@@ -165,7 +165,7 @@
 							</div>
 							<div class="collapse-content bg-base-100 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
 								<div v-for="cat in getCategoriesByGroup(group.id)" :key="cat.id" class="w-full">
-									<label class="label py-1">
+									<label class="label block mb-1 py-1">
 										<span class="font-medium">{{ cat.name }}</span>
 									</label>
 									<div class="relative">

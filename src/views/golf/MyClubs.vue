@@ -69,7 +69,7 @@
                 <form class="space-y-4" @submit.prevent="submitForm">
                     <!-- 番手 -->
                     <div class="">
-                        <label class="label">
+                        <label class="label block mb-1">
                             <span class="">番手 <span class="text-error">*</span></span>
                         </label>
                         <input v-model="form.club_number" type="text" placeholder="例: 1W, 5I, SW, LW"
@@ -77,7 +77,7 @@
                     </div>
                     <!-- 表示名 -->
                     <div class="">
-                        <label class="label">
+                        <label class="label block mb-1">
                             <span class="">表示名 <span class="text-error">*</span></span>
                         </label>
                         <input v-model="form.name" type="text" placeholder="例: ドライバー, 7番アイアン" class="input w-full"
@@ -85,7 +85,7 @@
                     </div>
                     <!-- 製品名 -->
                     <div class="">
-                        <label class="label">
+                        <label class="label block mb-1">
                             <span class="">製品名</span>
                         </label>
                         <input v-model="form.product_name" type="text" placeholder="例: AiSmoke, Vokey SM10"
@@ -93,7 +93,7 @@
                     </div>
                     <!-- ロフト角 -->
                     <div class="">
-                        <label class="label">
+                        <label class="label block mb-1">
                             <span class="">ロフト角 (°)</span>
                         </label>
                         <input v-model.number="form.loft_angle" type="number" step="0.5" min="0" max="90"

@@ -60,14 +60,14 @@
             </h3>
             <div class="space-y-3">
                 <label class="w-full">
-                    <div class="label py-1">
+                    <div class="label block mb-1 py-1">
                         <span class="">メールアドレス <span class="text-error">*</span></span>
                     </div>
                     <input v-model="form.email" type="email" class="input input-sm w-full"
                         placeholder="example@example.com" />
                 </label>
                 <label class="w-full">
-                    <div class="label py-1">
+                    <div class="label block mb-1 py-1">
                         <span class="">メモ</span>
                     </div>
                     <input v-model="form.memo" type="text" class="input input-sm w-full" placeholder="任意メモ" />

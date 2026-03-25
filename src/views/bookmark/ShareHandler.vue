@@ -26,7 +26,7 @@
 
             <!-- タイトル編集 -->
             <label class="w-full">
-                <div class="label py-1">
+                <div class="label block mb-1 py-1">
                     <span class="">名前</span>
                     <span class="text-base-content/50">自動取得・編集可</span>
                 </div>
@@ -35,7 +35,7 @@
 
             <!-- サムネイルURL編集 -->
             <div class="w-full">
-                <div class="label py-1">
+                <div class="label block mb-1 py-1">
                     <span class="">サムネイルURL</span>
                     <span class="text-base-content/50">自動取得・編集可</span>
                 </div>
@@ -52,7 +52,7 @@
 
             <!-- タグ（オートコンプリート+NEW形式） -->
             <div class="w-full">
-                <div class="label py-1"><span class="">タグ</span></div>
+                <div class="label block mb-1 py-1"><span class="">タグ</span></div>
                 <!-- 選択済みタグバッジ -->
                 <div v-if="selectedTags.length > 0" class="flex flex-wrap gap-1 mb-2">
                     <span v-for="tag in selectedTags" :key="tag.id"

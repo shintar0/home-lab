@@ -163,14 +163,14 @@
                 </h3>
                 <div class="mt-4 space-y-3">
                     <div class="">
-                        <label class="label">
+                        <label class="label block mb-1">
                             <span class="">ゴルフ場名 <span class="text-error">*</span></span>
                         </label>
                         <input type="text" class="input" placeholder="例: ○○カントリークラブ" v-model="wishlistForm.name"
                             @keydown.enter="saveUnvisitedClub" />
                     </div>
                     <div class="">
-                        <label class="label">
+                        <label class="label block mb-1">
                             <span class="">住所（任意）</span>
                         </label>
                         <input type="text" class="input" placeholder="例: 神奈川県○○市..." v-model="wishlistForm.address" />

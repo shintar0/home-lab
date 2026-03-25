@@ -93,12 +93,12 @@
       <h3 class="font-bold text-lg mb-4">編集: {{ editTarget?.title }}</h3>
       <!-- タイトル -->
       <label class="w-full mb-4">
-        <div class="label py-1"><span class="">タイトル</span></div>
+        <div class="label block mb-1 py-1"><span class="">タイトル</span></div>
         <input v-model="editTitle" type="text" class="input w-full" @keydown.enter="executeEdit" />
       </label>
       <!-- タグ -->
       <div class="w-full">
-        <div class="label py-1"><span class="">タグ</span></div>
+        <div class="label block mb-1 py-1"><span class="">タグ</span></div>
         <div v-if="tagTargetTags.length > 0" class="flex flex-wrap gap-1 mb-2">
           <span v-for="tag in tagTargetTags" :key="tag.id" class="badge badge-primary badge-sm gap-1 cursor-pointer"
             @click="removeTagFromManga(tag.id)">

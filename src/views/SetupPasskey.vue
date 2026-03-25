@@ -26,7 +26,7 @@
             <form v-if="!isSuccess" @submit.prevent="handleSubmit">
                 <!-- 管理者番号入力 -->
                 <label class="mb-4">
-                    <div class="label">
+                    <div class="label block mb-1">
                         <span class="">管理者番号（4桁）</span>
                     </div>
                     <input v-model="adminCode" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}"
@@ -36,7 +36,7 @@
 
                 <!-- デバイス名入力 -->
                 <label class="mb-6">
-                    <div class="label">
+                    <div class="label block mb-1">
                         <span class="">デバイス名（任意）</span>
                     </div>
                     <input v-model="deviceName" type="text" maxlength="50" placeholder="例: iPhone 15"

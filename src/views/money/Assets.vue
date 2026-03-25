@@ -13,7 +13,7 @@
         <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700 p-4">
             <div class="flex flex-wrap gap-4 items-end">
                 <div class="w-full max-w-xs">
-                    <label class="label">
+                    <label class="label block mb-1">
                         <span class="">Start</span>
                     </label>
                     <div class="flex gap-2">
@@ -29,7 +29,7 @@
                 <div class="hidden sm:block pb-3">~</div>
 
                 <div class="w-full max-w-xs">
-                    <label class="label">
+                    <label class="label block mb-1">
                         <span class="">End</span>
                     </label>
                     <div class="flex gap-2">

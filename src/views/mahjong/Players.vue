@@ -47,11 +47,11 @@
                 </h3>
                 <div class="space-y-4">
                     <label class="">
-                        <div class="label"><span class="">名前</span></div>
+                        <div class="label block mb-1"><span class="">名前</span></div>
                         <input v-model="form.name" type="text" placeholder="プレーヤー名" class="input" />
                     </label>
                     <label class="">
-                        <div class="label"><span class="">カラー</span></div>
+                        <div class="label block mb-1"><span class="">カラー</span></div>
                         <div class="flex items-center gap-3">
                             <input v-model="form.color" type="color"
                                 class="w-12 h-10 rounded border border-base-300 cursor-pointer" />

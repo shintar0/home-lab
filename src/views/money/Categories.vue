@@ -208,12 +208,12 @@
                     <h2 class="font-bold text-sm">品目タグを追加</h2>
                     <form class="flex gap-2 flex-wrap items-end" @submit.prevent="saveItemCategory">
                         <div class="flex-1 min-w-40">
-                            <label class="label py-0.5"><span class="text-xs">品目名</span></label>
+                            <label class="label block mb-1 py-0.5"><span class="text-xs">品目名</span></label>
                             <input type="text" class="input input-sm" v-model="itemForm.name" placeholder="e.g. Milk"
                                 required />
                         </div>
                         <div class="flex-1 min-w-40">
-                            <label class="label py-0.5"><span class="text-xs">カテゴリ</span></label>
+                            <label class="label block mb-1 py-0.5"><span class="text-xs">カテゴリ</span></label>
                             <select class="select select-sm" v-model.number="itemForm.category_id" required>
                                 <option value="" disabled>選択してください</option>
                                 <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
@@ -236,12 +236,12 @@
                 </h3>
                 <form class="space-y-4" @submit.prevent="saveCategory">
                     <div class="">
-                        <label class="label"><span class="">カテゴリ名</span></label>
+                        <label class="label block mb-1"><span class="">カテゴリ名</span></label>
                         <input type="text" class="input w-full" v-model="categoryForm.name" placeholder="e.g. Groceries"
                             required />
                     </div>
                     <div class="">
-                        <label class="label"><span class="">グループ</span></label>
+                        <label class="label block mb-1"><span class="">グループ</span></label>
                         <select class="select" v-model.number="categoryForm.group_id" required>
                             <option v-for="group in groups" :key="group.id" :value="group.id">{{ group.name }}</option>
                         </select>

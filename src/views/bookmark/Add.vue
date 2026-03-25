@@ -12,7 +12,7 @@
             <div class="card-body space-y-3">
                 <!-- URL -->
                 <label class="w-full">
-                    <div class="label py-1">
+                    <div class="label block mb-1 py-1">
                         <span class="">URL <span class="text-error">*</span></span>
                     </div>
                     <div class="flex gap-2">
@@ -28,7 +28,7 @@
 
                 <!-- タイトル -->
                 <label class="w-full">
-                    <div class="label py-1">
+                    <div class="label block mb-1 py-1">
                         <span class="">タイトル</span>
                         <span class="text-base-content/50">URLから自動取得・編集可</span>
                     </div>
@@ -38,7 +38,7 @@
 
                 <!-- サムネイルURL -->
                 <div class="w-full">
-                    <div class="label py-1">
+                    <div class="label block mb-1 py-1">
                         <span class="">サムネイルURL</span>
                         <span class="text-base-content/50">URLから自動取得・編集可</span>
                     </div>
@@ -60,7 +60,7 @@
 
                 <!-- タグ（オートコンプリート+NEW形式） -->
                 <div class="w-full">
-                    <div class="label py-1"><span class="">タグ</span></div>
+                    <div class="label block mb-1 py-1"><span class="">タグ</span></div>
                     <AutocompleteSelect :options="allTags" v-model="form.selectedTags" :multiple="true"
                         placeholder="タグを検索または新規作成..." :onCreate="createTag" />
                 </div>

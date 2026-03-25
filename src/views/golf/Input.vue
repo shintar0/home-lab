@@ -321,7 +321,7 @@ onMounted(() => {
             <div class="card-body">
                 <h2 class="card-title text-base">Round Info</h2>
                 <div class="w-full">
-                    <label class="label"><span class="">Date</span></label>
+                    <label class="label block mb-1"><span class="">Date</span></label>
                     <input type="date" v-model="roundDate" class="input w-full" />
                 </div>
             </div>
@@ -334,7 +334,7 @@ onMounted(() => {
 
                 <!-- Club -->
                 <div class="w-full">
-                    <label class="label"><span class="">Golf Club</span></label>
+                    <label class="label block mb-1"><span class="">Golf Club</span></label>
                     <div class="join">
                         <select class="select join-item w-full" v-model="selectedClubId" @change="onClubChange">
                             <option :value="null">Select Club...</option>
@@ -348,7 +348,7 @@ onMounted(() => {
                 <div v-if="selectedClubId" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                     <!-- Course 1 -->
                     <div class="w-full">
-                        <label class="label"><span class="">Course 1 (OUT/IN)</span></label>
+                        <label class="label block mb-1"><span class="">Course 1 (OUT/IN)</span></label>
                         <div class="join">
                             <select class="select w-full join-item" v-model="selectedCourseId1">
                                 <option :value="null">Select Course...</option>
@@ -359,7 +359,7 @@ onMounted(() => {
                     </div>
                     <!-- Course 2 -->
                     <div class="w-full">
-                        <label class="label"><span class="">Course 2 (IN/OUT)</span></label>
+                        <label class="label block mb-1"><span class="">Course 2 (IN/OUT)</span></label>
                         <select class="select w-full" v-model="selectedCourseId2">
                             <option :value="null">None</option>
                             <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.name }}</option>
@@ -525,12 +525,12 @@ onMounted(() => {
                 <h3 class="font-bold text-lg">Add New Club</h3>
 
                 <div class="w-full mt-4">
-                    <label class="label"><span class="">Name</span></label>
+                    <label class="label block mb-1"><span class="">Name</span></label>
                     <input type="text" v-model="newClubName" class="input w-full" placeholder="Ex: Tokyo Golf Club" />
                 </div>
 
                 <div class="w-full mt-4">
-                    <label class="label"><span class="">Address</span></label>
+                    <label class="label block mb-1"><span class="">Address</span></label>
                     <input type="text" v-model="newClubAddress" class="input w-full" placeholder="Optional" />
                 </div>
 
@@ -549,7 +549,7 @@ onMounted(() => {
                 <h3 class="font-bold text-lg">Add New Course</h3>
 
                 <div class="w-full mt-4">
-                    <label class="label"><span class="">Name</span></label>
+                    <label class="label block mb-1"><span class="">Name</span></label>
                     <input type="text" v-model="newCourseName" class="input w-full" placeholder="Ex: OUT, IN, EAST" />
                 </div>
 

@@ -11,16 +11,16 @@
       <div class="card-body space-y-4">
         <!-- タイトル -->
         <label class="w-full">
-          <div class="label"><span class="">タイトル</span></div>
+          <div class="label block mb-1"><span class="">タイトル</span></div>
           <input v-model="title" type="text" class="input w-full" placeholder="漫画のタイトルを入力" :disabled="uploading" />
         </label>
 
         <!-- ファイル選択 -->
         <label class="w-full">
-          <div class="label"><span class="">ページ画像（複数選択可）</span></div>
+          <div class="label block mb-1"><span class="">ページ画像（複数選択可）</span></div>
           <input type="file" class="file-input w-full" accept="image/jpeg,image/png" multiple :disabled="uploading"
             @change="onFilesChange" />
-          <div class="label">
+          <div class="label block mb-1">
             <span class="text-base-content/50">
               ファイル名順でページ番号を割り当てます
             </span>
@@ -60,7 +60,7 @@
 
         <!-- タグ（オートコンプリート+NEW形式） -->
         <div class="w-full">
-          <div class="label py-1"><span class="">タグ</span></div>
+          <div class="label block mb-1 py-1"><span class="">タグ</span></div>
           <AutocompleteSelect :options="allTags" v-model="selectedTags" :multiple="true" placeholder="タグを検索または新規作成..."
             :disabled="uploading" :onCreate="createTag" />
         </div>

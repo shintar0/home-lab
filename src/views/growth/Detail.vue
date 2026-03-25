@@ -150,16 +150,16 @@
             <div class="modal-box">
                 <h3 class="font-bold text-lg">{{ editingRecordId ? 'Edit Growth Record' : 'Add Growth Record' }}</h3>
                 <div class="w-full mt-4">
-                    <label class="label"><span class="">Date</span></label>
+                    <label class="label block mb-1"><span class="">Date</span></label>
                     <input type="date" v-model="recordForm.record_date" class="input w-full" />
                 </div>
                 <div class="grid grid-cols-2 gap-4 mt-2">
                     <div class="w-full">
-                        <label class="label"><span class="">Height (cm)</span></label>
+                        <label class="label block mb-1"><span class="">Height (cm)</span></label>
                         <input type="number" step="0.1" v-model.number="recordForm.height" class="input w-full" />
                     </div>
                     <div class="w-full">
-                        <label class="label"><span class="">Weight (kg)</span></label>
+                        <label class="label block mb-1"><span class="">Weight (kg)</span></label>
                         <input type="number" step="0.1" v-model.number="recordForm.weight" class="input w-full" />
                     </div>
                 </div>

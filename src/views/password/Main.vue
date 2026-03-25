@@ -187,7 +187,7 @@
             <form class="space-y-3" @submit.prevent="saveEntry">
                 <!-- サービス名 -->
                 <label class="w-full">
-                    <div class="label py-1">
+                    <div class="label block mb-1 py-1">
                         <span class="">サービス名 <span class="text-error">*</span></span>
                     </div>
                     <input v-model="form.serviceName" type="text" class="input input-sm w-full"
@@ -196,7 +196,7 @@
 
                 <!-- URL -->
                 <label class="w-full">
-                    <div class="label py-1">
+                    <div class="label block mb-1 py-1">
                         <span class="">URL</span>
                     </div>
                     <input v-model="form.url" type="url" class="input input-sm w-full"
@@ -205,7 +205,7 @@
 
                 <!-- ログイン方式 -->
                 <div class="w-full">
-                    <div class="label py-1">
+                    <div class="label block mb-1 py-1">
                         <span class="">ログイン方式 <span class="text-error">*</span></span>
                     </div>
                     <div class="flex gap-2 flex-wrap">
@@ -220,14 +220,14 @@
                 <!-- ID/PW のフィールド -->
                 <template v-if="form.loginType === 'id_pw'">
                     <label class="w-full">
-                        <div class="label py-1">
+                        <div class="label block mb-1 py-1">
                             <span class="">ログインID <span class="text-error">*</span></span>
                         </div>
                         <input v-model="form.loginId" type="text" class="input input-sm w-full"
                             placeholder="例: user@example.com" required />
                     </label>
                     <label class="w-full">
-                        <div class="label py-1">
+                        <div class="label block mb-1 py-1">
                             <span class="">パスワード <span class="text-error">*</span></span>
                         </div>
                         <div class="join w-full">
@@ -246,7 +246,7 @@
                 <!-- ソーシャルログインのフィールド -->
                 <template v-else-if="form.loginType === 'social'">
                     <label class="w-full">
-                        <div class="label py-1">
+                        <div class="label block mb-1 py-1">
                             <span class="">プロバイダー <span class="text-error">*</span></span>
                         </div>
                         <select v-model="form.provider" class="select select-sm w-full" required>
@@ -257,7 +257,7 @@
                         </select>
                     </label>
                     <label class="w-full">
-                        <div class="label py-1">
+                        <div class="label block mb-1 py-1">
                             <span class="">紐づきアカウント（任意）</span>
                         </div>
                         <input v-model="form.linkedAccount" type="text" class="input input-sm w-full"
@@ -268,7 +268,7 @@
                 <!-- その他のフィールド -->
                 <template v-else-if="form.loginType === 'other'">
                     <label class="w-full">
-                        <div class="label py-1">
+                        <div class="label block mb-1 py-1">
                             <span class="">説明 <span class="text-error">*</span></span>
                         </div>
                         <textarea v-model="form.description" class="textarea textarea-sm w-full"
@@ -278,7 +278,7 @@
 
                 <!-- メモ -->
                 <label class="w-full">
-                    <div class="label py-1">
+                    <div class="label block mb-1 py-1">
                         <span class="">メモ（任意）</span>
                     </div>
                     <textarea v-model="form.memo" class="textarea textarea-sm w-full"

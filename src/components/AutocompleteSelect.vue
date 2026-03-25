@@ -31,7 +31,7 @@
         </div>
 
         <!-- 単一選択：選択済み表示 -->
-        <div v-if="!multiple && singleSelectedItem" class="label">
+        <div v-if="!multiple && singleSelectedItem" class="label block mb-1">
             <span class="text-success">Selected: {{ singleSelectedItem.name }}</span>
             <button class="btn btn-ghost btn-xs text-error" @click="clearSingle">Change</button>
         </div>

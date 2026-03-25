@@ -36,7 +36,7 @@
       <div class="space-y-4">
         <!-- 秒数直接入力 -->
         <label class="w-full">
-          <div class="label"><span class="">秒数を直接入力</span></div>
+          <div class="label block mb-1"><span class="">秒数を直接入力</span></div>
           <div class="flex items-center gap-2">
             <input v-model.number="thumbnailSourceSec" type="number" class="input input-sm w-28" :min="0"
               :max="movie?.duration_sec ?? undefined" step="0.5" />
@@ -45,7 +45,7 @@
         </label>
         <!-- 余白の入れ方向 -->
         <div class="w-full">
-          <div class="label"><span class="">余白の入れ方向</span></div>
+          <div class="label block mb-1"><span class="">余白の入れ方向</span></div>
           <div class="join w-full">
             <button type="button" class="join-item btn btn-sm flex-1"
               :class="thumbnailCropPosition === 'pillarbox' ? 'btn-primary' : 'btn-outline'"

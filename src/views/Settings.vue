@@ -6,7 +6,7 @@
       <div class="card-body">
         <h3 class="card-title">Theme Settings</h3>
         <div class="">
-          <label class="label">
+          <label class="label block mb-1">
             <span class="">Select Color Theme</span>
           </label>
           <select v-model="selectedTheme" @change="changeTheme" class="select">
@@ -202,7 +202,7 @@
     <div class="modal-box max-w-sm">
       <h3 class="font-bold text-lg mb-4">デバイス名を入力</h3>
       <div class="">
-        <label class="label">
+        <label class="label block mb-1">
           <span class="">デバイスの識別名（例: iPhone 15）</span>
         </label>
         <input ref="passkeyNameInputRef" v-model="passkeyNameInput" type="text" maxlength="50" placeholder="デバイス"
