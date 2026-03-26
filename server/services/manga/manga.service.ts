@@ -110,7 +110,11 @@ export const getMangaById = async (
 	const page_urls = await Promise.all(
 		Array.from({ length: manga.page_count }, (_, i) => {
 			const page = String(i + 1).padStart(3, "0");
-			return getPresignedUrl(`${manga.r2_prefix}${page}.jpg`);
+			return getPresignedUrl(
+				`${manga.r2_prefix}${page}.jpg`,
+				undefined,
+				process.env.R2_MEDIA_BUCKET,
+			);
 		}),
 	);
 	return { ...manga, page_urls };
@@ -206,5 +210,5 @@ export const deleteManga = async (
 		const page = String(i + 1).padStart(3, "0");
 		return `${r2_prefix}${page}.jpg`;
 	});
-	await deleteObjects(keys);
+	await deleteObjects(keys, process.env.R2_MEDIA_BUCKET);
 };

@@ -64,7 +64,11 @@ export const upsertMovieThumbnail = async (
 	const movie = movieRows[0];
 
 	// サーバー内部からアクセス可能な署名付きURLを生成（ffmpeg用）
-	const videoUrl = await getInternalPresignedUrl(movie.r2_key);
+	const videoUrl = await getInternalPresignedUrl(
+		movie.r2_key,
+		undefined,
+		process.env.R2_MEDIA_BUCKET,
+	);
 
 	// ffmpegで指定秒のフレームを一時ファイルに抽出
 	// -ss: シーク位置（入力前指定で高速）、-vframes 1: 1フレームのみ

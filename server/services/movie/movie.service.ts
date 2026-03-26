@@ -107,7 +107,11 @@ export const getMovieById = async (
 	const movie = rows[0];
 
 	// 再生用の署名付きURLを生成（有効期限2時間）
-	const play_url = await getPresignedUrl(movie.r2_key, 7200);
+	const play_url = await getPresignedUrl(
+		movie.r2_key,
+		7200,
+		process.env.R2_MEDIA_BUCKET,
+	);
 	return { ...movie, play_url };
 };
 
@@ -196,5 +200,5 @@ export const deleteMovie = async (
 		throw new NotFoundError(`Movie with ID ${id} not found.`);
 	}
 	// DBから削除後、R2のファイルを即時削除する
-	await deleteObject(result[0].r2_key);
+	await deleteObject(result[0].r2_key, process.env.R2_MEDIA_BUCKET);
 };

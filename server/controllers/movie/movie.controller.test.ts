@@ -206,7 +206,10 @@ describe("movie.movie.controller", () => {
 			const [movie] = await db.insert(movies).values(baseMovie).returning();
 			vi.clearAllMocks();
 			await request(app).delete(`/api/movie/${movie.id}`);
-			expect(r2.deleteObject).toHaveBeenCalledWith(baseMovie.r2_key);
+			expect(r2.deleteObject).toHaveBeenCalledWith(
+				baseMovie.r2_key,
+				process.env.R2_MEDIA_BUCKET,
+			);
 		});
 
 		it("存在しないIDで404を返す", async () => {

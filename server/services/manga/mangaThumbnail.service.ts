@@ -52,7 +52,10 @@ export const upsertMangaThumbnail = async (
 
 	// R2から指定ページの画像を取得（例: manga/uuid/001.jpg）
 	const page = String(sourcePage).padStart(3, "0");
-	const imageBuffer = await getObjectAsBuffer(`${manga.r2_prefix}${page}.jpg`);
+	const imageBuffer = await getObjectAsBuffer(
+		`${manga.r2_prefix}${page}.jpg`,
+		process.env.R2_MEDIA_BUCKET,
+	);
 
 	// 幅320px・WebP・quality0.6 に変換してbase64化
 	const webpBuffer = await sharp(imageBuffer)

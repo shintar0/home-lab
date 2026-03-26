@@ -226,11 +226,14 @@ describe("manga.manga.controller", () => {
 			const [manga] = await db.insert(mangas).values(baseManga).returning();
 			vi.clearAllMocks();
 			await request(app).delete(`/api/manga/${manga.id}`);
-			expect(r2.deleteObjects).toHaveBeenCalledWith([
-				`${baseManga.r2_prefix}001.jpg`,
-				`${baseManga.r2_prefix}002.jpg`,
-				`${baseManga.r2_prefix}003.jpg`,
-			]);
+			expect(r2.deleteObjects).toHaveBeenCalledWith(
+				[
+					`${baseManga.r2_prefix}001.jpg`,
+					`${baseManga.r2_prefix}002.jpg`,
+					`${baseManga.r2_prefix}003.jpg`,
+				],
+				process.env.R2_MEDIA_BUCKET,
+			);
 		});
 
 		it("存在しないIDで404を返す", async () => {

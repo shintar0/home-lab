@@ -128,7 +128,12 @@ export const presignMangaUpload = async (
 	const urls = await Promise.all(
 		Array.from({ length: page_count }, (_, i) => {
 			const page = String(i + 1).padStart(3, "0");
-			return getPutPresignedUrl(`${r2_prefix}${page}.jpg`, "image/jpeg");
+			return getPutPresignedUrl(
+				`${r2_prefix}${page}.jpg`,
+				"image/jpeg",
+				undefined,
+				process.env.R2_MEDIA_BUCKET,
+			);
 		}),
 	);
 	res.json({ urls });

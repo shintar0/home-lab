@@ -122,6 +122,11 @@ export const presignMovieUpload = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid presign request");
 	}
-	const url = await getPutPresignedUrl(body.data.r2_key, "video/mp4");
+	const url = await getPutPresignedUrl(
+		body.data.r2_key,
+		"video/mp4",
+		undefined,
+		process.env.R2_MEDIA_BUCKET,
+	);
 	res.json({ url });
 };
