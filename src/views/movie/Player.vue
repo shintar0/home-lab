@@ -2,7 +2,7 @@
   <div class="flex flex-col min-h-dvh bg-black">
     <!-- ヘッダー -->
     <div class="flex items-center justify-between px-4 py-2 bg-black/80 text-white">
-      <RouterLink to="/movie/list" class="btn btn-ghost btn-sm text-white gap-1">
+      <RouterLink :to="backPath" class="btn btn-ghost btn-sm text-white gap-1">
         <span class="material-symbols-outlined text-sm">arrow_back</span>
         戻る
       </RouterLink>
@@ -72,7 +72,7 @@
 import videojs from "video.js";
 import type Player from "video.js/dist/types/player";
 import "video.js/dist/video-js.css";
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref, computed } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import * as movieApi from "../../api/movie";
 import type { MovieDetail } from "../../../types/movie";
@@ -89,6 +89,13 @@ const thumbnailModalRef = ref<HTMLDialogElement | null>(null);
 const thumbnailSourceSec = ref(0);
 const thumbnailCropPosition = ref<"pillarbox" | "letterbox">("pillarbox");
 const thumbnailSaving = ref(false);
+
+/** DEVELOPER ZONEモードを維持した戻り先URL */
+const backPath = computed(() => {
+  if (route.query.super_secret === "true") return "/movie/list?super_secret=true";
+  if (route.query.hidden === "true") return "/movie/list?hidden=true";
+  return "/movie/list";
+});
 
 onMounted(async () => {
   const id = Number(route.params.id);

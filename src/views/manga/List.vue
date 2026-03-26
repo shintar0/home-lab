@@ -50,7 +50,8 @@
       <div v-for="manga in mangas" :key="manga.id"
         class="card bg-base-100 shadow border border-base-200 hover:shadow-md transition-shadow">
         <!-- サムネイル（未設定の場合はプレースホルダー） -->
-        <RouterLink :to="`/manga/${manga.id}`">
+        <RouterLink
+          :to="showSuperSecretMode ? `/manga/${manga.id}?super_secret=true` : showHiddenMode ? `/manga/${manga.id}?hidden=true` : `/manga/${manga.id}`">
           <figure class="aspect-3/4 bg-base-200 overflow-hidden rounded-t-2xl">
             <img v-if="thumbnailUrls[manga.id]" :src="thumbnailUrls[manga.id]" :alt="manga.title"
               class="w-full h-full object-cover" />
@@ -60,7 +61,8 @@
           </figure>
         </RouterLink>
         <div class="card-body p-3">
-          <RouterLink :to="`/manga/${manga.id}`">
+          <RouterLink
+            :to="showSuperSecretMode ? `/manga/${manga.id}?super_secret=true` : showHiddenMode ? `/manga/${manga.id}?hidden=true` : `/manga/${manga.id}`">
             <p class="font-semibold text-sm line-clamp-2">{{ manga.title }}</p>
             <p class="text-xs text-base-content/50">{{ manga.page_count }}ページ</p>
           </RouterLink>
@@ -171,13 +173,14 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { RouterLink } from "vue-router";
+import { RouterLink, useRoute } from "vue-router";
 import * as mangaApi from "../../api/manga";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import HiddenPasswordModal from "../../components/HiddenPasswordModal.vue";
 import ThumbnailPlaceholder from "../../components/ThumbnailPlaceholder.vue";
 import type { MangaAuthor, MangaBook, MangaCircle, MangaTag, MangaWithTags } from "../../../types/manga";
 
+const route = useRoute();
 const mangas = ref<MangaWithTags[]>([]);
 const loading = ref(true);
 const saving = ref(false);
@@ -256,6 +259,12 @@ const loadThumbnails = async () => {
 };
 
 onMounted(async () => {
+  // Viewer画面から戻ってきたときにクエリパラメータからDEVELOPER ZONEモードを復元する
+  if (route.query.super_secret === "true") {
+    showSuperSecretMode.value = true;
+  } else if (route.query.hidden === "true") {
+    showHiddenMode.value = true;
+  }
   await fetchTags();
   await fetchAuthorsCirclesBooks();
   await fetchMangas();

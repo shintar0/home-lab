@@ -2,7 +2,7 @@
   <div class="flex flex-col h-dvh bg-black">
     <!-- ヘッダー -->
     <div class="flex items-center justify-between px-4 py-2 bg-black/80 text-white z-10">
-      <RouterLink to="/manga/list" class="btn btn-ghost btn-sm text-white gap-1">
+      <RouterLink :to="backPath" class="btn btn-ghost btn-sm text-white gap-1">
         <span class="material-symbols-outlined text-sm">arrow_back</span>
         戻る
       </RouterLink>
@@ -38,7 +38,7 @@
 import { Keyboard } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/vue";
 import "swiper/css";
-import { onMounted, ref } from "vue";
+import { onMounted, ref, computed } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import * as mangaApi from "../../api/manga";
 import type { MangaDetail } from "../../../types/manga";
@@ -50,8 +50,15 @@ const currentPage = ref(1);
 const loading = ref(true);
 /** サムネイル設定中フラグ */
 const thumbnailSaving = ref(false);
-/** Swiperに渡すモジュール（キーボード操作を有効化） */
+/** 横断キーに渡すモジュール（キーボード操作を有効化） */
 const swiperModules = [Keyboard];
+
+/** DEVELOPER ZONEモードを維持した戻り先URL */
+const backPath = computed(() => {
+  if (route.query.super_secret === "true") return "/manga/list?super_secret=true";
+  if (route.query.hidden === "true") return "/manga/list?hidden=true";
+  return "/manga/list";
+});
 
 onMounted(async () => {
   const id = Number(route.params.id);

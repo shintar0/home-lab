@@ -51,7 +51,8 @@
       <div v-for="movie in movies" :key="movie.id"
         class="card bg-base-100 shadow border border-base-200 hover:shadow-md transition-shadow">
         <!-- サムネイル（クリックで再生ページへ） -->
-        <RouterLink :to="`/movie/${movie.id}`">
+        <RouterLink
+          :to="showSuperSecretMode ? `/movie/${movie.id}?super_secret=true` : showHiddenMode ? `/movie/${movie.id}?hidden=true` : `/movie/${movie.id}`">
           <figure class="aspect-video bg-base-200 overflow-hidden rounded-t-2xl">
             <img v-if="thumbnailUrls[movie.id]" :src="thumbnailUrls[movie.id]" :alt="movie.title"
               class="w-full h-full object-cover" />
@@ -61,7 +62,8 @@
           </figure>
         </RouterLink>
         <div class="card-body p-3 gap-1">
-          <RouterLink :to="`/movie/${movie.id}`">
+          <RouterLink
+            :to="showSuperSecretMode ? `/movie/${movie.id}?super_secret=true` : showHiddenMode ? `/movie/${movie.id}?hidden=true` : `/movie/${movie.id}`">
             <p class="font-semibold text-sm line-clamp-2">{{ movie.title }}</p>
             <p v-if="movie.duration_sec" class="text-xs text-base-content/50">
               {{ formatDuration(movie.duration_sec) }}
@@ -156,12 +158,13 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { RouterLink } from "vue-router";
+import { RouterLink, useRoute } from "vue-router";
 import * as movieApi from "../../api/movie";
 import HiddenPasswordModal from "../../components/HiddenPasswordModal.vue";
 import ThumbnailPlaceholder from "../../components/ThumbnailPlaceholder.vue";
 import type { MovieTag, MovieWithTags } from "../../../types/movie";
 
+const route = useRoute();
 const movies = ref<MovieWithTags[]>([]);
 const loading = ref(true);
 const saving = ref(false);
@@ -251,6 +254,12 @@ const formatDuration = (sec: number): string => {
 };
 
 onMounted(async () => {
+  // Player画面から戻ってきたときにクエリパラメータからDEVELOPER ZONEモードを復元する
+  if (route.query.super_secret === "true") {
+    showSuperSecretMode.value = true;
+  } else if (route.query.hidden === "true") {
+    showHiddenMode.value = true;
+  }
   await fetchTags();
   await fetchMovies();
 });
