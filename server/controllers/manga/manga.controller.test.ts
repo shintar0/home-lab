@@ -2,7 +2,14 @@ import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { mangaMangaTags, mangas, mangaTags } from "../../../db/schema/manga.js";
+import {
+	mangaAuthors,
+	mangaBooks,
+	mangaCircles,
+	mangaMangaTags,
+	mangas,
+	mangaTags,
+} from "../../../db/schema/manga.js";
 import { db } from "../../db.js";
 import * as r2 from "../../lib/r2.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
@@ -49,6 +56,9 @@ describe("manga.manga.controller", () => {
 		await db.delete(mangaMangaTags);
 		await db.delete(mangaTags);
 		await db.delete(mangas);
+		await db.delete(mangaBooks);
+		await db.delete(mangaAuthors);
+		await db.delete(mangaCircles);
 	});
 
 	describe("GET /api/manga", () => {
@@ -189,6 +199,33 @@ describe("manga.manga.controller", () => {
 			expect(res.body.tags[0].name).toBe("アクション");
 		});
 
+		it("author_id/circle_id/book_idを指定すると紐づいて作成される", async () => {
+			const [author] = await db
+				.insert(mangaAuthors)
+				.values({ name: "テスト作者" })
+				.returning();
+			const [circle] = await db
+				.insert(mangaCircles)
+				.values({ name: "テストサークル" })
+				.returning();
+			const [book] = await db
+				.insert(mangaBooks)
+				.values({ name: "テスト単行本" })
+				.returning();
+			const res = await request(app)
+				.post("/api/manga")
+				.send({
+					...baseManga,
+					author_id: author.id,
+					circle_id: circle.id,
+					book_id: book.id,
+				});
+			expect(res.status).toBe(201);
+			expect(res.body.author_id).toBe(author.id);
+			expect(res.body.circle_id).toBe(circle.id);
+			expect(res.body.book_id).toBe(book.id);
+		});
+
 		it("必須フィールド欠如で400を返す", async () => {
 			const res = await request(app)
 				.post("/api/manga")
@@ -205,6 +242,35 @@ describe("manga.manga.controller", () => {
 				.send({ title: "更新後タイトル" });
 			expect(res.status).toBe(200);
 			expect(res.body.title).toBe("更新後タイトル");
+		});
+
+		it("author_id/circle_id/book_idを更新できる", async () => {
+			const [author] = await db
+				.insert(mangaAuthors)
+				.values({ name: "更新用作者" })
+				.returning();
+			const [manga] = await db.insert(mangas).values(baseManga).returning();
+			const res = await request(app)
+				.put(`/api/manga/${manga.id}`)
+				.send({ author_id: author.id });
+			expect(res.status).toBe(200);
+			expect(res.body.author_id).toBe(author.id);
+		});
+
+		it("author_id=nullで紐づけを解除できる", async () => {
+			const [author] = await db
+				.insert(mangaAuthors)
+				.values({ name: "解除用作者" })
+				.returning();
+			const [manga] = await db
+				.insert(mangas)
+				.values({ ...baseManga, author_id: author.id })
+				.returning();
+			const res = await request(app)
+				.put(`/api/manga/${manga.id}`)
+				.send({ author_id: null });
+			expect(res.status).toBe(200);
+			expect(res.body.author_id).toBeNull();
 		});
 
 		it("存在しないIDで404を返す", async () => {

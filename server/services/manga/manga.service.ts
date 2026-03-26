@@ -138,6 +138,9 @@ export const createManga = async (
 			page_count: body.page_count,
 			hidden: body.hidden ?? false,
 			super_secret: body.super_secret ?? false,
+			author_id: body.author_id ?? null,
+			circle_id: body.circle_id ?? null,
+			book_id: body.book_id ?? null,
 		})
 		.returning();
 	const manga = result[0];

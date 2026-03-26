@@ -12,6 +12,12 @@ export const mangaCreateBodySchema = z.object({
 	super_secret: z.boolean().optional().default(false),
 	// 付与するタグIDの配列（省略時は空配列）
 	tag_ids: z.array(z.number().int().positive()).optional().default([]),
+	// 紐付ける作者ID（省略可）
+	author_id: z.number().int().positive().optional(),
+	// 紐付けるサークルID（省略可）
+	circle_id: z.number().int().positive().optional(),
+	// 紐付ける単行本ID（省略可）
+	book_id: z.number().int().positive().optional(),
 });
 
 /** 漫画更新のリクエストボディスキーマ */
@@ -21,6 +27,10 @@ export const mangaUpdateBodySchema = z.object({
 	page_count: z.number().int().positive().optional(),
 	hidden: z.boolean().optional(),
 	super_secret: z.boolean().optional(),
+	// nullを許容して紐づけ解除も可能
+	author_id: z.number().int().positive().nullable().optional(),
+	circle_id: z.number().int().positive().nullable().optional(),
+	book_id: z.number().int().positive().nullable().optional(),
 });
 
 /** 漫画一覧取得のクエリパラメータスキーマ */

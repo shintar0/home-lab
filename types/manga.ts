@@ -1,4 +1,8 @@
 import {
+	mangaAuthors,
+	mangaBooks,
+	mangaBookThumbnails,
+	mangaCircles,
 	mangaMangaTags,
 	mangas,
 	mangaTags,
@@ -24,6 +28,18 @@ export type MangaTag = typeof mangaTags.$inferSelect;
 
 /** 漫画チタグ中間テーブル（schema: manga, table: manga_tags） */
 export type MangaMangaTag = typeof mangaMangaTags.$inferSelect;
+
+/** 作者（schema: manga, table: authors） */
+export type MangaAuthor = typeof mangaAuthors.$inferSelect;
+
+/** サークル（schema: manga, table: circles） */
+export type MangaCircle = typeof mangaCircles.$inferSelect;
+
+/** 単行本（schema: manga, table: books） */
+export type MangaBook = typeof mangaBooks.$inferSelect;
+
+/** 単行本表紙（schema: manga, table: book_thumbnails） */
+export type MangaBookThumbnail = typeof mangaBookThumbnails.$inferSelect;
 
 /** タグ付き漫画（一覧取得のレスポンス用） */
 export interface MangaWithTags extends Manga {

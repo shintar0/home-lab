@@ -120,6 +120,24 @@
           </ul>
         </div>
       </div>
+      <!-- 作者 -->
+      <div class="w-full mt-4">
+        <div class="label block mb-1 py-1"><span class="">作者</span></div>
+        <AutocompleteSelect :options="allAuthors" v-model="editAuthor" :multiple="false" placeholder="作者を検索または新規作成..."
+          :onCreate="createEditAuthor" />
+      </div>
+      <!-- サークル -->
+      <div class="w-full mt-4">
+        <div class="label block mb-1 py-1"><span class="">サークル</span></div>
+        <AutocompleteSelect :options="allCircles" v-model="editCircle" :multiple="false" placeholder="サークルを検索または新規作成..."
+          :onCreate="createEditCircle" />
+      </div>
+      <!-- 単行本 -->
+      <div class="w-full mt-4">
+        <div class="label block mb-1 py-1"><span class="">単行本</span></div>
+        <AutocompleteSelect :options="allBooks" v-model="editBook" :multiple="false" placeholder="単行本を検索または新規作成..."
+          :onCreate="createEditBook" />
+      </div>
       <div class="modal-action">
         <button class="btn btn-ghost" @click="closeEditModal">キャンセル</button>
         <button class="btn btn-primary" :disabled="!editTitle.trim() || saving" @click="executeEdit">
@@ -155,9 +173,10 @@
 import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import * as mangaApi from "../../api/manga";
+import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import HiddenPasswordModal from "../../components/HiddenPasswordModal.vue";
 import ThumbnailPlaceholder from "../../components/ThumbnailPlaceholder.vue";
-import type { MangaTag, MangaWithTags } from "../../../types/manga";
+import type { MangaAuthor, MangaBook, MangaCircle, MangaTag, MangaWithTags } from "../../../types/manga";
 
 const mangas = ref<MangaWithTags[]>([]);
 const loading = ref(true);
@@ -238,13 +257,54 @@ const loadThumbnails = async () => {
 
 onMounted(async () => {
   await fetchTags();
+  await fetchAuthorsCirclesBooks();
   await fetchMangas();
 });
+
+// ---- author/circle/book ----
+const allAuthors = ref<MangaAuthor[]>([]);
+const allCircles = ref<MangaCircle[]>([]);
+const allBooks = ref<MangaBook[]>([]);
+
+const fetchAuthorsCirclesBooks = async () => {
+  const [authors, circles, books] = await Promise.all([
+    mangaApi.getMangaAuthors(),
+    mangaApi.getMangaCircles(),
+    mangaApi.getMangaBooks(),
+  ]);
+  allAuthors.value = authors;
+  allCircles.value = circles;
+  allBooks.value = books;
+};
+
+/** 編集ダイアログ内の作者新規作成 */
+const createEditAuthor = async (name: string): Promise<MangaAuthor> => {
+  const created = await mangaApi.createMangaAuthor(name);
+  allAuthors.value = [...allAuthors.value, created].sort((a, b) => a.name.localeCompare(b.name));
+  return created;
+};
+
+/** 編集ダイアログ内のサークル新規作成 */
+const createEditCircle = async (name: string): Promise<MangaCircle> => {
+  const created = await mangaApi.createMangaCircle(name);
+  allCircles.value = [...allCircles.value, created].sort((a, b) => a.name.localeCompare(b.name));
+  return created;
+};
+
+/** 編集ダイアログ内の単行本新規作成 */
+const createEditBook = async (name: string): Promise<MangaBook> => {
+  const created = await mangaApi.createMangaBook({ name });
+  allBooks.value = [...allBooks.value, created].sort((a, b) => a.name.localeCompare(b.name));
+  return created;
+};
 
 // ---- 編集 ----
 const editModalRef = ref<HTMLDialogElement | null>(null);
 const editTarget = ref<MangaWithTags | null>(null);
 const editTitle = ref("");
+const editAuthor = ref<MangaAuthor | null>(null);
+const editCircle = ref<MangaCircle | null>(null);
+const editBook = ref<MangaBook | null>(null);
 
 const openEditModal = (manga: MangaWithTags) => {
   editTarget.value = manga;
@@ -252,6 +312,9 @@ const openEditModal = (manga: MangaWithTags) => {
   tagTargetTags.value = [...manga.tags];
   tagInput.value = "";
   tagDropdownOpen.value = false;
+  editAuthor.value = allAuthors.value.find((a) => a.id === manga.author_id) ?? null;
+  editCircle.value = allCircles.value.find((c) => c.id === manga.circle_id) ?? null;
+  editBook.value = allBooks.value.find((b) => b.id === manga.book_id) ?? null;
   editModalRef.value?.showModal();
 };
 
@@ -264,9 +327,14 @@ const executeEdit = async () => {
   if (!editTarget.value || !editTitle.value.trim()) return;
   saving.value = true;
   try {
-    const updated = await mangaApi.updateManga(editTarget.value.id, { title: editTitle.value.trim() });
+    const updated = await mangaApi.updateManga(editTarget.value.id, {
+      title: editTitle.value.trim(),
+      author_id: editAuthor.value?.id ?? null,
+      circle_id: editCircle.value?.id ?? null,
+      book_id: editBook.value?.id ?? null,
+    });
     const idx = mangas.value.findIndex((m) => m.id === editTarget.value!.id);
-    if (idx !== -1) mangas.value[idx] = updated;
+    if (idx !== -1) mangas.value[idx] = { ...mangas.value[idx], ...updated };
     closeEditModal();
   } finally {
     saving.value = false;

@@ -1,4 +1,8 @@
 import type {
+	MangaAuthor,
+	MangaBook,
+	MangaBookThumbnail,
+	MangaCircle,
 	MangaDetail,
 	MangaTag,
 	MangaThumbnail,
@@ -17,6 +21,12 @@ export interface MangaCreateBody {
 	super_secret?: boolean;
 	/** 登録時に付与するタグIDの配列 */
 	tag_ids?: number[];
+	/** 紐付ける作者ID */
+	author_id?: number | null;
+	/** 紐付けるサークルID */
+	circle_id?: number | null;
+	/** 紐付ける単行本ID */
+	book_id?: number | null;
 }
 
 /** 漫画更新リクエスト */
@@ -24,6 +34,10 @@ export interface MangaUpdateBody {
 	title?: string;
 	r2_prefix?: string;
 	page_count?: number;
+	/** nullで紐づけ解除、省略で変更なし */
+	author_id?: number | null;
+	circle_id?: number | null;
+	book_id?: number | null;
 }
 
 /** 漫画一覧を取得（hidden=true のとき隠し漫画のみ，superSecret=true のときスーパーシークレットのみ、tag_id指定時はタグフィルタリング） */
@@ -144,3 +158,95 @@ export const upsertMangaThumbnail = (
 /** 漫画のサムネイルを削除 */
 export const deleteMangaThumbnail = (mangaId: number): Promise<void> =>
 	request<void>(`/manga/${mangaId}/thumbnail`, { method: "DELETE" });
+
+// ---- 作者操作 ----
+
+/** 全作者一覧を取得 */
+export const getMangaAuthors = (): Promise<MangaAuthor[]> =>
+	request<MangaAuthor[]>("/manga/authors");
+
+/** 作者を新規作成 */
+export const createMangaAuthor = (name: string): Promise<MangaAuthor> =>
+	request<MangaAuthor>("/manga/authors", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ name }),
+	});
+
+/** 作者を削除 */
+export const deleteMangaAuthor = (id: number): Promise<void> =>
+	request<void>(`/manga/authors/${id}`, { method: "DELETE" });
+
+// ---- サークル操作 ----
+
+/** 全サークル一覧を取得 */
+export const getMangaCircles = (): Promise<MangaCircle[]> =>
+	request<MangaCircle[]>("/manga/circles");
+
+/** サークルを新規作成 */
+export const createMangaCircle = (name: string): Promise<MangaCircle> =>
+	request<MangaCircle>("/manga/circles", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ name }),
+	});
+
+/** サークルを削除 */
+export const deleteMangaCircle = (id: number): Promise<void> =>
+	request<void>(`/manga/circles/${id}`, { method: "DELETE" });
+
+// ---- 単行本操作 ----
+
+/** 全単行本一覧を取得 */
+export const getMangaBooks = (): Promise<MangaBook[]> =>
+	request<MangaBook[]>("/manga/books");
+
+/** 単行本を新規作成 */
+export const createMangaBook = (body: {
+	name: string;
+	author_id?: number;
+	circle_id?: number;
+}): Promise<MangaBook> =>
+	request<MangaBook>("/manga/books", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(body),
+	});
+
+/** 単行本を削除 */
+export const deleteMangaBook = (id: number): Promise<void> =>
+	request<void>(`/manga/books/${id}`, { method: "DELETE" });
+
+/** 単行本を更新（作者・サークル紐づけ変更用） */
+export const updateMangaBook = (
+	id: number,
+	body: { name?: string; author_id?: number | null; circle_id?: number | null },
+): Promise<MangaBook> =>
+	request<MangaBook>(`/manga/books/${id}`, {
+		method: "PUT",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(body),
+	});
+
+// ---- 単行本サムネイル操作 ----
+
+/** 単行本サムネイルを取得（未登録の場合は null） */
+export const getMangaBookThumbnail = (
+	bookId: number,
+): Promise<MangaBookThumbnail | null> =>
+	request<MangaBookThumbnail | null>(`/manga/books/${bookId}/thumbnail`);
+
+/** 単行本サムネイルを登録・更新（base64画像を送信） */
+export const upsertMangaBookThumbnail = (
+	bookId: number,
+	thumbnail: string,
+): Promise<MangaBookThumbnail> =>
+	request<MangaBookThumbnail>(`/manga/books/${bookId}/thumbnail`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ thumbnail }),
+	});
+
+/** 単行本サムネイルを削除 */
+export const deleteMangaBookThumbnail = (bookId: number): Promise<void> =>
+	request<void>(`/manga/books/${bookId}/thumbnail`, { method: "DELETE" });

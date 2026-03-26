@@ -65,6 +65,27 @@
             :disabled="uploading" :onCreate="createTag" />
         </div>
 
+        <!-- 作者 -->
+        <div class="w-full">
+          <div class="label block mb-1 py-1"><span class="">作者</span></div>
+          <AutocompleteSelect :options="allAuthors" v-model="selectedAuthor" :multiple="false"
+            placeholder="作者を検索または新規作成..." :disabled="uploading" :onCreate="createAuthor" />
+        </div>
+
+        <!-- サークル -->
+        <div class="w-full">
+          <div class="label block mb-1 py-1"><span class="">サークル</span></div>
+          <AutocompleteSelect :options="allCircles" v-model="selectedCircle" :multiple="false"
+            placeholder="サークルを検索または新規作成..." :disabled="uploading" :onCreate="createCircle" />
+        </div>
+
+        <!-- 単行本 -->
+        <div class="w-full">
+          <div class="label block mb-1 py-1"><span class="">単行本</span></div>
+          <AutocompleteSelect :options="allBooks" v-model="selectedBook" :multiple="false"
+            placeholder="単行本を検索または新規作成..." :disabled="uploading" :onCreate="createBook" />
+        </div>
+
         <!-- アップロードボタン -->
         <button class="btn btn-primary w-full" :disabled="!canUpload || uploading" @click="upload">
           <span v-if="uploading" class="loading loading-spinner loading-sm"></span>
@@ -80,7 +101,7 @@
 import { computed, onMounted, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import * as mangaApi from "../../api/manga";
-import type { MangaTag } from "../../../types/manga";
+import type { MangaAuthor, MangaBook, MangaCircle, MangaTag } from "../../../types/manga";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 
 const router = useRouter();
@@ -105,6 +126,43 @@ const selectedTags = ref<MangaTag[]>([]);
 const createTag = async (name: string): Promise<MangaTag> => {
   const created = await mangaApi.createMangaTag(name);
   allTags.value = [...allTags.value, created].sort((a, b) => a.name.localeCompare(b.name));
+  return created;
+};
+
+// ---- 作者 ----
+const allAuthors = ref<MangaAuthor[]>([]);
+const selectedAuthor = ref<MangaAuthor | null>(null);
+
+/** 作者新規作成コールバック */
+const createAuthor = async (name: string): Promise<MangaAuthor> => {
+  const created = await mangaApi.createMangaAuthor(name);
+  allAuthors.value = [...allAuthors.value, created].sort((a, b) => a.name.localeCompare(b.name));
+  return created;
+};
+
+// ---- サークル ----
+const allCircles = ref<MangaCircle[]>([]);
+const selectedCircle = ref<MangaCircle | null>(null);
+
+/** サークル新規作成コールバック */
+const createCircle = async (name: string): Promise<MangaCircle> => {
+  const created = await mangaApi.createMangaCircle(name);
+  allCircles.value = [...allCircles.value, created].sort((a, b) => a.name.localeCompare(b.name));
+  return created;
+};
+
+// ---- 単行本 ----
+const allBooks = ref<MangaBook[]>([]);
+const selectedBook = ref<MangaBook | null>(null);
+
+/** 単行本新規作成コールバック（選択中の作者/サークルを自動セット） */
+const createBook = async (name: string): Promise<MangaBook> => {
+  const created = await mangaApi.createMangaBook({
+    name,
+    author_id: selectedAuthor.value?.id,
+    circle_id: selectedCircle.value?.id,
+  });
+  allBooks.value = [...allBooks.value, created].sort((a, b) => a.name.localeCompare(b.name));
   return created;
 };
 
@@ -158,6 +216,7 @@ const upload = async () => {
     }
 
     // メタデータをDBに登録（選択済みタグも送信）
+    // author_id等は未選択時にundefinedとして送ることでフィールドを省略する（nullはスキーマ非許容）
     await mangaApi.createManga({
       title: title.value.trim(),
       r2_prefix,
@@ -165,6 +224,9 @@ const upload = async () => {
       hidden: isHidden.value,
       super_secret: isSuperSecret.value,
       tag_ids: selectedTags.value.map((t) => t.id),
+      author_id: selectedAuthor.value?.id,
+      circle_id: selectedCircle.value?.id,
+      book_id: selectedBook.value?.id,
     });
 
     // 一覧ページへ遷移（隠しモードの場合はクエリを引き継ぎ表示のため単純に/mangaへ）
@@ -176,6 +238,15 @@ const upload = async () => {
 };
 
 onMounted(async () => {
-  allTags.value = await mangaApi.getMangaTags(isHidden.value, isSuperSecret.value);
+  const [tags, authors, circles, books] = await Promise.all([
+    mangaApi.getMangaTags(isHidden.value, isSuperSecret.value),
+    mangaApi.getMangaAuthors(),
+    mangaApi.getMangaCircles(),
+    mangaApi.getMangaBooks(),
+  ]);
+  allTags.value = tags;
+  allAuthors.value = authors;
+  allCircles.value = circles;
+  allBooks.value = books;
 });
 </script>
