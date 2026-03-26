@@ -1,5 +1,6 @@
 import { Router } from "express";
 import asyncHandler from "express-async-handler";
+import * as achievementsController from "../controllers/golf/achievements.controller.js";
 import * as analyticsController from "../controllers/golf/analytics.controller.js";
 import * as clubsController from "../controllers/golf/clubs.controller.js";
 import * as clubTagController from "../controllers/golf/clubTag.controller.js";
@@ -16,6 +17,12 @@ const router: Router = Router();
 
 // Summary
 router.get("/summary", asyncHandler(summaryController.getSummary));
+
+// Achievements
+router.get(
+	"/achievements",
+	asyncHandler(achievementsController.getGolfAchievements),
+);
 
 // Analytics
 router.get("/analytics", asyncHandler(analyticsController.getGolfAnalytics));

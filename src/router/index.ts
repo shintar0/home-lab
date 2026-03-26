@@ -115,6 +115,11 @@ const router = createRouter({
 			name: "golf-analytics",
 			component: () => import("../views/golf/Analytics.vue"),
 		},
+		{
+			path: "/golf/achievements",
+			name: "golf-achievements",
+			component: () => import("../views/golf/Achievements.vue"),
+		},
 		// 子供の成長記録機能
 		{
 			path: "/growth",

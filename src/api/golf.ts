@@ -6,6 +6,7 @@ import type {
 	ClubWithTags,
 	Companion,
 	Courses,
+	GolfAchievements,
 	GolfAnalytics,
 	GolfSummary,
 	Holes,
@@ -32,6 +33,10 @@ export const getSummary = async (params?: {
 	end_date?: string;
 }): Promise<GolfSummary> => {
 	return request<GolfSummary>("/golf/summary", { params });
+};
+
+export const getAchievements = async (): Promise<GolfAchievements> => {
+	return request<GolfAchievements>("/golf/achievements");
 };
 
 /**

@@ -218,6 +218,28 @@ export type GolfAnalytics = {
 	};
 };
 
+export type GolfAchievementItem = {
+	id: string;
+	label: string;
+	description: string;
+	detail: string | null;
+	achieved_at: string | null;
+	round_id: number | null;
+	club_name: string | null;
+	course_names: string | null;
+};
+
+export type GolfAchievementCategory = {
+	id: string;
+	label: string;
+	hint: string;
+	items: GolfAchievementItem[];
+};
+
+export type GolfAchievements = {
+	categories: GolfAchievementCategory[];
+};
+
 /**
  * ラウンドごとのスコア情報
  * @param round_id - ラウンドID
