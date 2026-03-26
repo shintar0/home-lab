@@ -181,6 +181,43 @@ export type GolfSummary = {
 	round_count: number;
 };
 
+/** 分析期間の絞り込みオプション */
+export type AnalyticsPeriod =
+	| "last_6_months"
+	| "last_1_year"
+	| "last_5_rounds"
+	| "last_10_rounds"
+	| "all";
+
+/** ゴルフ分析レスポンス型 */
+export type GolfAnalytics = {
+	round_count: number;
+	hole_count: number;
+	/** 必須パラメータによる主要な分析 */
+	primary: {
+		avg_score: number | null;
+		avg_putts: number | null;
+		par_on_rate: number | null;
+		bogey_on_rate: number | null;
+		double_bogey_on_rate: number | null;
+		one_two_putt_rate: number | null;
+	};
+	/** 任意入力パラメータによる詳細な分析 */
+	detail: {
+		avg_ob: number | null;
+		avg_penalty: number | null;
+		avg_bunker: number | null;
+		fairway_hit_rate: number | null;
+		fairway_data_count: number;
+		clean_hit_rate: number | null;
+		clean_hit_data_count: number;
+		par3_on_rate: number | null;
+		par3_data_count: number;
+		direction_distribution: Record<string, number>;
+		result_distribution: Record<string, number>;
+	};
+};
+
 /**
  * ラウンドごとのスコア情報
  * @param round_id - ラウンドID

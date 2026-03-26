@@ -1,5 +1,6 @@
 import { Router } from "express";
 import asyncHandler from "express-async-handler";
+import * as analyticsController from "../controllers/golf/analytics.controller.js";
 import * as clubsController from "../controllers/golf/clubs.controller.js";
 import * as clubTagController from "../controllers/golf/clubTag.controller.js";
 import * as companionController from "../controllers/golf/companion.controller.js";
@@ -15,6 +16,9 @@ const router: Router = Router();
 
 // Summary
 router.get("/summary", asyncHandler(summaryController.getSummary));
+
+// Analytics
+router.get("/analytics", asyncHandler(analyticsController.getGolfAnalytics));
 
 // タグ全体管理（/clubs/tags は /clubs/:id より前に登録してルートの衝突を防ぐ）
 router.get("/clubs/tags", asyncHandler(clubTagController.getAllClubTags));

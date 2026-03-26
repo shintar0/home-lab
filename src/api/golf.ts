@@ -1,10 +1,12 @@
 import type {
+	AnalyticsPeriod,
 	ClubClubTag,
 	Clubs,
 	ClubTag,
 	ClubWithTags,
 	Companion,
 	Courses,
+	GolfAnalytics,
 	GolfSummary,
 	Holes,
 	MyClubs,
@@ -447,4 +449,16 @@ export const detachCompanionFromRound = async (
 	await request<void>(`/golf/rounds/${roundId}/companions/${companionId}`, {
 		method: "DELETE",
 	});
+};
+
+/**
+ * ゴルフ分析データの取得
+ *
+ * @param period 分析期間
+ * @returns 分析データ
+ */
+export const getAnalytics = async (
+	period: AnalyticsPeriod = "all",
+): Promise<GolfAnalytics> => {
+	return request<GolfAnalytics>("/golf/analytics", { params: { period } });
 };

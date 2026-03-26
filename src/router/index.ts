@@ -110,6 +110,11 @@ const router = createRouter({
 			name: "golf-companions",
 			component: () => import("../views/golf/Companions.vue"),
 		},
+		{
+			path: "/golf/analytics",
+			name: "golf-analytics",
+			component: () => import("../views/golf/Analytics.vue"),
+		},
 		// 子供の成長記録機能
 		{
 			path: "/growth",

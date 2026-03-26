@@ -52,6 +52,16 @@
           </div>
         </div>
       </router-link>
+      <router-link to="/golf/analytics"
+        class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
+        <div class="card-body p-4 flex flex-row items-center gap-3">
+          <span class="material-symbols-outlined text-3xl text-primary">analytics</span>
+          <div>
+            <p class="font-bold">Analytics</p>
+            <p class="text-xs text-base-content/60">スタッツ分析</p>
+          </div>
+        </div>
+      </router-link>
     </div>
 
     <!-- ローディング -->
