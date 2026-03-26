@@ -1,0 +1,93 @@
+name: Check pnpm package updates
+
+on:
+  schedule:
+    # 毎週金曜 10:00 JST (= 01:00 UTC) に実行
+    - cron: '0 1 * * 5'
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  check-updates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check for outdated packages
+        id: outdated
+        run: |
+          set +e
+          OUTPUT=$(pnpm outdated 2>&1)
+          EXIT_CODE=$?
+          set -e
+
+          # exit code 1 はアップデート対象あり、0 は最新
+          if [ $EXIT_CODE -ne 0 ]; then
+            echo "has_updates=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_updates=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          {
+            echo "output<<HEREDOC"
+            echo "$OUTPUT"
+            echo "HEREDOC"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check for security vulnerabilities
+        id: audit
+        run: |
+          set +e
+          OUTPUT=$(pnpm audit 2>&1)
+          EXIT_CODE=$?
+          set -e
+
+          # exit code 1 は脆弱性あり、0 は問題なし
+          if [ $EXIT_CODE -ne 0 ]; then
+            echo "has_vulnerabilities=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_vulnerabilities=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          {
+            echo "output<<HEREDOC"
+            echo "$OUTPUT"
+            echo "HEREDOC"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Notify Slack
+        if: steps.outdated.outputs.has_updates == 'true' || steps.audit.outputs.has_vulnerabilities == 'true'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          OUTDATED_OUTPUT: ${{ steps.outdated.outputs.output }}
+          AUDIT_OUTPUT: ${{ steps.audit.outputs.output }}
+          HAS_UPDATES: ${{ steps.outdated.outputs.has_updates }}
+          HAS_VULNERABILITIES: ${{ steps.audit.outputs.has_vulnerabilities }}
+        run: |
+          node -e "
+            const sections = [];
+            if (process.env.HAS_UPDATES === 'true') {
+              sections.push('📦 *パッケージアップデートあり*\n\`\`\`\n' + process.env.OUTDATED_OUTPUT + '\n\`\`\`');
+            }
+            if (process.env.HAS_VULNERABILITIES === 'true') {
+              sections.push('🚨 *セキュリティ脆弱性あり*\n\`\`\`\n' + process.env.AUDIT_OUTPUT + '\n\`\`\`');
+            }
+            const text = sections.join('\n\n');
+            fetch(process.env.SLACK_WEBHOOK_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text }),
+            }).then(r => {
+              if (!r.ok) throw new Error('Slack通知に失敗しました: ' + r.status);
+            });
+          "
