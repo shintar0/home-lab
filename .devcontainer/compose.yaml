@@ -7,6 +7,8 @@ services:
     init: true
     volumes:
       - ..:/workspace:cached
+      # ホストの gh 認証情報をコンテナと共有（ホストで gh auth login しておくだけで動く）
+      - ${HOME}/.config/gh:/home/node/.config/gh:ro
     command: sleep infinity
     working_dir: /workspace
     ports:
