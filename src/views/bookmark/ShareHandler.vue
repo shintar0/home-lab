@@ -6,8 +6,25 @@
             <h1 class="text-xl font-bold">ブックマークに追加</h1>
         </div>
 
+        <!-- URL未指定時の手動入力欄 -->
+        <template v-if="!urlConfirmed">
+            <label class="w-full">
+                <div class="label block mb-1 py-1">
+                    <span class="">URL</span>
+                </div>
+                <input v-model="urlInput" type="url" class="input w-full" placeholder="https://example.com/..."
+                    @keydown.enter="confirmUrl" />
+            </label>
+            <div class="flex justify-end">
+                <button class="btn btn-primary btn-sm" :disabled="!urlInput.trim()" @click="confirmUrl">
+                    <span class="material-symbols-outlined text-sm">search</span>
+                    読み込む
+                </button>
+            </div>
+        </template>
+
         <!-- ローディング -->
-        <div v-if="loading" class="flex justify-center py-8">
+        <div v-else-if="loading" class="flex justify-center py-8">
             <span class="loading loading-spinner loading-lg text-primary"></span>
         </div>
 
@@ -21,6 +38,11 @@
                 </figure>
                 <div class="card-body p-4 gap-1">
                     <p class="text-xs text-primary truncate">{{ sharedUrl }}</p>
+                    <!-- URL変更ボタン（手動入力モード時のみ表示） -->
+                    <button v-if="!queryUrl" class="btn btn-xs btn-ghost self-start -ml-1 text-base-content/50"
+                        @click="resetUrl">
+                        <span class="material-symbols-outlined text-xs">edit</span>URLを変更
+                    </button>
                 </div>
             </div>
 
@@ -75,7 +97,7 @@
                         <li
                             v-if="tagInput.trim().length > 0 && !filteredTagSuggestions.some(t => t.name === tagInput.trim())">
                             <a @mousedown="createAndSelectTag" class="text-primary font-bold">NEW: {{ tagInput.trim()
-                            }}</a>
+                                }}</a>
                         </li>
                     </ul>
                 </div>
@@ -120,8 +142,15 @@ const router = useRouter();
 
 // Safari の Web Share Target は url / title / text の3フィールドを渡す
 // url が空のとき text に URL が入る場合があるため、両方を考慮する
-const sharedUrl = (route.query.url as string) || (route.query.text as string) || "";
+const queryUrl = (route.query.url as string) || (route.query.text as string) || "";
 const sharedTitle = (route.query.title as string) || "";
+
+// URL入力欄（query未指定時の手動入力用）
+const urlInput = ref(queryUrl);
+// 手動入力を確定した後に true になり、OGP取得・保存フォームを表示する
+const urlConfirmed = ref(!!queryUrl);
+// 実際に登録する URL（query から来たものか手動入力のどちらか）
+const sharedUrl = ref(queryUrl);
 
 // OGPメタ情報
 const meta = ref<{ title: string | null; thumbnail_url: string | null }>({
@@ -195,14 +224,26 @@ const errorMsg = ref<string | null>(null);
 
 // ---- ライフサイクル ----
 onMounted(async () => {
-    if (!sharedUrl) {
-        loading.value = false;
+    if (!queryUrl) {
+        // URL未指定で直接アクセスされた場合はタグだけ事前取得しておく
+        try {
+            allTags.value = await bookmarkApi.getBookmarkTags(false);
+        } catch {
+            // 取得失敗は無視
+        } finally {
+            loading.value = false;
+        }
         return;
     }
+    await loadMeta(queryUrl);
+});
+
+// OGP + タグを取得する共通処理
+async function loadMeta(url: string) {
+    loading.value = true;
     try {
         const [fetchedMeta, fetchedTags] = await Promise.all([
-            bookmarkApi.fetchMeta(sharedUrl),
-            // 隠しモード判定不可のためデフォルト（非隠し）タグのみ取得
+            bookmarkApi.fetchMeta(url),
             bookmarkApi.getBookmarkTags(false),
         ]);
         meta.value = fetchedMeta;
@@ -212,17 +253,33 @@ onMounted(async () => {
     } finally {
         loading.value = false;
     }
-});
+}
+
+// URL手動入力を確定して OGP を読み込む
+async function confirmUrl() {
+    const url = urlInput.value.trim();
+    if (!url) return;
+    sharedUrl.value = url;
+    urlConfirmed.value = true;
+    await loadMeta(url);
+}
+
+// URLをリセットして入力欄に戻る（手動入力モードのみ）
+function resetUrl() {
+    urlConfirmed.value = false;
+    meta.value = { title: null, thumbnail_url: null };
+    selectedTags.value = [];
+}
 
 // ---- 保存 ----
 async function handleSave() {
-    if (!sharedUrl) return;
+    if (!sharedUrl.value) return;
     saving.value = true;
     errorMsg.value = null;
     try {
         const tagIds = selectedTags.value.map((t) => t.id);
         await bookmarkApi.createBookmark({
-            url: sharedUrl,
+            url: sharedUrl.value,
             tag_ids: tagIds.length > 0 ? tagIds : null,
             hidden: hidden.value,
             // iOSのWeb Share Target経由でページタイトルが渡された場合や

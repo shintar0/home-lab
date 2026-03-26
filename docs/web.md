@@ -164,3 +164,25 @@ const filteredDishes = computed(() => {
   <svg><!-- アイコン --></svg>
 </button>
 ```
+
+## ブックマーク共有機能（share-handler）
+
+`/share-handler` はブックマーク登録フォームへのエントリポイントです。
+URL クエリ（`?url=...&title=...`）があれば即 OGP 取得、なければ URL 入力欄を表示します。
+
+### PC Chrome でのブックマークレット登録手順
+
+1. Chrome のブックマークバーを表示（`Ctrl+Shift+B`）
+2. ブックマークバーを右クリック →「ページを追加...」
+3. 以下の値を設定して保存
+
+| 項目 | 値 |
+|---|---|
+| 名前 | `+ Bookmark` など任意 |
+| URL | 下記の JavaScript をそのまま入力 |
+
+```
+javascript:window.open('https://home-lab.fly.dev/share-handler?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title))
+```
+
+4. 登録したいページでそのブックマークをクリックすると `/share-handler` が開く
