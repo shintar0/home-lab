@@ -1,5 +1,15 @@
 <template>
     <div class="space-y-6 pb-20">
+        <!-- ヘッダー -->
+        <div class="flex items-center gap-2">
+            <router-link to="/golf" class="btn btn-ghost btn-circle btn-sm" title="ゴルフトップへ戻る">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </router-link>
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <span class="material-symbols-outlined">emoji_events</span> Archievements
+            </h1>
+        </div>
+
         <div
             class="relative overflow-hidden rounded-4xl border border-white/10 bg-linear-to-br from-primary via-secondary to-accent p-6 text-primary-content shadow-[0_30px_80px_rgba(15,23,42,0.8)]">
             <div class="absolute inset-0 opacity-20"
@@ -8,8 +18,8 @@
             <div class="relative space-y-4">
                 <div class="flex items-end justify-between gap-4">
                     <div>
-                        <p class="text-xs uppercase tracking-[0.4em] text-primary-content/60">実績</p>
-                        <h1 class="text-3xl font-semibold tracking-tight">過去の栄光ロードマップ</h1>
+                        <p class="text-xs uppercase tracking-[0.4em] text-primary-content/60">Achievements</p>
+                        <h1 class="text-3xl font-semibold tracking-tight">The Progress Log</h1>
                     </div>
                     <span
                         class="rounded-full border border-primary-content/50 px-3 py-1 text-xs uppercase tracking-[0.4em] text-primary-content/70">
