@@ -2,6 +2,7 @@ import {
 	DeleteObjectCommand,
 	DeleteObjectsCommand,
 	GetObjectCommand,
+	ListObjectsV2Command,
 	PutObjectCommand,
 	S3Client,
 } from "@aws-sdk/client-s3";
@@ -40,11 +41,15 @@ const r2Presign = new S3Client({
 /**
  * R2から単一のオブジェクトを削除する
  * @param key 削除するオブジェクトのキー
+ * @param bucket バケット名（省略時は R2_BUCKET）
  */
-export const deleteObject = (key: string): Promise<unknown> =>
+export const deleteObject = (
+	key: string,
+	bucket = process.env.R2_BUCKET ?? "",
+): Promise<unknown> =>
 	r2.send(
 		new DeleteObjectCommand({
-			Bucket: process.env.R2_BUCKET ?? "",
+			Bucket: bucket,
 			Key: key,
 		}),
 	);
@@ -52,11 +57,15 @@ export const deleteObject = (key: string): Promise<unknown> =>
 /**
  * R2から複数のオブジェクトを一括削除する（最大1000件）
  * @param keys 削除するオブジェクトキーの配列
+ * @param bucket バケット名（省略時は R2_BUCKET）
  */
-export const deleteObjects = (keys: string[]): Promise<unknown> =>
+export const deleteObjects = (
+	keys: string[],
+	bucket = process.env.R2_BUCKET ?? "",
+): Promise<unknown> =>
 	r2.send(
 		new DeleteObjectsCommand({
-			Bucket: process.env.R2_BUCKET ?? "",
+			Bucket: bucket,
 			Delete: {
 				Objects: keys.map((Key) => ({ Key })),
 				Quiet: true,
@@ -65,19 +74,43 @@ export const deleteObjects = (keys: string[]): Promise<unknown> =>
 	);
 
 /**
+ * R2にオブジェクトをアップロードする（サーバー内部処理用）
+ * @param key R2上のオブジェクトキー
+ * @param body アップロードする内容
+ * @param contentType Content-Type
+ * @param bucket バケット名（省略時は R2_BUCKET）
+ */
+export const putObject = (
+	key: string,
+	body: Buffer | string,
+	contentType: string,
+	bucket = process.env.R2_BUCKET ?? "",
+): Promise<unknown> =>
+	r2.send(
+		new PutObjectCommand({
+			Bucket: bucket,
+			Key: key,
+			Body: body,
+			ContentType: contentType,
+		}),
+	);
+
+/**
  * 指定したR2キーの署名付きGET URLを生成する（ブラウザ再生用）
  * @param key R2上のオブジェクトキー
  * @param expiresIn URLの有効期限（秒）、デフォルト1時間
+ * @param bucket バケット名（省略時は R2_BUCKET）
  * @returns 署名付きURL（ブラウザからアクセス可能）
  */
 export const getPresignedUrl = (
 	key: string,
 	expiresIn = 3600,
+	bucket = process.env.R2_BUCKET ?? "",
 ): Promise<string> =>
 	getSignedUrl(
 		r2Presign,
 		new GetObjectCommand({
-			Bucket: process.env.R2_BUCKET ?? "",
+			Bucket: bucket,
 			Key: key,
 		}),
 		{ expiresIn },
@@ -89,17 +122,19 @@ export const getPresignedUrl = (
  * @param key R2上のオブジェクトキー
  * @param contentType アップロードファイルのContent-Type
  * @param expiresIn URLの有効期限（秒）、デフォルト1時間
+ * @param bucket バケット名（省略時は R2_BUCKET）
  * @returns 署名付きPUT URL（ブラウザからアクセス可能）
  */
 export const getPutPresignedUrl = (
 	key: string,
 	contentType: string,
 	expiresIn = 3600,
+	bucket = process.env.R2_BUCKET ?? "",
 ): Promise<string> =>
 	getSignedUrl(
 		r2Presign,
 		new PutObjectCommand({
-			Bucket: process.env.R2_BUCKET ?? "",
+			Bucket: bucket,
 			Key: key,
 			ContentType: contentType,
 		}),
@@ -109,12 +144,16 @@ export const getPutPresignedUrl = (
 /**
  * R2から指定キーのオブジェクトをBufferとして取得する（サーバー内部処理用）
  * @param key R2上のオブジェクトキー
+ * @param bucket バケット名（省略時は R2_BUCKET）
  * @returns オブジェクトのバイナリデータ
  */
-export const getObjectAsBuffer = async (key: string): Promise<Buffer> => {
+export const getObjectAsBuffer = async (
+	key: string,
+	bucket = process.env.R2_BUCKET ?? "",
+): Promise<Buffer> => {
 	const response = await r2.send(
 		new GetObjectCommand({
-			Bucket: process.env.R2_BUCKET ?? "",
+			Bucket: bucket,
 			Key: key,
 		}),
 	);
@@ -126,20 +165,72 @@ export const getObjectAsBuffer = async (key: string): Promise<Buffer> => {
 };
 
 /**
+ * R2から指定キーのオブジェクトを文字列として取得する（サーバー内部処理用）
+ * @param key R2上のオブジェクトキー
+ * @param bucket バケット名（省略時は R2_BUCKET）
+ * @returns オブジェクトの文字列データ
+ */
+export const getObjectAsString = async (
+	key: string,
+	bucket = process.env.R2_BUCKET ?? "",
+): Promise<string> => {
+	const response = await r2.send(
+		new GetObjectCommand({
+			Bucket: bucket,
+			Key: key,
+		}),
+	);
+	if (!response.Body) {
+		throw new Error(`R2 object not found: ${key}`);
+	}
+	return response.Body.transformToString();
+};
+
+/**
+ * R2の指定プレフィックス配下のオブジェクトキー一覧を取得する
+ * @param prefix プレフィックス（例: "money/"）
+ * @param bucket バケット名（省略時は R2_BUCKET）
+ * @returns オブジェクトキーの配列
+ */
+export const listObjects = async (
+	prefix: string,
+	bucket = process.env.R2_BUCKET ?? "",
+): Promise<string[]> => {
+	const keys: string[] = [];
+	let continuationToken: string | undefined;
+	do {
+		const response = await r2.send(
+			new ListObjectsV2Command({
+				Bucket: bucket,
+				Prefix: prefix,
+				ContinuationToken: continuationToken,
+			}),
+		);
+		for (const obj of response.Contents ?? []) {
+			if (obj.Key) keys.push(obj.Key);
+		}
+		continuationToken = response.NextContinuationToken;
+	} while (continuationToken);
+	return keys;
+};
+
+/**
  * サーバー内部からアクセス可能な署名付きGET URLを生成する（ffmpegなどサーバー側処理用）
  * 内部エンドポイント（R2_ENDPOINT）を使用するため、コンテナ内から直接アクセスできる
  * @param key R2上のオブジェクトキー
  * @param expiresIn URLの有効期限（秒）、デフォルト5分
+ * @param bucket バケット名（省略時は R2_BUCKET）
  * @returns サーバー内部からアクセス可能な署名付きURL
  */
 export const getInternalPresignedUrl = (
 	key: string,
 	expiresIn = 300,
+	bucket = process.env.R2_BUCKET ?? "",
 ): Promise<string> =>
 	getSignedUrl(
 		r2,
 		new GetObjectCommand({
-			Bucket: process.env.R2_BUCKET ?? "",
+			Bucket: bucket,
 			Key: key,
 		}),
 		{ expiresIn },
