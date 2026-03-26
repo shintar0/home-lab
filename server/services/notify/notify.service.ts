@@ -201,8 +201,23 @@ export const executeDinnerRecommendationJob =
  */
 export const executeGmailNotificationJob =
 	async (): Promise<NotifyJobResult> => {
-		// 未読のメールを取得
-		const unreadMessages = await fetchUnreadMessages();
+		// 未読のメールを取得（リフレッシュトークン失効時はSlack通知して終了）
+		let unreadMessages: Awaited<ReturnType<typeof fetchUnreadMessages>>;
+		try {
+			unreadMessages = await fetchUnreadMessages();
+		} catch (err) {
+			if (err instanceof Error && err.message === "invalid_grant") {
+				await postToSlack(
+					"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。",
+				);
+				return {
+					job: "gmailNotification",
+					executed: false,
+					message: "リフレッシュトークンが失効しています",
+				};
+			}
+			throw err;
+		}
 		if (unreadMessages.length === 0) {
 			return {
 				job: "gmailNotification",

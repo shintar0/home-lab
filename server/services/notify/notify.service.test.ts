@@ -223,6 +223,35 @@ describe("notify.service", () => {
 			});
 		});
 
+		it("リフレッシュトークン失効（invalid_grant）の場合 → Slack通知して executed:false を返す", async () => {
+			vi.mocked(fetchUnreadMessages).mockRejectedValue(
+				new Error("invalid_grant"),
+			);
+
+			const result = await executeGmailNotificationJob();
+
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: false,
+				message: "リフレッシュトークンが失効しています",
+			});
+			expect(fetchMock).toHaveBeenCalledOnce();
+			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+			expect(body.text).toContain("リフレッシュトークン");
+			expect(body.text).toContain("再認証");
+		});
+
+		it("invalid_grant 以外のエラーの場合 → エラーをそのままスローする", async () => {
+			vi.mocked(fetchUnreadMessages).mockRejectedValue(
+				new Error("network error"),
+			);
+
+			await expect(executeGmailNotificationJob()).rejects.toThrow(
+				"network error",
+			);
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
+
 		it("未読メールはあるが新着メールではない場合 → Slackを呼ばずに executed:false を返す", async () => {
 			// ここではfetchUnreadMessagesをモックして未読メールがある状態を作る必要がある
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([
