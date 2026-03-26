@@ -33,10 +33,12 @@
                     <div class="card-body p-4 flex flex-row items-center gap-4">
                         <!-- アイコン -->
                         <div class="avatar">
-                            <div class="w-12 h-12 rounded-full bg-base-300 flex items-center justify-center overflow-hidden">
+                            <div
+                                class="w-12 h-12 rounded-full bg-base-300 flex items-center justify-center overflow-hidden">
                                 <img v-if="companion.icon" :src="companion.icon" :alt="companion.name"
                                     class="w-full h-full object-cover" />
-                                <span v-else class="material-symbols-outlined text-2xl text-base-content/40">person</span>
+                                <span v-else
+                                    class="material-symbols-outlined text-2xl text-base-content/40">person</span>
                             </div>
                         </div>
                         <!-- 名前 -->
@@ -44,7 +46,7 @@
                             <p class="font-bold truncate">{{ companion.name }}</p>
                         </div>
                         <!-- 操作ボタン -->
-                        <div class="flex gap-1 flex-shrink-0">
+                        <div class="flex gap-1 shrink-0">
                             <button class="btn btn-ghost btn-xs" @click="openEditModal(companion)">
                                 <span class="material-symbols-outlined text-sm">edit</span>
                             </button>
@@ -69,8 +71,7 @@
                         <label class="label block mb-1">
                             <span>名前 <span class="text-error">*</span></span>
                         </label>
-                        <input v-model="form.name" type="text" placeholder="例: 田中さん" class="input w-full"
-                            required />
+                        <input v-model="form.name" type="text" placeholder="例: 田中さん" class="input w-full" required />
                     </div>
 
                     <!-- アイコン画像 -->
@@ -87,7 +88,8 @@
                                 <span class="material-symbols-outlined text-sm">delete</span> 削除
                             </button>
                         </div>
-                        <input ref="fileInputRef" type="file" accept="image/*" class="file-input w-full" @change="onIconFileChange" />
+                        <input ref="fileInputRef" type="file" accept="image/*" class="file-input w-full"
+                            @change="onIconFileChange" />
                         <p class="text-xs text-base-content/50 mt-1">選択した画像は幅320pxに縮小してWebPで保存されます</p>
                     </div>
 

@@ -158,8 +158,8 @@ describe("golf.analytics.controller", () => {
 			expect(res.body.detail.fairway_hit_rate).toBe(100); // 全H FW
 			expect(res.body.detail.fairway_data_count).toBe(9);
 			expect(res.body.detail.clean_hit_rate).toBe(100); // 全H ストレート
-			expect(res.body.detail.result_distribution["ストレート"]).toBe(9);
-			expect(res.body.detail.direction_distribution["FW"]).toBe(9);
+			expect(res.body.detail.result_distribution.ストレート).toBe(9);
+			expect(res.body.detail.direction_distribution.FW).toBe(9);
 		});
 
 		it("last_5_rounds で直近5ラウンドのみ集計される", async () => {
