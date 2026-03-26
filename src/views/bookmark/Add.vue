@@ -5,7 +5,7 @@
             <router-link to="/bookmark" class="btn btn-ghost btn-sm">
                 <span class="material-symbols-outlined">arrow_back</span>
             </router-link>
-            <h1 class="text-2xl font-bold">ブックマークを追加</h1>
+            <h1 class="text-2xl font-bold">Add Bookmark</h1>
         </div>
 
         <div class="card bg-base-100 shadow border border-base-200">

@@ -5,10 +5,10 @@
                 <router-link to="/mahjong" class="btn btn-ghost btn-sm btn-square">
                     <span class="material-symbols-outlined">arrow_back</span>
                 </router-link>
-                <h1 class="text-2xl font-bold">プレーヤー管理</h1>
+                <h1 class="text-2xl font-bold">Player Management</h1>
             </div>
             <button class="btn btn-primary btn-sm" @click="openAddModal">
-                <span class="material-symbols-outlined text-sm">add</span> 追加
+                <span class="material-symbols-outlined text-sm">add</span> Add Player
             </button>
         </div>
 

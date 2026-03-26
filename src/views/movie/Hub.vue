@@ -4,7 +4,7 @@
         <div class="flex items-center gap-2">
             <h1 class="text-2xl font-bold flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary">movie</span>
-                動画
+                Movie
             </h1>
         </div>
 

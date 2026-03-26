@@ -3,7 +3,7 @@
         <!-- ヘッダー -->
         <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-primary">share</span>
-            <h1 class="text-xl font-bold">ブックマークに追加</h1>
+            <h1 class="text-xl font-bold">Share Bookmark</h1>
         </div>
 
         <!-- URL未指定時の手動入力欄 -->
@@ -97,7 +97,7 @@
                         <li
                             v-if="tagInput.trim().length > 0 && !filteredTagSuggestions.some(t => t.name === tagInput.trim())">
                             <a @mousedown="createAndSelectTag" class="text-primary font-bold">NEW: {{ tagInput.trim()
-                                }}</a>
+                            }}</a>
                         </li>
                     </ul>
                 </div>

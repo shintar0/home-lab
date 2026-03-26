@@ -5,7 +5,7 @@
                 <router-link to="/anniversary" class="btn btn-ghost btn-circle btn-sm">
                     <span class="material-symbols-outlined">arrow_back</span>
                 </router-link>
-                <span class="material-symbols-outlined">celebration</span> 記念日を登録
+                <span class="material-symbols-outlined">celebration</span> Input Anniversary
             </h1>
         </div>
 

@@ -5,16 +5,16 @@
                 <router-link to="/mahjong" class="btn btn-ghost btn-sm btn-square">
                     <span class="material-symbols-outlined">arrow_back</span>
                 </router-link>
-                <h1 class="text-2xl font-bold">対局詳細</h1>
+                <h1 class="text-2xl font-bold">Match Details</h1>
             </div>
             <div class="flex gap-2">
                 <router-link v-if="match" :to="`/mahjong/input/${match.id}`" class="btn btn-outline btn-sm">
                     <span class="material-symbols-outlined text-sm">edit</span>
-                    編集
+                    Edit
                 </router-link>
                 <button v-if="match" class="btn btn-outline btn-error btn-sm" @click="confirmDelete">
                     <span class="material-symbols-outlined text-sm">delete</span>
-                    削除
+                    Delete
                 </button>
             </div>
         </div>

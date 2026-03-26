@@ -5,7 +5,7 @@
                 <span class="material-symbols-outlined">arrow_back</span>
             </router-link>
             <h1 class="text-2xl font-bold">
-                {{ isEdit ? '対局を編集' : '新規対局' }}
+                {{ isEdit ? 'Edit Match' : 'New Match' }}
             </h1>
         </div>
 
@@ -80,7 +80,7 @@
                     <!-- 参加プレーヤー選択 -->
                     <div class="">
                         <div class="label block mb-1"><span class="">参加プレーヤー（{{ matchForm.match_type === 4 ? '4人' : '3人'
-                        }}）</span></div>
+                                }}）</span></div>
                         <div class="flex flex-wrap gap-2">
                             <label v-for="player in allPlayers" :key="player.id"
                                 class="flex items-center gap-2 cursor-pointer">
@@ -213,7 +213,7 @@
                             class="alert alert-warning py-2 text-sm">
                             <span class="material-symbols-outlined text-sm">warning</span>
                             合計が {{ (BASE_CHIP * matchForm.player_ids.length).toLocaleString() }} 枚になっていません（現在: {{
-                            chipSum }}
+                                chipSum }}
                             枚）。計算が間違っていませんか？
                         </div>
                     </div>

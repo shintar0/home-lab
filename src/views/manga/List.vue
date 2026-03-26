@@ -14,7 +14,7 @@
           @mousedown="handleLongPressStart" @mouseup="handleLongPressEnd" @mouseleave="handleLongPressEnd"
           @touchstart.prevent="handleLongPressStart" @touchend="handleLongPressEnd" @touchcancel="handleLongPressEnd">{{
             showHiddenMode ? 'lock_open' : 'auto_stories' }}</span>
-        漫画
+        Manga
         <span v-if="showHiddenMode" class="badge badge-warning badge-sm font-normal">SECRET</span>
       </h1>
       <!-- アイコンのみボタン群（sm以上） -->

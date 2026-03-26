@@ -4,7 +4,7 @@
       <RouterLink to="/manga" class="btn btn-ghost btn-sm">
         <span class="material-symbols-outlined">arrow_back</span>
       </RouterLink>
-      <h1 class="text-2xl font-bold">漫画アップロード</h1>
+      <h1 class="text-2xl font-bold">Upload Manga</h1>
     </div>
 
     <div class="card bg-base-100 shadow border border-base-200">

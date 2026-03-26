@@ -5,7 +5,7 @@
                 <span class="material-symbols-outlined">casino</span> Mahjong
             </h1>
             <router-link to="/mahjong/input" class="btn btn-primary btn-sm">
-                <span class="material-symbols-outlined text-sm">add</span> 新規対局
+                <span class="material-symbols-outlined text-sm">add</span> New Match
             </router-link>
         </div>
 
@@ -52,11 +52,11 @@
                                     <span class="material-symbols-outlined text-sm">location_on</span>
                                     {{ match.location }}
                                 </span>
-                                <span class="badge badge-outline badge-sm">{{ match.match_type }}麻雀</span>
+                                <span class="badge badge-outline badge-sm">{{ match.match_type }} Mahjong</span>
                             </div>
                         </div>
-                        <div class="text-right flex-shrink-0">
-                            <div class="text-sm text-gray-500">{{ match.game_count }}ゲーム</div>
+                        <div class="text-right shrink-0">
+                            <div class="text-sm text-gray-500">{{ match.game_count }} Games</div>
                         </div>
                     </div>
                     <!-- 参加プレーヤー（収支付き） -->

@@ -7,7 +7,7 @@
                     <span class="material-symbols-outlined">arrow_back</span>
                 </router-link>
                 <h1 class="text-2xl font-bold flex items-center gap-2">
-                    <span class="material-symbols-outlined">sports_golf</span> マイクラブセット
+                    <span class="material-symbols-outlined">sports_golf</span> My Clubs
                 </h1>
             </div>
             <button class="btn btn-primary btn-sm" @click="openCreateModal">

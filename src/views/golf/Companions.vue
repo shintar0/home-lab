@@ -7,11 +7,11 @@
                     <span class="material-symbols-outlined">arrow_back</span>
                 </router-link>
                 <h1 class="text-2xl font-bold flex items-center gap-2">
-                    <span class="material-symbols-outlined">group</span> 同伴者
+                    <span class="material-symbols-outlined">group</span> Companions
                 </h1>
             </div>
             <button class="btn btn-primary btn-sm" @click="openCreateModal">
-                <span class="material-symbols-outlined text-sm">add</span> 追加
+                <span class="material-symbols-outlined text-sm">add</span> Add
             </button>
         </div>
 
