@@ -9,6 +9,7 @@ import {
 } from "../../../db/schema/golf.js";
 import type { RoundDetail, RoundWithCourses } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import * as companionService from "./companion.service.js";
 
 /**
  * [一覧取得] 全ラウンドを取得（コース情報含む）
@@ -84,6 +85,9 @@ export const getRoundById = async (
 		.where(eq(roundCourses.round_id, id))
 		.orderBy(roundCourses.order);
 
+	// 同伴者情報を取得
+	const companionList = await companionService.getCompanionsByRoundId(id, db);
+
 	if (courseInfos.length === 0) {
 		return {
 			id: round.id,
@@ -92,6 +96,7 @@ export const getRoundById = async (
 				id: 0,
 				name: "Unknown",
 			},
+			companions: companionList,
 			courses: [],
 		};
 	}
@@ -150,6 +155,7 @@ export const getRoundById = async (
 			id: courseInfos[0].club_id,
 			name: courseInfos[0].club_name,
 		},
+		companions: companionList,
 		courses: coursesData,
 	};
 };

@@ -2,9 +2,11 @@ import {
 	clubClubTags,
 	clubs,
 	clubTags,
+	companions,
 	courses,
 	holes,
 	myClubs,
+	roundCompanions,
 	roundCourses,
 	rounds,
 	scores,
@@ -34,6 +36,12 @@ export interface ClubWithTags extends Clubs {
 	/** 紐付けられたタグ一覧 */
 	tags: ClubTag[];
 }
+
+/** 同伴者（schema: golf, table: companions） */
+export type Companion = typeof companions.$inferSelect;
+
+/** ラウンドと同伴者の中間テーブル（schema: golf, table: round_companions） */
+export type RoundCompanion = typeof roundCompanions.$inferSelect;
 
 /**
  * コース（schema: golf, table: courses）
@@ -109,6 +117,8 @@ export type RoundDetail = {
 		id: number;
 		name: string;
 	};
+	/** ラウンドに紐づく同伴者一覧 */
+	companions: Companion[];
 	courses: {
 		id: number;
 		name: string;

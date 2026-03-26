@@ -2,6 +2,7 @@ import { Router } from "express";
 import asyncHandler from "express-async-handler";
 import * as clubsController from "../controllers/golf/clubs.controller.js";
 import * as clubTagController from "../controllers/golf/clubTag.controller.js";
+import * as companionController from "../controllers/golf/companion.controller.js";
 import * as coursesController from "../controllers/golf/courses.controller.js";
 import * as holesController from "../controllers/golf/holes.controller.js";
 import * as myClubsController from "../controllers/golf/my-clubs.controller.js";
@@ -67,6 +68,32 @@ router.delete(
 );
 router.put("/rounds/:id", asyncHandler(roundsController.updateRound));
 router.delete("/rounds/:id", asyncHandler(roundsController.deleteRound));
+
+// ラウンド別同伴者管理（/rounds/:id/companions）
+router.get(
+	"/rounds/:id/companions",
+	asyncHandler(companionController.getCompanionsByRoundId),
+);
+router.post(
+	"/rounds/:id/companions",
+	asyncHandler(companionController.attachCompanionToRound),
+);
+router.delete(
+	"/rounds/:id/companions/:companionId",
+	asyncHandler(companionController.detachCompanionFromRound),
+);
+
+// 同伴者マスタ管理（/companions）
+router.get("/companions", asyncHandler(companionController.getAllCompanions));
+router.post("/companions", asyncHandler(companionController.createCompanion));
+router.put(
+	"/companions/:companionId",
+	asyncHandler(companionController.updateCompanion),
+);
+router.delete(
+	"/companions/:companionId",
+	asyncHandler(companionController.deleteCompanion),
+);
 
 // Scores
 router.get("/scores", asyncHandler(scoresController.getAllScores));

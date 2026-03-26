@@ -3,6 +3,7 @@ import type {
 	Clubs,
 	ClubTag,
 	ClubWithTags,
+	Companion,
 	Courses,
 	GolfSummary,
 	Holes,
@@ -362,6 +363,88 @@ export const updateMyClub = async (
  */
 export const deleteMyClub = async (id: number): Promise<void> => {
 	return request<void>(`/golf/my-clubs/${id}`, {
+		method: "DELETE",
+	});
+};
+
+/**
+ * 同伴者一覧の取得
+ *
+ * @returns 同伴者情報の配列（名前順）
+ */
+export const getCompanions = async (): Promise<Companion[]> => {
+	return request<Companion[]>("/golf/companions");
+};
+
+/**
+ * 同伴者の作成
+ *
+ * @param data 同伴者データ（name必須、iconはbase64 WebP任意）
+ * @returns 作成された同伴者
+ */
+export const createCompanion = async (data: {
+	name: string;
+	icon?: string | null;
+}): Promise<Companion> => {
+	return request<Companion>("/golf/companions", {
+		method: "POST",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * 同伴者の更新
+ *
+ * @param companionId 同伴者ID
+ * @param data 更新データ
+ * @returns 更新された同伴者
+ */
+export const updateCompanion = async (
+	companionId: number,
+	data: { name: string; icon?: string | null },
+): Promise<Companion> => {
+	return request<Companion>(`/golf/companions/${companionId}`, {
+		method: "PUT",
+		body: JSON.stringify(data),
+	});
+};
+
+/**
+ * 同伴者の削除（紐づくラウンド関係もcascade削除）
+ *
+ * @param companionId 同伴者ID
+ */
+export const deleteCompanion = async (companionId: number): Promise<void> => {
+	await request<void>(`/golf/companions/${companionId}`, { method: "DELETE" });
+};
+
+/**
+ * ラウンドに同伴者を紐付ける
+ *
+ * @param roundId ラウンドID
+ * @param companionId 同伴者ID
+ */
+export const attachCompanionToRound = async (
+	roundId: number,
+	companionId: number,
+): Promise<void> => {
+	await request<void>(`/golf/rounds/${roundId}/companions`, {
+		method: "POST",
+		body: JSON.stringify({ companion_id: companionId }),
+	});
+};
+
+/**
+ * ラウンドから同伴者を外す
+ *
+ * @param roundId ラウンドID
+ * @param companionId 同伴者ID
+ */
+export const detachCompanionFromRound = async (
+	roundId: number,
+	companionId: number,
+): Promise<void> => {
+	await request<void>(`/golf/rounds/${roundId}/companions/${companionId}`, {
 		method: "DELETE",
 	});
 };

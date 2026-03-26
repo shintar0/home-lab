@@ -3,7 +3,8 @@ import { ref, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
 import * as golfApi from "../../api/golf";
 import { toJSTDateString } from "../../utils/date";
-import type { Clubs, Courses, Holes } from "../../../types/golf";
+import type { Clubs, Companion, Courses, Holes } from "../../../types/golf";
+import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 
 const router = useRouter();
 const loading = ref(false);
@@ -16,6 +17,10 @@ const courses = ref<Courses[]>([]);
 const selectedClubId = ref<number | null>(null);
 const selectedCourseId1 = ref<number | null>(null);
 const selectedCourseId2 = ref<number | null>(null);
+
+// 同伴者
+const allCompanions = ref<Companion[]>([]);
+const selectedCompanions = ref<Companion[]>([]);
 
 const course1Holes = ref<Holes[]>([]);
 const course2Holes = ref<Holes[]>([]);
@@ -52,6 +57,15 @@ const newCourseName = ref("");
 const fetchClubs = async () => {
     try {
         clubs.value = await golfApi.getClubs();
+    } catch (e) {
+        console.error(e);
+    }
+};
+
+// 同伴者一覧の取得
+const fetchCompanions = async () => {
+    try {
+        allCompanions.value = await golfApi.getCompanions();
     } catch (e) {
         console.error(e);
     }
@@ -208,12 +222,13 @@ const save = async () => {
             }
         }
 
-        await golfApi.createRoundBulk({
+        const result = await golfApi.createRoundBulk({
             played_at: new Date(roundDate.value),
             club: { type: "existing" as const, club_id: selectedClubId.value },
             courses: buildCoursesPayload(),
             scores: scoresInputs
         });
+        await attachCompanions(result.round_id);
         router.push("/golf");
     } catch (e) {
         console.error(e);
@@ -223,16 +238,24 @@ const save = async () => {
     }
 };
 
+// 保存後のラウンドに同伴者を一括紐付けするヘルパー
+const attachCompanions = async (roundId: number) => {
+    for (const companion of selectedCompanions.value) {
+        await golfApi.attachCompanionToRound(roundId, companion.id);
+    }
+};
+
 // 仮保存（スコアなしでラウンド情報だけ保存）
 const saveProvisional = async () => {
     if (!selectedClubId.value || !selectedCourseId1.value) return;
     provisionalSaving.value = true;
     try {
-        await golfApi.createRoundBulk({
+        const result = await golfApi.createRoundBulk({
             played_at: new Date(roundDate.value),
             club: { type: "existing" as const, club_id: selectedClubId.value },
             courses: buildCoursesPayload(),
         });
+        await attachCompanions(result.round_id);
         router.push("/golf/scores");
     } catch (e) {
         console.error(e);
@@ -289,6 +312,7 @@ const saveCourse = async () => {
 
 onMounted(() => {
     fetchClubs();
+    fetchCompanions();
 });
 </script>
 
@@ -323,6 +347,16 @@ onMounted(() => {
                 <div class="w-full">
                     <label class="label block mb-1"><span class="">Date</span></label>
                     <input type="date" v-model="roundDate" class="input w-full" />
+                </div>
+                <!-- 同伴者選択 -->
+                <div class="w-full mt-2">
+                    <label class="label block mb-1"><span class="">同伴者</span></label>
+                    <AutocompleteSelect
+                        :options="allCompanions"
+                        v-model="selectedCompanions"
+                        :multiple="true"
+                        placeholder="同伴者を検索..."
+                    />
                 </div>
             </div>
         </div>

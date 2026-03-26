@@ -60,6 +60,25 @@
               <div class="stat-value">{{ totalPutts }}</div>
             </div>
           </div>
+
+          <!-- 同伴者 -->
+          <div v-if="round.companions.length > 0 || editing" class="mt-3">
+            <p class="text-sm text-base-content/60 mb-1">同伴者</p>
+            <template v-if="!editing">
+              <div class="flex flex-wrap gap-2">
+                <div v-for="c in round.companions" :key="c.id" class="flex items-center gap-1">
+                  <div class="w-6 h-6 rounded-full overflow-hidden bg-base-300 flex items-center justify-center">
+                    <img v-if="c.icon" :src="c.icon" class="w-full h-full object-cover" />
+                    <span v-else class="material-symbols-outlined text-xs">person</span>
+                  </div>
+                  <span class="text-sm">{{ c.name }}</span>
+                </div>
+              </div>
+            </template>
+            <template v-else>
+              <AutocompleteSelect :options="allCompanions" v-model="editingCompanions" :multiple="true" placeholder="同伴者を検索..." />
+            </template>
+          </div>
         </div>
       </div>
 
@@ -320,8 +339,9 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import * as golfApi from "../../api/golf";
-import type { RoundDetail } from "../../../types/golf";
+import type { Companion, RoundDetail } from "../../../types/golf";
 import type { RoundBulkUpdateInput } from "../../../validations/golf/round-bulk";
+import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 
 type HoleForm = {
   holeId: number;
@@ -357,6 +377,8 @@ const editing = ref(false);
 const saving = ref(false);
 const deleting = ref(false);
 const loadingHoles = ref(false);
+const allCompanions = ref<Companion[]>([]);
+const editingCompanions = ref<Companion[]>([]);
 
 const displayPlayedAt = computed(() => roundDate.value || round.value?.played_at);
 
@@ -631,6 +653,7 @@ const startEdit = async () => {
     } else {
       setFormsFromRound(round.value);
     }
+    editingCompanions.value = [...(round.value?.companions ?? [])];
     editing.value = true;
   } finally {
     loadingHoles.value = false;
@@ -682,6 +705,12 @@ const onSave = async () => {
   saving.value = true;
   try {
     await golfApi.updateRoundBulk(roundId, payload);
+    // 同伴者の差分同期
+    const original = round.value?.companions ?? [];
+    const toDetach = original.filter((c) => !editingCompanions.value.some((e) => e.id === c.id));
+    const toAttach = editingCompanions.value.filter((c) => !original.some((o) => o.id === c.id));
+    for (const c of toDetach) await golfApi.detachCompanionFromRound(roundId, c.id);
+    for (const c of toAttach) await golfApi.attachCompanionToRound(roundId, c.id);
     await fetchRound();
     editing.value = false;
   } catch (e) {
@@ -708,12 +737,13 @@ const onDelete = async () => {
   }
 };
 
-onMounted(() => {
+onMounted(async () => {
   if (roundId) {
     fetchRound();
   } else {
     error.value = "Invalid Round ID";
     loading.value = false;
   }
+  allCompanions.value = await golfApi.getCompanions();
 });
 </script>

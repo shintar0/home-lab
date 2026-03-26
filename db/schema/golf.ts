@@ -133,3 +133,30 @@ export const myClubs = golfSchema.table("my_clubs", {
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
+
+// 同伴者テーブル
+export const companions = golfSchema.table("companions", {
+	id: serial("id").primaryKey(),
+	name: varchar("name", { length: 100 }).notNull(),
+	// base64エンコードされたWebP画像（幅320px, quality 0.6）nullable
+	icon: text("icon"),
+	created_at: timestamp("created_at").notNull().defaultNow(),
+	updated_at: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// ラウンドと同伴者の中間テーブル
+export const roundCompanions = golfSchema.table(
+	"round_companions",
+	{
+		id: serial("id").primaryKey(),
+		round_id: integer("round_id")
+			.references(() => rounds.id, { onDelete: "cascade" })
+			.notNull(),
+		companion_id: integer("companion_id")
+			.references(() => companions.id, { onDelete: "cascade" })
+			.notNull(),
+		created_at: timestamp("created_at").notNull().defaultNow(),
+		updated_at: timestamp("updated_at").notNull().defaultNow(),
+	},
+	(t) => [unique().on(t.round_id, t.companion_id)],
+);
