@@ -62,7 +62,44 @@
                 <h2 class="font-bold text-base mb-3 flex items-center gap-2 text-base-content/70">
                     <span class="material-symbols-outlined text-primary">star</span> 主要な分析
                 </h2>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+
+                <!-- スコア・平均グループ -->
+                <p class="text-xs text-base-content/40 uppercase tracking-widest mb-2 px-1">スコア記録 / 平均</p>
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <!-- ベストスコア -->
+                    <div class="card bg-base-100 shadow-sm border border-base-200 border-t-2 border-t-success">
+                        <div class="card-body p-4">
+                            <span class="material-symbols-outlined text-success text-2xl">emoji_events</span>
+                            <p class="text-xs text-base-content/50 mt-1 uppercase tracking-wide">ベストスコア</p>
+                            <template v-if="summary && summary.best">
+                                <p class="text-3xl font-bold mt-1 text-success">{{ summary.best.total_strokes }}</p>
+                                <p class="text-xs text-base-content/40 mt-1">
+                                    Putts: {{ summary.best.total_putters }}<br />
+                                    {{ formatDate(summary.best.played_at) }}<br />
+                                    {{ summary.best.club_name }}
+                                </p>
+                            </template>
+                            <p v-else class="text-sm text-base-content/40 mt-2">—</p>
+                        </div>
+                    </div>
+
+                    <!-- 直近のスコア -->
+                    <div class="card bg-base-100 shadow-sm border border-base-200 border-t-2 border-t-info">
+                        <div class="card-body p-4">
+                            <span class="material-symbols-outlined text-info text-2xl">schedule</span>
+                            <p class="text-xs text-base-content/50 mt-1 uppercase tracking-wide">直近のスコア</p>
+                            <template v-if="summary && summary.latest">
+                                <p class="text-3xl font-bold mt-1">{{ summary.latest.total_strokes }}</p>
+                                <p class="text-xs text-base-content/40 mt-1">
+                                    Putts: {{ summary.latest.total_putters }}<br />
+                                    {{ formatDate(summary.latest.played_at) }}<br />
+                                    {{ summary.latest.club_name }}
+                                </p>
+                            </template>
+                            <p v-else class="text-sm text-base-content/40 mt-2">—</p>
+                        </div>
+                    </div>
+
                     <!-- 平均スコア -->
                     <div class="card bg-base-100 shadow-sm border border-base-200 border-t-2 border-t-primary">
                         <div class="card-body p-4">
@@ -82,7 +119,11 @@
                             <p class="text-xs text-base-content/40">パット / ラウンド</p>
                         </div>
                     </div>
+                </div>
 
+                <!-- オン率・パットグループ -->
+                <p class="text-xs text-base-content/40 uppercase tracking-widest mb-2 px-1">グリーンオン率 / パット</p>
+                <div class="grid grid-cols-2 gap-3">
                     <!-- パーオン率 -->
                     <div class="card bg-base-100 shadow-sm border border-base-200 border-t-2 border-t-success">
                         <div class="card-body p-4">
@@ -294,7 +335,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import * as golfApi from "../../api/golf";
-import type { AnalyticsPeriod, GolfAnalytics } from "../../../types/golf";
+import type { AnalyticsPeriod, GolfAnalytics, GolfSummary } from "../../../types/golf";
 
 // ===== 期間定義 =====
 const PERIODS: { value: AnalyticsPeriod; label: string }[] = [
@@ -392,13 +433,20 @@ const rateItems: {
 // ===== ステート =====
 const period = ref<AnalyticsPeriod>("all");
 const analytics = ref<GolfAnalytics | null>(null);
+const summary = ref<GolfSummary | null>(null);
 const loading = ref(true);
 const helpDialogRef = ref<HTMLDialogElement | null>(null);
+
+// 日付フォーマット
+const formatDate = (d: string | Date) => new Date(d).toLocaleDateString();
 
 const loadAnalytics = async () => {
     loading.value = true;
     try {
-        analytics.value = await golfApi.getAnalytics(period.value);
+        [analytics.value, summary.value] = await Promise.all([
+            golfApi.getAnalytics(period.value),
+            golfApi.getSummary(),
+        ]);
     } catch (e) {
         console.error(e);
     } finally {
