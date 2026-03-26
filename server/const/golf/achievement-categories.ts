@@ -58,17 +58,10 @@ export const ACHIEVEMENT_CATEGORIES: AchievementCategoryDefinition[] = [
 		hint: "スコア（18刻み）",
 		items: [
 			{
-				id: "score-72",
-				label: "72切り（パープレー）",
-				description: "1ラウンドで72打以下",
-				checkRound: (round) => round.total_strokes <= 72,
-				detailFormatter: ({ round }) => `${round.total_strokes}打`,
-			},
-			{
-				id: "score-90",
-				label: "90切り（ボギーペース）",
-				description: "1ラウンドで90打以下",
-				checkRound: (round) => round.total_strokes <= 90,
+				id: "score-126",
+				label: "126切り（トリペース）",
+				description: "1ラウンドで126打以下",
+				checkRound: (round) => round.total_strokes <= 126,
 				detailFormatter: ({ round }) => `${round.total_strokes}打`,
 			},
 			{
@@ -79,10 +72,17 @@ export const ACHIEVEMENT_CATEGORIES: AchievementCategoryDefinition[] = [
 				detailFormatter: ({ round }) => `${round.total_strokes}打`,
 			},
 			{
-				id: "score-126",
-				label: "126切り（トリペース）",
-				description: "1ラウンドで126打以下",
-				checkRound: (round) => round.total_strokes <= 126,
+				id: "score-90",
+				label: "90切り（ボギーペース）",
+				description: "1ラウンドで90打以下",
+				checkRound: (round) => round.total_strokes <= 90,
+				detailFormatter: ({ round }) => `${round.total_strokes}打`,
+			},
+			{
+				id: "score-72",
+				label: "72切り（パープレー）",
+				description: "1ラウンドで72打以下",
+				checkRound: (round) => round.total_strokes <= 72,
 				detailFormatter: ({ round }) => `${round.total_strokes}打`,
 			},
 		],
@@ -167,12 +167,11 @@ export const ACHIEVEMENT_CATEGORIES: AchievementCategoryDefinition[] = [
 		hint: "安定したスコア",
 		items: [
 			{
-				id: "stability-double-par",
-				label: "ダブルパー無し",
-				description: "すべてのホールでダブルパー未満を達成",
-				checkRound: (round) =>
-					round.holes.every((hole) => hole.strokes < hole.par * 2),
-				detailFormatter: ({ round }) => `最大 +${round.max_over_par}`,
+				id: "stability-no-3putt",
+				label: "3パットなし",
+				description: "1ラウンドで3パットを1度も記録しなかった",
+				checkRound: (round) => round.max_putts <= 2,
+				detailFormatter: ({ round }) => `最大 ${round.max_putts}パット`,
 			},
 			{
 				id: "stability-plus-5",
@@ -196,18 +195,19 @@ export const ACHIEVEMENT_CATEGORIES: AchievementCategoryDefinition[] = [
 				detailFormatter: ({ round }) => `最大 +${round.max_over_par}`,
 			},
 			{
+				id: "stability-double-par",
+				label: "ダブルパー無し",
+				description: "すべてのホールでダブルパー未満を達成",
+				checkRound: (round) =>
+					round.holes.every((hole) => hole.strokes < hole.par * 2),
+				detailFormatter: ({ round }) => `最大 +${round.max_over_par}`,
+			},
+			{
 				id: "stability-no-double-bogey",
 				label: "初のダボなし",
 				description: "+2以上を1ホールも出さなかったラウンド",
 				checkRound: (round) => round.max_over_par < 2,
 				detailFormatter: ({ round }) => `最大 +${round.max_over_par}`,
-			},
-			{
-				id: "stability-no-3putt",
-				label: "3パットなし",
-				description: "1ラウンドで3パットを1度も記録しなかった",
-				checkRound: (round) => round.max_putts <= 2,
-				detailFormatter: ({ round }) => `最大 ${round.max_putts}パット`,
 			},
 		],
 	},
