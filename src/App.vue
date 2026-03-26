@@ -55,20 +55,52 @@
       </ul>
     </div>
   </div>
+
+  <!-- グローバル API エラーダイアログ -->
+  <dialog ref="errorDialogRef" class="modal">
+    <div class="modal-box max-w-lg">
+      <h3 class="font-bold text-lg text-error flex items-center gap-2">
+        <span class="material-symbols-outlined">error</span>
+        エラー {{ apiError?.status }}
+      </h3>
+      <p class="py-4 whitespace-pre-wrap break-all font-mono text-sm">{{ apiError?.message }}</p>
+      <div class="modal-action">
+        <button class="btn" @click="errorDialogRef?.close()">OK</button>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+      <button>close</button>
+    </form>
+  </dialog>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useTheme } from "./utils/useTheme.js";
 
 const router = useRouter();
 const { loadAndApplyTheme } = useTheme();
 
+// グローバル API エラーダイアログ
+const errorDialogRef = ref<HTMLDialogElement | null>(null);
+const apiError = ref<{ status: number; message: string } | null>(null);
+
+const handleApiError = (e: Event) => {
+  const { status, message } = (e as CustomEvent<{ status: number; message: string }>).detail;
+  apiError.value = { status, message };
+  errorDialogRef.value?.showModal();
+};
+
 // 認証済みで初回ロードされたタイミングでテーマを適用する
-//（Settings.vue を開かなくても保存済みテーマが反映される）
+//（Settings.vue を開かなくても保存済テーマが反映される）
 onMounted(() => {
   loadAndApplyTheme();
+  window.addEventListener("api-error", handleApiError);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("api-error", handleApiError);
 });
 
 // モバイルでサイドバーのリンクをタップした後にドロワーを閉じる

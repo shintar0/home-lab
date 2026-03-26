@@ -68,6 +68,20 @@ export async function request<T>(
 
 	if (!response.ok) {
 		const errorBody = await response.text();
+		// レスポンスのJSONの error フィールドがあればそちらを優先する
+		let message: string;
+		try {
+			const json = JSON.parse(errorBody);
+			message = json.error ?? errorBody;
+		} catch {
+			message = errorBody;
+		}
+		// グローバルエラーダイアログに通知
+		window.dispatchEvent(
+			new CustomEvent("api-error", {
+				detail: { status: response.status, message },
+			}),
+		);
 		throw new Error(
 			`API Error: ${response.status} ${response.statusText} - ${errorBody}`,
 		);
