@@ -66,13 +66,7 @@
                     <!-- 平均スコア -->
                     <div class="card bg-base-100 shadow-sm border border-base-200 border-t-2 border-t-primary">
                         <div class="card-body p-4">
-                            <div class="flex items-start justify-between">
-                                <span class="material-symbols-outlined text-primary text-2xl">scoreboard</span>
-                                <div class="tooltip tooltip-left" :data-tip="HELP.avg_score">
-                                    <span
-                                        class="material-symbols-outlined text-sm text-base-content/25 cursor-help">help_outline</span>
-                                </div>
-                            </div>
+                            <span class="material-symbols-outlined text-primary text-2xl">scoreboard</span>
                             <p class="text-xs text-base-content/50 mt-1 uppercase tracking-wide">平均スコア</p>
                             <p class="text-3xl font-bold mt-1">{{ analytics.primary.avg_score ?? '—' }}</p>
                             <p class="text-xs text-base-content/40">打 / ラウンド</p>
@@ -82,13 +76,7 @@
                     <!-- 平均パット数 -->
                     <div class="card bg-base-100 shadow-sm border border-base-200 border-t-2 border-t-primary">
                         <div class="card-body p-4">
-                            <div class="flex items-start justify-between">
-                                <span class="material-symbols-outlined text-primary text-2xl">sports_golf</span>
-                                <div class="tooltip tooltip-left" :data-tip="HELP.avg_putts">
-                                    <span
-                                        class="material-symbols-outlined text-sm text-base-content/25 cursor-help">help_outline</span>
-                                </div>
-                            </div>
+                            <span class="material-symbols-outlined text-primary text-2xl">sports_golf</span>
                             <p class="text-xs text-base-content/50 mt-1 uppercase tracking-wide">平均パット数</p>
                             <p class="text-3xl font-bold mt-1">{{ analytics.primary.avg_putts ?? '—' }}</p>
                             <p class="text-xs text-base-content/40">パット / ラウンド</p>
@@ -98,13 +86,7 @@
                     <!-- パーオン率 -->
                     <div class="card bg-base-100 shadow-sm border border-base-200 border-t-2 border-t-success">
                         <div class="card-body p-4">
-                            <div class="flex items-start justify-between">
-                                <span class="material-symbols-outlined text-success text-2xl">check_circle</span>
-                                <div class="tooltip tooltip-left" :data-tip="HELP.par_on_rate">
-                                    <span
-                                        class="material-symbols-outlined text-sm text-base-content/25 cursor-help">help_outline</span>
-                                </div>
-                            </div>
+                            <span class="material-symbols-outlined text-success text-2xl">check_circle</span>
                             <p class="text-xs text-base-content/50 mt-1 uppercase tracking-wide">パーオン率</p>
                             <p class="text-3xl font-bold mt-1">{{ fmtRate(analytics.primary.par_on_rate) }}</p>
                             <div class="w-full bg-base-200 rounded-full h-1.5 mt-2">
@@ -117,13 +99,7 @@
                     <!-- ボギーオン率 -->
                     <div class="card bg-base-100 shadow-sm border border-base-200 border-t-2 border-t-info">
                         <div class="card-body p-4">
-                            <div class="flex items-start justify-between">
-                                <span class="material-symbols-outlined text-info text-2xl">radio_button_checked</span>
-                                <div class="tooltip tooltip-left" :data-tip="HELP.bogey_on_rate">
-                                    <span
-                                        class="material-symbols-outlined text-sm text-base-content/25 cursor-help">help_outline</span>
-                                </div>
-                            </div>
+                            <span class="material-symbols-outlined text-info text-2xl">radio_button_checked</span>
                             <p class="text-xs text-base-content/50 mt-1 uppercase tracking-wide">ボギーオン率</p>
                             <p class="text-3xl font-bold mt-1">{{ fmtRate(analytics.primary.bogey_on_rate) }}</p>
                             <div class="w-full bg-base-200 rounded-full h-1.5 mt-2">
@@ -136,14 +112,7 @@
                     <!-- ダボオン率 -->
                     <div class="card bg-base-100 shadow-sm border border-base-200 border-t-2 border-t-warning">
                         <div class="card-body p-4">
-                            <div class="flex items-start justify-between">
-                                <span
-                                    class="material-symbols-outlined text-warning text-2xl">radio_button_unchecked</span>
-                                <div class="tooltip tooltip-left" :data-tip="HELP.double_bogey_on_rate">
-                                    <span
-                                        class="material-symbols-outlined text-sm text-base-content/25 cursor-help">help_outline</span>
-                                </div>
-                            </div>
+                            <span class="material-symbols-outlined text-warning text-2xl">radio_button_unchecked</span>
                             <p class="text-xs text-base-content/50 mt-1 uppercase tracking-wide">ダボオン率</p>
                             <p class="text-3xl font-bold mt-1">{{ fmtRate(analytics.primary.double_bogey_on_rate) }}</p>
                             <div class="w-full bg-base-200 rounded-full h-1.5 mt-2">
@@ -156,13 +125,7 @@
                     <!-- 1・2パット率 -->
                     <div class="card bg-base-100 shadow-sm border border-base-200 border-t-2 border-t-secondary">
                         <div class="card-body p-4">
-                            <div class="flex items-start justify-between">
-                                <span class="material-symbols-outlined text-secondary text-2xl">grid_4x4</span>
-                                <div class="tooltip tooltip-left" :data-tip="HELP.one_two_putt_rate">
-                                    <span
-                                        class="material-symbols-outlined text-sm text-base-content/25 cursor-help">help_outline</span>
-                                </div>
-                            </div>
+                            <span class="material-symbols-outlined text-secondary text-2xl">grid_4x4</span>
                             <p class="text-xs text-base-content/50 mt-1 uppercase tracking-wide">1・2パット率</p>
                             <p class="text-3xl font-bold mt-1">{{ fmtRate(analytics.primary.one_two_putt_rate) }}</p>
                             <div class="w-full bg-base-200 rounded-full h-1.5 mt-2">
@@ -186,13 +149,7 @@
                     <div v-for="item in avgItems" :key="item.key"
                         class="card bg-base-100 shadow-sm border border-base-200">
                         <div class="card-body p-3">
-                            <div class="flex items-center gap-1 mb-1">
-                                <span class="text-xs text-base-content/50 font-semibold">{{ item.label }}</span>
-                                <div class="tooltip tooltip-bottom" :data-tip="item.help">
-                                    <span
-                                        class="material-symbols-outlined text-xs text-base-content/25 cursor-help">help_outline</span>
-                                </div>
-                            </div>
+                            <span class="text-xs text-base-content/50 font-semibold">{{ item.label }}</span>
                             <p class="text-xl font-bold">
                                 {{ fmtAvgShort(getDetailValue(item.key)) }}
                                 <span class="text-xs font-normal text-base-content/40">回/R</span>
@@ -207,14 +164,8 @@
                         class="card bg-base-100 shadow-sm border border-base-200">
                         <div class="card-body p-4">
                             <div class="flex items-center justify-between mb-1">
-                                <div class="flex items-center gap-1">
-                                    <span class="text-xs text-base-content/50 font-semibold uppercase tracking-wide">{{
-                                        item.label }}</span>
-                                    <div class="tooltip tooltip-bottom" :data-tip="item.help">
-                                        <span
-                                            class="material-symbols-outlined text-xs text-base-content/25 cursor-help">help_outline</span>
-                                    </div>
-                                </div>
+                                <span class="text-xs text-base-content/50 font-semibold uppercase tracking-wide">{{
+                                    item.label }}</span>
                                 <span v-if="getDetailCount(item.countKey) < 10 && getDetailCount(item.countKey) > 0"
                                     class="badge badge-xs badge-warning">
                                     {{ getDetailCount(item.countKey) }}件
@@ -248,10 +199,6 @@
                             <div class="flex items-center justify-between mb-3">
                                 <div class="flex items-center gap-1">
                                     <h3 class="font-bold text-sm">打球方向</h3>
-                                    <div class="tooltip tooltip-bottom" :data-tip="HELP.direction">
-                                        <span
-                                            class="material-symbols-outlined text-xs text-base-content/25 cursor-help">help_outline</span>
-                                    </div>
                                 </div>
                                 <span class="text-xs text-base-content/40">{{ directionTotal }} ホール</span>
                             </div>
@@ -282,10 +229,6 @@
                             <div class="flex items-center justify-between mb-3">
                                 <div class="flex items-center gap-1">
                                     <h3 class="font-bold text-sm">当たり</h3>
-                                    <div class="tooltip tooltip-bottom" :data-tip="HELP.result">
-                                        <span
-                                            class="material-symbols-outlined text-xs text-base-content/25 cursor-help">help_outline</span>
-                                    </div>
                                 </div>
                                 <span class="text-xs text-base-content/40">{{ resultTotal }} ホール</span>
                             </div>
@@ -409,10 +352,10 @@ const helpItems = {
 };
 
 // OB/ペナ/バンカーカード定義
-const avgItems: { key: keyof GolfAnalytics["detail"]; label: string; help: string }[] = [
-    { key: "avg_ob", label: "平均OB", help: HELP.avg_ob },
-    { key: "avg_penalty", label: "平均ペナルティ", help: HELP.avg_penalty },
-    { key: "avg_bunker", label: "平均バンカー", help: HELP.avg_bunker },
+const avgItems: { key: keyof GolfAnalytics["detail"]; label: string }[] = [
+    { key: "avg_ob", label: "平均OB" },
+    { key: "avg_penalty", label: "平均ペナルティ" },
+    { key: "avg_bunker", label: "平均バンカー" },
 ];
 
 // 率カード定義
@@ -421,7 +364,6 @@ const rateItems: {
     rateKey: keyof GolfAnalytics["detail"];
     countKey: keyof GolfAnalytics["detail"];
     label: string;
-    help: string;
     inputHint: string;
 }[] = [
         {
@@ -429,7 +371,6 @@ const rateItems: {
             rateKey: "fairway_hit_rate",
             countKey: "fairway_data_count",
             label: "FW率",
-            help: HELP.fairway_hit_rate,
             inputHint: "打球方向（par4/5）",
         },
         {
@@ -437,7 +378,6 @@ const rateItems: {
             rateKey: "clean_hit_rate",
             countKey: "clean_hit_data_count",
             label: "クリーンヒット率",
-            help: HELP.clean_hit_rate,
             inputHint: "当たり",
         },
         {
@@ -445,7 +385,6 @@ const rateItems: {
             rateKey: "par3_on_rate",
             countKey: "par3_data_count",
             label: "ワンオン率",
-            help: HELP.par3_on_rate,
             inputHint: "打球方向（par3）",
         },
     ];
