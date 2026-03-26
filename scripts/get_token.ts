@@ -1,5 +1,9 @@
 // get_token.ts
-// 実行コマンド: `dotenv -e .env.prod -- node --import tsx scripts/get_token.ts`
+// Gmail APIのOAuthリフレッシュトークンを取得するスクリプト
+// 実行コマンド: `npx dotenv -e .env.prod -- node --import tsx scripts/get_token.ts`
+// 取得したリフレッシュトークンは下記コマンドでfly.ioのsecretsに設定してください。
+// `flyctl secrets set GMAIL_REFRESH_TOKEN=<取得したリフレッシュトークン>`
+
 import "dotenv/config";
 import readline from "node:readline";
 import { OAuth2Client } from "google-auth-library";
