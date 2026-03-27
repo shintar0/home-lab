@@ -18,7 +18,7 @@
 			]
 		}
 	},
-	"postCreateCommand": "pnpm install && pnpm db:migrate:dev",
+	"postCreateCommand": "scripts/post_create_command.sh",
 	"forwardPorts": [10111, 10110, 9100, 9101],
 	"portsAttributes": {
 		"10111": {
@@ -38,5 +38,8 @@
 			"onAutoForward": "silent"
 		}
 	},
-	"remoteUser": "node"
+	"remoteUser": "node",
+	"containerEnv": {
+		"GITHUB_TOKEN": "${localEnv:GITHUB_TOKEN}"
+	}
 }
