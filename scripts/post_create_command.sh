@@ -13,4 +13,4 @@ echo "$GITHUB_TOKEN" | gh auth login --with-token
 set -e
 # dotfiles をクローンしてinstall.shを実行
 gh repo clone shintar0/dotfiles /home/node/dotfiles
-DOTFILES_GIT_REBASE=true /home/node/dotfiles/install.sh
+DOTFILES_DEVCONTAINER=true DOTFILES_GIT_REBASE=true /home/node/dotfiles/install.sh
