@@ -41,7 +41,6 @@
 	"remoteUser": "node",
 	"containerEnv": {
 		"GITHUB_TOKEN": "${localEnv:GITHUB_TOKEN}",
-		"DEVCONTAINER": "true",
-		"DOTFILES_GIT_REBASE": "true"
+		"DEVCONTAINER": "true"
 	}
 }
