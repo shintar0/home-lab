@@ -35,5 +35,5 @@ RUN npm install -g pnpm
 RUN curl -L https://fly.io/install.sh | FLYCTL_INSTALL=/usr/local sh
 ENV PATH="/usr/local/bin:$PATH"
 
-# ユーザー切り替え
-USER node
+# sudo をインストール
+RUN apt-get update && apt-get install -y sudo

@@ -38,7 +38,7 @@
 			"onAutoForward": "silent"
 		}
 	},
-	"remoteUser": "node",
+	"remoteUser": "root",
 	"containerEnv": {
 		"GITHUB_TOKEN": "${localEnv:GITHUB_TOKEN}"
 	}
