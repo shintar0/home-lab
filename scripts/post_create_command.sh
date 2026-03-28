@@ -11,6 +11,6 @@ pnpm db:migrate:dev
 set +e
 echo "$GITHUB_TOKEN" | gh auth login --with-token
 set -e
-# dotfiles をクローンしてセットアップスクリプトを実行
+# dotfiles をクローンしてinstall.shを実行
 gh repo clone shintar0/dotfiles /home/node/dotfiles
-/home/node/dotfiles/setup.sh
+/home/node/dotfiles/install.sh

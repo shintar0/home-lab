@@ -40,6 +40,7 @@
 	},
 	"remoteUser": "node",
 	"containerEnv": {
-		"GITHUB_TOKEN": "${localEnv:GITHUB_TOKEN}"
+		"GITHUB_TOKEN": "${localEnv:GITHUB_TOKEN}",
+		"DEVCONTAINER": "true"
 	}
 }
