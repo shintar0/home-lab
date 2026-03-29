@@ -37,3 +37,7 @@ ENV PATH="/usr/local/bin:$PATH"
 
 # sudo をインストール
 RUN apt-get update && apt-get install -y sudo
+
+# dotfiles をクローンしてインストール
+RUN git clone https://github.com/shintar0/dotfiles.git ~/dotfiles
+RUN DOTFILES_DEVCONTAINER=true DOTFILES_GIT_REBASE=true DOTFILES_FISH=true ~/dotfiles/install.sh
