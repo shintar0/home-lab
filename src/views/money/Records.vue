@@ -356,11 +356,12 @@ const fetchData = async () => {
 		categories.value = catsRes;
 		groups.value = groupsRes;
 
-		// 全グループをデフォルトで閉じた状態にする
-		const closedGroups = Object.fromEntries(
-			groupsRes.map(({ id }) => [id, false])
-		);
-		openGroups.value = closedGroups;
+		// 未登録のグループはデフォルトで閉じた状態にする（既存の開閉状態は維持）
+		groupsRes.forEach((g) => {
+			if (!(g.id in openGroups.value)) {
+				openGroups.value[g.id] = false;
+			}
+		});
 
 		// Assets
 		if (assetsRes.length > 0) {
