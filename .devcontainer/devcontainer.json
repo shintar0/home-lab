@@ -38,5 +38,8 @@
 			"onAutoForward": "silent"
 		}
 	},
-	"remoteUser": "root"
+	"remoteUser": "root",
+	"mounts": [
+		"source=${localEnv:HOME}/.config/gh,target=/root/.config/gh,type=bind"
+	]
 }
