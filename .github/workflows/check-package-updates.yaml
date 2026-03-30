@@ -23,71 +23,10 @@ jobs:
         with:
           node-version: 24
 
-      - name: Check for outdated packages
-        id: outdated
-        run: |
-          set +e
-          OUTPUT=$(pnpm outdated 2>&1)
-          EXIT_CODE=$?
-          set -e
-
-          # exit code 1 はアップデート対象あり、0 は最新
-          if [ $EXIT_CODE -ne 0 ]; then
-            echo "has_updates=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_updates=false" >> "$GITHUB_OUTPUT"
-          fi
-
-          {
-            echo "output<<HEREDOC"
-            echo "$OUTPUT"
-            echo "HEREDOC"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Check for security vulnerabilities
-        id: audit
-        run: |
-          set +e
-          OUTPUT=$(pnpm audit 2>&1)
-          EXIT_CODE=$?
-          set -e
-
-          # exit code 1 は脆弱性あり、0 は問題なし
-          if [ $EXIT_CODE -ne 0 ]; then
-            echo "has_vulnerabilities=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_vulnerabilities=false" >> "$GITHUB_OUTPUT"
-          fi
-
-          {
-            echo "output<<HEREDOC"
-            echo "$OUTPUT"
-            echo "HEREDOC"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Notify Slack
-        if: steps.outdated.outputs.has_updates == 'true' || steps.audit.outputs.has_vulnerabilities == 'true'
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-          OUTDATED_OUTPUT: ${{ steps.outdated.outputs.output }}
-          AUDIT_OUTPUT: ${{ steps.audit.outputs.output }}
-          HAS_UPDATES: ${{ steps.outdated.outputs.has_updates }}
-          HAS_VULNERABILITIES: ${{ steps.audit.outputs.has_vulnerabilities }}
-        run: |
-          node -e "
-            const sections = [];
-            if (process.env.HAS_UPDATES === 'true') {
-              sections.push('📦 *パッケージアップデートあり*\n\`\`\`\n' + process.env.OUTDATED_OUTPUT + '\n\`\`\`');
-            }
-            if (process.env.HAS_VULNERABILITIES === 'true') {
-              sections.push('🚨 *セキュリティ脆弱性あり*\n\`\`\`\n' + process.env.AUDIT_OUTPUT + '\n\`\`\`');
-            }
-            const text = sections.join('\n\n');
-            fetch(process.env.SLACK_WEBHOOK_URL, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ text }),
-            }).then(r => {
-              if (!r.ok) throw new Error('Slack通知に失敗しました: ' + r.status);
-            });
-          "
+      - uses: shintar0/check-update-action@v1
+        id: check_updates
+        with:
+          manager: pnpm
+          enable_slack: true
+          webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
+          whitelist_file: whitelist.yaml

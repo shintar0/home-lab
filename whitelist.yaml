@@ -1,0 +1,5 @@
+packages:
+  - name: "vite"
+    skipped_version: "*"
+  - name: "vue"
+    skipped_version: "3.*"
