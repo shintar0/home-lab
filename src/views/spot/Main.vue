@@ -54,10 +54,10 @@
             class="w-full rounded-xl overflow-hidden border border-base-200 shadow relative isolate"
             style="height: 60vh; min-height: 300px;">
             <!-- 位置指定モードの案内（クリックでキャンセル） -->
-            <div v-if="pickingLocation" class="absolute inset-0 z-1000 flex items-start justify-center"
-                style="pointer-events: none;">
-                <div class="bg-primary text-primary-content px-4 py-2 rounded-b-xl text-sm font-medium shadow-lg mt-0 flex items-center gap-3"
-                    style="pointer-events: auto;">
+            <div v-if="pickingLocation"
+                class="absolute inset-0 z-1000 flex items-start justify-center pointer-events-none">
+                <div
+                    class="bg-primary text-primary-content px-4 py-2 rounded-b-xl text-sm font-medium shadow-lg mt-0 flex items-center gap-3 pointer-events-auto">
                     <span class="material-symbols-outlined text-sm">my_location</span>
                     地図をクリックして場所を指定してください
                     <button class="btn btn-xs btn-ghost text-primary-content border border-primary-content/40"
