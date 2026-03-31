@@ -6,7 +6,6 @@ import { bookmarks } from "../../../db/schema/bookmark.js";
 import { mailBlacklist } from "../../../db/schema/mail.js";
 import { mangas } from "../../../db/schema/manga.js";
 import { movies } from "../../../db/schema/movie.js";
-import { files as noteFiles } from "../../../db/schema/note.js";
 import { entries as passwordEntries } from "../../../db/schema/password.js";
 import { spots } from "../../../db/schema/spot.js";
 import { db } from "../../db.js";
@@ -27,7 +26,6 @@ describe("home.home-counts.controller", () => {
 			db.delete(bookmarks),
 			db.delete(mangas),
 			db.delete(movies),
-			db.delete(noteFiles),
 			db.delete(passwordEntries),
 			db.delete(spots),
 		]);
@@ -43,7 +41,6 @@ describe("home.home-counts.controller", () => {
 				manga: 0,
 				movie: 0,
 				password: 0,
-				note: 0,
 				spot: 0,
 			});
 		});
@@ -119,16 +116,6 @@ describe("home.home-counts.controller", () => {
 			expect(res.body.password).toBe(2);
 		});
 
-		it("ノートは全件カウントされる", async () => {
-			await db.insert(noteFiles).values([
-				{ name: "メモ1", content: "" },
-				{ name: "メモ2", content: "内容あり" },
-			]);
-			const res = await request(app).get("/api/home/counts");
-			expect(res.status).toBe(200);
-			expect(res.body.note).toBe(2);
-		});
-
 		it("スポットは全件カウントされる", async () => {
 			await db.insert(spots).values([
 				{ name: "カフェA", genre: "restaurant" },
@@ -149,7 +136,6 @@ describe("home.home-counts.controller", () => {
 						{ url: "https://b.com" },
 						{ url: "https://c.com", hidden: true },
 					]),
-				db.insert(noteFiles).values([{ name: "ノート", content: "" }]),
 				db
 					.insert(passwordEntries)
 					.values([{ service_name: "ServiceA", login_type: "id_pw" }]),
@@ -157,7 +143,6 @@ describe("home.home-counts.controller", () => {
 			const res = await request(app).get("/api/home/counts");
 			expect(res.status).toBe(200);
 			expect(res.body.bookmark).toBe(2);
-			expect(res.body.note).toBe(1);
 			expect(res.body.password).toBe(1);
 			expect(res.body.manga).toBe(0);
 			expect(res.body.movie).toBe(0);

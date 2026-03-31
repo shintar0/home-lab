@@ -3,7 +3,6 @@ import { bookmarks } from "../../../db/schema/bookmark.js";
 import { mailBlacklist } from "../../../db/schema/mail.js";
 import { mangas } from "../../../db/schema/manga.js";
 import { movies } from "../../../db/schema/movie.js";
-import { files as noteFiles } from "../../../db/schema/note.js";
 import { entries as passwordEntries } from "../../../db/schema/password.js";
 import { spots } from "../../../db/schema/spot.js";
 import type { HomeCounts } from "../../../types/home.js";
@@ -20,7 +19,6 @@ export const getHomeCounts = async (
 		[mangaRow],
 		[movieRow],
 		[passwordRow],
-		[noteRow],
 		[spotRow],
 		[mailBlacklistRow],
 	] = await Promise.all([
@@ -41,8 +39,6 @@ export const getHomeCounts = async (
 			.where(and(eq(movies.hidden, false), eq(movies.super_secret, false))),
 		// パスワード：全件
 		db.select({ cnt: count() }).from(passwordEntries),
-		// ノート：全件
-		db.select({ cnt: count() }).from(noteFiles),
 		// スポット：全件
 		db.select({ cnt: count() }).from(spots),
 		// メール通知ブラックリスト：全件
@@ -54,7 +50,6 @@ export const getHomeCounts = async (
 		manga: mangaRow.cnt,
 		movie: movieRow.cnt,
 		password: passwordRow.cnt,
-		note: noteRow.cnt,
 		spot: spotRow.cnt,
 		mailBlacklist: mailBlacklistRow.cnt,
 	};

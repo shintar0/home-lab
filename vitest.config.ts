@@ -83,14 +83,6 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "📝 note",
-					include: ["server/**/note/**/*.test.ts"],
-					fileParallelism: false,
-				},
-			},
-			{
-				extends: true,
-				test: {
 					name: "🔑 authentication",
 					include: ["server/**/authentication/**/*.test.ts"],
 					fileParallelism: false,
