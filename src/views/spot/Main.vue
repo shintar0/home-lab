@@ -54,9 +54,10 @@
             class="w-full rounded-xl overflow-hidden border border-base-200 shadow relative isolate"
             style="height: 60vh; min-height: 300px;">
             <!-- 位置指定モードの案内（クリックでキャンセル） -->
-            <div v-if="pickingLocation" class="absolute inset-0 z-1000 flex items-start justify-center">
-                <div
-                    class="bg-primary text-primary-content px-4 py-2 rounded-b-xl text-sm font-medium shadow-lg mt-0 flex items-center gap-3">
+            <div v-if="pickingLocation" class="absolute inset-0 z-1000 flex items-start justify-center"
+                style="pointer-events: none;">
+                <div class="bg-primary text-primary-content px-4 py-2 rounded-b-xl text-sm font-medium shadow-lg mt-0 flex items-center gap-3"
+                    style="pointer-events: auto;">
                     <span class="material-symbols-outlined text-sm">my_location</span>
                     地図をクリックして場所を指定してください
                     <button class="btn btn-xs btn-ghost text-primary-content border border-primary-content/40"
@@ -121,7 +122,7 @@
                         <!-- タグ -->
                         <div v-if="spot.tags && spot.tags.length > 0" class="flex flex-wrap gap-1">
                             <span v-for="tag in spot.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                            }}</span>
+                                }}</span>
                         </div>
                         <!-- 評価（訪問済みのみ） -->
                         <div v-if="spot.visited && spot.rating" class="flex items-center gap-0.5">
@@ -263,7 +264,7 @@
                         <button type="button" class="btn btn-xs" :class="pickingLocation ? 'btn-error' : 'btn-outline'"
                             @click="togglePickLocation">
                             <span class="material-symbols-outlined text-xs">{{ pickingLocation ? 'close' : 'my_location'
-                            }}</span>
+                                }}</span>
                             {{ pickingLocation ? 'キャンセル' : '地図で指定' }}
                         </button>
                     </div>
