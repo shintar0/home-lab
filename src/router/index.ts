@@ -159,12 +159,6 @@ const router = createRouter({
 			name: "password",
 			component: () => import("../views/password/Main.vue"),
 		},
-		// ノート・メモ機能
-		{
-			path: "/note",
-			name: "note",
-			component: () => import("../views/note/Main.vue"),
-		},
 		// 記念日機能
 		{
 			path: "/anniversary",

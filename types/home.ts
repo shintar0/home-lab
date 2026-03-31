@@ -8,8 +8,6 @@ export type HomeCounts = {
 	movie: number;
 	/** パスワード数 */
 	password: number;
-	/** ノート数 */
-	note: number;
 	/** スポット数 */
 	spot: number;
 	/** メール通知ブラックリスト数 */

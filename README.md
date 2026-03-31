@@ -32,7 +32,6 @@
 - Manga: 漫画
 - Money: 家計簿管理
 - Movie: 動画
-- Note: メモ
 - Notify: 通知機能
 - Recipe: レシピ管理
 - Password: パスワード管理
