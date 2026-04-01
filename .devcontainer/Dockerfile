@@ -38,6 +38,15 @@ ENV PATH="/usr/local/bin:$PATH"
 # sudo をインストール
 RUN apt-get update && apt-get install -y sudo
 
+# node ユーザーに sudo 権限を付与
+RUN echo "node ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+# devcontainer 内では chsh をパスワードなしで実行できるようにする
+# （VS Code の dotfiles 機能が run-user-commands フェーズで chsh を呼ぶため）
+RUN echo "auth sufficient pam_permit.so" > /etc/pam.d/chsh
+
+USER node
+
 # dotfiles をクローンしてインストール
 RUN git clone https://github.com/shintar0/dotfiles.git ~/dotfiles
-RUN DOTFILES_DEVCONTAINER=true DOTFILES_GIT_REBASE=true DOTFILES_FISH=true ~/dotfiles/install.sh
+RUN DOTFILES_DEVCONTAINER=true DOTFILES_GIT_REBASE=true DOTFILES_FISH=true DOTFILES_CLAUDE_CODE=true ~/dotfiles/install.sh
