@@ -9,6 +9,11 @@ services:
       - ..:/workspace:cached
       # ホストの gh 認証情報をコンテナと共有（ホストで gh auth login しておくだけで動く）
       - ${HOME}/.config/gh:/home/node/.config/gh:ro
+      # ホストの claude 認証情報をコンテナと共有（ホストで claude auth login しておくだけで動く）
+      # ディレクトリごとではなく必要なファイルのみマウント（dotfiles が CLAUDE.md シンボリックリンクを管理するため）
+      - ${HOME}/.claude/settings.json:/home/node/.claude/settings.json
+      - ${HOME}/.claude/.credentials.json:/home/node/.claude/.credentials.json
+      - ${HOME}/.claude.json:/home/node/.claude.json
     command: sleep infinity
     working_dir: /workspace
     ports:
