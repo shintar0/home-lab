@@ -1,17 +1,8 @@
 import { z } from "zod";
 
-export const spotGenreSchema = z.enum([
-	"restaurant",
-	"shopping",
-	"leisure",
-	"accommodation",
-	"other",
-]);
-
 /** スポット作成・更新のリクエストボディスキーマ */
 export const spotBodySchema = z.object({
 	name: z.string().min(1),
-	genre: spotGenreSchema,
 	// フロントエンドがタグなし時に null を送るケースを許容
 	tags: z.array(z.string()).optional().nullable(),
 	lat: z.number().optional().nullable(),
@@ -31,7 +22,6 @@ export const spotBodySchema = z.object({
 
 /** スポット一覧取得のクエリパラメータスキーマ */
 export const spotQuerySchema = z.object({
-	genre: spotGenreSchema.optional(),
 	visited: z
 		.string()
 		.optional()

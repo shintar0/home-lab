@@ -27,7 +27,6 @@ app.use(errorHandler);
 /** テスト用スポットの最低限のデータ */
 const baseSpot = {
 	name: "テスト食堂",
-	genre: "restaurant",
 	visited: false,
 };
 
@@ -45,29 +44,18 @@ describe("spot.spots.controller", () => {
 
 		it("スポット一覧を返す", async () => {
 			await db.insert(spots).values([
-				{ name: "食堂A", genre: "restaurant", visited: false },
-				{ name: "宿B", genre: "accommodation", visited: true },
+				{ name: "食堂A", visited: false },
+				{ name: "宿B", visited: true },
 			]);
 			const res = await request(app).get("/api/spots");
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(2);
 		});
 
-		it("ジャンルでフィルタリングできる", async () => {
-			await db.insert(spots).values([
-				{ name: "食堂A", genre: "restaurant", visited: false },
-				{ name: "遊園地B", genre: "leisure", visited: false },
-			]);
-			const res = await request(app).get("/api/spots?genre=restaurant");
-			expect(res.status).toBe(200);
-			expect(res.body.length).toBe(1);
-			expect(res.body[0].name).toBe("食堂A");
-		});
-
 		it("訪問済みでフィルタリングできる", async () => {
 			await db.insert(spots).values([
-				{ name: "食堂A", genre: "restaurant", visited: false },
-				{ name: "食堂B", genre: "restaurant", visited: true },
+				{ name: "食堂A", visited: false },
+				{ name: "食堂B", visited: true },
 			]);
 			const res = await request(app).get("/api/spots?visited=true");
 			expect(res.status).toBe(200);
@@ -100,7 +88,6 @@ describe("spot.spots.controller", () => {
 			const res = await request(app).post("/api/spots").send(baseSpot);
 			expect(res.status).toBe(201);
 			expect(res.body.name).toBe("テスト食堂");
-			expect(res.body.genre).toBe("restaurant");
 			expect(res.body.visited).toBe(false);
 		});
 
@@ -109,8 +96,7 @@ describe("spot.spots.controller", () => {
 				.post("/api/spots")
 				.send({
 					name: "高級旅館",
-					genre: "accommodation",
-					tags: ["高級", "温泉"],
+					tags: ["高級", "温泉", "宿泊"],
 					lat: 35.6811,
 					lng: 139.7671,
 					address: "東京都千代田区",
@@ -121,19 +107,12 @@ describe("spot.spots.controller", () => {
 					rating: 5,
 				});
 			expect(res.status).toBe(201);
-			expect(res.body.tags).toEqual(["高級", "温泉"]);
+			expect(res.body.tags).toEqual(["高級", "温泉", "宿泊"]);
 			expect(res.body.rating).toBe(5);
 		});
 
 		it("不正なBody → 400", async () => {
 			const res = await request(app).post("/api/spots").send({ invalid: true });
-			expect(res.status).toBe(400);
-		});
-
-		it("不正なジャンル → 400", async () => {
-			const res = await request(app)
-				.post("/api/spots")
-				.send({ name: "テスト", genre: "invalid_genre", visited: false });
 			expect(res.status).toBe(400);
 		});
 	});
@@ -143,7 +122,6 @@ describe("spot.spots.controller", () => {
 			const inserted = await db.insert(spots).values(baseSpot).returning();
 			const res = await request(app).put(`/api/spots/${inserted[0].id}`).send({
 				name: "更新後食堂",
-				genre: "restaurant",
 				visited: true,
 				visited_date: "2024-06-01",
 				rating: 4,

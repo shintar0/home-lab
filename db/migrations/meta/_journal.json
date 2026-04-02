@@ -379,6 +379,13 @@
 			"when": 1774944096098,
 			"tag": "0053_remove_note",
 			"breakpoints": true
+		},
+		{
+			"idx": 54,
+			"version": "7",
+			"when": 1775095231211,
+			"tag": "0054_remove_spot_genre",
+			"breakpoints": true
 		}
 	]
 }

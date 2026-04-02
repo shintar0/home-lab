@@ -14,13 +14,13 @@
 
         <!-- フィルターバー -->
         <div class="flex flex-wrap gap-2 items-center">
-            <!-- ジャンルフィルター -->
+            <!-- カテゴリフィルター -->
             <div class="flex flex-wrap gap-1">
-                <button v-for="g in genreOptions" :key="g.value" class="btn btn-xs"
-                    :class="genreFilter === g.value ? 'btn-primary' : 'btn-outline'"
-                    @click="genreFilter = genreFilter === g.value ? null : g.value">
-                    <span class="material-symbols-outlined text-xs">{{ g.icon }}</span>
-                    {{ g.label }}
+                <button v-for="rule in TAG_STYLE_RULES" :key="rule.key" class="btn btn-xs"
+                    :class="categoryFilter === rule.key ? 'btn-primary' : 'btn-ghost btn-outline'"
+                    @click="categoryFilter = categoryFilter === rule.key ? null : rule.key">
+                    <span class="material-symbols-outlined text-xs">{{ rule.style.icon }}</span>
+                    {{ rule.label }}
                 </button>
             </div>
             <!-- 訪問済みフィルター -->
@@ -80,7 +80,7 @@
                     :position="fromLonLat([spot.lng!, spot.lat!])" :stopEvent="false">
                     <div :style="{ pointerEvents: pickingLocation ? 'none' : 'auto' }" class="cursor-pointer"
                         :title="spot.name" @click.stop="openDetail(spot)">
-                        <MapPinIcon :color="genreColor(spot.genre)" :icon="genreIcon(spot.genre)" />
+                        <MapPinIcon :color="tagStyle(spot.tags).color" :icon="tagStyle(spot.tags).icon" />
                     </div>
                 </ol-overlay>
             </ol-map>
@@ -103,9 +103,8 @@
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
                                 <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white"
-                                    :class="genreColorBg(spot.genre)">
-                                    <span class="material-symbols-outlined text-sm">{{
-                                        genreIcon(spot.genre) }}</span>
+                                    :class="tagStyle(spot.tags).bgClass">
+                                    <span class="material-symbols-outlined text-sm">{{ tagStyle(spot.tags).icon }}</span>
                                 </div>
                                 <div class="min-w-0">
                                     <div class="font-semibold text-sm truncate">{{ spot.name }}</div>
@@ -113,8 +112,6 @@
                                 </div>
                             </div>
                             <div class="flex flex-col items-end gap-1 shrink-0">
-                                <span class="badge badge-sm" :class="genreBadge(spot.genre)">{{
-                                    genreLabel(spot.genre) }}</span>
                                 <span v-if="spot.visited" class="badge badge-sm badge-success">行った</span>
                                 <span v-else class="badge badge-sm badge-warning">行きたい</span>
                             </div>
@@ -144,14 +141,12 @@
             </form>
             <div class="flex items-start gap-3 mb-4">
                 <div class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 text-white"
-                    :class="genreColorBg(selectedSpot.genre)">
-                    <span class="material-symbols-outlined">{{ genreIcon(selectedSpot.genre) }}</span>
+                    :class="tagStyle(selectedSpot.tags).bgClass">
+                    <span class="material-symbols-outlined">{{ tagStyle(selectedSpot.tags).icon }}</span>
                 </div>
                 <div class="min-w-0 flex-1">
                     <h3 class="font-bold text-lg leading-tight">{{ selectedSpot.name }}</h3>
                     <div class="flex flex-wrap gap-1 mt-1">
-                        <span class="badge badge-sm" :class="genreBadge(selectedSpot.genre)">{{
-                            genreLabel(selectedSpot.genre) }}</span>
                         <span v-if="selectedSpot.visited" class="badge badge-sm badge-success">行った</span>
                         <span v-else class="badge badge-sm badge-warning">行きたい</span>
                     </div>
@@ -231,23 +226,11 @@
                     <input v-model="form.name" type="text" class="input input-sm w-full" placeholder="例: 銀座 すきやばし次郎" />
                 </label>
 
-                <!-- ジャンル -->
-                <div class="w-full">
-                    <div class="label block mb-1 py-1"><span class="">ジャンル <span class="text-error">*</span></span>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <label v-for="g in genreOptions" :key="g.value" class="flex items-center gap-1 cursor-pointer">
-                            <input v-model="form.genre" type="radio" class="radio radio-sm" :value="g.value" />
-                            <span class="text-sm">{{ g.label }}</span>
-                        </label>
-                    </div>
-                </div>
-
                 <!-- タグ -->
                 <div class="w-full">
                     <div class="label block mb-1 py-1"><span class="">タグ</span></div>
                     <AutocompleteSelect :options="allTagOptions" v-model="selectedTagObjects" :multiple="true"
-                        placeholder="タグを検索または新規追加..." :onCreate="createSpotTag" />
+                        placeholder="タグを検索または新規追加（例: グルメ、温泉）..." :onCreate="createSpotTag" />
                 </div>
 
                 <!-- 住所 -->
@@ -323,7 +306,7 @@
 
             <div class="modal-action">
                 <button class="btn btn-ghost" @click="formModalRef?.close()">キャンセル</button>
-                <button class="btn btn-primary" :disabled="!form.name || !form.genre || saving" @click="handleSave">
+                <button class="btn btn-primary" :disabled="!form.name || saving" @click="handleSave">
                     <span v-if="saving" class="loading loading-spinner loading-xs"></span>
                     {{ editingSpot ? '更新' : '追加' }}
                 </button>
@@ -341,15 +324,15 @@ import { computed, onMounted, reactive, ref, watch } from "vue";
 import MapPinIcon from "../../components/MapPinIcon.vue";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import * as spotApi from "../../api/spot";
-import type { Spot, SpotGenre } from "../../../types/spot";
+import type { Spot } from "../../../types/spot";
 
 // ---- 状態 ----
 const loading = ref(true);
 const saving = ref(false);
 const allSpots = ref<Spot[]>([]);
 const viewMode = ref<"map" | "list">("map");
-const genreFilter = ref<SpotGenre | null>(null);
 const visitedFilter = ref<boolean | undefined>(undefined);
+const categoryFilter = ref<string | null>(null);
 const selectedSpot = ref<Spot | null>(null);
 const editingSpot = ref<Spot | null>(null);
 const pickingLocation = ref(false);
@@ -368,7 +351,6 @@ const formModalRef = ref<HTMLDialogElement | null>(null);
 // ---- フォーム ----
 const initialForm = () => ({
     name: "",
-    genre: "restaurant" as SpotGenre,
     tags: [] as string[],
     lat: null as number | null,
     lng: null as number | null,
@@ -381,31 +363,58 @@ const initialForm = () => ({
 });
 const form = reactive(initialForm());
 
-// ---- ジャンル定義 ----
-const genreOptions = [
-    { value: "restaurant" as SpotGenre, label: "グルメ", icon: "restaurant", color: "#ef4444", bgClass: "bg-red-500" },
-    { value: "shopping" as SpotGenre, label: "ショッピング", icon: "shopping_bag", color: "#f59e0b", bgClass: "bg-amber-500" },
-    { value: "leisure" as SpotGenre, label: "レジャー", icon: "park", color: "#3b82f6", bgClass: "bg-blue-500" },
-    { value: "accommodation" as SpotGenre, label: "宿泊", icon: "hotel", color: "#a855f7", bgClass: "bg-purple-500" },
-    { value: "other" as SpotGenre, label: "その他", icon: "place", color: "#6b7280", bgClass: "bg-gray-500" },
+// ---- タグキーワードによるアイコン・カラーのマッピング ----
+type TagStyleDef = { icon: string; color: string; bgClass: string };
+
+const TAG_STYLE_RULES: { key: string; label: string; keywords: string[]; style: TagStyleDef }[] = [
+    {
+        key: "restaurant",
+        label: "レストラン",
+        keywords: ["レストラン"],
+        style: { icon: "restaurant", color: "#ef4444", bgClass: "bg-red-500" },
+    },
+    {
+        key: "fastfood",
+        label: "軽食",
+        keywords: ["ファストフード", "ラーメン", "ファミレス"],
+        style: { icon: "fastfood", color: "#f97316", bgClass: "bg-orange-500" },
+    },
+    {
+        key: "shopping",
+        label: "ショッピング",
+        keywords: ["ショッピング", "ショッピングモール", "商業施設"],
+        style: { icon: "shopping_bag", color: "#f59e0b", bgClass: "bg-amber-500" },
+    },
+    {
+        key: "leisure",
+        label: "レジャー",
+        keywords: ["レジャー", "アウトドア", "入浴施設"],
+        style: { icon: "park", color: "#3b82f6", bgClass: "bg-blue-500" },
+    },
+    {
+        key: "gift",
+        label: "贈答",
+        keywords: ["贈答"],
+        style: { icon: "card_giftcard", color: "#ec4899", bgClass: "bg-pink-500" },
+    },
 ];
 
-function genreOption(genre: string) {
-    return genreOptions.find((g) => g.value === genre) ?? genreOptions[3];
+const DEFAULT_TAG_STYLE: TagStyleDef = { icon: "place", color: "#6b7280", bgClass: "bg-gray-500" };
+
+function tagStyle(tags: string[] | null | undefined): TagStyleDef {
+    if (!tags || tags.length === 0) return DEFAULT_TAG_STYLE;
+    for (const rule of TAG_STYLE_RULES) {
+        if (tags.some((t) => rule.keywords.includes(t))) return rule.style;
+    }
+    return DEFAULT_TAG_STYLE;
 }
-function genreIcon(genre: string) { return genreOption(genre).icon; }
-function genreLabel(genre: string) { return genreOption(genre).label; }
-function genreColorBg(genre: string) { return genreOption(genre).bgClass; }
-function genreColor(genre: string) { return genreOption(genre).color; }
-function genreBadge(genre: string) {
-    const map: Record<string, string> = {
-        restaurant: "badge-error",
-        shopping: "badge-warning",
-        leisure: "badge-info",
-        accommodation: "badge-secondary",
-        other: "badge-ghost",
-    };
-    return map[genre] ?? "badge-ghost";
+
+function tagCategory(tags: string[] | null | undefined): string {
+    if (!tags || tags.length === 0) return "other";
+    for (const rule of TAG_STYLE_RULES) {
+        if (tags.some((t) => rule.keywords.includes(t))) return rule.key;
+    }
+    return "other";
 }
 
 // ---- タグオプション（既存スポットのタグを収集） ----
@@ -423,7 +432,7 @@ const createSpotTag = async (name: string): Promise<{ id: number; name: string }
 // ---- フィルタリング ----
 const filteredSpots = computed(() => {
     return allSpots.value.filter((s) => {
-        if (genreFilter.value && s.genre !== genreFilter.value) return false;
+        if (categoryFilter.value && tagCategory(s.tags) !== categoryFilter.value) return false;
         if (visitedFilter.value !== undefined && s.visited !== visitedFilter.value) return false;
         return true;
     });
@@ -503,7 +512,6 @@ function openEditModal(spot: Spot) {
     editingSpot.value = spot;
     Object.assign(form, {
         name: spot.name,
-        genre: spot.genre,
         tags: spot.tags ? [...spot.tags] : [],
         lat: spot.lat ?? null,
         lng: spot.lng ?? null,
@@ -534,12 +542,11 @@ async function togglePickLocation() {
 
 // ---- 保存 ----
 async function handleSave() {
-    if (!form.name || !form.genre) return;
+    if (!form.name) return;
     saving.value = true;
     try {
         const body: spotApi.SpotBody = {
             name: form.name,
-            genre: form.genre,
             tags: selectedTagObjects.value.length > 0 ? selectedTagObjects.value.map((t) => t.name) : null,
             lat: form.lat,
             lng: form.lng,
