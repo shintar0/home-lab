@@ -45,7 +45,7 @@
     - `Dockerfile`: DevContainer用のDockerイメージ定義
 - `.github`
     - `workflows/deploy.yaml`: GitHubActionsを利用したCD設定ファイル
-    - `copilot-instructions.md`: GitHub Copilotへのコーディング規約・指示
+    - `copilot-instructions.md`: GitHubCopilotへの指示書（`../AGENTS.md`へのシンボリックリンク）
 - `.local`: git管理しないメモ
 - `.pnpm-store`: pnpmのパッケージキャッシュ
 - `.vscode/settings.json`: VSCodeの環境設定
@@ -76,7 +76,9 @@
 - `.env.prod`: 本番用環境変数（.git管理無し、手動でprodのDBにデプロイするときのみ利用想定）
 - `.env.test`: UT用環境変数
 - `.gitignore`: git（管理対象外ファイル指定）設定
+- `AGENTS.md`: AIエージェントへの指示書
 - `biome.json`: biome（フォーマッター）設定
+- `CLAUDE.md`: Claudeへの指示書（`AGENTS.md`へのシンボリックリンク）
 - `Dockerfile`: 本番デプロイ用Dockrefile
 - `drizzle.config.ts`: Drizzle（ORM）設定
 - `fly.toml`: fly（本番用コンテナ実行環境）設定
