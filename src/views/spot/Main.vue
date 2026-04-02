@@ -104,7 +104,8 @@
                             <div class="flex items-center gap-2 min-w-0">
                                 <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white"
                                     :class="tagStyle(spot.tags).bgClass">
-                                    <span class="material-symbols-outlined text-sm">{{ tagStyle(spot.tags).icon }}</span>
+                                    <span class="material-symbols-outlined text-sm">{{ tagStyle(spot.tags).icon
+                                    }}</span>
                                 </div>
                                 <div class="min-w-0">
                                     <div class="font-semibold text-sm truncate">{{ spot.name }}</div>
@@ -397,6 +398,12 @@ const TAG_STYLE_RULES: { key: string; label: string; keywords: string[]; style: 
         keywords: ["贈答"],
         style: { icon: "card_giftcard", color: "#ec4899", bgClass: "bg-pink-500" },
     },
+    {
+        key: "accommodation",
+        label: "宿泊",
+        keywords: ["宿泊", "ホテル", "旅館"],
+        style: { icon: "hotel", color: "#8b5cf6", bgClass: "bg-purple-500" },
+    }
 ];
 
 const DEFAULT_TAG_STYLE: TagStyleDef = { icon: "place", color: "#6b7280", bgClass: "bg-gray-500" };
