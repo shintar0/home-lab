@@ -17,8 +17,7 @@ export const spots = spotSchema.table("spots", {
 
 	// 基本情報
 	name: text("name").notNull(),
-	genre: text("genre").notNull(), // "restaurant" | "shopping" | "leisure" | "accommodation" | "other"
-	tags: text("tags").array(), // 高級・ファミリーなどのタグ
+	tags: text("tags").array(), // グルメ・レジャーなどのジャンルを含むタグ
 
 	// 位置情報
 	lat: doublePrecision("lat"),

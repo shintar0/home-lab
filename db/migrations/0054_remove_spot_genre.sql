@@ -1,0 +1,1 @@
+ALTER TABLE "spot"."spots" DROP COLUMN "genre";

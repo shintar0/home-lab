@@ -1,26 +1,10 @@
 import { spots } from "../db/schema/spot";
 
 /**
- * スポットのジャンル
- * restaurant: ごはん屋さん・カフェ
- * shopping: ショッピング・お土産
- * leisure: レジャー施設・観光スポット
- * accommodation: 宿泊施設・旅館・ホテル
- * other: その他
- */
-export type SpotGenre =
-	| "restaurant"
-	| "shopping"
-	| "leisure"
-	| "accommodation"
-	| "other";
-
-/**
  * スポット（schema: spot, table: spots）
  * @property id - スポットID（主キー）
  * @property name - スポット名
- * @property genre - ジャンル
- * @property tags - タグ（高級・ファミリーなど）
+ * @property tags - タグ（グルメ・レジャーなどのジャンルを含む）
  * @property lat - 緯度
  * @property lng - 経度
  * @property address - 住所

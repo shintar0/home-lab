@@ -117,11 +117,13 @@ describe("home.home-counts.controller", () => {
 		});
 
 		it("スポットは全件カウントされる", async () => {
-			await db.insert(spots).values([
-				{ name: "カフェA", genre: "restaurant" },
-				{ name: "ショップB", genre: "shopping" },
-				{ name: "公園C", genre: "leisure" },
-			]);
+			await db
+				.insert(spots)
+				.values([
+					{ name: "カフェA" },
+					{ name: "ショップB" },
+					{ name: "公園C" },
+				]);
 			const res = await request(app).get("/api/home/counts");
 			expect(res.status).toBe(200);
 			expect(res.body.spot).toBe(3);

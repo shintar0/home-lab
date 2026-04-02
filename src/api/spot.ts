@@ -3,7 +3,6 @@ import { request } from "./client";
 
 export interface SpotBody {
 	name: string;
-	genre: Spot["genre"];
 	tags?: string[] | null;
 	lat?: number | null;
 	lng?: number | null;
@@ -16,17 +15,15 @@ export interface SpotBody {
 }
 
 export interface GetSpotsParams {
-	genre?: Spot["genre"];
 	visited?: boolean;
 }
 
 /**
  * スポット一覧を取得
- * @param params フィルタ条件（ジャンル・訪問済みフラグ）
+ * @param params フィルタ条件（訪問済みフラグ）
  */
 export const getSpots = (params?: GetSpotsParams): Promise<Spot[]> => {
 	const query: Record<string, string> = {};
-	if (params?.genre) query.genre = params.genre;
 	if (params?.visited !== undefined) query.visited = String(params.visited);
 	return request<Spot[]>("/spots", { params: query });
 };

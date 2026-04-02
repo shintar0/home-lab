@@ -8,7 +8,7 @@ import type {
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
 /**
- * [一覧取得] スポット一覧を取得（ジャンル・訪問済みフィルタ可能）
+ * [一覧取得] スポット一覧を取得（訪問済みフィルタ可能）
  * @param query フィルタ条件
  * @param db Drizzle ORMのDBインスタンス
  * @returns スポットの配列
@@ -19,9 +19,6 @@ export const getSpots = async (
 ): Promise<Spot[]> => {
 	const conditions = [];
 
-	if (query.genre !== undefined) {
-		conditions.push(eq(spots.genre, query.genre));
-	}
 	if (query.visited !== undefined) {
 		conditions.push(eq(spots.visited, query.visited));
 	}
@@ -65,7 +62,6 @@ export const createSpot = async (
 		.insert(spots)
 		.values({
 			name: body.name,
-			genre: body.genre,
 			tags: body.tags ?? null,
 			lat: body.lat ?? null,
 			lng: body.lng ?? null,
@@ -97,7 +93,6 @@ export const updateSpot = async (
 		.update(spots)
 		.set({
 			name: body.name,
-			genre: body.genre,
 			tags: body.tags ?? null,
 			lat: body.lat ?? null,
 			lng: body.lng ?? null,
