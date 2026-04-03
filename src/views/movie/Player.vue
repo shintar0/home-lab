@@ -116,6 +116,22 @@ onMounted(async () => {
       playbackRates: [0.5, 1, 1.5, 2],
     });
     player.src({ src: movie.value.play_url, type: "video/mp4" });
+
+    // iOS Safari / PWA では Fullscreen API が利用できないため、
+    // video要素の webkitEnterFullscreen を使ってフルスクリーンを実現する
+    const isIOS =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      const iosPlayer = player as Player & { requestFullscreen: () => Promise<void> };
+      iosPlayer.requestFullscreen = () => {
+        const videoEl = player!.el().querySelector("video") as HTMLVideoElement & {
+          webkitEnterFullscreen?: () => void;
+        };
+        videoEl?.webkitEnterFullscreen?.();
+        return Promise.resolve();
+      };
+    }
   }, 0);
 });
 
