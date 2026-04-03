@@ -266,11 +266,14 @@ describe("anniversary.days.controller", () => {
 	});
 
 	describe("GET /api/anniversary/next", () => {
-		// 今日から相対的に渡日数を計算するヘルパー
+		// 今日から相対的に日数を計算するヘルパー（JST基準）
 		const getRelativeDate = (deltaDays: number): string => {
-			const d = new Date();
+			const todayJST = new Date().toLocaleDateString("sv-SE", {
+				timeZone: "Asia/Tokyo",
+			});
+			const d = new Date(`${todayJST}T00:00:00+09:00`);
 			d.setDate(d.getDate() + deltaDays);
-			return d.toISOString().split("T")[0];
+			return d.toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
 		};
 
 		it("登録なし → 空配列を返す", async () => {

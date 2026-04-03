@@ -3,6 +3,10 @@ import { dayGenres, days, genres } from "../../../db/schema/anniversary.js";
 import type { Days, DayWithGenres } from "../../../types/anniversary.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 
+/** JST（UTC+9）基準で今日の日付を YYYY-MM-DD 形式で返す */
+const getTodayJST = (): string =>
+	new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+
 /**
  * [一覧取得] 全記念日をジャンル付きで取得
  * @param db Drizzle ORMのDBインスタンス
@@ -45,7 +49,8 @@ export const getAnniversaryDaysByMonth = async (
 			// 'none': 月と年が完全一致する場合のみ
 			return dayMonth === month && dayYear === year;
 		})
-		.sort((a, b) => a.date.localeCompare(b.date));
+		// 年に関わらず月内の「日」順に並べる
+		.sort((a, b) => a.date.split("-")[2].localeCompare(b.date.split("-")[2]));
 	return await attachGenresToDays(filteredDays, db);
 };
 
@@ -146,7 +151,7 @@ export const deleteAnniversaryDay = async (
 export const getTodayAnniversaryDays = async (
 	db: typeof import("../../db").db,
 ): Promise<DayWithGenres[]> => {
-	const todayStr = new Date().toISOString().split("T")[0];
+	const todayStr = getTodayJST();
 	const [todayYyyy, todayMm, todayDd] = todayStr.split("-");
 
 	const allDays = await db.select().from(days);
@@ -178,8 +183,8 @@ export const getNextAnniversaryDay = async (
 	const allDays = await db.select().from(days);
 	if (allDays.length === 0) return [];
 
-	// 今日の日付（時刻なし）
-	const todayStr = new Date().toISOString().split("T")[0];
+	// 今日の日付（JST基準、時刻なし）
+	const todayStr = getTodayJST();
 	const today = new Date(`${todayStr}T00:00:00`);
 
 	type Candidate = {
