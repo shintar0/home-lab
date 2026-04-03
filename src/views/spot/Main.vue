@@ -105,7 +105,7 @@
                                 <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white"
                                     :class="tagStyle(spot.tags).bgClass">
                                     <span class="material-symbols-outlined text-sm">{{ tagStyle(spot.tags).icon
-                                    }}</span>
+                                        }}</span>
                                 </div>
                                 <div class="min-w-0">
                                     <div class="font-semibold text-sm truncate">{{ spot.name }}</div>
@@ -120,7 +120,7 @@
                         <!-- タグ -->
                         <div v-if="spot.tags && spot.tags.length > 0" class="flex flex-wrap gap-1">
                             <span v-for="tag in spot.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                                }}</span>
+                            }}</span>
                         </div>
                         <!-- 評価（訪問済みのみ） -->
                         <div v-if="spot.visited && spot.rating" class="flex items-center gap-0.5">
@@ -248,7 +248,7 @@
                         <button type="button" class="btn btn-xs" :class="pickingLocation ? 'btn-error' : 'btn-outline'"
                             @click="togglePickLocation">
                             <span class="material-symbols-outlined text-xs">{{ pickingLocation ? 'close' : 'my_location'
-                                }}</span>
+                            }}</span>
                             {{ pickingLocation ? 'キャンセル' : '地図で指定' }}
                         </button>
                     </div>
@@ -371,13 +371,13 @@ const TAG_STYLE_RULES: { key: string; label: string; keywords: string[]; style: 
     {
         key: "restaurant",
         label: "レストラン",
-        keywords: ["レストラン"],
+        keywords: ["レストラン", "焼肉"],
         style: { icon: "restaurant", color: "#ef4444", bgClass: "bg-red-500" },
     },
     {
         key: "fastfood",
         label: "軽食",
-        keywords: ["ファストフード", "ラーメン", "ファミレス"],
+        keywords: ["ファストフード", "ラーメン", "ファミレス", "回転寿司"],
         style: { icon: "fastfood", color: "#f97316", bgClass: "bg-orange-500" },
     },
     {
@@ -389,13 +389,13 @@ const TAG_STYLE_RULES: { key: string; label: string; keywords: string[]; style: 
     {
         key: "leisure",
         label: "レジャー",
-        keywords: ["レジャー", "アウトドア", "入浴施設"],
+        keywords: ["レジャー", "アウトドア", "入浴施設", "観光", "テーマパーク"],
         style: { icon: "park", color: "#3b82f6", bgClass: "bg-blue-500" },
     },
     {
         key: "gift",
         label: "贈答",
-        keywords: ["贈答"],
+        keywords: ["贈答", "お土産", "ギフト"],
         style: { icon: "card_giftcard", color: "#ec4899", bgClass: "bg-pink-500" },
     },
     {
