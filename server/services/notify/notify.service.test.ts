@@ -11,7 +11,7 @@ import {
 	executePollenForecastJob,
 } from "./notify.service.js";
 
-vi.mock("../../lib/gmail", () => ({
+vi.mock("../../lib/gmail.js", () => ({
 	fetchUnreadMessages: vi.fn(),
 	fetchMessageDetail: vi.fn(),
 }));
