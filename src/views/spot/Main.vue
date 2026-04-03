@@ -6,10 +6,15 @@
                 <span class="material-symbols-outlined text-primary">map</span>
                 Spot
             </h1>
-            <button class="btn btn-primary btn-sm gap-1" @click="openAddModal">
-                <span class="material-symbols-outlined text-sm">add</span>
-                Add
-            </button>
+            <div class="flex gap-2">
+                <RouterLink to="/spot/coloring" class="btn btn-ghost btn-sm btn-square" title="都道府県マップ">
+                    <span class="material-symbols-outlined text-sm">flag</span>
+                </RouterLink>
+                <button class="btn btn-primary btn-sm gap-1" @click="openAddModal">
+                    <span class="material-symbols-outlined text-sm">add</span>
+                    Add
+                </button>
+            </div>
         </div>
 
         <!-- フィルターバー -->
@@ -322,6 +327,7 @@ import type MapBrowserEvent from "ol/MapBrowserEvent";
 import { fromLonLat, toLonLat } from "ol/proj";
 import type { Map as OlMap } from "ol";
 import { computed, onMounted, reactive, ref, watch } from "vue";
+import { RouterLink } from "vue-router";
 import MapPinIcon from "../../components/MapPinIcon.vue";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import * as spotApi from "../../api/spot";
