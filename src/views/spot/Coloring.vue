@@ -42,7 +42,7 @@
                             class="btn btn-sm text-xs min-w-[4rem] transition-all"
                             :class="visitedPrefs.has(pref) ? 'btn-primary' : 'btn-ghost btn-outline text-base-content/40'"
                             @click="openPrefModal(pref)">
-                            {{ pref.replace(/[都道府県]$/, "") }}
+                            {{ pref.replace(/[都府県]$/, "") }}
                         </button>
                     </div>
                 </div>
