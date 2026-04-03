@@ -40,7 +40,7 @@ const EMPTY_ANALYTICS: GolfAnalytics = {
  */
 export const getAnalytics = async (
 	period: AnalyticsPeriod,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<GolfAnalytics> => {
 	const allRounds = await db
 		.select({ id: rounds.id, played_at: rounds.played_at })

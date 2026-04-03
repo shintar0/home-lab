@@ -8,7 +8,7 @@ type CategoryGroups = typeof categoryGroups.$inferSelect;
  * [一覧取得] 全カテゴリグループを取得
  */
 export const getCategoryGroups = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<CategoryGroups[]> => {
 	// 名前昇順で並べる
 	return await db
@@ -22,7 +22,7 @@ export const getCategoryGroups = async (
  */
 export const getCategoryGroupById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<CategoryGroups> => {
 	const result = await db
 		.select()
@@ -41,7 +41,7 @@ export const getCategoryGroupById = async (
  */
 export const createCategoryGroup = async (
 	newGroup: Omit<CategoryGroups, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<CategoryGroups> => {
 	const result = await db.insert(categoryGroups).values(newGroup).returning();
 	return result[0];
@@ -53,7 +53,7 @@ export const createCategoryGroup = async (
 export const updateCategoryGroup = async (
 	id: number,
 	newGroup: Omit<CategoryGroups, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<CategoryGroups> => {
 	const result = await db
 		.update(categoryGroups)
@@ -74,7 +74,7 @@ export const updateCategoryGroup = async (
  */
 export const deleteCategoryGroup = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db
 		.delete(categoryGroups)

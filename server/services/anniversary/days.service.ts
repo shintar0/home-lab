@@ -13,7 +13,7 @@ const getTodayJST = (): string =>
  * @return 全記念日の配列（ジャンル付き）
  */
 export const getAnniversaryDays = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<DayWithGenres[]> => {
 	const allDays = await db.select().from(days).orderBy(days.date);
 	return await attachGenresToDays(allDays, db);
@@ -33,7 +33,7 @@ export const getAnniversaryDays = async (
 export const getAnniversaryDaysByMonth = async (
 	month: number,
 	year: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<DayWithGenres[]> => {
 	const allDays = await db.select().from(days);
 	const filteredDays = allDays
@@ -63,7 +63,7 @@ export const getAnniversaryDaysByMonth = async (
  */
 export const getAnniversaryDayById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<DayWithGenres> => {
 	const result = await db.select().from(days).where(eq(days.id, id)).limit(1);
 	const day = result[0];
@@ -82,7 +82,7 @@ export const getAnniversaryDayById = async (
  */
 export const createAnniversaryDay = async (
 	newDay: Omit<Days, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Days> => {
 	const result = await db.insert(days).values(newDay).returning();
 	return result[0];
@@ -99,7 +99,7 @@ export const createAnniversaryDay = async (
 export const updateAnniversaryDay = async (
 	id: number,
 	newDay: Omit<Days, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Days> => {
 	const result = await db
 		.update(days)
@@ -128,7 +128,7 @@ export const updateAnniversaryDay = async (
  */
 export const deleteAnniversaryDay = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	// 関連するジャンル紐付けを先に削除
 	await db.delete(dayGenres).where(eq(dayGenres.day_id, id));
@@ -149,7 +149,7 @@ export const deleteAnniversaryDay = async (
  * @return 今日の記念日配列（ジャンル付き）。該当なしの場合は空配列
  */
 export const getTodayAnniversaryDays = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<DayWithGenres[]> => {
 	const todayStr = getTodayJST();
 	const [todayYyyy, todayMm, todayDd] = todayStr.split("-");
@@ -178,7 +178,7 @@ export const getTodayAnniversaryDays = async (
  * @return 近い順に最大3件の記念日配列（登録なしの場合は空配列）
  */
 export const getNextAnniversaryDay = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<import("../../../types/anniversary.js").NextAnniversary> => {
 	const allDays = await db.select().from(days);
 	if (allDays.length === 0) return [];
@@ -294,7 +294,7 @@ export const getNextAnniversaryDay = async (
  */
 const attachGenresToDays = async (
 	dayList: Days[],
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<DayWithGenres[]> => {
 	if (dayList.length === 0) return [];
 

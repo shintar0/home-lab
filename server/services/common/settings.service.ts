@@ -6,7 +6,7 @@ import type { Settings } from "../../../types/common.js";
  * @return 設定のキーと値のオブジェクト
  */
 export const getSettings = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Settings[]> => {
 	return await db.select().from(settings);
 };
@@ -17,7 +17,7 @@ export const getSettings = async (
  * @return 更新された設定
  */
 export const upsertSettings = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 	newSetting: Omit<Settings, "created_at" | "updated_at">,
 ): Promise<Settings> => {
 	const result = await db

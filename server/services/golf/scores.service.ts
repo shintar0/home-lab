@@ -9,7 +9,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  * @return 全スコアの配列
  */
 export const getScores = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Scores[]> => {
 	return await db.select().from(scores);
 };
@@ -23,7 +23,7 @@ export const getScores = async (
  */
 export const getScoreById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Scores> => {
 	const result = await db
 		.select()
@@ -63,7 +63,7 @@ export const createScore = async (
 		bunker?: number | null;
 		penalty?: number | null;
 	},
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Scores> => {
 	const result = await db
 		.insert(scores)
@@ -108,7 +108,7 @@ export const updateScore = async (
 		bunker?: number | null;
 		penalty?: number | null;
 	},
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Scores> => {
 	const result = await db
 		.update(scores)
@@ -141,7 +141,7 @@ export const updateScore = async (
  */
 export const deleteScore = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db.delete(scores).where(eq(scores.id, id)).returning();
 	if (!result || result.length === 0) {

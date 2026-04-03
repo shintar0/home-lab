@@ -17,7 +17,7 @@ import type { GolfSummary, RoundScoreInfo } from "../../../types/golf.js";
 export const getGolfSummary = async (
 	startDate: string,
 	endDate: string,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<GolfSummary> => {
 	const targetRounds = await db
 		.select()

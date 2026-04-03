@@ -1,4 +1,4 @@
-import { dayGenres, days, genres } from "../db/schema/anniversary";
+import { dayGenres, days, genres } from "../db/schema/anniversary.js";
 
 /**
  * 記念日（schema: anniversary, table: day）

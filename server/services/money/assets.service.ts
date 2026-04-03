@@ -18,7 +18,7 @@ export const getAssets = async (
 	startMonth: number,
 	endYear: number,
 	endMonth: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Assets[]> => {
 	// assetsのyear+monthでbetween検索
 	const start = startYear * 100 + startMonth;
@@ -34,7 +34,7 @@ export const getAssets = async (
  */
 export const getAssetById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Assets> => {
 	const result = await db
 		.select()
@@ -53,7 +53,7 @@ export const getAssetById = async (
  */
 export const upsertAsset = async (
 	newAsset: Omit<Assets, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Assets> => {
 	// 既存レコードをyear+monthで検索
 	const existing = await db
@@ -91,7 +91,7 @@ export const upsertAsset = async (
  */
 export const deleteAsset = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	// 削除前にロック確認
 	const target = await db
@@ -114,7 +114,7 @@ export const deleteAsset = async (
 export const isMonthLocked = async (
 	year: number,
 	month: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<boolean> => {
 	const result = await db
 		.select({ locked: assets.locked })
@@ -132,7 +132,7 @@ export const lockMonth = async (
 	year: number,
 	month: number,
 	locked: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Assets> => {
 	const existing = await db
 		.select()

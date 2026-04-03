@@ -24,7 +24,7 @@ import { getMatchGames } from "./games.service.js";
  * [一覧取得] 全対局を日時降順で取得（参加プレーヤー情報・ゲーム数・収支付き）
  */
 export const getMatches = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<MatchWithPlayers[]> => {
 	const allMatches = await db.select().from(matches).orderBy(matches.played_at);
 
@@ -121,7 +121,7 @@ export const getMatches = async (
  */
 export const getMatchById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<MatchDetail> => {
 	const result = await db
 		.select()
@@ -175,7 +175,7 @@ export const createMatch = async (
 		player_ids: number[];
 		chips?: number[];
 	},
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Matches> => {
 	return await db.transaction(async (tx) => {
 		const { player_ids, chips, ...matchData } = data;
@@ -204,7 +204,7 @@ export const updateMatch = async (
 		player_ids: number[];
 		chips?: number[];
 	},
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Matches> => {
 	return await db.transaction(async (tx) => {
 		const { player_ids, chips, ...matchData } = data;
@@ -236,7 +236,7 @@ export const updateMatch = async (
  */
 export const deleteMatch = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	await db.transaction(async (tx) => {
 		const gameRows = await tx

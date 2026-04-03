@@ -11,7 +11,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  */
 export const getAnniversaryDayGenresByDayId = async (
 	dayId: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<DayGenres[]> => {
 	return await db.select().from(dayGenres).where(eq(dayGenres.day_id, dayId));
 };
@@ -24,7 +24,7 @@ export const getAnniversaryDayGenresByDayId = async (
  */
 export const createAnniversaryDayGenre = async (
 	newDayGenre: Omit<DayGenres, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<DayGenres> => {
 	const result = await db.insert(dayGenres).values(newDayGenre).returning();
 	return result[0];
@@ -38,7 +38,7 @@ export const createAnniversaryDayGenre = async (
  */
 export const deleteAnniversaryDayGenre = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db
 		.delete(dayGenres)
@@ -59,7 +59,7 @@ export const deleteAnniversaryDayGenre = async (
 export const deleteAnniversaryDayGenreByIds = async (
 	dayId: number,
 	genreId: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db
 		.delete(dayGenres)

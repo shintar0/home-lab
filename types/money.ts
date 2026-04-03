@@ -5,7 +5,7 @@ import {
 	itemCategories,
 	monthlyMemos,
 	records,
-} from "../db/schema/money";
+} from "../db/schema/money.js";
 
 /**
  * カテゴリグループ（schema: money, table: category_groups）

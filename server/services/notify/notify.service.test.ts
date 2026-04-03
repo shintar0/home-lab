@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mailBlacklist, notifiedMails } from "../../../db/schema/mail.js";
 import { histories, menus, stores } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
-import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail";
+import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail.js";
 import { fetchKantoPollenForecast } from "../../lib/pollen.js";
 import {
 	executeDinnerRecommendationJob,

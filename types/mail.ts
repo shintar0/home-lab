@@ -1,4 +1,4 @@
-import { mailBlacklist, notifiedMails } from "../db/schema/mail";
+import { mailBlacklist, notifiedMails } from "../db/schema/mail.js";
 
 /**
  * 通知済みメール（schema: mail, table: notified_mails）

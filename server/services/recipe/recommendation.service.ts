@@ -8,7 +8,7 @@ import type { RandomRecommendation } from "../../../types/recipe.js";
  * @return ランダムおすすめメニュー（候補がない場合はnull）
  */
 export const getRandomRecommendation = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<RandomRecommendation> => {
 	const today = new Date();
 	const oneMonthAgo = new Date(today);
@@ -64,7 +64,7 @@ export const getRandomRecommendation = async (
  * @return ランダムおすすめメニューリスト（候補が少ない場合はその数だけ返す）
  */
 export const getRandomRecommendations = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 	count: number,
 ): Promise<NonNullable<RandomRecommendation>[]> => {
 	const today = new Date();

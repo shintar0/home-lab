@@ -30,7 +30,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  */
 export const createRoundBulk = async (
 	input: RoundBulkCreateInput,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<RoundBulkCreateResult> => {
 	// 1. ゴルフ場の処理
 	let clubId: number;
@@ -172,7 +172,7 @@ export const createRoundBulk = async (
 export const updateRoundBulk = async (
 	id: number,
 	input: RoundBulkUpdateInput,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<RoundBulkUpdateResult> => {
 	const existingRound = await db
 		.select({ id: rounds.id })
@@ -318,7 +318,7 @@ export const updateRoundBulk = async (
  */
 export const deleteRoundBulk = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const existingRound = await db
 		.select({ id: rounds.id })

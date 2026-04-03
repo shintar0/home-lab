@@ -9,7 +9,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  * @return 全マイクラブの配列
  */
 export const getMyClubs = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<MyClubs[]> => {
 	// ロフト角の昇順で並べ、未設定（null）のものは末尾に表示する
 	return await db
@@ -27,7 +27,7 @@ export const getMyClubs = async (
  */
 export const getMyClubById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<MyClubs> => {
 	const result = await db
 		.select()
@@ -49,7 +49,7 @@ export const getMyClubById = async (
  */
 export const createMyClub = async (
 	data: Omit<MyClubs, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<MyClubs> => {
 	const result = await db.insert(myClubs).values(data).returning();
 	return result[0];
@@ -66,7 +66,7 @@ export const createMyClub = async (
 export const updateMyClub = async (
 	id: number,
 	data: Omit<MyClubs, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<MyClubs> => {
 	const result = await db
 		.update(myClubs)
@@ -88,7 +88,7 @@ export const updateMyClub = async (
  */
 export const deleteMyClub = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db.delete(myClubs).where(eq(myClubs.id, id)).returning();
 	if (result.length === 0) {
