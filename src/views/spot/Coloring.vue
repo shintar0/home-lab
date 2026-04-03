@@ -39,7 +39,7 @@
                     <p class="text-xs text-base-content/50 mb-1">{{ region.label }}</p>
                     <div class="flex flex-wrap gap-1.5">
                         <button v-for="pref in region.prefs" :key="pref"
-                            class="btn btn-sm text-xs min-w-[4rem] transition-all"
+                            class="btn btn-sm text-xs min-w-16 transition-all"
                             :class="visitedPrefs.has(pref) ? 'btn-primary' : 'btn-ghost btn-outline text-base-content/40'"
                             @click="openPrefModal(pref)">
                             {{ pref.replace(/[都府県]$/, "") }}
