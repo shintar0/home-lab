@@ -9,7 +9,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  * @return 全ゴルフ場（タグ付き）の配列
  */
 export const getClubs = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<ClubWithTags[]> => {
 	const clubRows = await db.select().from(clubs);
 
@@ -52,7 +52,7 @@ export const getClubs = async (
  */
 export const getClubById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Clubs> => {
 	const result = await db.select().from(clubs).where(eq(clubs.id, id)).limit(1);
 	const club = result[0];
@@ -70,7 +70,7 @@ export const getClubById = async (
  */
 export const createClub = async (
 	newClub: Omit<Clubs, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Clubs> => {
 	const result = await db.insert(clubs).values(newClub).returning();
 	return result[0];
@@ -86,7 +86,7 @@ export const createClub = async (
 export const updateClub = async (
 	id: number,
 	newClub: Omit<Clubs, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Clubs> => {
 	const result = await db
 		.update(clubs)
@@ -114,7 +114,7 @@ export const updateClub = async (
  */
 export const deleteClub = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db.delete(clubs).where(eq(clubs.id, id)).returning();
 	if (!result || result.length === 0) {

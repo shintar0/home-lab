@@ -9,7 +9,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  * @return 全子供の配列
  */
 export const getChildren = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Children[]> => {
 	return await db.select().from(children);
 };
@@ -23,7 +23,7 @@ export const getChildren = async (
  */
 export const getChildById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Children> => {
 	const result = await db
 		.select()
@@ -45,7 +45,7 @@ export const getChildById = async (
  */
 export const createChild = async (
 	newChild: Omit<Children, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Children> => {
 	const result = await db.insert(children).values(newChild).returning();
 	return result[0];
@@ -61,7 +61,7 @@ export const createChild = async (
 export const updateChild = async (
 	id: number,
 	newChild: Omit<Children, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Children> => {
 	const result = await db
 		.update(children)
@@ -85,7 +85,7 @@ export const updateChild = async (
  */
 export const deleteChild = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db
 		.delete(children)

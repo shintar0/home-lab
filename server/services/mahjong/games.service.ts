@@ -33,7 +33,7 @@ const addKaeshiScore = (
  */
 export const getMatchGames = async (
 	matchId: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<GameWithScores[]> => {
 	// match_typeはkaeshi_score計算に必要
 	const matchRow = await db
@@ -84,7 +84,7 @@ export const createGame = async (
 		match_id: number;
 		scores: { player_id: number; score: number }[];
 	},
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<GameWithScores> => {
 	return await db.transaction(async (tx) => {
 		// match_typeはkaeshi_score計算に必要
@@ -134,7 +134,7 @@ export const createGame = async (
 export const updateGame = async (
 	id: number,
 	scores: { player_id: number; score: number }[],
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<GameWithScores> => {
 	return await db.transaction(async (tx) => {
 		const gameResult = await tx
@@ -193,7 +193,7 @@ export const updateGame = async (
  */
 export const deleteGame = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	await db.transaction(async (tx) => {
 		await tx.delete(gameScores).where(eq(gameScores.game_id, id));

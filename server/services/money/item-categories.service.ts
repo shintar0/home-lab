@@ -19,7 +19,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  */
 export const getItemCategories = async (
 	params: ItemCategoryQueryParams,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<ItemCategoryWithDetail[]> => {
 	const query = db
 		.select({
@@ -68,7 +68,7 @@ export const getItemCategories = async (
 
 export const getItemCategoryById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<ItemCategories> => {
 	const result = await db
 		.select()
@@ -92,7 +92,7 @@ export const getItemCategoryById = async (
 export const upsertItemCategory = async (
 	id: number | null,
 	newItemCategory: Omit<ItemCategories, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<ItemCategories> => {
 	const result = await db
 		.insert(itemCategories)
@@ -114,7 +114,7 @@ export const upsertItemCategory = async (
 
 export const deleteItemCategory = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db
 		.delete(itemCategories)

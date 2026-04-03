@@ -1,4 +1,4 @@
-import { spots } from "../db/schema/spot";
+import { spots } from "../db/schema/spot.js";
 
 /**
  * スポット（schema: spot, table: spots）

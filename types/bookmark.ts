@@ -2,7 +2,7 @@ import {
 	bookmarkBookmarkTags,
 	bookmarks,
 	bookmarkTags,
-} from "../db/schema/bookmark";
+} from "../db/schema/bookmark.js";
 
 /**
  * ブックマーク（schema: bookmark, table: bookmarks）

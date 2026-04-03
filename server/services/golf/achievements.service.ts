@@ -20,7 +20,7 @@ import {
 } from "../../const/golf/achievement-categories.js";
 
 export const getAchievements = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<GolfAchievements> => {
 	const categoriesState: {
 		definition: AchievementCategoryDefinition;

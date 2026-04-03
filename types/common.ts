@@ -1,4 +1,4 @@
-import { settings } from "../db/schema/common";
+import { settings } from "../db/schema/common.js";
 
 /**
  * 設定（schema: common, table: settings）

@@ -98,7 +98,7 @@ export function toDbValues(
  * @returns パスワードエントリの配列
  */
 export const getPasswordEntries = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 	q?: string,
 	loginType?: "id_pw" | "social" | "other",
 ): Promise<PasswordEntry[]> => {
@@ -140,7 +140,7 @@ export const getPasswordEntries = async (
  */
 export const createPasswordEntry = async (
 	body: PasswordEntryBody,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<PasswordEntry> => {
 	const values = toDbValues(body);
 	const result = await db.insert(entries).values(values).returning();
@@ -158,7 +158,7 @@ export const createPasswordEntry = async (
 export const updatePasswordEntry = async (
 	id: number,
 	body: PasswordEntryBody,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<PasswordEntry> => {
 	const values = toDbValues(body);
 	const result = await db
@@ -181,7 +181,7 @@ export const updatePasswordEntry = async (
  */
 export const deletePasswordEntry = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db
 		.delete(entries)

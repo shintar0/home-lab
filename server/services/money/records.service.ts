@@ -19,7 +19,7 @@ export const getRecords = async (
 	startMonth: number,
 	endYear: number,
 	endMonth: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Records[]> => {
 	// recordsのyear+monthでbetween検索
 	return await db
@@ -39,7 +39,7 @@ export const getRecords = async (
  */
 export const getRecordById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Records> => {
 	const result = await db
 		.select()
@@ -58,7 +58,7 @@ export const getRecordById = async (
  */
 export const upsertRecord = async (
 	newRecord: Omit<Records, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Records> => {
 	// ロックされている月は更新不可
 	if (await isMonthLocked(newRecord.year, newRecord.month, db)) {
@@ -100,7 +100,7 @@ export const upsertRecord = async (
  */
 export const deleteRecord = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	// 削除前にロック確認
 	const target = await db

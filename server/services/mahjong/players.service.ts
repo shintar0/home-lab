@@ -7,7 +7,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  * [一覧取得] 全プレーヤーを名前順で取得
  */
 export const getPlayers = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Players[]> => {
 	return await db.select().from(players).orderBy(players.name);
 };
@@ -18,7 +18,7 @@ export const getPlayers = async (
  */
 export const getPlayerById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Players> => {
 	const result = await db
 		.select()
@@ -37,7 +37,7 @@ export const getPlayerById = async (
  */
 export const createPlayer = async (
 	newPlayer: Omit<Players, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Players> => {
 	const result = await db.insert(players).values(newPlayer).returning();
 	return result[0];
@@ -50,7 +50,7 @@ export const createPlayer = async (
 export const updatePlayer = async (
 	id: number,
 	newPlayer: Omit<Players, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Players> => {
 	const result = await db
 		.update(players)
@@ -69,7 +69,7 @@ export const updatePlayer = async (
  */
 export const deletePlayer = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db.delete(players).where(eq(players.id, id)).returning();
 	if (!result[0]) {

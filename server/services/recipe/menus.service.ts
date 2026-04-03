@@ -9,7 +9,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  * @return 全レシピメニューの配列
  */
 export const getRecipeMenus = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Menus[]> => {
 	return await db.select().from(menus);
 };
@@ -23,7 +23,7 @@ export const getRecipeMenus = async (
  */
 export const getRecipeMenuById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Menus> => {
 	const result = await db.select().from(menus).where(eq(menus.id, id)).limit(1);
 	const menu = result[0];
@@ -41,7 +41,7 @@ export const getRecipeMenuById = async (
  */
 export const createRecipeMenu = async (
 	newMenu: Omit<Menus, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Menus> => {
 	const result = await db.insert(menus).values(newMenu).returning();
 	return result[0];
@@ -57,7 +57,7 @@ export const createRecipeMenu = async (
 export const updateRecipeMenu = async (
 	id: number,
 	newMenu: Omit<Menus, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Menus> => {
 	const result = await db
 		.update(menus)
@@ -81,7 +81,7 @@ export const updateRecipeMenu = async (
  */
 export const deleteRecipeMenu = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db.delete(menus).where(eq(menus.id, id)).returning();
 	if (!result || result.length === 0) {

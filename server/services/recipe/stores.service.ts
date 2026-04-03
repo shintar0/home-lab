@@ -9,7 +9,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  * @return 全店舗の配列
  */
 export const getRecipeStores = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Stores[]> => {
 	return await db.select().from(stores);
 };
@@ -23,7 +23,7 @@ export const getRecipeStores = async (
  */
 export const getRecipeStoreById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Stores> => {
 	const result = await db
 		.select()
@@ -45,7 +45,7 @@ export const getRecipeStoreById = async (
  */
 export const createRecipeStore = async (
 	newStore: Omit<Stores, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Stores> => {
 	const result = await db.insert(stores).values(newStore).returning();
 	return result[0];
@@ -61,7 +61,7 @@ export const createRecipeStore = async (
 export const updateRecipeStore = async (
 	id: number,
 	newStore: Omit<Stores, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Stores> => {
 	const result = await db
 		.update(stores)
@@ -88,7 +88,7 @@ export const updateRecipeStore = async (
  */
 export const deleteRecipeStore = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db.delete(stores).where(eq(stores.id, id)).returning();
 	if (!result || result.length === 0) {

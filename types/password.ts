@@ -1,4 +1,4 @@
-import { entries } from "../db/schema/password";
+import { entries } from "../db/schema/password.js";
 
 /**
  * エントリ（schema: password, table: entries）

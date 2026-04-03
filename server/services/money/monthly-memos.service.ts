@@ -19,7 +19,7 @@ export const getMonthlyMemos = async (
 	startMonth: number,
 	endYear: number,
 	endMonth: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<MonthlyMemos[]> => {
 	// monthlyMemosのyear+monthでbetween検索
 	const start = startYear * 100 + startMonth;
@@ -41,7 +41,7 @@ export const getMonthlyMemos = async (
  */
 export const getMonthlyMemoById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<MonthlyMemos> => {
 	const result = await db
 		.select()
@@ -60,7 +60,7 @@ export const getMonthlyMemoById = async (
  */
 export const upsertMonthlyMemo = async (
 	newMemo: Omit<MonthlyMemos, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<MonthlyMemos> => {
 	// ロックされている月は更新不可
 	if (await isMonthLocked(newMemo.year, newMemo.month, db)) {
@@ -101,7 +101,7 @@ export const upsertMonthlyMemo = async (
  */
 export const deleteMonthlyMemo = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	// 削除前にロック確認
 	const target = await db

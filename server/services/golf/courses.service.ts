@@ -9,7 +9,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  * @return 全コースの配列
  */
 export const getCourses = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Courses[]> => {
 	return await db.select().from(courses);
 };
@@ -23,7 +23,7 @@ export const getCourses = async (
  */
 export const getCourseById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Courses> => {
 	const result = await db
 		.select()
@@ -45,7 +45,7 @@ export const getCourseById = async (
  */
 export const createCourse = async (
 	newCourse: Omit<Courses, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Courses> => {
 	// コースの作成と同時に、デフォルトのホール情報も作成する
 	return await db.transaction(async (tx) => {
@@ -81,7 +81,7 @@ export const createCourse = async (
 export const updateCourse = async (
 	id: number,
 	newCourse: Omit<Courses, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Courses> => {
 	const result = await db
 		.update(courses)
@@ -107,7 +107,7 @@ export const updateCourse = async (
  */
 export const deleteCourse = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db.delete(courses).where(eq(courses.id, id)).returning();
 	if (!result || result.length === 0) {

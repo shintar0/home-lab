@@ -8,7 +8,7 @@ type Categories = typeof categories.$inferSelect;
  * [一覧取得] 全カテゴリを取得
  */
 export const getCategories = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Categories[]> => {
 	// enabled 降順（有効を先に）→ 名前昇順 で並べる
 	return await db
@@ -22,7 +22,7 @@ export const getCategories = async (
  */
 export const getCategoryById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Categories> => {
 	const result = await db
 		.select()
@@ -41,7 +41,7 @@ export const getCategoryById = async (
  */
 export const createCategory = async (
 	newCategory: Omit<Categories, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Categories> => {
 	const result = await db.insert(categories).values(newCategory).returning();
 	return result[0];
@@ -53,7 +53,7 @@ export const createCategory = async (
 export const updateCategory = async (
 	id: number,
 	newCategory: Omit<Categories, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Categories> => {
 	const result = await db
 		.update(categories)
@@ -74,7 +74,7 @@ export const updateCategory = async (
  */
 export const deleteCategory = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db
 		.delete(categories)

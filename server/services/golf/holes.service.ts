@@ -9,7 +9,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  * @return 全ホールの配列
  */
 export const getHoles = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Holes[]> => {
 	return await db.select().from(holes);
 };
@@ -23,7 +23,7 @@ export const getHoles = async (
  */
 export const getHoleById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Holes> => {
 	const result = await db.select().from(holes).where(eq(holes.id, id)).limit(1);
 	const hole = result[0];
@@ -43,7 +43,7 @@ export const createHole = async (
 	newHole: Omit<Holes, "id" | "created_at" | "updated_at" | "yards"> & {
 		yards?: number | null;
 	},
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Holes> => {
 	const result = await db
 		.insert(holes)
@@ -64,7 +64,7 @@ export const updateHole = async (
 	newHole: Omit<Holes, "id" | "created_at" | "updated_at" | "yards"> & {
 		yards?: number | null;
 	},
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Holes> => {
 	const result = await db
 		.update(holes)
@@ -91,7 +91,7 @@ export const updateHole = async (
  */
 export const deleteHole = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db.delete(holes).where(eq(holes.id, id)).returning();
 	if (!result || result.length === 0) {

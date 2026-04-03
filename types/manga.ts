@@ -7,7 +7,7 @@ import {
 	mangas,
 	mangaTags,
 	mangaThumbnails,
-} from "../db/schema/manga";
+} from "../db/schema/manga.js";
 
 /**
  * 漫画メタデータ（schema: manga, table: mangas）

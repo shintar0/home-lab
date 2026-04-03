@@ -9,7 +9,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  * @return 全ジャンルの配列
  */
 export const getAnniversaryGenres = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Genres[]> => {
 	return await db.select().from(genres).orderBy(genres.name);
 };
@@ -23,7 +23,7 @@ export const getAnniversaryGenres = async (
  */
 export const getAnniversaryGenreById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Genres> => {
 	const result = await db
 		.select()
@@ -45,7 +45,7 @@ export const getAnniversaryGenreById = async (
  */
 export const createAnniversaryGenre = async (
 	newGenre: Omit<Genres, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Genres> => {
 	const result = await db.insert(genres).values(newGenre).returning();
 	return result[0];
@@ -62,7 +62,7 @@ export const createAnniversaryGenre = async (
 export const updateAnniversaryGenre = async (
 	id: number,
 	newGenre: Omit<Genres, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Genres> => {
 	const result = await db
 		.update(genres)
@@ -86,7 +86,7 @@ export const updateAnniversaryGenre = async (
  */
 export const deleteAnniversaryGenre = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db.delete(genres).where(eq(genres.id, id)).returning();
 	if (!result || result.length === 0) {

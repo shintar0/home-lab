@@ -1,4 +1,4 @@
-import { children, records, standardGrowthData } from "../db/schema/growth";
+import { children, records, standardGrowthData } from "../db/schema/growth.js";
 
 /**
  * 子供（schema: growth, table: children）

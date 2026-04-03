@@ -11,7 +11,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
  */
 export const getRecords = async (
 	childId: number | undefined,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Records[]> => {
 	if (childId !== undefined) {
 		return await db.select().from(records).where(eq(records.child_id, childId));
@@ -28,7 +28,7 @@ export const getRecords = async (
  */
 export const getRecordById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Records> => {
 	const result = await db
 		.select()
@@ -50,7 +50,7 @@ export const getRecordById = async (
  */
 export const createRecord = async (
 	newRecord: Omit<Records, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Records> => {
 	const result = await db.insert(records).values(newRecord).returning();
 	return result[0];
@@ -66,7 +66,7 @@ export const createRecord = async (
 export const updateRecord = async (
 	id: number,
 	newRecord: Omit<Records, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Records> => {
 	const result = await db
 		.update(records)
@@ -93,7 +93,7 @@ export const updateRecord = async (
  */
 export const deleteRecord = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db.delete(records).where(eq(records.id, id)).returning();
 	if (!result || result.length === 0) {

@@ -17,7 +17,7 @@ import * as companionService from "./companion.service.js";
  * @return 全ラウンドの配列（コース情報含む）
  */
 export const getRounds = async (
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<RoundWithCourses[]> => {
 	// プレー日の降順（新しいラウンドを先頭に表示）
 	const allRounds = await db
@@ -60,7 +60,7 @@ export const getRounds = async (
  */
 export const getRoundById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<RoundDetail> => {
 	const result = await db
 		.select()
@@ -168,7 +168,7 @@ export const getRoundById = async (
  */
 export const createRound = async (
 	newRound: { played_at: Date; course_ids: number[] },
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<RoundWithCourses> => {
 	const result = await db
 		.insert(rounds)
@@ -205,7 +205,7 @@ export const createRound = async (
 export const updateRound = async (
 	id: number,
 	newRound: { played_at: Date; course_ids: number[] },
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<RoundWithCourses> => {
 	const result = await db
 		.update(rounds)
@@ -249,7 +249,7 @@ export const updateRound = async (
  */
 export const deleteRound = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	// まず関連するroundCoursesを削除
 	await db.delete(roundCourses).where(eq(roundCourses.round_id, id));

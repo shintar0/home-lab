@@ -3,7 +3,7 @@ import {
 	movies,
 	movieTags,
 	movieThumbnails,
-} from "../db/schema/movie";
+} from "../db/schema/movie.js";
 
 /**
  * 動画メタデータ（schema: movie, table: movies）

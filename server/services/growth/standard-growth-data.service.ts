@@ -10,7 +10,7 @@ import type { StandardGrowthData } from "../../../types/growth.js";
  */
 export const getStandardGrowthData = async (
 	sex: "male" | "female" | undefined,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<StandardGrowthData[]> => {
 	if (sex !== undefined) {
 		return await db

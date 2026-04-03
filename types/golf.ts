@@ -10,7 +10,7 @@ import {
 	roundCourses,
 	rounds,
 	scores,
-} from "../db/schema/golf";
+} from "../db/schema/golf.js";
 
 /**
  * ゴルフ場（schema: golf, table: clubs）

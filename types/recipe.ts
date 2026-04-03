@@ -1,4 +1,4 @@
-import { histories, menus, stores } from "../db/schema/recipe";
+import { histories, menus, stores } from "../db/schema/recipe.js";
 
 /**
  * メニュー（schema: recipe, table: menus）

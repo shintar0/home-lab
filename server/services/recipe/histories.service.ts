@@ -13,7 +13,7 @@ import { NotFoundError } from "../../errors/NotFoundError.js";
 export const getRecipeHistories = async (
 	startDate: string,
 	endDate: string,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Histories[]> => {
 	// 食事日降順で返す（新しい食事日が先頭に来るよう）
 	return await db
@@ -31,7 +31,7 @@ export const getRecipeHistories = async (
  */
 export const getRecipeHistoryById = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Histories> => {
 	const result = await db
 		.select()
@@ -53,7 +53,7 @@ export const getRecipeHistoryById = async (
  */
 export const createRecipeHistory = async (
 	newHistory: Omit<Histories, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Histories> => {
 	const result = await db.insert(histories).values(newHistory).returning();
 	return result[0];
@@ -69,7 +69,7 @@ export const createRecipeHistory = async (
 export const updateRecipeHistory = async (
 	id: number,
 	newHistory: Omit<Histories, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<Histories> => {
 	const result = await db
 		.update(histories)
@@ -92,7 +92,7 @@ export const updateRecipeHistory = async (
  */
 export const deleteRecipeHistory = async (
 	id: number,
-	db: typeof import("../../db").db,
+	db: typeof import("../../db.js").db,
 ): Promise<void> => {
 	const result = await db
 		.delete(histories)
