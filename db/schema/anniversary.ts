@@ -17,7 +17,7 @@ export const days = anniversarySchema.table("day", {
 	name: text("name").notNull(),
 	// 期間終了日（旅行など複数日イベント用、nullは単日）
 	end_date: date("end_date"),
-	// 繰り返し種別: yearly（毎年）/ monthly（毎月）/ null（繰り返しなし）
+	// 繰り返し種別: yearly（毎年）/ monthly（毎月）/ none（繰り返しなし）/ null（後方互換でyearlyとして扱う）
 	repeat_type: text("repeat_type"),
 	// 種別: anniversary（記念日）/ memory（思い出）
 	event_type: text("event_type").notNull().default("anniversary"),

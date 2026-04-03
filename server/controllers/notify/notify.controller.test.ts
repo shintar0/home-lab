@@ -118,7 +118,9 @@ describe("notify.controller", () => {
 		});
 
 		it("今日の記念日が1件ある場合 → Slack通知を1回送信", async () => {
-			const todayDate = new Date().toISOString().split("T")[0];
+			const todayDate = new Date().toLocaleDateString("sv-SE", {
+				timeZone: "Asia/Tokyo",
+			});
 			await db.insert(days).values({ date: todayDate, name: "テスト記念日" });
 
 			const results = await runDaily0900Jobs();
@@ -133,7 +135,9 @@ describe("notify.controller", () => {
 		});
 
 		it("今日の記念日が複数ある場合 → 全件まとめて1回のみ通知", async () => {
-			const todayDate = new Date().toISOString().split("T")[0];
+			const todayDate = new Date().toLocaleDateString("sv-SE", {
+				timeZone: "Asia/Tokyo",
+			});
 			await db.insert(days).values([
 				{ date: todayDate, name: "記念日A" },
 				{ date: todayDate, name: "記念日B" },
@@ -150,7 +154,9 @@ describe("notify.controller", () => {
 
 		it("SLACK_WEBHOOK_URL が未設定の場合 → エラーをthrow", async () => {
 			delete process.env.SLACK_WEBHOOK_URL;
-			const todayDate = new Date().toISOString().split("T")[0];
+			const todayDate = new Date().toLocaleDateString("sv-SE", {
+				timeZone: "Asia/Tokyo",
+			});
 			await db.insert(days).values({ date: todayDate, name: "記念日" });
 
 			await expect(runDaily0900Jobs()).rejects.toThrow();
@@ -158,7 +164,9 @@ describe("notify.controller", () => {
 
 		it("Slack送信が失敗した場合 → エラーをthrow", async () => {
 			fetchMock.mockResolvedValue({ ok: false, status: 400 });
-			const todayDate = new Date().toISOString().split("T")[0];
+			const todayDate = new Date().toLocaleDateString("sv-SE", {
+				timeZone: "Asia/Tokyo",
+			});
 			await db.insert(days).values({ date: todayDate, name: "記念日" });
 
 			await expect(runDaily0900Jobs()).rejects.toThrow();
