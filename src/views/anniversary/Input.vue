@@ -12,16 +12,67 @@
         <div class="card bg-base-100 shadow-xl border border-gray-200 dark:border-gray-700">
             <div class="card-body space-y-4">
 
+                <!-- 種別 -->
+                <div class="w-full">
+                    <label class="label block mb-1"><span class="">種別</span></label>
+                    <div class="flex gap-2">
+                        <button type="button"
+                            class="btn btn-sm flex-1"
+                            :class="form.event_type === 'anniversary' ? 'btn-primary' : 'btn-ghost btn-outline'"
+                            @click="form.event_type = 'anniversary'">
+                            <span class="material-symbols-outlined text-base">celebration</span>
+                            記念日
+                        </button>
+                        <button type="button"
+                            class="btn btn-sm flex-1"
+                            :class="form.event_type === 'memory' ? 'btn-secondary' : 'btn-ghost btn-outline'"
+                            @click="form.event_type = 'memory'">
+                            <span class="material-symbols-outlined text-base">photo_album</span>
+                            思い出
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 繰り返し -->
+                <div class="w-full">
+                    <label class="label block mb-1"><span class="">繰り返し</span></label>
+                    <select v-model="form.repeat_type" class="select w-full">
+                        <option value="yearly">毎年</option>
+                        <option value="monthly">毎月</option>
+                        <option value="none">繰り返しなし</option>
+                    </select>
+                </div>
+
                 <!-- 日付 -->
                 <div class="w-full">
-                    <label class="label block mb-1"><span class="">日付</span></label>
+                    <label class="label block mb-1"><span class="">開始日</span></label>
                     <input type="date" v-model="form.date" class="input w-full" />
+                </div>
+
+                <!-- 終了日 -->
+                <div class="w-full">
+                    <label class="label block mb-1">
+                        <span class="">終了日</span>
+                        <span class="text-xs text-base-content/50 ml-1">（任意・複数日イベントの場合）</span>
+                    </label>
+                    <input type="date" v-model="form.end_date" class="input w-full"
+                        :min="form.date" />
                 </div>
 
                 <!-- 名前 -->
                 <div class="w-full">
-                    <label class="label block mb-1"><span class="">記念日の名前</span></label>
-                    <input type="text" v-model="form.name" class="input w-full" placeholder="例）結婚記念日、出会い記念日" />
+                    <label class="label block mb-1"><span class="">名前</span></label>
+                    <input type="text" v-model="form.name" class="input w-full" placeholder="例）結婚記念日、鹿児島旅行" />
+                </div>
+
+                <!-- メモ -->
+                <div class="w-full">
+                    <label class="label block mb-1">
+                        <span class="">メモ</span>
+                        <span class="text-xs text-base-content/50 ml-1">（任意）</span>
+                    </label>
+                    <textarea v-model="form.memo" class="textarea w-full" rows="3"
+                        placeholder="コメントや日記を残しておけます" />
                 </div>
 
                 <!-- ジャンル選択・追加 -->
@@ -67,7 +118,11 @@ const loading = ref(false);
 
 const form = ref({
     date: toJSTDateString(),
+    end_date: "" as string | null,
     name: "",
+    event_type: "anniversary" as "anniversary" | "memory",
+    repeat_type: "yearly" as "yearly" | "monthly" | "none",
+    memo: "" as string | null,
 });
 
 // ジャンル関連
@@ -92,7 +147,11 @@ const save = async () => {
         // 記念日を登録
         const created = await anniversaryApi.createDay({
             date: form.value.date,
+            end_date: form.value.end_date || null,
             name: form.value.name,
+            event_type: form.value.event_type,
+            repeat_type: form.value.repeat_type,
+            memo: form.value.memo || null,
         });
 
         // ジャンルを紐付け
@@ -115,7 +174,11 @@ const save = async () => {
 const resetForm = () => {
     form.value = {
         date: toJSTDateString(),
+        end_date: null,
         name: "",
+        event_type: "anniversary",
+        repeat_type: "yearly",
+        memo: null,
     };
     selectedGenres.value = [];
 };

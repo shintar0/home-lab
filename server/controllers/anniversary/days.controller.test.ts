@@ -62,15 +62,70 @@ describe("anniversary.days.controller", () => {
 	});
 
 	describe("GET /api/anniversary/days/month/:month", () => {
-		it("指定月の記念日を返す", async () => {
+		it("yearly（デフォルト）: 指定月なら年を問わず返す", async () => {
 			await db.insert(days).values([
-				{ date: "2020-03-15", name: "3月の記念日" },
+				{
+					date: "2020-03-15",
+					name: "3月の記念日（2020年）",
+					repeat_type: "yearly",
+				},
+				{
+					date: "2021-03-20",
+					name: "3月の記念日（2021年）",
+					repeat_type: "yearly",
+				},
 				{ date: "2021-06-10", name: "6月の記念日" },
 			]);
-			const res = await request(app).get("/api/anniversary/days/month/3");
+			const res = await request(app).get(
+				"/api/anniversary/days/month/3?year=2024",
+			);
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(2);
+		});
+
+		it("repeat_type=none: 月と年が完全一致する場合のみ返す", async () => {
+			await db.insert(days).values([
+				{ date: "2020-03-15", name: "2020年3月のみ", repeat_type: "none" },
+				{ date: "2024-03-20", name: "2024年3月のみ", repeat_type: "none" },
+			]);
+			const res = await request(app).get(
+				"/api/anniversary/days/month/3?year=2024",
+			);
 			expect(res.status).toBe(200);
 			expect(res.body.length).toBe(1);
-			expect(res.body[0].day.name).toBe("3月の記念日");
+			expect(res.body[0].day.name).toBe("2024年3月のみ");
+		});
+
+		it("repeat_type=monthly: 毎月表示", async () => {
+			await db
+				.insert(days)
+				.values([
+					{ date: "2020-01-10", name: "毎月10日", repeat_type: "monthly" },
+				]);
+			const res = await request(app).get(
+				"/api/anniversary/days/month/6?year=2024",
+			);
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(1);
+		});
+
+		it("repeat_type=null（後方互換）: yearlyとして扱う", async () => {
+			await db
+				.insert(days)
+				.values([{ date: "2020-03-15", name: "旧データ（repeatType未設定）" }]);
+			const res = await request(app).get(
+				"/api/anniversary/days/month/3?year=2024",
+			);
+			expect(res.status).toBe(200);
+			expect(res.body.length).toBe(1);
+		});
+
+		it("year省略時も動作する", async () => {
+			await db
+				.insert(days)
+				.values([{ date: "2020-03-15", name: "3月の記念日" }]);
+			const res = await request(app).get("/api/anniversary/days/month/3");
+			expect(res.status).toBe(200);
 		});
 
 		it("不正な月パラメーター → 400", async () => {

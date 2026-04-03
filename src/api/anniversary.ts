@@ -26,15 +26,19 @@ export const getDays = async (): Promise<DayWithGenres[]> => {
 };
 
 /**
- * 指定月の記念日を取得（ジャンル付き）
+ * 指定月・年の記念日を取得（ジャンル付き）
  *
  * @param month 月（1-12）
+ * @param year 年
  * @returns 指定月の記念日の配列（ジャンル付き）
  */
 export const getDaysByMonth = async (
 	month: number,
+	year: number,
 ): Promise<DayWithGenres[]> => {
-	return request<DayWithGenres[]>(`/anniversary/days/month/${month}`);
+	return request<DayWithGenres[]>(
+		`/anniversary/days/month/${month}?year=${year}`,
+	);
 };
 
 /**

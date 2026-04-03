@@ -16,21 +16,34 @@ export const getAnniversaryDays = async (
 };
 
 /**
- * [月別取得] 指定月の記念日をジャンル付きで取得
+ * [月別取得] 指定月・年の記念日をジャンル付きで取得
+ * repeat_type に応じてフィルタリング:
+ *   - null / 'yearly': 月が一致すれば毎年表示（後方互換でnullはyearly扱い）
+ *   - 'monthly': 毎月表示
+ *   - 'none': 月と年が完全一致する場合のみ表示
  * @param month 月（1-12）
+ * @param year 年
  * @param db Drizzle ORMのDBインスタンス
  * @return 指定月の記念日の配列（ジャンル付き）
  */
 export const getAnniversaryDaysByMonth = async (
 	month: number,
+	year: number,
 	db: typeof import("../../db").db,
 ): Promise<DayWithGenres[]> => {
-	// dateカラムは文字列形式（YYYY-MM-DD）のため、月部分を抽出して比較する
 	const allDays = await db.select().from(days);
 	const filteredDays = allDays
 		.filter((day) => {
-			const m = new Date(day.date).getMonth() + 1;
-			return m === month;
+			const [yyyy, mm] = day.date.split("-");
+			const dayMonth = Number.parseInt(mm, 10);
+			const dayYear = Number.parseInt(yyyy, 10);
+			// nullはyearlyとして後方互換で扱う
+			const repeatType = day.repeat_type ?? "yearly";
+
+			if (repeatType === "monthly") return true;
+			if (repeatType === "yearly") return dayMonth === month;
+			// 'none': 月と年が完全一致する場合のみ
+			return dayMonth === month && dayYear === year;
 		})
 		.sort((a, b) => a.date.localeCompare(b.date));
 	return await attachGenresToDays(filteredDays, db);
@@ -88,6 +101,10 @@ export const updateAnniversaryDay = async (
 		.set({
 			date: newDay.date,
 			name: newDay.name,
+			end_date: newDay.end_date,
+			repeat_type: newDay.repeat_type,
+			event_type: newDay.event_type,
+			memo: newDay.memo,
 			updated_at: new Date(),
 		})
 		.where(eq(days.id, id))
@@ -119,7 +136,10 @@ export const deleteAnniversaryDay = async (
 
 /**
  * [本日分取得] 今日の月日に一致する記念日をジャンル付きで全件取得
- * DBに登録された年は問わず、月・日が一致するものを返す
+ * repeat_type に応じてフィルタリング:
+ *   - null / 'yearly': 月・日が一致するものを毎年表示
+ *   - 'monthly': 日が一致するものを毎月表示
+ *   - 'none': 今日の日付と完全一致するもののみ表示
  * @param db Drizzle ORMのDBインスタンス
  * @return 今日の記念日配列（ジャンル付き）。該当なしの場合は空配列
  */
@@ -127,21 +147,28 @@ export const getTodayAnniversaryDays = async (
 	db: typeof import("../../db").db,
 ): Promise<DayWithGenres[]> => {
 	const todayStr = new Date().toISOString().split("T")[0];
-	const [, todayMm, todayDd] = todayStr.split("-");
+	const [todayYyyy, todayMm, todayDd] = todayStr.split("-");
 
 	const allDays = await db.select().from(days);
-	// 月・日が今日と一致するものだけ抽出（登録年は問わない）
 	const todayDays = allDays.filter((day) => {
-		const [, mm, dd] = day.date.split("-");
-		return mm === todayMm && dd === todayDd;
+		const [yyyy, mm, dd] = day.date.split("-");
+		const repeatType = day.repeat_type ?? "yearly";
+
+		if (repeatType === "monthly") return dd === todayDd;
+		if (repeatType === "yearly") return mm === todayMm && dd === todayDd;
+		// 'none': 完全一致
+		return yyyy === todayYyyy && mm === todayMm && dd === todayDd;
 	});
 
 	return await attachGenresToDays(todayDays, db);
 };
 
 /**
- * [上佭3件取得] 今日以降の記念日を近い順に最大㌁3件取得（ジャンル付き）
- * 登録されている月日を基に今年・来年の直近開催日を算出し、近い順に並べて返す
+ * [直近3件取得] 今日以降の記念日を近い順に最大3件取得（ジャンル付き）
+ * repeat_type に応じて次回開催日を算出し、近い順に並べて返す
+ *   - null / 'yearly': 今年・来年の直近開催日を算出
+ *   - 'monthly': 今月・来月の直近開催日を算出
+ *   - 'none': 登録日が今日以降の場合のみ対象
  * @param db Drizzle ORMのDBインスタンス
  * @return 近い順に最大3件の記念日配列（登録なしの場合は空配列）
  */
@@ -163,44 +190,82 @@ export const getNextAnniversaryDay = async (
 
 	const candidates: Candidate[] = [];
 
+	const calcDaysUntil = (target: Date): number =>
+		Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+	const pad = (n: number): string => String(n).padStart(2, "0");
+
 	for (const day of allDays) {
-		// 登録日から月・日だけ抽出
-		const [, mm, dd] = day.date.split("-");
-		const thisYear = today.getFullYear();
+		const [_yyyy, mm, dd] = day.date.split("-");
+		const repeatType = day.repeat_type ?? "yearly";
 
-		// 今年の開催日を試みる
-		const thisYearDate = new Date(`${thisYear}-${mm}-${dd}T00:00:00`);
-		// Dateが無効（2/29など）になる場合はスキップ
-		if (Number.isNaN(thisYearDate.getTime())) continue;
-
-		const daysUntilThisYear = Math.round(
-			(thisYearDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
-		);
-
-		if (daysUntilThisYear >= 0) {
-			candidates.push({
-				day,
-				upcoming_date: `${thisYear}-${mm}-${dd}`,
-				days_until: daysUntilThisYear,
-			});
-		} else {
-			// 今年分が過ぎていれば来年分を使う
-			const nextYearDate = new Date(`${thisYear + 1}-${mm}-${dd}T00:00:00`);
-			if (Number.isNaN(nextYearDate.getTime())) continue;
-			const daysUntilNextYear = Math.round(
-				(nextYearDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+		if (repeatType === "none") {
+			// 登録日が今日以降の場合のみ対象
+			const eventDate = new Date(`${day.date}T00:00:00`);
+			if (Number.isNaN(eventDate.getTime())) continue;
+			const daysUntil = calcDaysUntil(eventDate);
+			if (daysUntil >= 0) {
+				candidates.push({
+					day,
+					upcoming_date: day.date,
+					days_until: daysUntil,
+				});
+			}
+		} else if (repeatType === "monthly") {
+			// 今月の同じ日を試みる
+			const thisYear = today.getFullYear();
+			const thisMonth = today.getMonth() + 1;
+			const thisMonthDate = new Date(
+				`${thisYear}-${pad(thisMonth)}-${dd}T00:00:00`,
 			);
-			candidates.push({
-				day,
-				upcoming_date: `${thisYear + 1}-${mm}-${dd}`,
-				days_until: daysUntilNextYear,
-			});
+			if (Number.isNaN(thisMonthDate.getTime())) continue;
+
+			const daysUntilThisMonth = calcDaysUntil(thisMonthDate);
+			if (daysUntilThisMonth >= 0) {
+				candidates.push({
+					day,
+					upcoming_date: `${thisYear}-${pad(thisMonth)}-${dd}`,
+					days_until: daysUntilThisMonth,
+				});
+			} else {
+				// 今月分が過ぎていれば来月分を使う
+				const nextMonthDate = new Date(thisYear, thisMonth, Number(dd));
+				if (Number.isNaN(nextMonthDate.getTime())) continue;
+				const nextYyyy = nextMonthDate.getFullYear();
+				const nextMm = nextMonthDate.getMonth() + 1;
+				candidates.push({
+					day,
+					upcoming_date: `${nextYyyy}-${pad(nextMm)}-${dd}`,
+					days_until: calcDaysUntil(nextMonthDate),
+				});
+			}
+		} else {
+			// yearly（nullを含む）: 今年・来年の直近開催日を算出
+			const thisYear = today.getFullYear();
+			const thisYearDate = new Date(`${thisYear}-${mm}-${dd}T00:00:00`);
+			if (Number.isNaN(thisYearDate.getTime())) continue;
+
+			const daysUntilThisYear = calcDaysUntil(thisYearDate);
+			if (daysUntilThisYear >= 0) {
+				candidates.push({
+					day,
+					upcoming_date: `${thisYear}-${mm}-${dd}`,
+					days_until: daysUntilThisYear,
+				});
+			} else {
+				const nextYearDate = new Date(`${thisYear + 1}-${mm}-${dd}T00:00:00`);
+				if (Number.isNaN(nextYearDate.getTime())) continue;
+				candidates.push({
+					day,
+					upcoming_date: `${thisYear + 1}-${mm}-${dd}`,
+					days_until: calcDaysUntil(nextYearDate),
+				});
+			}
 		}
 	}
 
 	if (candidates.length === 0) return [];
 
-	// 残り日数で昇順ソートし「近い順に3件」を取出す
 	candidates.sort((a, b) => a.days_until - b.days_until);
 	const top3 = candidates.slice(0, 3);
 
@@ -209,7 +274,6 @@ export const getNextAnniversaryDay = async (
 		db,
 	);
 
-	// genres付きの元データに upcoming_date と days_until をマージして返す
 	return top3.map((c, i) => ({
 		...withGenres[i],
 		upcoming_date: c.upcoming_date,
