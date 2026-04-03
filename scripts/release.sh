@@ -65,14 +65,7 @@ git push origin "${TAG}"
 echo "9/10 Creating GitHub release for ${TAG}..."
 gh release create "${TAG}" --generate-notes --latest
 
-echo "10/10 Deleting merged local branches..."
-for b in $(git for-each-ref --format='%(refname:short)' refs/heads/); do
-  if [ "$b" != "main" ]; then
-    if git merge-base --is-ancestor "$b" main; then
-      echo "Deleting local branch: $b"
-      git branch -d "$b"
-    fi
-  fi
-done
+echo "10/10 Deleting local branches without main..."
+git branch | grep -v "main" | xargs git branch -D
 
 echo "Released ${TAG}"
