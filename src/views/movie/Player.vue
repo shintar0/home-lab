@@ -125,10 +125,7 @@ onMounted(async () => {
     if (isIOS) {
       const iosPlayer = player as Player & { requestFullscreen: () => Promise<void> };
       iosPlayer.requestFullscreen = () => {
-        const videoEl = player!.el().querySelector("video") as HTMLVideoElement & {
-          webkitEnterFullscreen?: () => void;
-        };
-        videoEl?.webkitEnterFullscreen?.();
+        (videoRef.value as any)?.webkitEnterFullscreen?.();
         return Promise.resolve();
       };
     }
