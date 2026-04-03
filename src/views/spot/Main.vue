@@ -375,41 +375,47 @@ type TagStyleDef = { icon: string; color: string; bgClass: string };
 
 const TAG_STYLE_RULES: { key: string; label: string; keywords: string[]; style: TagStyleDef }[] = [
     {
-        key: "restaurant",
-        label: "レストラン",
-        keywords: ["レストラン", "焼肉"],
+        key: "fine_dining",
+        label: "良いごはん屋さん",
+        keywords: ["焼肉", "イタリアン", "海鮮"],
         style: { icon: "restaurant", color: "#ef4444", bgClass: "bg-red-500" },
     },
     {
-        key: "fastfood",
-        label: "軽食",
-        keywords: ["ファストフード", "ラーメン", "ファミレス", "回転寿司"],
+        key: "casual_dining",
+        label: "気楽に行けるごはん屋さん",
+        keywords: ["ラーメン", "ファストフード", "ファミレス"],
         style: { icon: "fastfood", color: "#f97316", bgClass: "bg-orange-500" },
+    },
+    {
+        key: "gift",
+        label: "おしゃれな手土産",
+        keywords: ["パティスリー", "スイーツ", "洋菓子", "和菓子", "ギフト", "手土産"],
+        style: { icon: "card_giftcard", color: "#ec4899", bgClass: "bg-pink-500" },
+    },
+    {
+        key: "local_food",
+        label: "名物グルメ",
+        keywords: ["名物グルメ"],
+        style: { icon: "travel", color: "#f59e0b", bgClass: "bg-amber-500" },
     },
     {
         key: "shopping",
         label: "ショッピング",
-        keywords: ["ショッピング", "ショッピングモール", "商業施設"],
-        style: { icon: "shopping_bag", color: "#f59e0b", bgClass: "bg-amber-500" },
+        keywords: ["ショッピングモール", "駅ビル", "商業施設", "ショッピング"],
+        style: { icon: "shopping_bag", color: "#84cc16", bgClass: "bg-lime-500" },
     },
     {
         key: "leisure",
         label: "レジャー",
-        keywords: ["レジャー", "アウトドア", "入浴施設", "観光", "テーマパーク"],
-        style: { icon: "park", color: "#3b82f6", bgClass: "bg-blue-500" },
-    },
-    {
-        key: "gift",
-        label: "贈答",
-        keywords: ["贈答", "お土産", "ギフト"],
-        style: { icon: "card_giftcard", color: "#ec4899", bgClass: "bg-pink-500" },
+        keywords: ["アウトドア", "寺社仏閣", "観光地", "テーマパーク", "スーパー銭湯"],
+        style: { icon: "attractions", color: "#3b82f6", bgClass: "bg-blue-500" },
     },
     {
         key: "accommodation",
-        label: "宿泊",
-        keywords: ["宿泊", "ホテル", "旅館"],
+        label: "宿泊地",
+        keywords: ["ホテル", "温泉", "旅館"],
         style: { icon: "hotel", color: "#8b5cf6", bgClass: "bg-purple-500" },
-    }
+    },
 ];
 
 const DEFAULT_TAG_STYLE: TagStyleDef = { icon: "place", color: "#6b7280", bgClass: "bg-gray-500" };
