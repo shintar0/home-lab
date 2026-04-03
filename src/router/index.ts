@@ -176,6 +176,11 @@ const router = createRouter({
 			name: "spot",
 			component: () => import("../views/spot/Main.vue"),
 		},
+		{
+			path: "/spot/coloring",
+			name: "spot-coloring",
+			component: () => import("../views/spot/Coloring.vue"),
+		},
 		// ブックマーク機能
 		{
 			path: "/bookmark",
