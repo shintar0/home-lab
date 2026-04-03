@@ -60,15 +60,32 @@
             </div>
             <div v-for="item in selectedDayAnniversaries" :key="item.day.id"
                 class="card bg-base-100 shadow border border-gray-200 dark:border-gray-700">
-                <div class="card-body p-3 flex flex-row items-center justify-between">
-                    <div>
-                        <p class="font-semibold">{{ item.day.name }}</p>
-                        <div class="flex gap-1 mt-1 flex-wrap">
-                            <span v-for="g in item.genres" :key="g.id"
-                                class="badge badge-soft badge-secondary text-xs">{{ g.name }}</span>
+                <div class="card-body p-3 flex flex-row items-start justify-between gap-2">
+                    <div class="flex gap-2 items-start min-w-0">
+                        <!-- event_type アイコン -->
+                        <span class="material-symbols-outlined text-lg mt-0.5 shrink-0"
+                            :class="item.day.event_type === 'memory' ? 'text-blue-400' : 'text-pink-400'">
+                            {{ item.day.event_type === 'memory' ? 'photo_album' : 'celebration' }}
+                        </span>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1 flex-wrap">
+                                <p class="font-semibold">{{ item.day.name }}</p>
+                                <!-- 繰り返しアイコン -->
+                                <span v-if="(item.day.repeat_type ?? 'yearly') !== 'none'"
+                                    class="material-symbols-outlined text-sm text-base-content/40">autorenew</span>
+                            </div>
+                            <!-- 何年目表示 -->
+                            <p class="text-xs text-base-content/50">
+                                {{ yearsLabel(item.day.date, item.day.event_type) }}
+                            </p>
+                            <div class="flex gap-1 mt-1 flex-wrap">
+                                <span v-for="g in item.genres" :key="g.id"
+                                    class="badge badge-soft badge-secondary text-xs">{{ g.name }}</span>
+                            </div>
+                            <p v-if="item.day.memo" class="text-xs text-base-content/60 mt-1 truncate">{{ item.day.memo }}</p>
                         </div>
                     </div>
-                    <button class="btn btn-ghost btn-xs text-error" @click="confirmDelete(item)">
+                    <button class="btn btn-ghost btn-xs text-error shrink-0" @click="confirmDelete(item)">
                         <span class="material-symbols-outlined text-sm">delete</span>
                     </button>
                 </div>
@@ -87,15 +104,30 @@
             <div v-for="item in monthAnniversaries" :key="item.day.id"
                 class="card bg-base-100 shadow border border-gray-200 dark:border-gray-700 cursor-pointer hover:bg-base-200 transition-colors"
                 @click="selectDay(new Date(item.day.date).getDate())">
-                <div class="card-body p-3 flex flex-row items-center justify-between">
-                    <div>
-                        <p class="text-sm text-base-content/60">
-                            {{ formatDateLabel(item.day.date) }}
-                        </p>
-                        <p class="font-semibold">{{ item.day.name }}</p>
-                        <div class="flex gap-1 mt-1 flex-wrap">
-                            <span v-for="g in item.genres" :key="g.id"
-                                class="badge badge-soft badge-secondary text-xs">{{ g.name }}</span>
+                <div class="card-body p-3 flex flex-row items-start justify-between gap-2">
+                    <div class="flex gap-2 items-start min-w-0">
+                        <!-- event_type アイコン -->
+                        <span class="material-symbols-outlined text-lg mt-0.5 shrink-0"
+                            :class="item.day.event_type === 'memory' ? 'text-blue-400' : 'text-pink-400'">
+                            {{ item.day.event_type === 'memory' ? 'photo_album' : 'celebration' }}
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-sm text-base-content/60">
+                                {{ formatDateLabel(item.day.date) }}
+                            </p>
+                            <div class="flex items-center gap-1 flex-wrap">
+                                <p class="font-semibold">{{ item.day.name }}</p>
+                                <span v-if="(item.day.repeat_type ?? 'yearly') !== 'none'"
+                                    class="material-symbols-outlined text-sm text-base-content/40">autorenew</span>
+                            </div>
+                            <p class="text-xs text-base-content/50">
+                                {{ yearsLabel(item.day.date, item.day.event_type) }}
+                            </p>
+                            <div class="flex gap-1 mt-1 flex-wrap">
+                                <span v-for="g in item.genres" :key="g.id"
+                                    class="badge badge-soft badge-secondary text-xs">{{ g.name }}</span>
+                            </div>
+                            <p v-if="item.day.memo" class="text-xs text-base-content/60 mt-1 truncate">{{ item.day.memo }}</p>
                         </div>
                     </div>
                 </div>
@@ -179,6 +211,15 @@ const formatDateLabel = (dateStr: string): string => {
     return `${m}月${day}日`;
 };
 
+// 「何年目」ラベルを返す（表示中の年と元の年の差分から算出）
+const yearsLabel = (dateStr: string, eventType: string | null | undefined): string => {
+    const originalYear = new Date(dateStr).getFullYear();
+    const elapsed = currentYear.value - originalYear;
+    if (elapsed <= 0) return "";
+    if (eventType === "memory") return `${elapsed}年前の出来事`;
+    return `${elapsed}周年`;
+};
+
 const selectDay = (day: number) => {
     if (selectedDay.value === day) {
         selectedDay.value = null;
@@ -200,6 +241,7 @@ const fetchData = async () => {
     try {
         monthAnniversaries.value = await anniversaryApi.getDaysByMonth(
             currentMonth.value,
+            currentYear.value,
         );
     } catch (e) {
         console.error(e);

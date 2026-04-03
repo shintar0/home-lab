@@ -30,7 +30,7 @@ export const getAllAnniversaryDays = async (
 };
 
 /**
- * GET /api/anniversary/days/month/:month - 指定月の記念日を取得（ジャンル付き）
+ * GET /api/anniversary/days/month/:month?year=YYYY - 指定月・年の記念日を取得（ジャンル付き）
  * @throws {BadRequestError} 無効な月パラメータの場合
  * @returns 指定月の記念日の配列
  */
@@ -42,7 +42,11 @@ export const getAnniversaryDaysByMonth = async (
 	if (!Number.isInteger(month) || month < 1 || month > 12) {
 		throw new BadRequestError("Invalid month parameter. Must be 1-12.");
 	}
-	const result = await daysService.getAnniversaryDaysByMonth(month, db);
+	const year = Number(req.query.year ?? new Date().getFullYear());
+	if (!Number.isInteger(year) || year < 1) {
+		throw new BadRequestError("Invalid year parameter.");
+	}
+	const result = await daysService.getAnniversaryDaysByMonth(month, year, db);
 	res.json(result);
 };
 
@@ -77,7 +81,15 @@ export const createAnniversaryDay = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid day data");
 	}
-	const created = await daysService.createAnniversaryDay(body.data, db);
+	const created = await daysService.createAnniversaryDay(
+		{
+			...body.data,
+			end_date: body.data.end_date ?? null,
+			repeat_type: body.data.repeat_type ?? null,
+			memo: body.data.memo ?? null,
+		},
+		db,
+	);
 	res.status(201).json(created);
 };
 
@@ -101,7 +113,12 @@ export const updateAnniversaryDay = async (
 	}
 	const updated = await daysService.updateAnniversaryDay(
 		params.data.id,
-		body.data,
+		{
+			...body.data,
+			end_date: body.data.end_date ?? null,
+			repeat_type: body.data.repeat_type ?? null,
+			memo: body.data.memo ?? null,
+		},
 		db,
 	);
 	res.json(updated);
