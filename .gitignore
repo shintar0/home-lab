@@ -38,3 +38,6 @@ Thumbs.db
 *.tmp
 .cache/
 .local/
+
+# Claude
+.claude/settings.local.json
