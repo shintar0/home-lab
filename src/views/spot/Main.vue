@@ -80,10 +80,13 @@
                     <ol-source-osm />
                 </ol-tile-layer>
 
-                <!-- スポットマーカー（フィルタ済みかつ座標あり） -->
-                <ol-overlay v-for="spot in locatedFilteredSpots" :key="spot.id"
+                <!-- スポットマーカー（座標ありスポット全件を常時レンダリングし v-show でフィルター制御）
+                     ol-overlay は OL 内部コンテナへ DOM を移動させるため、v-for リストを変化させると
+                     Vue の insertBefore が失敗する。そのため v-for リストは固定し表示のみ切り替える。 -->
+                <ol-overlay v-for="spot in allLocatedSpots" :key="spot.id"
                     :position="fromLonLat([spot.lng!, spot.lat!])" :stopEvent="false">
-                    <div :style="{ pointerEvents: pickingLocation ? 'none' : 'auto' }" class="cursor-pointer"
+                    <div v-show="visibleSpotIds.has(spot.id)"
+                        :style="{ pointerEvents: pickingLocation ? 'none' : 'auto' }" class="cursor-pointer"
                         :title="spot.name" @click.stop="openDetail(spot)">
                         <MapPinIcon :color="tagStyle(spot.tags).color" :icon="tagStyle(spot.tags).icon" />
                     </div>
@@ -110,7 +113,7 @@
                                 <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white"
                                     :class="tagStyle(spot.tags).bgClass">
                                     <span class="material-symbols-outlined text-sm">{{ tagStyle(spot.tags).icon
-                                        }}</span>
+                                    }}</span>
                                 </div>
                                 <div class="min-w-0">
                                     <div class="font-semibold text-sm truncate">{{ spot.name }}</div>
@@ -125,7 +128,7 @@
                         <!-- タグ -->
                         <div v-if="spot.tags && spot.tags.length > 0" class="flex flex-wrap gap-1">
                             <span v-for="tag in spot.tags" :key="tag" class="badge badge-outline badge-xs">{{ tag
-                            }}</span>
+                                }}</span>
                         </div>
                         <!-- 評価（訪問済みのみ） -->
                         <div v-if="spot.visited && spot.rating" class="flex items-center gap-0.5">
@@ -253,7 +256,7 @@
                         <button type="button" class="btn btn-xs" :class="pickingLocation ? 'btn-error' : 'btn-outline'"
                             @click="togglePickLocation">
                             <span class="material-symbols-outlined text-xs">{{ pickingLocation ? 'close' : 'my_location'
-                            }}</span>
+                                }}</span>
                             {{ pickingLocation ? 'キャンセル' : '地図で指定' }}
                         </button>
                     </div>
@@ -457,9 +460,15 @@ const filteredSpots = computed(() => {
     });
 });
 
-// 座標あり × フィルタ済みスポット（マーカー描画用）
-const locatedFilteredSpots = computed(() =>
-    filteredSpots.value.filter((s) => s.lat != null && s.lng != null),
+// 座標ありスポット全件（v-for リストを固定して ol-overlay の DOM 不整合を防ぐ）
+// フィルターは v-show で制御し、v-for リスト自体は変化させない
+const allLocatedSpots = computed(() =>
+    allSpots.value.filter((s) => s.lat != null && s.lng != null),
+);
+
+// フィルター適用後の表示対象 ID セット（ol-overlay の v-show 制御に使用）
+const visibleSpotIds = computed(() =>
+    new Set(filteredSpots.value.filter((s) => s.lat != null && s.lng != null).map((s) => s.id)),
 );
 
 // ---- マップシングルクリック（位置指定モード時のみ座標を取得） ----
