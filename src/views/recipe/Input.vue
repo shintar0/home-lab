@@ -192,18 +192,24 @@ const existingHistories = computed(() =>
     dayHistories.value.filter((h) => h.meal_type === form.value.mealType),
 );
 
+// 日付ごとの履歴取得（レースコンディション対策: 最後に開始したリクエストの結果のみ反映）
+let currentFetchController: AbortController | null = null;
+const fetchDayHistories = async (date: string): Promise<void> => {
+    currentFetchController?.abort();
+    currentFetchController = new AbortController();
+    const controller = currentFetchController;
+    try {
+        const result = await recipeApi.getHistories({ start_date: date, end_date: date });
+        // リクエスト開始後に別の取得が始まっていたら結果を捨てる
+        if (controller !== currentFetchController) return;
+        dayHistories.value = result;
+    } catch (e) {
+        console.error(e);
+    }
+};
+
 // 日付が変わったらその日の履歴を取得
-watch(
-    () => form.value.date,
-    async (date) => {
-        try {
-            dayHistories.value = await recipeApi.getHistories({ start_date: date, end_date: date });
-        } catch (e) {
-            console.error(e);
-        }
-    },
-    { immediate: true },
-);
+watch(() => form.value.date, (date) => fetchDayHistories(date), { immediate: true });
 
 // ダイアログのタイトル用
 const selectedDateLabel = computed(() => {
@@ -211,20 +217,21 @@ const selectedDateLabel = computed(() => {
     return `${parseInt(m)}月${parseInt(d)}日`;
 });
 
-const mealTypeLabel = (type: string): string => {
-    const map: Record<string, string> = { breakfast: "朝食", lunch: "昼食", dinner: "夕食", other: "その他" };
-    return map[type] ?? type;
+// 食事タイプの日本語ラベル（静的定義なので定数として管理）
+const MEAL_TYPE_LABELS: Record<string, string> = {
+    breakfast: "朝食",
+    lunch: "昼食",
+    dinner: "夕食",
+    other: "その他",
 };
+const mealTypeLabel = (type: string): string => MEAL_TYPE_LABELS[type] ?? type;
 
-const getMenuName = (id: number | null): string => {
-    if (!id) return "-";
-    return menus.value.find((m) => m.id === id)?.name ?? "?";
-};
+// メニュー・店舗の ID→名前変換（O(1) アクセスのため Map を使用）
+const menuMap = computed(() => new Map(menus.value.map((m) => [m.id, m.name])));
+const storeMap = computed(() => new Map(stores.value.map((s) => [s.id, s.name])));
 
-const getStoreName = (id: number | null | undefined): string => {
-    if (!id) return "-";
-    return stores.value.find((s) => s.id === id)?.name ?? "?";
-};
+const getMenuName = (id: number | null): string => (id ? (menuMap.value.get(id) ?? "?") : "-");
+const getStoreName = (id: number | null | undefined): string => (id ? (storeMap.value.get(id) ?? "?") : "-");
 
 const save = async () => {
     if (!selectedMenu.value) return;
@@ -260,13 +267,10 @@ const save = async () => {
             note: null,
         });
 
-        // 登録後に当日の履歴を再取得して登録済み件数を最新化
-        dayHistories.value = await recipeApi.getHistories({
-            start_date: form.value.date,
-            end_date: form.value.date,
-        });
-
         (document.getElementById("save_dialog") as HTMLDialogElement)?.showModal();
+
+        // 登録後に当日の履歴を再取得して登録済み件数を最新化（失敗しても保存成功は確定）
+        fetchDayHistories(form.value.date).catch(console.error);
     } catch (e) {
         console.error(e);
         alert("Failed to save.");
