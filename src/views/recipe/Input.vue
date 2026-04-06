@@ -41,6 +41,16 @@
                     </div>
                 </div>
 
+                <!-- 登録済み履歴の通知（日付×食事タイプに一致するものがある場合のみ表示） -->
+                <div v-if="existingHistories.length > 0" class="flex items-center gap-1.5 text-sm text-base-content/60">
+                    <span class="material-symbols-outlined text-base text-warning">info</span>
+                    <span>すでに {{ existingHistories.length }} 件の食事が登録されています</span>
+                    <button type="button" class="btn btn-xs btn-ghost btn-circle"
+                        @click="existingDialogRef?.showModal()" title="登録済みの食事を確認">
+                        <span class="material-symbols-outlined text-sm">add_circle</span>
+                    </button>
+                </div>
+
                 <!-- Menu Input (Autocomplete) -->
                 <div class="w-full relative">
                     <label class="label block mb-1"><span class="">Menu</span></label>
@@ -64,6 +74,29 @@
             </div>
         </div>
 
+        <!-- 登録済み食事一覧ダイアログ -->
+        <dialog ref="existingDialogRef" class="modal">
+            <div class="modal-box">
+                <form method="dialog">
+                    <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+                </form>
+                <h3 class="font-bold text-lg mb-3">
+                    {{ selectedDateLabel }} の {{ mealTypeLabel(form.mealType) }}
+                </h3>
+                <ul class="space-y-2">
+                    <li v-for="h in existingHistories" :key="h.id"
+                        class="flex items-center gap-2 text-sm py-1 border-b border-base-200 last:border-0">
+                        <span class="material-symbols-outlined text-base text-primary">restaurant</span>
+                        <span class="font-medium">{{ getMenuName(h.menu_id) }}</span>
+                        <span v-if="h.store_id" class="text-base-content/50 text-xs">
+                            / {{ getStoreName(h.store_id) }}
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            <form method="dialog" class="modal-backdrop"><button>close</button></form>
+        </dialog>
+
         <!-- Confirm Dialog -->
         <dialog id="save_dialog" class="modal">
             <div class="modal-box">
@@ -80,11 +113,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import * as recipeApi from "../../api/recipe";
 import { toJSTDateString } from "../../utils/date";
-import type { Menus, Stores } from "../../../types/recipe";
+import type { Histories, Menus, Stores } from "../../../types/recipe";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 
 const router = useRouter();
@@ -149,6 +182,50 @@ const createStoreLocally = async (name: string): Promise<Stores> => ({
 
 const canSave = computed(() => !!selectedMenu.value);
 
+// ---- 登録済み履歴 ----
+const existingDialogRef = ref<HTMLDialogElement | null>(null);
+// 選択中の日付の全履歴（日付変更時に再取得）
+const dayHistories = ref<Histories[]>([]);
+
+// 選択中の日付×食事タイプに一致する履歴
+const existingHistories = computed(() =>
+    dayHistories.value.filter((h) => h.meal_type === form.value.mealType),
+);
+
+// 日付が変わったらその日の履歴を取得
+watch(
+    () => form.value.date,
+    async (date) => {
+        try {
+            dayHistories.value = await recipeApi.getHistories({ start_date: date, end_date: date });
+        } catch (e) {
+            console.error(e);
+        }
+    },
+    { immediate: true },
+);
+
+// ダイアログのタイトル用
+const selectedDateLabel = computed(() => {
+    const [, m, d] = form.value.date.split("-");
+    return `${parseInt(m)}月${parseInt(d)}日`;
+});
+
+const mealTypeLabel = (type: string): string => {
+    const map: Record<string, string> = { breakfast: "朝食", lunch: "昼食", dinner: "夕食", other: "その他" };
+    return map[type] ?? type;
+};
+
+const getMenuName = (id: number | null): string => {
+    if (!id) return "-";
+    return menus.value.find((m) => m.id === id)?.name ?? "?";
+};
+
+const getStoreName = (id: number | null | undefined): string => {
+    if (!id) return "-";
+    return stores.value.find((s) => s.id === id)?.name ?? "?";
+};
+
 const save = async () => {
     if (!selectedMenu.value) return;
     loading.value = true;
@@ -183,7 +260,11 @@ const save = async () => {
             note: null,
         });
 
-
+        // 登録後に当日の履歴を再取得して登録済み件数を最新化
+        dayHistories.value = await recipeApi.getHistories({
+            start_date: form.value.date,
+            end_date: form.value.date,
+        });
 
         (document.getElementById("save_dialog") as HTMLDialogElement)?.showModal();
     } catch (e) {
