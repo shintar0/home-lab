@@ -1,5 +1,5 @@
 <template>
-    <HubLayout title="Golf" icon="sports_golf" iconColor="" :items="items" gridCols="md:grid-cols-3" />
+    <HubLayout title="Golf" icon="sports_golf" :items="items" />
 </template>
 
 <script setup lang="ts">

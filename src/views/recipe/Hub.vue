@@ -1,5 +1,5 @@
 <template>
-    <HubLayout title="Recipe" icon="restaurant" iconColor="text-accent" :items="items" />
+    <HubLayout title="Recipe" icon="restaurant" :items="items" />
 </template>
 
 <script setup lang="ts">
