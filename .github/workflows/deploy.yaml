@@ -30,11 +30,14 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # コミットメッセージを解析してバージョン管理・CHANGELOG・GitHub Release を自動生成
-      # リリースルールに該当しないコミット（♻️ ♻️ 📝 など）はバージョン更新なしでもデプロイは実行される
+      # リリースルールに該当しないコミット（♻️ 📝 など）はバージョン更新なしでもデプロイは実行される
+      # LEFTHOOK=0: @semantic-release/git の git commit 時に lefthook pre-commit フックが
+      #             起動してテストが走るのを防ぐ（CI 環境にテスト DB が存在しないため）
       - name: Semantic Release
         run: pnpm semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LEFTHOOK: 0
 
       - name: Run DB migrations (production)
         run: pnpm db:migrate:ci
