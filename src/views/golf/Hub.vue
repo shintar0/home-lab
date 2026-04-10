@@ -1,5 +1,5 @@
 <template>
-    <HubLayout title="Golf" icon="sports_golf" iconColor="" :items="items" gridCols="md:grid-cols-3" size="sm">
+    <HubLayout title="Golf" icon="sports_golf" iconColor="" :items="items" gridCols="md:grid-cols-3">
         <template #header-actions>
             <router-link to="/golf/input" class="btn btn-primary btn-sm">
                 <span class="material-symbols-outlined text-sm">add</span> New Round
