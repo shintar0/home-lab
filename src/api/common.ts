@@ -1,4 +1,11 @@
+import type { Announcement } from "../../types/common.js";
 import { request } from "./client.js";
+
+/**
+ * アクティブなアナウンス一覧を取得する
+ */
+export const fetchAnnouncements = (): Promise<Announcement[]> =>
+	request<Announcement[]>("/common/announcements");
 
 /** 設定パスワードのステータスレスポンス型 */
 type SettingsPasswordStatus = {
