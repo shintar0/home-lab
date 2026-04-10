@@ -30,8 +30,7 @@
 
         <!-- リスト -->
         <div v-else class="space-y-2">
-            <div v-for="entry in filters" :key="entry.id"
-                class="card bg-base-100 shadow border border-base-200">
+            <div v-for="entry in filters" :key="entry.id" class="card bg-base-100 shadow border border-base-200">
                 <div class="card-body p-4 flex flex-row items-center justify-between gap-2">
                     <div class="min-w-0 flex-1">
                         <p class="font-mono font-semibold truncate">{{ entry.keyword }}</p>
@@ -156,7 +155,7 @@ const saveEntry = async () => {
     if (!form.keyword) return;
     saving.value = true;
     try {
-        const payload = { keyword: form.keyword, memo: form.memo || null };
+        const payload = { keyword: form.keyword.trim(), memo: form.memo.trim() || null };
         if (editingEntry.value) {
             await mailApi.updateSubjectFilter(editingEntry.value.id, payload);
         } else {
