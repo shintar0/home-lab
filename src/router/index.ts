@@ -213,6 +213,11 @@ const router = createRouter({
 			name: "bookmark-add",
 			component: () => import("../views/bookmark/Add.vue"),
 		},
+		{
+			path: "/bookmark/tags",
+			name: "bookmark-tags",
+			component: () => import("../views/bookmark/Tags.vue"),
+		},
 		// Web Share Target（SafariなどのOS共有シートから起動するハンドラー）
 		{
 			path: "/share-handler",
@@ -236,6 +241,11 @@ const router = createRouter({
 			component: () => import("../views/manga/Upload.vue"),
 		},
 		{
+			path: "/manga/tags",
+			name: "manga-tags",
+			component: () => import("../views/manga/Tags.vue"),
+		},
+		{
 			path: "/manga/:id",
 			name: "manga-viewer",
 			component: () => import("../views/manga/Viewer.vue"),
@@ -255,6 +265,11 @@ const router = createRouter({
 			path: "/movie/upload",
 			name: "movie-upload",
 			component: () => import("../views/movie/Upload.vue"),
+		},
+		{
+			path: "/movie/tags",
+			name: "movie-tags",
+			component: () => import("../views/movie/Tags.vue"),
 		},
 		{
 			path: "/movie/:id",
