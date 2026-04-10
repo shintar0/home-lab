@@ -233,11 +233,17 @@ export const executeGmailNotificationJob =
 			}
 			throw err;
 		}
-		// 認証回復後（fetchUnreadMessages成功）は通知済みフラグをリセット
-		await upsertSettings(db, {
-			key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-			value: "false",
-		});
+		// 認証回復後（fetchUnreadMessages成功）はフラグが立っている場合のみリセット（不要なDB書き込みを防ぐ）
+		const notifiedFlag = await getSettingByKey(
+			db,
+			GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+		);
+		if (notifiedFlag?.value === "true") {
+			await upsertSettings(db, {
+				key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+				value: "false",
+			});
+		}
 		if (unreadMessages.length === 0) {
 			return {
 				job: "gmailNotification",
