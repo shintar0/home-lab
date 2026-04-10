@@ -246,6 +246,11 @@ const router = createRouter({
 			component: () => import("../views/manga/Tags.vue"),
 		},
 		{
+			path: "/manga/books",
+			name: "manga-books",
+			component: () => import("../views/manga/Books.vue"),
+		},
+		{
 			path: "/manga/:id",
 			name: "manga-viewer",
 			component: () => import("../views/manga/Viewer.vue"),
