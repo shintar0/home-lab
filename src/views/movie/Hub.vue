@@ -1,5 +1,5 @@
 <template>
-    <HubLayout title="Movie" icon="movie" :items="items" gridCols="md:grid-cols-3" />
+    <HubLayout title="Movie" icon="movie" :items="items" />
 </template>
 
 <script setup lang="ts">

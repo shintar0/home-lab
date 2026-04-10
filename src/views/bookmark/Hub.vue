@@ -1,5 +1,5 @@
 <template>
-    <HubLayout title="Bookmark" icon="bookmark" :items="items" gridCols="md:grid-cols-3" />
+    <HubLayout title="Bookmark" icon="bookmark" :items="items" />
 </template>
 
 <script setup lang="ts">

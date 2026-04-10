@@ -1,15 +1,13 @@
 <template>
     <div class="space-y-6 pb-20">
         <!-- ヘッダー -->
-        <div class="flex items-center gap-2">
-            <h1 class="text-2xl font-bold flex items-center gap-2">
-                <span class="material-symbols-outlined" :class="iconColor">{{ icon }}</span>
-                {{ title }}
-            </h1>
-        </div>
+        <h1 class="text-2xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">{{ icon }}</span>
+            {{ title }}
+        </h1>
 
         <!-- 機能カード一覧 -->
-        <div :class="`grid grid-cols-1 ${gridCols} gap-4`">
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <template v-for="item in items" :key="item.title">
                 <!-- router-linkカード -->
                 <router-link v-if="item.to" :to="item.to"
@@ -36,9 +34,6 @@
                 </div>
             </template>
         </div>
-
-        <!-- 追加コンテンツ用スロット -->
-        <slot />
     </div>
 </template>
 
@@ -56,19 +51,9 @@ export type HubCardItem = {
     description: string;
 };
 
-withDefaults(
-    defineProps<{
-        title: string;
-        icon: string;
-        /** アイコンのカラークラス */
-        iconColor?: string;
-        items: HubCardItem[];
-        /** グリッドのカラム数クラス（例: 'md:grid-cols-2'） */
-        gridCols?: string;
-    }>(),
-    {
-        iconColor: "text-primary",
-        gridCols: "md:grid-cols-2",
-    },
-);
+defineProps<{
+    title: string;
+    icon: string;
+    items: HubCardItem[];
+}>();
 </script>

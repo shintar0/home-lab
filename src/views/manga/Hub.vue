@@ -1,5 +1,5 @@
 <template>
-    <HubLayout title="Manga" icon="auto_stories" :items="items" gridCols="md:grid-cols-3" />
+    <HubLayout title="Manga" icon="auto_stories" :items="items" />
 </template>
 
 <script setup lang="ts">
