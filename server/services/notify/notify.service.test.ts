@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mailBlacklist, notifiedMails } from "../../../db/schema/mail.js";
-import { histories, menus, stores } from "../../../db/schema/recipe.js";
+import { histories, menus } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
 import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail.js";
 import { fetchKantoPollenForecast } from "../../lib/pollen.js";
@@ -97,13 +97,11 @@ describe("notify.service", () => {
 			// レシピ関連テーブルをクリア（FK制約の順序に注意）
 			await db.delete(histories);
 			await db.delete(menus);
-			await db.delete(stores);
 		});
 
 		afterEach(async () => {
 			await db.delete(histories);
 			await db.delete(menus);
-			await db.delete(stores);
 		});
 
 		it("候補メニューがない場合 → Slackを呼ばずに executed:false を返す", async () => {

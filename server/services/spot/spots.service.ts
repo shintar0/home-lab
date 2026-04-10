@@ -63,6 +63,7 @@ export const createSpot = async (
 		.values({
 			name: body.name,
 			tags: body.tags ?? null,
+			chain_id: body.chain_id ?? null,
 			lat: body.lat ?? null,
 			lng: body.lng ?? null,
 			address: body.address ?? null,
@@ -94,6 +95,7 @@ export const updateSpot = async (
 		.set({
 			name: body.name,
 			tags: body.tags ?? null,
+			chain_id: body.chain_id ?? null,
 			lat: body.lat ?? null,
 			lng: body.lng ?? null,
 			address: body.address ?? null,

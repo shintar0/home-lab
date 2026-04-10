@@ -15,7 +15,7 @@
             <HomeRecipeCard :loading="recipeLoading" :data="recipeData" @reload="fetchRecipe" />
 
             <HomeRecipeYesterdayCard :loading="yesterdayRecipeLoading" :yesterday-date-label="yesterdayDateLabel"
-                :histories="yesterdayHistories" :menus="recipeMenus" :stores="recipeStores" />
+                :histories="yesterdayHistories" :menus="recipeMenus" :chain-stores="recipeChainStores" />
 
         </div>
     </div>
@@ -27,11 +27,13 @@ import * as moneyApi from "../api/money";
 import * as golfApi from "../api/golf";
 import * as growthApi from "../api/growth";
 import * as recipeApi from "../api/recipe";
+import * as chainApi from "../api/chain";
 import * as anniversaryApi from "../api/anniversary";
 import * as mahjongApi from "../api/mahjong";
 import { toJSTDateString } from "../utils/date";
 import type { GolfSummary } from "../../types/golf";
-import type { Histories, Menus, RandomRecommendation, Stores } from "../../types/recipe";
+import type { Histories, Menus, RandomRecommendation } from "../../types/recipe";
+import type { ChainStoreWithTags } from "../../types/chain";
 import type { Children } from "../../types/growth";
 import type { NextAnniversary } from "../../types/anniversary";
 import type { MatchWithPlayers } from "../../types/mahjong";
@@ -123,7 +125,7 @@ const mahjongData = ref<MatchWithPlayers | null>(null);
 const yesterdayRecipeLoading = ref(true);
 const yesterdayHistories = ref<Histories[]>([]);
 const recipeMenus = ref<Menus[]>([]);
-const recipeStores = ref<Stores[]>([]);
+const recipeChainStores = ref<ChainStoreWithTags[]>([]);
 const yesterdayDate = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return d; })();
 const yesterdayDateLabel = yesterdayDate.toLocaleDateString("ja-JP");
 const yesterdayDateParam = toJSTDateString(yesterdayDate);
@@ -286,14 +288,14 @@ onMounted(async () => {
     const fetchYesterdayRecipe = async () => {
         try {
             yesterdayRecipeLoading.value = true;
-            const [histories, menus, stores] = await Promise.all([
+            const [histories, menus, chainStores] = await Promise.all([
                 recipeApi.getHistories({ start_date: yesterdayDateParam, end_date: yesterdayDateParam }),
                 recipeApi.getMenus(),
-                recipeApi.getStores(),
+                chainApi.getChainStores(),
             ]);
             yesterdayHistories.value = histories;
             recipeMenus.value = menus;
-            recipeStores.value = stores;
+            recipeChainStores.value = chainStores;
         } catch (e) {
             console.error("Failed to fetch yesterday recipe data", e);
         } finally {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { histories, menus, stores } from "../../../db/schema/recipe.js";
+import { histories, menus } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
 import {
 	getRandomRecommendation,
@@ -11,7 +11,6 @@ describe("recipe.recommendation.service", () => {
 		// 外部キー制約の順序に注意してクリア
 		await db.delete(histories);
 		await db.delete(menus);
-		await db.delete(stores);
 	});
 
 	describe("getRandomRecommendation", () => {

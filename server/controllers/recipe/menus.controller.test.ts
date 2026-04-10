@@ -3,7 +3,7 @@ import express from "express";
 import asyncHandler from "express-async-handler";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { histories, menus, stores } from "../../../db/schema/recipe.js";
+import { histories, menus } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import {
@@ -28,7 +28,6 @@ app.use(errorHandler);
 describe("recipe.menus.controller", () => {
 	beforeEach(async () => {
 		await db.delete(histories);
-		await db.delete(stores);
 		await db.delete(menus);
 	});
 

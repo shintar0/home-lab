@@ -4,6 +4,7 @@ import { request } from "./client";
 export interface SpotBody {
 	name: string;
 	tags?: string[] | null;
+	chain_id?: number | null;
 	lat?: number | null;
 	lng?: number | null;
 	address?: string | null;

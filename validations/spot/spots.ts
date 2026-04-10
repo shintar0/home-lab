@@ -5,6 +5,7 @@ export const spotBodySchema = z.object({
 	name: z.string().min(1),
 	// フロントエンドがタグなし時に null を送るケースを許容
 	tags: z.array(z.string()).optional().nullable(),
+	chain_id: z.number().int().positive().optional().nullable(),
 	lat: z.number().optional().nullable(),
 	lng: z.number().optional().nullable(),
 	address: z.string().optional().nullable(),

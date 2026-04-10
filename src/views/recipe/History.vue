@@ -44,7 +44,7 @@
                                     }}</span>
                             </td>
                             <td>
-                                <div class="font-bold">{{ getStoreName(h.store_id) }}</div>
+                                <div class="font-bold">{{ getChainName(h.chain_id) }}</div>
                             </td>
                             <td>{{ getMenuName(h.menu_id) }}</td>
                             <td>
@@ -85,7 +85,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import * as recipeApi from "../../api/recipe";
-import type { Histories, Menus, Stores } from "../../../types/recipe";
+import * as chainApi from "../../api/chain";
+import type { Histories, Menus } from "../../../types/recipe";
+import type { ChainStoreWithTags } from "../../../types/chain";
 
 const loading = ref(true);
 const currentYear = ref(new Date().getFullYear());
@@ -93,7 +95,7 @@ const currentMonth = ref(new Date().getMonth() + 1);
 
 const histories = ref<Histories[]>([]);
 const menus = ref<Menus[]>([]);
-const stores = ref<Stores[]>([]);
+const chainStores = ref<ChainStoreWithTags[]>([]);
 
 const deleteModalRef = ref<HTMLDialogElement | null>(null);
 const deleteTarget = ref<Histories | null>(null);
@@ -164,10 +166,10 @@ const getMenuName = (id: number | null) => {
     return m ? m.name : "?";
 };
 
-const getStoreName = (id: number | null | undefined) => {
+const getChainName = (id: number | null | undefined) => {
     if (!id) return "-";
-    const s = stores.value.find((s) => s.id === id);
-    return s ? s.name : "?";
+    const c = chainStores.value.find((c) => c.id === id);
+    return c ? c.name : "?";
 };
 
 const fetchData = async () => {
@@ -177,15 +179,15 @@ const fetchData = async () => {
         const lastDay = new Date(currentYear.value, currentMonth.value, 0).getDate();
         const end = `${currentYear.value}-${String(currentMonth.value).padStart(2, "0")}-${lastDay}`;
 
-        const [h, m, s] = await Promise.all([
+        const [h, m, c] = await Promise.all([
             recipeApi.getHistories({ start_date: start, end_date: end }),
             recipeApi.getMenus(),
-            recipeApi.getStores()
+            chainApi.getChainStores(),
         ]);
 
         histories.value = h;
         menus.value = m;
-        stores.value = s;
+        chainStores.value = c;
     } catch (e) {
         console.error(e);
     } finally {
