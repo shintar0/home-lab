@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { settings } from "../../../db/schema/common.js";
 import { mailBlacklist, notifiedMails } from "../../../db/schema/mail.js";
 import { histories, menus } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
@@ -203,11 +204,13 @@ describe("notify.service", () => {
 		beforeEach(async () => {
 			await db.delete(mailBlacklist);
 			await db.delete(notifiedMails);
+			await db.delete(settings);
 		});
 
 		afterEach(async () => {
 			await db.delete(notifiedMails);
 			await db.delete(mailBlacklist);
+			await db.delete(settings);
 		});
 		it("未読メールがない場合 → Slackを呼ばずに executed:false を返す", async () => {
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
@@ -237,6 +240,48 @@ describe("notify.service", () => {
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("リフレッシュトークン");
 			expect(body.text).toContain("再認証");
+		});
+
+		it("2回目の invalid_grant → Slack通知を送らずに executed:false を返す", async () => {
+			// 1回目の通知でフラグが立っている状態を作る
+			await db.insert(settings).values({
+				key: "notify.gmail_oauth_error_notified",
+				value: "true",
+			});
+			vi.mocked(fetchUnreadMessages).mockRejectedValue(
+				new Error("invalid_grant"),
+			);
+
+			const result = await executeGmailNotificationJob();
+
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: false,
+				message: "リフレッシュトークンが失効しています",
+			});
+			// 2回目はSlackを呼ばない
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
+
+		it("認証回復後（fetchUnreadMessages成功）→ invalid_grant フラグをリセットする", async () => {
+			// エラー通知済みフラグが立っている状態を作る
+			await db.insert(settings).values({
+				key: "notify.gmail_oauth_error_notified",
+				value: "true",
+			});
+			// 未読メールなし（正常復帰）
+			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
+
+			const result = await executeGmailNotificationJob();
+
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: false,
+				message: "未読メールはありません",
+			});
+			// フラグが "false" にリセットされていることを確認
+			const flag = await db.select().from(settings).limit(1);
+			expect(flag[0]?.value).toBe("false");
 		});
 
 		it("invalid_grant 以外のエラーの場合 → エラーをそのままスローする", async () => {

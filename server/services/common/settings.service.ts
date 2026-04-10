@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { settings } from "../../../db/schema/common.js";
 import type { Settings } from "../../../types/common.js";
 
@@ -9,6 +10,23 @@ export const getSettings = async (
 	db: typeof import("../../db.js").db,
 ): Promise<Settings[]> => {
 	return await db.select().from(settings);
+};
+
+/**
+ * [1件取得] キーで設定を取得
+ * @param key 設定キー
+ * @return 設定（存在しない場合は null）
+ */
+export const getSettingByKey = async (
+	db: typeof import("../../db.js").db,
+	key: string,
+): Promise<Settings | null> => {
+	const result = await db
+		.select()
+		.from(settings)
+		.where(eq(settings.key, key))
+		.limit(1);
+	return result[0] ?? null;
 };
 
 /**

@@ -17,11 +17,15 @@ import {
 	isMonthlyAnniversary,
 	isSecondMonday,
 } from "../../utils/date.js";
+import { getSettingByKey, upsertSettings } from "../common/settings.service.js";
 import { getBlacklistedEmails } from "../mail/mailBlacklist.service.js";
 import {
 	getNotifiedMails,
 	insertNotifiedMail,
 } from "../mail/notifiedMail.service.js";
+
+/** OAuthエラー通知済みフラグのキー */
+const GMAIL_OAUTH_ERROR_NOTIFIED_KEY = "notify.gmail_oauth_error_notified";
 
 /** 各ジョブの実行結果を表す型 */
 export type NotifyJobResult = {
@@ -207,9 +211,20 @@ export const executeGmailNotificationJob =
 			unreadMessages = await fetchUnreadMessages();
 		} catch (err) {
 			if (err instanceof Error && err.message === "invalid_grant") {
-				await postToSlack(
-					"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。",
+				// 既通知フラグを確認して、未通知の場合のみSlack送信する（重複通知防止）
+				const notified = await getSettingByKey(
+					db,
+					GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
 				);
+				if (notified?.value !== "true") {
+					await postToSlack(
+						"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。",
+					);
+					await upsertSettings(db, {
+						key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+						value: "true",
+					});
+				}
 				return {
 					job: "gmailNotification",
 					executed: false,
@@ -218,6 +233,11 @@ export const executeGmailNotificationJob =
 			}
 			throw err;
 		}
+		// 認証回復後（fetchUnreadMessages成功）は通知済みフラグをリセット
+		await upsertSettings(db, {
+			key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+			value: "false",
+		});
 		if (unreadMessages.length === 0) {
 			return {
 				job: "gmailNotification",
