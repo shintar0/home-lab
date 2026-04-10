@@ -57,6 +57,12 @@
 - supabaseを利用している都合上、スキーマ名は予約語（すでにsupabaseが利用しているschema名）と被らないようにしてください。
 - created_at（作成日時）とupdated_at（更新日時）は原則すべてのテーブルに入れてください。
 - updated_atは自動で更新するようにはなっていないので、PUT（更新）時に明示的に設定する必要があります。
+- テーブルの作り直しやデータ移行を伴うマイグレーションが必要な場合は、ORMの自動生成だけでは対応できないため、カスタムマイグレーションファイルを作成すること。（参考: [custom-migrations](https://orm.drizzle.team/docs/drizzle-kit-generate#custom-migrations)）
+  - 手順は以下の通り。スキーマ変更の自動検知による誤動作を防ぐため、この順序を必ず守ること。
+    1. 移行先のテーブル・カラムを作成（`pnpm db:generate <migration名>`で自動生成）
+    2. `drizzle-kit generate --custom --name=<migration名>`でカスタムマイグレーションファイルを生成し、データ移行のSQLを手動記述
+    3. 不要になったカラム・テーブルを削除（`pnpm db:generate <migration名>`で自動生成）
+  - 一度実行したDB変更は元に戻すのが非常に困難なため、慎重に行うこと。
 
 ## このPJのAPIのTEST設計
 
