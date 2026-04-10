@@ -17,6 +17,9 @@
         </div>
       </div>
 
+      <!-- アナウンスバナー -->
+      <AnnouncementBanner />
+
       <!-- Page content -->
       <main class="flex-1 p-4">
         <div class="container mx-auto max-w-7xl">
@@ -77,6 +80,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import AnnouncementBanner from "./components/AnnouncementBanner.vue";
 import { useTheme } from "./utils/useTheme.js";
 
 const router = useRouter();

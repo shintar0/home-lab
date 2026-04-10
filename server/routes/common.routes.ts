@@ -1,11 +1,16 @@
 import { Router } from "express";
 import asyncHandler from "express-async-handler";
+import * as announcementsController from "../controllers/common/announcements.controller.js";
 import * as settingsController from "../controllers/common/settings.controller.js";
 import * as settingsPasswordController from "../controllers/common/settings-password.controller.js";
 import * as superSecretPasswordController from "../controllers/common/super-secret-password.controller.js";
 
 const router: Router = Router();
 
+router.get(
+	"/announcements",
+	asyncHandler(announcementsController.getAnnouncements),
+);
 router.get("/settings", asyncHandler(settingsController.getCommonSettings));
 router.put("/settings", asyncHandler(settingsController.upsertCommonSetting));
 
