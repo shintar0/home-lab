@@ -140,17 +140,19 @@ export const updateChainStore = async (
 	}
 	const [chainStore] = result;
 
-	// tag_ids が指定された場合はタグを全置換（先に全削除してから再登録）
+	// tag_ids が指定された場合はタグを全置換（削除→再登録をトランザクションで保護）
 	if (body.tag_ids !== undefined) {
-		await db.delete(chainChainTags).where(eq(chainChainTags.chain_id, id));
-		if (body.tag_ids && body.tag_ids.length > 0) {
-			await db.insert(chainChainTags).values(
-				body.tag_ids.map((tagId) => ({
-					chain_id: id,
-					tag_id: tagId,
-				})),
-			);
-		}
+		await db.transaction(async (tx) => {
+			await tx.delete(chainChainTags).where(eq(chainChainTags.chain_id, id));
+			if (body.tag_ids && body.tag_ids.length > 0) {
+				await tx.insert(chainChainTags).values(
+					body.tag_ids.map((tagId) => ({
+						chain_id: id,
+						tag_id: tagId,
+					})),
+				);
+			}
+		});
 	}
 
 	const [updated] = await attachTagsToChainStores([chainStore], db);
