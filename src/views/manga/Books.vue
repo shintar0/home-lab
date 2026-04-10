@@ -150,7 +150,7 @@ const updateBookRelation = async (
         const updated = await mangaApi.updateMangaBook(bookId, { [field]: value });
         const idx = allBooks.value.findIndex((b) => b.id === bookId);
         if (idx !== -1) allBooks.value[idx] = updated;
-    } catch { /* 無視 */ }
+    } catch (e) { console.error(e); }
 };
 
 /** 単行本管理画面内での作者新規作成 */
@@ -178,7 +178,7 @@ const uploadBookThumbnail = async (bookId: number, event: Event) => {
         try {
             const result = await mangaApi.upsertMangaBookThumbnail(bookId, base64);
             bookThumbnails.value[bookId] = result.thumbnail;
-        } catch { /* 無視 */ }
+        } catch (e) { console.error(e); }
     };
     reader.readAsDataURL(file);
     // 同じファイルを再選択できるようにリセット
@@ -190,7 +190,7 @@ const deleteBookThumbnail = async (bookId: number) => {
     try {
         await mangaApi.deleteMangaBookThumbnail(bookId);
         delete bookThumbnails.value[bookId];
-    } catch { /* 無視 */ }
+    } catch (e) { console.error(e); }
 };
 
 onMounted(async () => {
@@ -203,9 +203,10 @@ onMounted(async () => {
         allBooks.value = books;
         allAuthors.value = authors;
         allCircles.value = circles;
-        await loadBookThumbnails();
     } finally {
         loading.value = false;
     }
+    // ローディング解除後にサムネイルをバックグラウンドで取得
+    loadBookThumbnails();
 });
 </script>

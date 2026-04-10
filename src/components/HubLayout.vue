@@ -8,7 +8,7 @@
 
         <!-- 機能カード一覧 -->
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <router-link v-for="item in items" :key="item.title" :to="item.to"
+            <router-link v-for="item in items" :key="item.to" :to="item.to"
                 class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
                 <div class="card-body p-4 flex flex-row items-center gap-3">
                     <span class="material-symbols-outlined text-3xl text-primary">{{ item.icon }}</span>
