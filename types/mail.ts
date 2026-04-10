@@ -1,4 +1,8 @@
-import { mailBlacklist, notifiedMails } from "../db/schema/mail.js";
+import {
+	mailBlacklist,
+	notifiedMails,
+	subjectFilters,
+} from "../db/schema/mail.js";
 
 /**
  * 通知済みメール（schema: mail, table: notified_mails）
@@ -21,3 +25,13 @@ export type NotifiedMail = typeof notifiedMails.$inferSelect;
  * @property updated_at - 更新日時
  */
 export type MailBlacklist = typeof mailBlacklist.$inferSelect;
+
+/**
+ * 件名フィルター（schema: mail, table: subject_filters）
+ * @property id - レコードID（主キー）
+ * @property keyword - ブロックするキーワード（件名に含まれるかで判定）
+ * @property memo - メモ（任意）
+ * @property created_at - 作成日時
+ * @property updated_at - 更新日時
+ */
+export type SubjectFilter = typeof subjectFilters.$inferSelect;

@@ -414,6 +414,13 @@
 			"when": 1775810165705,
 			"tag": "0058_remove_recipe_stores",
 			"breakpoints": true
+		},
+		{
+			"idx": 59,
+			"version": "7",
+			"when": 1775818904414,
+			"tag": "0059_feature_mail_subject_filter",
+			"breakpoints": true
 		}
 	]
 }

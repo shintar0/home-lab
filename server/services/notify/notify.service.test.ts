@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { settings } from "../../../db/schema/common.js";
-import { mailBlacklist, notifiedMails } from "../../../db/schema/mail.js";
+import {
+	mailBlacklist,
+	notifiedMails,
+	subjectFilters,
+} from "../../../db/schema/mail.js";
 import { histories, menus } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
 import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail.js";
@@ -204,12 +208,14 @@ describe("notify.service", () => {
 		beforeEach(async () => {
 			await db.delete(mailBlacklist);
 			await db.delete(notifiedMails);
+			await db.delete(subjectFilters);
 			await db.delete(settings);
 		});
 
 		afterEach(async () => {
 			await db.delete(notifiedMails);
 			await db.delete(mailBlacklist);
+			await db.delete(subjectFilters);
 			await db.delete(settings);
 		});
 		it("未読メールがない場合 → Slackを呼ばずに executed:false を返す", async () => {
@@ -429,6 +435,51 @@ describe("notify.service", () => {
 				message:
 					"1件の新着メールを通知しました（ブラックリストによりスキップ: 1件）",
 			});
+		});
+
+		it("件名フィルターに一致するメールは通知をスキップしてDBに保存する", async () => {
+			await db.insert(subjectFilters).values({
+				keyword: "SSH key",
+				memo: null,
+			});
+			vi.mocked(fetchUnreadMessages).mockResolvedValue([
+				{ id: "filtered-mail-id", snippet: "SSH notification" },
+			]);
+			vi.mocked(fetchMessageDetail).mockResolvedValue({
+				id: "filtered-mail-id",
+				subject: "New SSH key added to your account",
+				from: "noreply@github.com",
+			});
+
+			const result = await executeGmailNotificationJob();
+
+			// Slackへの通知は行われない
+			expect(fetchMock).not.toHaveBeenCalled();
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: false,
+				message: "新着メールはありません（ブラックリストによりスキップ: 1件）",
+			});
+		});
+
+		it("件名フィルターは大文字小文字を区別しない", async () => {
+			await db.insert(subjectFilters).values({
+				keyword: "github",
+				memo: null,
+			});
+			vi.mocked(fetchUnreadMessages).mockResolvedValue([
+				{ id: "filtered-mail-id", snippet: "GitHub notification" },
+			]);
+			vi.mocked(fetchMessageDetail).mockResolvedValue({
+				id: "filtered-mail-id",
+				subject: "[GitHub] New pull request",
+				from: "noreply@github.com",
+			});
+
+			const result = await executeGmailNotificationJob();
+
+			expect(fetchMock).not.toHaveBeenCalled();
+			expect(result.executed).toBe(false);
 		});
 	});
 

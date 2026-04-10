@@ -23,6 +23,7 @@ import {
 	getNotifiedMails,
 	insertNotifiedMail,
 } from "../mail/notifiedMail.service.js";
+import { getSubjectFilterKeywords } from "../mail/subjectFilter.service.js";
 
 /** OAuthエラー通知済みフラグのキー */
 const GMAIL_OAUTH_ERROR_NOTIFIED_KEY = "notify.gmail_oauth_error_notified";
@@ -269,8 +270,11 @@ export const executeGmailNotificationJob =
 			};
 		}
 
-		// ブラックリストのメールアドレス一覧を取得して除外する
-		const blacklistedEmails = await getBlacklistedEmails(db);
+		// ブラックリストのメールアドレス一覧と件名フィルターキーワード一覧を取得して除外する
+		const [blacklistedEmails, subjectKeywords] = await Promise.all([
+			getBlacklistedEmails(db),
+			getSubjectFilterKeywords(db),
+		]);
 
 		// 新着メールがあれば詳細を取得し、Slackに通知する
 		let notifiedCount = 0;
@@ -283,6 +287,20 @@ export const executeGmailNotificationJob =
 			if (blacklistedEmails.some((bl) => detail.from.includes(bl))) {
 				blacklistedCount++;
 				// 通知済みとしてDBに保存（次回実行時に再度ブラックリスト判定しないようにするため）
+				await insertNotifiedMail(db, {
+					message_id: mail.id,
+					from: detail.from,
+					subject: detail.subject,
+				});
+				continue;
+			}
+			// 件名フィルターに登録されているキーワードが件名に含まれるメールはスキップする（大文字小文字区別なし）
+			const subjectLower = detail.subject.toLowerCase();
+			if (
+				subjectKeywords.some((kw) => subjectLower.includes(kw.toLowerCase()))
+			) {
+				blacklistedCount++;
+				// 通知済みとしてDBに保存（次回実行時に再度フィルター判定しないようにするため）
 				await insertNotifiedMail(db, {
 					message_id: mail.id,
 					from: detail.from,

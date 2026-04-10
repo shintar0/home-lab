@@ -22,3 +22,12 @@ export const mailBlacklist = mailSchema.table("mail_blacklist", {
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });
+
+/** 件名フィルターテーブル（キーワードが件名に含まれるメールをブロック） */
+export const subjectFilters = mailSchema.table("subject_filters", {
+	id: serial("id").primaryKey(),
+	keyword: text("keyword").notNull().unique(),
+	memo: text("memo"),
+	created_at: timestamp("created_at").notNull().defaultNow(),
+	updated_at: timestamp("updated_at").notNull().defaultNow(),
+});
