@@ -67,8 +67,8 @@
 │   └── seeds/      # 初期データ SQL
 ├── types/          # DB / API 共有型定義
 ├── validations/    # バリデーション定義
-└── dist-frontend/  # Vite ビルド成果物（自動生成）
-    dist-backend/   # tsc ビルド成果物（自動生成）
+├── dist-frontend/  # Vite ビルド成果物（自動生成）
+└── dist-backend/   # tsc ビルド成果物（自動生成）
 ```
 
 ## API と Web の関係
