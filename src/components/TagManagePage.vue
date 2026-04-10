@@ -72,6 +72,8 @@ const executeCreateTag = async () => {
         const created = await props.createTag(newTagName.value.trim());
         tags.value = [...tags.value, created].sort((a, b) => a.name.localeCompare(b.name));
         newTagName.value = "";
+    } catch (e) {
+        console.error(e);
     } finally {
         saving.value = false;
     }
@@ -83,6 +85,8 @@ const executeDeleteTag = async (tagId: number) => {
     try {
         await props.deleteTag(tagId);
         tags.value = tags.value.filter((t) => t.id !== tagId);
+    } catch (e) {
+        console.error(e);
     } finally {
         saving.value = false;
     }
