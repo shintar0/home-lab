@@ -1,12 +1,11 @@
 <template>
     <div class="space-y-6 pb-20">
         <!-- ヘッダー -->
-        <div class="flex justify-between items-center gap-2">
+        <div class="flex items-center gap-2">
             <h1 class="text-2xl font-bold flex items-center gap-2">
                 <span class="material-symbols-outlined" :class="iconColor">{{ icon }}</span>
                 {{ title }}
             </h1>
-            <slot name="header-actions" />
         </div>
 
         <!-- 機能カード一覧 -->
