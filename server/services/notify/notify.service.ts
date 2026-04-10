@@ -271,10 +271,12 @@ export const executeGmailNotificationJob =
 		}
 
 		// ブラックリストのメールアドレス一覧と件名フィルターキーワード一覧を取得して除外する
-		const [blacklistedEmails, subjectKeywords] = await Promise.all([
+		const [blacklistedEmails, rawSubjectKeywords] = await Promise.all([
 			getBlacklistedEmails(db),
 			getSubjectFilterKeywords(db),
 		]);
+		// キーワードをあらかじめ小文字化しておく（ループ内での繰り返し変換を避けるため）
+		const subjectKeywords = rawSubjectKeywords.map((kw) => kw.toLowerCase());
 
 		// 新着メールがあれば詳細を取得し、Slackに通知する
 		let notifiedCount = 0;
@@ -296,9 +298,7 @@ export const executeGmailNotificationJob =
 			}
 			// 件名フィルターに登録されているキーワードが件名に含まれるメールはスキップする（大文字小文字区別なし）
 			const subjectLower = detail.subject.toLowerCase();
-			if (
-				subjectKeywords.some((kw) => subjectLower.includes(kw.toLowerCase()))
-			) {
+			if (subjectKeywords.some((kw) => subjectLower.includes(kw))) {
 				blacklistedCount++;
 				// 通知済みとしてDBに保存（次回実行時に再度フィルター判定しないようにするため）
 				await insertNotifiedMail(db, {

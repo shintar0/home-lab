@@ -85,6 +85,18 @@ describe("mail.subjectFilter.controller", () => {
 
 			expect(res.status).toBe(400);
 		});
+
+		it("重複するkeywordの場合は409を返す", async () => {
+			await db
+				.insert(subjectFilters)
+				.values({ keyword: "duplicate", memo: null });
+
+			const res = await request(app)
+				.post("/api/mail/subject-filter")
+				.send({ keyword: "duplicate" });
+
+			expect(res.status).toBe(409);
+		});
 	});
 
 	describe("PUT /api/mail/subject-filter/:id", () => {
