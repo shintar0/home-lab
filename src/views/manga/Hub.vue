@@ -1,61 +1,5 @@
 <template>
-    <div class="space-y-4 pb-6">
-        <!-- ヘッダー -->
-        <div class="flex items-center gap-2">
-            <h1 class="text-2xl font-bold flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary">auto_stories</span>
-                Manga
-            </h1>
-        </div>
-
-        <!-- 機能カード一覧 -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <router-link to="/manga/list"
-                class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
-                <div class="card-body p-5 flex flex-row items-center gap-4">
-                    <span class="material-symbols-outlined text-4xl text-primary">library_books</span>
-                    <div>
-                        <p class="font-bold text-lg">一覧</p>
-                        <p class="text-sm text-base-content/60">登録済み漫画を閲覧</p>
-                    </div>
-                    <span class="material-symbols-outlined ml-auto text-base-content/30">chevron_right</span>
-                </div>
-            </router-link>
-            <router-link to="/manga/upload"
-                class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
-                <div class="card-body p-5 flex flex-row items-center gap-4">
-                    <span class="material-symbols-outlined text-4xl text-primary">upload</span>
-                    <div>
-                        <p class="font-bold text-lg">アップロード</p>
-                        <p class="text-sm text-base-content/60">新しい漫画を追加</p>
-                    </div>
-                    <span class="material-symbols-outlined ml-auto text-base-content/30">chevron_right</span>
-                </div>
-            </router-link>
-            <div class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer"
-                @click="openTagManageModal">
-                <div class="card-body p-5 flex flex-row items-center gap-4">
-                    <span class="material-symbols-outlined text-4xl text-primary">label</span>
-                    <div>
-                        <p class="font-bold text-lg">タグ管理</p>
-                        <p class="text-sm text-base-content/60">タグの作成・削除</p>
-                    </div>
-                    <span class="material-symbols-outlined ml-auto text-base-content/30">chevron_right</span>
-                </div>
-            </div>
-            <div class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer"
-                @click="openBookManageModal">
-                <div class="card-body p-5 flex flex-row items-center gap-4">
-                    <span class="material-symbols-outlined text-4xl text-primary">book</span>
-                    <div>
-                        <p class="font-bold text-lg">単行本管理</p>
-                        <p class="text-sm text-base-content/60">作者・サークル・表紙の管理</p>
-                    </div>
-                    <span class="material-symbols-outlined ml-auto text-base-content/30">chevron_right</span>
-                </div>
-            </div>
-        </div>
-    </div>
+    <HubLayout title="Manga" icon="auto_stories" :items="items" gridCols="md:grid-cols-3" />
 
     <!-- タグ管理モーダル -->
     <dialog ref="tagManageModalRef" class="modal">
@@ -170,6 +114,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
+import HubLayout, { type HubCardItem } from "../../components/HubLayout.vue";
 import * as mangaApi from "../../api/manga";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import type { MangaAuthor, MangaBook, MangaCircle, MangaTag } from "../../../types/manga";
@@ -315,6 +260,7 @@ const createCircleForBook = async (name: string): Promise<MangaCircle> => {
     allCircles.value = [...allCircles.value, created].sort((a, b) => a.name.localeCompare(b.name));
     return created;
 };
+
 /** 単行本表紙をアップロード（ファイル→base64→API） */
 const uploadBookThumbnail = async (bookId: number, event: Event) => {
     const input = event.target as HTMLInputElement;
@@ -340,6 +286,33 @@ const deleteBookThumbnail = async (bookId: number) => {
         delete bookThumbnails.value[bookId];
     } catch { /* 無視 */ }
 };
+
+const items: HubCardItem[] = [
+    {
+        to: "/manga/list",
+        icon: "library_books",
+        title: "一覧",
+        description: "登録済み漫画を閲覧",
+    },
+    {
+        to: "/manga/upload",
+        icon: "upload",
+        title: "アップロード",
+        description: "新しい漫画を追加",
+    },
+    {
+        icon: "label",
+        title: "タグ管理",
+        description: "タグの作成・削除",
+        onClick: openTagManageModal,
+    },
+    {
+        icon: "book",
+        title: "単行本管理",
+        description: "作者・サークル・表紙の管理",
+        onClick: openBookManageModal,
+    },
+];
 
 onMounted(async () => {
     await fetchTags();

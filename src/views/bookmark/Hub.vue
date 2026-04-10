@@ -1,50 +1,5 @@
 <template>
-    <div class="space-y-4 pb-6">
-        <!-- ヘッダー -->
-        <div class="flex items-center gap-2">
-            <h1 class="text-2xl font-bold flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary">bookmark</span>
-                Bookmark
-            </h1>
-        </div>
-
-        <!-- 機能カード一覧 -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <router-link to="/bookmark/list"
-                class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
-                <div class="card-body p-5 flex flex-row items-center gap-4">
-                    <span class="material-symbols-outlined text-4xl text-primary">bookmarks</span>
-                    <div>
-                        <p class="font-bold text-lg">一覧</p>
-                        <p class="text-sm text-base-content/60">登録済みブックマークを閲覧</p>
-                    </div>
-                    <span class="material-symbols-outlined ml-auto text-base-content/30">chevron_right</span>
-                </div>
-            </router-link>
-            <router-link to="/bookmark/add"
-                class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
-                <div class="card-body p-5 flex flex-row items-center gap-4">
-                    <span class="material-symbols-outlined text-4xl text-primary">add_link</span>
-                    <div>
-                        <p class="font-bold text-lg">追加</p>
-                        <p class="text-sm text-base-content/60">新しいブックマークを追加</p>
-                    </div>
-                    <span class="material-symbols-outlined ml-auto text-base-content/30">chevron_right</span>
-                </div>
-            </router-link>
-            <div class="card bg-base-100 shadow border border-base-200 hover:shadow-md hover:border-primary/50 transition-all cursor-pointer"
-                @click="openTagManageModal">
-                <div class="card-body p-5 flex flex-row items-center gap-4">
-                    <span class="material-symbols-outlined text-4xl text-primary">label</span>
-                    <div>
-                        <p class="font-bold text-lg">タグ管理</p>
-                        <p class="text-sm text-base-content/60">タグの作成・削除</p>
-                    </div>
-                    <span class="material-symbols-outlined ml-auto text-base-content/30">chevron_right</span>
-                </div>
-            </div>
-        </div>
-    </div>
+    <HubLayout title="Bookmark" icon="bookmark" :items="items" gridCols="md:grid-cols-3" />
 
     <!-- タグ管理モーダル -->
     <dialog ref="tagManageModalRef" class="modal">
@@ -80,6 +35,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
+import HubLayout, { type HubCardItem } from "../../components/HubLayout.vue";
 import * as bookmarkApi from "../../api/bookmark";
 import type { BookmarkTag } from "../../../types/bookmark";
 
@@ -125,6 +81,27 @@ const executeDeleteTag = async (tagId: number) => {
         tagSaving.value = false;
     }
 };
+
+const items: HubCardItem[] = [
+    {
+        to: "/bookmark/list",
+        icon: "bookmarks",
+        title: "一覧",
+        description: "登録済みブックマークを閲覧",
+    },
+    {
+        to: "/bookmark/add",
+        icon: "add_link",
+        title: "追加",
+        description: "新しいブックマークを追加",
+    },
+    {
+        icon: "label",
+        title: "タグ管理",
+        description: "タグの作成・削除",
+        onClick: openTagManageModal,
+    },
+];
 
 onMounted(async () => {
     await fetchTags();
