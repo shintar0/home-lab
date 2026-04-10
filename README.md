@@ -56,11 +56,14 @@
 - `dist-backend/`: サーバ側の成果物（tscが自動生成）
 - `dist-frontend/`: フロント側の成果物（viteが自動生成）
 - `docs/`: ドキュメント
-    - `api.md`: APIの基本設計
-    - `db.md`: DBの基本設計
-    - `deploy.md`: デプロイ方法
-    - `dev.md`: 開発コマンドのチートシート
-    - `web.md`: WEBの基本設計
+    - `overview.md`: プロジェクト全体像・技術スタック
+    - `architecture.md`: システムアーキテクチャ詳細
+    - `dev.md`: 開発ガイド（起動・テスト・DB操作など）
+    - `deploy.md`: デプロイ手順
+    - `security.md`: セキュリティ・Secrets管理
+    - `api.md`: API設計
+    - `db.md`: DB設計
+    - `web.md`: Web（フロントエンド）設計
 - `node_modules/`: 依存パッケージ（pnpm管理）
 - `public/`: ファビコン・Web App Manifestなどのフロント静的ファイル
 - `script/`
