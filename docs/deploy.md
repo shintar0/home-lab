@@ -21,7 +21,7 @@
 
 1. **Semantic Release**（コミットメッセージを解析してバージョン管理・CHANGELOG・GitHub Release を自動生成）
 2. DB マイグレーション（`pnpm db:migrate:ci`）
-3. Fly.io へのデプロイ（`flyctl deploy --ha=false --local-only`）
+3. Fly.io へのデプロイ（`flyctl deploy --ha=false --remote-only`）
 
 ### 手順
 
