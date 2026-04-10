@@ -1,0 +1,70 @@
+{
+	"branches": ["main"],
+	"plugins": [
+		[
+			"@semantic-release/commit-analyzer",
+			{
+				"parserOpts": {
+					"headerPattern": "^(\\S+)\\s+(.*)$",
+					"headerCorrespondence": ["type", "subject"]
+				},
+				"releaseRules": [
+					{ "type": "💥", "release": "major" },
+					{ "type": "✨", "release": "minor" },
+					{ "type": "🐛", "release": "patch" },
+					{ "type": "🩹", "release": "patch" },
+					{ "type": "💄", "release": "patch" },
+					{ "type": "🚀", "release": "patch" },
+					{ "type": "🔒", "release": "patch" },
+					{ "type": "🔥", "release": "patch" },
+					{ "type": "🚑", "release": "patch" }
+				]
+			}
+		],
+		[
+			"@semantic-release/release-notes-generator",
+			{
+				"preset": "conventionalcommits",
+				"parserOpts": {
+					"headerPattern": "^(\\S+)\\s+(.*)$",
+					"headerCorrespondence": ["type", "subject"]
+				},
+				"presetConfig": {
+					"types": [
+						{ "type": "💥", "section": "💥 破壊的変更", "hidden": false },
+						{ "type": "✨", "section": "✨ 新機能", "hidden": false },
+						{ "type": "🐛", "section": "🐛 バグ修正", "hidden": false },
+						{ "type": "🩹", "section": "🩹 簡易修正", "hidden": false },
+						{ "type": "💄", "section": "💄 UI改善", "hidden": false },
+						{ "type": "🚀", "section": "🚀 改善", "hidden": false },
+						{ "type": "🔒", "section": "🔒 セキュリティ修正", "hidden": false },
+						{ "type": "🔥", "section": "🔥 コード削除", "hidden": false },
+						{ "type": "🚑", "section": "🚑 緊急修正", "hidden": false },
+						{ "type": "♻️", "section": "♻️ リファクタリング", "hidden": true },
+						{ "type": "📝", "section": "📝 ドキュメント", "hidden": true },
+						{ "type": "🔧", "section": "🔧 設定変更", "hidden": true }
+					]
+				}
+			}
+		],
+		[
+			"@semantic-release/changelog",
+			{
+				"changelogFile": "CHANGELOG.md"
+			}
+		],
+		[
+			"@semantic-release/git",
+			{
+				"assets": ["CHANGELOG.md", "package.json"],
+				"message": "🔖 ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
+			}
+		],
+		[
+			"@semantic-release/github",
+			{
+				"successComment": false
+			}
+		]
+	]
+}

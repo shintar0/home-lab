@@ -67,7 +67,6 @@
 - `node_modules/`: 依存パッケージ（pnpm管理）
 - `public/`: ファビコン・Web App Manifestなどのフロント静的ファイル
 - `script/`
-    - `release.sh`: リリースの自動実行スクリプト
     - `get_token.ts`: GoogleAPIのリフレッシュトークン取得スクリプト
 - `server/`: Expressのコード
 - `src/`: Vue3のコード

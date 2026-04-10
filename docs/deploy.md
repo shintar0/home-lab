@@ -17,31 +17,41 @@
 
 ## 通常リリース（GitHub Actions による自動デプロイ）
 
-`v*` タグの push をトリガーに GitHub Actions が自動で以下を実行する。
+`main` ブランチへの push をトリガーに GitHub Actions が自動で以下を実行する。
 
-1. DB マイグレーション（`pnpm db:migrate:ci`）
-2. Fly.io へのデプロイ（`flyctl deploy --ha=false --remote-only`）
+1. **Semantic Release**（コミットメッセージを解析してバージョン管理・CHANGELOG・GitHub Release を自動生成）
+2. DB マイグレーション（`pnpm db:migrate:ci`）
+3. Fly.io へのデプロイ（`flyctl deploy --ha=false --local-only`）
 
 ### 手順
 
-1. `package.json` の `version` を更新する
-2. `pnpm release` を実行する
+1. PR を作成して `main` ブランチにマージする
+2. GitHub Actions が自動で上記の処理を実行する
 
-```bash
-# package.json の version を変更してから実行
-pnpm release
-```
+バージョン・タグ・CHANGELOG・GitHub Release はすべて自動生成されるため、手動での操作は不要。
 
-`pnpm release` は [scripts/release.sh](../scripts/release.sh) を実行し、以下を自動で行う。
+### Semantic Release のコミットルール
 
-- `git add -A` → `git commit -m "🔖 v{version}"` → `git push origin main`
-- `git tag v{version}` → `git push origin v{version}`
+コミットメッセージの先頭の絵文字によってバージョンが自動決定される。
 
-タグの push をトリガーに [.github/workflows/deploy.yaml](../.github/workflows/deploy.yaml) が起動し、デプロイが完了する。
+| 絵文字 | 意味 | バージョン |
+|--------|------|----------|
+| 💥 | 破壊的変更 | major (x.0.0) |
+| ✨ | 新機能 | minor (0.x.0) |
+| 🐛 | バグ修正 | patch (0.0.x) |
+| 🩹 | 簡易修正 | patch |
+| 💄 | UI改善 | patch |
+| 🚀 | 改善 | patch |
+| 🔒 | セキュリティ修正 | patch |
+| 🔥 | コード削除 | patch |
+| 🚑 | 緊急修正 | patch |
+| ♻️ 📝 🔧 など | リファクタリング・ドキュメント・設定変更 | バージョン更新なし（デプロイは実行） |
+
+> バージョン更新なしのコミット（♻️ 📝 など）でも main にマージされれば**デプロイは実行される**。
 
 ---
 
-## 手動リリース（hotfix など GitHub Actions を使わないローカルデプロイ）
+## 手動デプロイ（hotfix など GitHub Actions を使わないローカルデプロイ）
 
 GitHub Actions を経由せず、ローカルから直接デプロイする手順。
 
