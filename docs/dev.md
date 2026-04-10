@@ -128,5 +128,7 @@ DevContainer のボリュームにデータが残っている場合、パスワ�
 ホスト側から以下を実行してリセットしてください（Unixソケット経由のため認証不要）：
 
 ```bash
-docker exec home-lab-postgres-vsc psql -U postgres -c "ALTER USER postgres WITH PASSWORD 'postgres';"
+# コンテナ名は docker ps で確認してから実行
+docker ps --format '{{.Names}}' | grep postgres
+docker exec <コンテナ名> psql -U postgres -c "ALTER USER postgres WITH PASSWORD 'postgres';"
 ```
