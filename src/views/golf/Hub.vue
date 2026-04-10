@@ -1,17 +1,17 @@
 <template>
-    <HubLayout title="Golf" icon="sports_golf" iconColor="" :items="items" gridCols="md:grid-cols-3">
-        <template #header-actions>
-            <router-link to="/golf/input" class="btn btn-primary btn-sm">
-                <span class="material-symbols-outlined text-sm">add</span> New Round
-            </router-link>
-        </template>
-    </HubLayout>
+    <HubLayout title="Golf" icon="sports_golf" iconColor="" :items="items" gridCols="md:grid-cols-3" />
 </template>
 
 <script setup lang="ts">
 import HubLayout, { type HubCardItem } from "../../components/HubLayout.vue";
 
 const items: HubCardItem[] = [
+    {
+        to: "/golf/input",
+        icon: "add",
+        title: "New Round",
+        description: "新しいラウンドを記録",
+    },
     {
         to: "/golf/scores",
         icon: "history",
