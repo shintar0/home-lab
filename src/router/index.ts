@@ -284,6 +284,11 @@ const router = createRouter({
 			name: "mail-blacklist",
 			component: () => import("../views/mail/Blacklist.vue"),
 		},
+		{
+			path: "/mail/subject-filter",
+			name: "mail-subject-filter",
+			component: () => import("../views/mail/SubjectFilter.vue"),
+		},
 	],
 });
 
