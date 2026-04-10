@@ -10,7 +10,7 @@ export const historyContentSchema = createInsertSchema(histories)
 	})
 	.extend({
 		menu_id: z.number(),
-		store_id: z
+		chain_id: z
 			.number()
 			.nullish()
 			.transform((v) => v ?? null),

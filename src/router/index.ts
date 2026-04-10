@@ -181,6 +181,22 @@ const router = createRouter({
 			name: "spot-coloring",
 			component: () => import("../views/spot/Coloring.vue"),
 		},
+		// チェーン店管理機能
+		{
+			path: "/chain",
+			name: "chain",
+			component: () => import("../views/chain/Hub.vue"),
+		},
+		{
+			path: "/chain/list",
+			name: "chain-list",
+			component: () => import("../views/chain/List.vue"),
+		},
+		{
+			path: "/chain/add",
+			name: "chain-add",
+			component: () => import("../views/chain/Add.vue"),
+		},
 		// ブックマーク機能
 		{
 			path: "/bookmark",

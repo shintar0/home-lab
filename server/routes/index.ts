@@ -3,6 +3,7 @@ import { sessionAuth } from "../middlewares/sessionAuth.js";
 import anniversaryRoutes from "./anniversary.routes.js";
 import authenticationRoutes from "./authentication.routes.js";
 import bookmarkRoutes from "./bookmark.routes.js";
+import chainRoutes from "./chain.routes.js";
 import commonRoutes from "./common.routes.js";
 import golfRoutes from "./golf.routes.js";
 import growthRoutes from "./growth.routes.js";
@@ -54,5 +55,6 @@ router.use("/bookmarks", bookmarkRoutes);
 router.use("/manga", mangaRoutes);
 router.use("/movie", movieRoutes);
 router.use("/mail", mailRoutes);
+router.use("/chain", chainRoutes);
 
 export default router;

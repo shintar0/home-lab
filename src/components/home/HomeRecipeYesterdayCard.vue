@@ -16,7 +16,7 @@
                     <div>
                         <div class="text-xs text-base-content/50">{{ getMealLabel(h.meal_type) }}</div>
                         <div class="font-semibold text-sm">{{ getMenuName(h.menu_id) }}</div>
-                        <div class="text-xs text-base-content/50">{{ getStoreName(h.store_id) }}</div>
+                        <div class="text-xs text-base-content/50">{{ getChainName(h.chain_id) }}</div>
                     </div>
                     <span class="badge badge-sm badge-outline">{{ h.meal_type }}</span>
                 </div>
@@ -39,14 +39,15 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import type { Histories, Menus, Stores } from "../../../types/recipe";
+import type { Histories, Menus } from "../../../types/recipe";
+import type { ChainStoreWithTags } from "../../../types/chain";
 
 const props = defineProps<{
     loading: boolean;
     yesterdayDateLabel: string;
     histories: Histories[];
     menus: Menus[];
-    stores: Stores[];
+    chainStores: ChainStoreWithTags[];
 }>();
 
 const trackedMealTypes = ["breakfast", "lunch", "dinner"] as const;
@@ -77,8 +78,8 @@ const getMenuName = (id: number | null) => {
     return props.menus.find((m) => m.id === id)?.name ?? "-";
 };
 
-const getStoreName = (id: number | null | undefined) => {
-    if (!id) return "-";
-    return props.stores.find((s) => s.id === id)?.name ?? "-";
+const getChainName = (id: number | null | undefined) => {
+    if (!id) return "";
+    return props.chainStores.find((c) => c.id === id)?.name ?? "";
 };
 </script>

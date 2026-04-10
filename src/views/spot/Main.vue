@@ -167,6 +167,12 @@
                 <span v-for="tag in selectedSpot.tags" :key="tag" class="badge badge-outline badge-sm">{{ tag }}</span>
             </div>
 
+            <!-- チェーン店 -->
+            <div v-if="selectedSpot.chain_id" class="flex items-center gap-2 text-sm mb-2">
+                <span class="material-symbols-outlined text-base text-base-content/60">store</span>
+                <span>{{ getChainName(selectedSpot.chain_id) }}</span>
+            </div>
+
             <!-- 住所 -->
             <div v-if="selectedSpot.address || (selectedSpot.lat && selectedSpot.lng)"
                 class="flex items-start gap-2 text-sm mb-2">
@@ -240,6 +246,13 @@
                     <div class="label block mb-1 py-1"><span class="">タグ</span></div>
                     <AutocompleteSelect :options="allTagOptions" v-model="selectedTagObjects" :multiple="true"
                         placeholder="タグを検索または新規追加（例: グルメ、温泉）..." :onCreate="createSpotTag" />
+                </div>
+
+                <!-- チェーン店 -->
+                <div class="w-full">
+                    <div class="label block mb-1 py-1"><span class="">チェーン店</span></div>
+                    <AutocompleteSelect :options="allChainStores" v-model="selectedChainStore"
+                        placeholder="チェーン店を検索（例: マクドナルド、丸源ラーメン）..." />
                 </div>
 
                 <!-- 住所 -->
@@ -334,12 +347,15 @@ import { RouterLink } from "vue-router";
 import MapPinIcon from "../../components/MapPinIcon.vue";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import * as spotApi from "../../api/spot";
+import * as chainApi from "../../api/chain";
 import type { Spot } from "../../../types/spot";
+import type { ChainStoreWithTags } from "../../../types/chain";
 
 // ---- 状態 ----
 const loading = ref(true);
 const saving = ref(false);
 const allSpots = ref<Spot[]>([]);
+const allChainStores = ref<ChainStoreWithTags[]>([]);
 const viewMode = ref<"map" | "list">("map");
 const visitedFilter = ref<boolean | undefined>(undefined);
 const categoryFilter = ref<string | null>(null);
@@ -348,6 +364,8 @@ const editingSpot = ref<Spot | null>(null);
 const pickingLocation = ref(false);
 // フォームで選択中のタグオブジェクト（AutocompleteSelect用）
 const selectedTagObjects = ref<{ id: number; name: string }[]>([]);
+// フォームで選択中のチェーン店
+const selectedChainStore = ref<ChainStoreWithTags | null>(null);
 
 // ---- OpenLayers ----
 const mapRef = ref<{ map: OlMap } | null>(null);
@@ -499,11 +517,20 @@ function switchToMap() {
 async function fetchSpots() {
     loading.value = true;
     try {
-        allSpots.value = await spotApi.getSpots();
+        [allSpots.value, allChainStores.value] = await Promise.all([
+            spotApi.getSpots(),
+            chainApi.getChainStores(),
+        ]);
     } finally {
         loading.value = false;
     }
 }
+
+// チェーン店IDから名前を返す
+const getChainName = (id: number | null | undefined): string => {
+    if (!id) return "";
+    return allChainStores.value.find((c) => c.id === id)?.name ?? "";
+};
 
 // ---- Googleマップ遷移 ----
 function openGoogleMaps(lat: number, lng: number, name?: string | null) {
@@ -530,6 +557,7 @@ function openAddModal() {
     editingSpot.value = null;
     Object.assign(form, initialForm());
     selectedTagObjects.value = [];
+    selectedChainStore.value = null;
     formModalRef.value?.showModal();
     // 地図ビューに切り替えて位置指定できるように
     if (viewMode.value !== "map") switchToMap();
@@ -552,6 +580,8 @@ function openEditModal(spot: Spot) {
     });
     // タグオブジェクトを初期化（既存タグを仮想オブジェクトに変換）
     selectedTagObjects.value = (spot.tags ?? []).map((name, i) => ({ id: -(i + 1), name }));
+    // チェーン店を初期化
+    selectedChainStore.value = allChainStores.value.find((c) => c.id === spot.chain_id) ?? null;
     formModalRef.value?.showModal();
 }
 
@@ -576,6 +606,7 @@ async function handleSave() {
         const body: spotApi.SpotBody = {
             name: form.name,
             tags: selectedTagObjects.value.length > 0 ? selectedTagObjects.value.map((t) => t.name) : null,
+            chain_id: selectedChainStore.value?.id ?? null,
             lat: form.lat,
             lng: form.lng,
             address: form.address || null,

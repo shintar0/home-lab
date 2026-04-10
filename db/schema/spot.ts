@@ -8,6 +8,7 @@ import {
 	text,
 	timestamp,
 } from "drizzle-orm/pg-core";
+import { chainStores } from "./chain.js";
 
 export const spotSchema = pgSchema("spot");
 
@@ -18,6 +19,11 @@ export const spots = spotSchema.table("spots", {
 	// 基本情報
 	name: text("name").notNull(),
 	tags: text("tags").array(), // グルメ・レジャーなどのジャンルを含むタグ
+
+	// チェーン店との紐付け（例: マクドナルド渋谷店 → マクドナルド）
+	chain_id: integer("chain_id").references(() => chainStores.id, {
+		onDelete: "set null",
+	}),
 
 	// 位置情報
 	lat: doublePrecision("lat"),

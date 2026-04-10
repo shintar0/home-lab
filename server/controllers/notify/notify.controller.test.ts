@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dayGenres, days } from "../../../db/schema/anniversary.js";
 import { children } from "../../../db/schema/growth.js";
-import { histories, menus, stores } from "../../../db/schema/recipe.js";
+import { histories, menus } from "../../../db/schema/recipe.js";
 import { db } from "../../db.js";
 import {
 	executeGmailNotificationJob,
@@ -310,13 +310,11 @@ describe("notify.controller", () => {
 			// レシピ関連テーブルをクリア（FK制約の順序に注意）
 			await db.delete(histories);
 			await db.delete(menus);
-			await db.delete(stores);
 		});
 
 		afterEach(async () => {
 			await db.delete(histories);
 			await db.delete(menus);
-			await db.delete(stores);
 		});
 
 		it("1ジョブの結果が配列で返る", async () => {

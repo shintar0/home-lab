@@ -1,12 +1,12 @@
 import {
 	date,
-	doublePrecision,
 	integer,
 	pgSchema,
 	serial,
 	text,
 	timestamp,
 } from "drizzle-orm/pg-core";
+import { chainStores } from "./chain.js";
 
 // `recipe`スキーマのテーブル
 export const recipeSchema = pgSchema("recipe");
@@ -25,21 +25,13 @@ export const histories = recipeSchema.table("histories", {
 	menu_id: integer("menu_id")
 		.references(() => menus.id)
 		.notNull(),
-	store_id: integer("store_id").references(() => stores.id),
+	// チェーン店との紐付け（store_idから移行）
+	chain_id: integer("chain_id").references(() => chainStores.id, {
+		onDelete: "set null",
+	}),
 	ate_date: date("ate_date").notNull(),
 	meal_type: text("meal_type").notNull(),
 	note: text("note"),
-	created_at: timestamp("created_at").notNull().defaultNow(),
-	updated_at: timestamp("updated_at").notNull().defaultNow(),
-});
-
-// 店舗テーブル
-export const stores = recipeSchema.table("stores", {
-	id: serial("id").primaryKey(),
-	name: text("name").notNull().unique(),
-	address: text("address"),
-	latitude: doublePrecision("latitude"),
-	longitude: doublePrecision("longitude"),
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });

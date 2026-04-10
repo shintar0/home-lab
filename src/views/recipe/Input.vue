@@ -58,11 +58,11 @@
                         placeholder="Search or enter new menu..." :onCreate="createMenuLocally" />
                 </div>
 
-                <!-- Store Input (Autocomplete) -->
+                <!-- Chain Store Input (Autocomplete) -->
                 <div class="w-full relative">
-                    <label class="label block mb-1"><span class="">Store</span></label>
-                    <AutocompleteSelect :options="stores" v-model="selectedStore"
-                        placeholder="Search or enter new store..." :onCreate="createStoreLocally" />
+                    <label class="label block mb-1"><span class="">Chain Store</span></label>
+                    <AutocompleteSelect :options="chainStores" v-model="selectedChainStore"
+                        placeholder="Search chain store..." />
                 </div>
 
                 <div class="card-actions justify-end mt-4">
@@ -88,8 +88,8 @@
                         class="flex items-center gap-2 text-sm py-1 border-b border-base-200 last:border-0">
                         <span class="material-symbols-outlined text-base text-primary">restaurant</span>
                         <span class="font-medium">{{ getMenuName(h.menu_id) }}</span>
-                        <span v-if="h.store_id" class="text-base-content/50 text-xs">
-                            / {{ getStoreName(h.store_id) }}
+                        <span v-if="h.chain_id" class="text-base-content/50 text-xs">
+                            / {{ getChainName(h.chain_id) }}
                         </span>
                     </li>
                 </ul>
@@ -116,8 +116,10 @@
 import { ref, onMounted, computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import * as recipeApi from "../../api/recipe";
+import * as chainApi from "../../api/chain";
 import { toJSTDateString } from "../../utils/date";
-import type { Histories, Menus, Stores } from "../../../types/recipe";
+import type { Histories, Menus } from "../../../types/recipe";
+import type { ChainStoreWithTags } from "../../../types/chain";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 
 const router = useRouter();
@@ -147,15 +149,17 @@ else form.value.mealType = "other";
 const menus = ref<Menus[]>([]);
 const selectedMenu = ref<Menus | null>(null);
 
-// Stores
-const stores = ref<Stores[]>([]);
-const selectedStore = ref<Stores | null>(null);
+// Chain Stores
+const chainStores = ref<ChainStoreWithTags[]>([]);
+const selectedChainStore = ref<ChainStoreWithTags | null>(null);
 
 // Fetch data
 const fetchData = async () => {
     try {
-        menus.value = await recipeApi.getMenus();
-        stores.value = await recipeApi.getStores();
+        [menus.value, chainStores.value] = await Promise.all([
+            recipeApi.getMenus(),
+            chainApi.getChainStores(),
+        ]);
     } catch (e) {
         console.error(e);
     }
@@ -167,17 +171,6 @@ const createMenuLocally = async (name: string): Promise<Menus> => ({
     name,
     created_at: new Date(),
     updated_at: new Date(),
-});
-
-/** まだ登録前の仮店オブジェクトを作成する（保存時に実際のAPIを呼ぶ） */
-const createStoreLocally = async (name: string): Promise<Stores> => ({
-    id: -1,
-    name,
-    created_at: new Date(),
-    updated_at: new Date(),
-    address: null,
-    latitude: null,
-    longitude: null,
 });
 
 const canSave = computed(() => !!selectedMenu.value);
@@ -226,12 +219,12 @@ const MEAL_TYPE_LABELS: Record<string, string> = {
 };
 const mealTypeLabel = (type: string): string => MEAL_TYPE_LABELS[type] ?? type;
 
-// メニュー・店舗の ID→名前変換（O(1) アクセスのため Map を使用）
+// メニュー・チェーン店の ID→名前変換（O(1) アクセスのため Map を使用）
 const menuMap = computed(() => new Map(menus.value.map((m) => [m.id, m.name])));
-const storeMap = computed(() => new Map(stores.value.map((s) => [s.id, s.name])));
+const chainMap = computed(() => new Map(chainStores.value.map((c) => [c.id, c.name])));
 
 const getMenuName = (id: number | null): string => (id ? (menuMap.value.get(id) ?? "?") : "-");
-const getStoreName = (id: number | null | undefined): string => (id ? (storeMap.value.get(id) ?? "?") : "-");
+const getChainName = (id: number | null | undefined): string => (id ? (chainMap.value.get(id) ?? "?") : "-");
 
 const save = async () => {
     if (!selectedMenu.value) return;
@@ -244,26 +237,11 @@ const save = async () => {
             menus.value.push(newMenu);
         }
 
-        let storeId: number | null = null;
-        if (selectedStore.value) {
-            storeId = selectedStore.value.id;
-            if (storeId === -1) {
-                const newStore = await recipeApi.createStore({
-                    name: selectedStore.value.name,
-                    address: null,
-                    latitude: null,
-                    longitude: null
-                });
-                storeId = newStore.id;
-                stores.value.push(newStore);
-            }
-        }
-
         await recipeApi.createHistory({
             ate_date: form.value.date,
             meal_type: form.value.mealType,
             menu_id: menuId,
-            store_id: storeId ?? null,
+            chain_id: selectedChainStore.value?.id ?? null,
             note: null,
         });
 
@@ -288,7 +266,7 @@ const continueInput = () => {
     (document.getElementById("save_dialog") as HTMLDialogElement)?.close();
     // フォームをリセット
     selectedMenu.value = null;
-    selectedStore.value = null;
+    selectedChainStore.value = null;
 };
 
 

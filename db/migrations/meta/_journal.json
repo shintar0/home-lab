@@ -393,6 +393,27 @@
 			"when": 1775234560297,
 			"tag": "0055_add_anniversary_day_columns",
 			"breakpoints": true
+		},
+		{
+			"idx": 56,
+			"version": "7",
+			"when": 1775802624626,
+			"tag": "0056_feature_chain",
+			"breakpoints": true
+		},
+		{
+			"idx": 57,
+			"version": "7",
+			"when": 1775807344005,
+			"tag": "0057_chain_integration",
+			"breakpoints": true
+		},
+		{
+			"idx": 58,
+			"version": "7",
+			"when": 1775810165705,
+			"tag": "0058_remove_recipe_stores",
+			"breakpoints": true
 		}
 	]
 }
