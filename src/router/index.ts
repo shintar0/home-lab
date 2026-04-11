@@ -281,6 +281,27 @@ const router = createRouter({
 			name: "movie-player",
 			component: () => import("../views/movie/Player.vue"),
 		},
+		// カラオケ曲管理機能
+		{
+			path: "/karaoke",
+			name: "karaoke",
+			component: () => import("../views/karaoke/Hub.vue"),
+		},
+		{
+			path: "/karaoke/list",
+			name: "karaoke-list",
+			component: () => import("../views/karaoke/List.vue"),
+		},
+		{
+			path: "/karaoke/add",
+			name: "karaoke-add",
+			component: () => import("../views/karaoke/Add.vue"),
+		},
+		{
+			path: "/karaoke/situations",
+			name: "karaoke-situations",
+			component: () => import("../views/karaoke/Situations.vue"),
+		},
 		// ドキュメント
 		{
 			path: "/documentation",
