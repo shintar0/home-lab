@@ -138,6 +138,8 @@ export const createKaraokeSong = async (
 			difficulty: body.difficulty,
 			proficiency: body.proficiency,
 			has_sung: body.has_sung ?? false,
+			// 省略時は true（歌える）。false は「歌えない」判定済みの場合のみ
+			can_sing: body.can_sing ?? true,
 		})
 		.returning();
 	const song = result[0];

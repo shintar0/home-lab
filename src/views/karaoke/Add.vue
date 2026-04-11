@@ -57,11 +57,22 @@
                     </div>
                 </div>
 
-                <!-- 歌ったことがあるか -->
-                <div class="w-full">
+                <!-- 歌ったことがあるか / 歌えるか -->
+                <div class="w-full space-y-1">
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" v-model="form.has_sung" class="checkbox checkbox-sm checkbox-primary" />
                         <span class="text-sm">カラオケで歌ったことがある</span>
+                    </label>
+                    <!--
+                        can_sing は「歌える（true）」がデフォルト。
+                        チェックを入れる = 歌えない判定（false）を明示する操作。
+                        通常は何もしない → チェックなし = 歌える、という運用を想定。
+                    -->
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" :checked="!form.can_sing"
+                            @change="form.can_sing = !($event.target as HTMLInputElement).checked"
+                            class="checkbox checkbox-sm checkbox-error" />
+                        <span class="text-sm">歌えない（音域・リズム等の理由で歌えないと判断した場合にチェック）</span>
                     </label>
                 </div>
 
@@ -125,6 +136,7 @@ const form = reactive({
     difficulty: "normal" as "easy" | "normal" | "hard",
     proficiency: "vague" as "owned" | "almost" | "vague",
     has_sung: false,
+    can_sing: true,
     thumbnail: null as string | null,
     selectedSituations: [] as KaraokeSituation[],
 });
@@ -176,6 +188,7 @@ async function handleSave() {
             difficulty: form.difficulty,
             proficiency: form.proficiency,
             has_sung: form.has_sung,
+            can_sing: form.can_sing,
             thumbnail: form.thumbnail ?? null,
             situation_ids: situationIds,
         });

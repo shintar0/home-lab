@@ -15,6 +15,12 @@ export interface KaraokeCreateBody {
 	difficulty: "easy" | "normal" | "hard";
 	proficiency: "owned" | "almost" | "vague";
 	has_sung?: boolean;
+	/**
+	 * 歌えるか（デフォルト: true）
+	 * false を送るのは「音域・リズム等の理由で歌えない」と明示的に判定した場合のみ。
+	 * 通常は省略してよい（= 歌える）。
+	 */
+	can_sing?: boolean;
 	/** 登録時に付与するシチュエーションIDの配列 */
 	situation_ids?: number[];
 }
@@ -27,6 +33,11 @@ export interface KaraokeUpdateBody {
 	difficulty?: "easy" | "normal" | "hard";
 	proficiency?: "owned" | "almost" | "vague";
 	has_sung?: boolean;
+	/**
+	 * 歌えるか（false = 歌えない判定済み）
+	 * 省略時は変更しない。明示的に判定を更新する場合のみ送信する。
+	 */
+	can_sing?: boolean;
 }
 
 /** カラオケ曲一覧を取得（situation_id / artist_id 指定時はフィルタリング） */

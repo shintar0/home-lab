@@ -52,6 +52,9 @@
             <span v-if="filters.hasSung !== null" class="badge badge-xs badge-outline">
                 {{ filters.hasSung ? "歌ったことあり" : "歌ったことなし" }}
             </span>
+            <span v-if="filters.canSing !== true" class="badge badge-xs badge-outline">
+                {{ filters.canSing === false ? "歌えない" : "歌える・歌えない全て" }}
+            </span>
             <button class="text-error underline ml-1" @click="clearFilters">クリア</button>
         </div>
 
@@ -103,6 +106,7 @@
                                 {{ proficiencyLabel(song.proficiency) }}
                             </span>
                             <span v-if="song.has_sung" class="badge badge-xs badge-success badge-outline">歌ったことあり</span>
+                            <span v-if="!song.can_sing" class="badge badge-xs badge-error badge-outline">歌えない</span>
                         </div>
                         <div v-if="song.situations.length > 0" class="flex flex-wrap gap-1 mt-1">
                             <span v-for="s in song.situations" :key="s.id"
@@ -198,6 +202,22 @@
                 </div>
             </div>
 
+            <!-- 歌えるか -->
+            <div class="mb-4">
+                <p class="text-sm font-medium mb-2">歌えるか</p>
+                <div class="flex gap-2">
+                    <button class="btn btn-xs"
+                        :class="filters.canSing === null ? 'btn-neutral' : 'btn-outline btn-ghost'"
+                        @click="filters.canSing = null">全て</button>
+                    <button class="btn btn-xs"
+                        :class="filters.canSing === true ? 'btn-success' : 'btn-outline btn-ghost'"
+                        @click="filters.canSing = filters.canSing === true ? null : true">歌える</button>
+                    <button class="btn btn-xs"
+                        :class="filters.canSing === false ? 'btn-error' : 'btn-outline btn-ghost'"
+                        @click="filters.canSing = filters.canSing === false ? null : false">歌えない</button>
+                </div>
+            </div>
+
             <div class="modal-action">
                 <button v-if="filterCount > 0" class="btn btn-ghost btn-sm" @click="clearFilters">
                     クリア
@@ -255,11 +275,22 @@
                 </div>
             </div>
 
-            <!-- 歌ったことがあるか -->
-            <div class="w-full mb-3">
+            <!-- 歌ったことがあるか / 歌えるか -->
+            <div class="w-full mb-3 space-y-1">
                 <label class="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" v-model="editForm.has_sung" class="checkbox checkbox-sm checkbox-primary" />
                     <span class="text-sm">カラオケで歌ったことがある</span>
+                </label>
+                <!--
+                    can_sing は「歌える（true）」がデフォルト。
+                    チェックを入れる = 歌えない判定（false）を明示する操作。
+                    通常は何もしない → チェックなし = 歌える、という運用を想定。
+                -->
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" :checked="!editForm.can_sing"
+                        @change="editForm.can_sing = !($event.target as HTMLInputElement).checked"
+                        class="checkbox checkbox-sm checkbox-error" />
+                    <span class="text-sm">歌えない（音域・リズム等の理由で歌えないと判断した場合にチェック）</span>
                 </label>
             </div>
 
@@ -408,6 +439,8 @@ const filters = reactive({
     difficulties: [] as string[],
     proficiencies: [] as string[],
     hasSung: null as boolean | null,
+    // デフォルトは「歌えるのみ」表示（can_sing=true の曲だけ絞り込む）
+    canSing: true as boolean | null,
 });
 
 /** フィルターダイアログに表示するアーティスト（登録済み曲に登場するもののみ） */
@@ -430,6 +463,8 @@ const filterCount = computed(() => {
     if (filters.difficulties.length > 0) count++;
     if (filters.proficiencies.length > 0) count++;
     if (filters.hasSung !== null) count++;
+    // canSing はデフォルトが true なので、true 以外のときだけカウント
+    if (filters.canSing !== true) count++;
     return count;
 });
 
@@ -446,6 +481,8 @@ const filteredSongs = computed(() => {
         if (filters.proficiencies.length > 0 && !filters.proficiencies.includes(song.proficiency)) return false;
         // 歌ったことあるか
         if (filters.hasSung !== null && song.has_sung !== filters.hasSung) return false;
+        // 歌えるか
+        if (filters.canSing !== null && song.can_sing !== filters.canSing) return false;
         return true;
     });
 });
@@ -488,6 +525,8 @@ function clearFilters() {
     filters.difficulties.splice(0);
     filters.proficiencies.splice(0);
     filters.hasSung = null;
+    // デフォルトは「歌えるのみ」表示（can_sing=true の曲だけ絞り込む）
+    filters.canSing = true;
 }
 
 // ---- 編集 ----
@@ -499,6 +538,8 @@ const editForm = reactive({
     difficulty: "normal" as "easy" | "normal" | "hard",
     proficiency: "vague" as "owned" | "almost" | "vague",
     has_sung: false,
+    // true = 歌える（デフォルト）。false = 歌えない判定済み
+    can_sing: true,
 });
 
 const openEditModal = (song: KaraokeSongWithDetails) => {
@@ -508,6 +549,7 @@ const openEditModal = (song: KaraokeSongWithDetails) => {
     editForm.difficulty = song.difficulty as "easy" | "normal" | "hard";
     editForm.proficiency = song.proficiency as "owned" | "almost" | "vague";
     editForm.has_sung = song.has_sung;
+    editForm.can_sing = song.can_sing;
     editTargetSituations.value = [...song.situations];
     situationInput.value = "";
     situationDropdownOpen.value = false;
@@ -529,6 +571,7 @@ const executeEdit = async () => {
             difficulty: editForm.difficulty,
             proficiency: editForm.proficiency,
             has_sung: editForm.has_sung,
+            can_sing: editForm.can_sing,
         });
         const idx = songs.value.findIndex((s) => s.id === editTarget.value!.id);
         if (idx !== -1) {
