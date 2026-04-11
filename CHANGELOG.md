@@ -1,3 +1,13 @@
+## [7.1.0](https://github.com/shintar0/home-lab/compare/v7.0.0...v7.1.0) (2026-04-11)
+
+### ✨ 新機能
+
+* karaoke: カラオケ持ち曲機能を追加 ([51bcf3b](https://github.com/shintar0/home-lab/commit/51bcf3b726e0fbda65576cea735f3b79d15bc12d))
+
+### 🩹 簡易修正
+
+* [#150](https://github.com/shintar0/home-lab/issues/150)レビュー修正 ([485804f](https://github.com/shintar0/home-lab/commit/485804f1229081770b80d55bab6f8e252d79d7fc))
+
 ## [7.0.0](https://github.com/shintar0/home-lab/compare/v6.1.10...v7.0.0) (2026-04-10)
 
 ### 💥 破壊的変更
