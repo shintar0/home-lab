@@ -64,6 +64,7 @@ RESTful APIの設計に基づき、各リソースに対してCRUD操作を提�
     "difficulty": "normal",
     "proficiency": "owned",
     "has_sung": true,
+    "can_sing": true,
     "created_at": "2025-01-01T00:00:00.000Z",
     "updated_at": "2025-01-01T00:00:00.000Z",
     "artist": { "id": 1, "name": "アーティスト名", ... },
@@ -92,6 +93,7 @@ RESTful APIの設計に基づき、各リソースに対してCRUD操作を提�
 | `difficulty` | `"easy"` \| `"normal"` \| `"hard"` (必須) | 歌唱難易度 |
 | `proficiency` | `"owned"` \| `"almost"` \| `"vague"` (必須) | 習熟度 |
 | `has_sung` | boolean (任意, 既定: `false`) | カラオケで歌ったことがあるか |
+| `can_sing` | boolean (任意, 既定: `true`) | 歌えるか。`false` は「音域・リズム等の理由で歌えない」と明示的に判定した場合のみ指定。省略時は `true`（歌える）として扱う |
 | `situation_ids` | number[] (任意, 既定: `[]`) | 付与するシチュエーションIDの配列 |
 
 **レスポンス** `201 Created` — `KaraokeSongWithDetails`

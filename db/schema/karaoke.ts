@@ -50,6 +50,12 @@ export const karaokeSongs = karaokeSchema.table("songs", {
 	// カラオケで歌ったことがあるか
 	has_sung: boolean("has_sung").notNull().default(false),
 
+	// 歌えるか（true: デフォルト。false: 練習した結果、音域・リズム等の理由で「歌えない」と判定済み）
+	// ※ 否定フラグではなく肯定フラグ（default=true）なので、
+	//   false になるのは「歌えない」と明示的に判定した曲のみ。
+	//   UIでは false のときだけ「歌えない」バッジを表示し、true は何も表示しない。
+	can_sing: boolean("can_sing").notNull().default(true),
+
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });

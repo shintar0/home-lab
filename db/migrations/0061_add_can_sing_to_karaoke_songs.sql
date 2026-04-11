@@ -1,0 +1,1 @@
+ALTER TABLE "karaoke"."songs" ADD COLUMN "can_sing" boolean DEFAULT true NOT NULL;
