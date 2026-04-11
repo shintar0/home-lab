@@ -53,13 +53,6 @@ export const getKaraokeSongs = async (
 					: undefined,
 			)
 			.orderBy(karaokeSongs.title);
-		// INNER JOIN で重複が発生する可能性があるため dedup する
-		const seen = new Set<number>();
-		rows = rows.filter((r) => {
-			if (seen.has(r.song.id)) return false;
-			seen.add(r.song.id);
-			return true;
-		});
 	} else if (artistId !== undefined) {
 		rows = await baseQuery
 			.where(eq(karaokeSongs.artist_id, artistId))

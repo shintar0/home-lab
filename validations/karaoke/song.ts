@@ -3,7 +3,7 @@ import { z } from "zod";
 /** 歌唱難易度の値 */
 const difficultySchema = z.enum(["easy", "normal", "hard"]);
 
-/** 習熟���の値 */
+/** 習熟度の値 */
 const proficiencySchema = z.enum(["owned", "almost", "vague"]);
 
 /** 曲登録のリクエストボディスキーマ */

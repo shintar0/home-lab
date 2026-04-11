@@ -532,10 +532,7 @@ const executeEdit = async () => {
         });
         const idx = songs.value.findIndex((s) => s.id === editTarget.value!.id);
         if (idx !== -1) {
-            songs.value[idx] = {
-                ...updated,
-                situations: editTargetSituations.value,
-            };
+            songs.value[idx] = updated;
         }
         closeEditModal();
     } finally {
