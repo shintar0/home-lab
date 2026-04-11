@@ -14,10 +14,15 @@
 					{ "type": "🐛", "release": "patch" },
 					{ "type": "🩹", "release": "patch" },
 					{ "type": "💄", "release": "patch" },
-					{ "type": "🚀", "release": "patch" },
+					{ "type": "⚡️", "release": "patch" },
 					{ "type": "🔒", "release": "patch" },
 					{ "type": "🔥", "release": "patch" },
-					{ "type": "🚑", "release": "patch" }
+					{ "type": "🚑", "release": "patch" },
+					{ "type": "♻️", "release": "patch" },
+					{ "type": "📝", "release": "patch" },
+					{ "type": "🔧", "release": "patch" },
+					{ "type": "⬆️", "release": "patch" },
+					{ "type": "🔨", "release": "patch" }
 				]
 			}
 		],
@@ -36,13 +41,15 @@
 						{ "type": "🐛", "section": "🐛 バグ修正", "hidden": false },
 						{ "type": "🩹", "section": "🩹 簡易修正", "hidden": false },
 						{ "type": "💄", "section": "💄 UI改善", "hidden": false },
-						{ "type": "🚀", "section": "🚀 改善", "hidden": false },
+						{ "type": "⚡️", "section": "⚡️ 改善", "hidden": false },
 						{ "type": "🔒", "section": "🔒 セキュリティ修正", "hidden": false },
 						{ "type": "🔥", "section": "🔥 コード削除", "hidden": false },
 						{ "type": "🚑", "section": "🚑 緊急修正", "hidden": false },
 						{ "type": "♻️", "section": "♻️ リファクタリング", "hidden": true },
 						{ "type": "📝", "section": "📝 ドキュメント", "hidden": true },
-						{ "type": "🔧", "section": "🔧 設定変更", "hidden": true }
+						{ "type": "🔧", "section": "🔧 設定変更", "hidden": true },
+						{ "type": "⬆️", "section": "⬆️ 依存関係更新", "hidden": true },
+						{ "type": "🔨", "section": "🔨 開発設定変更", "hidden": true }
 					]
 				}
 			}
