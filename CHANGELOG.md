@@ -1,3 +1,13 @@
+## [7.1.1](https://github.com/shintar0/home-lab/compare/v7.1.0...v7.1.1) (2026-04-11)
+
+### 🩹 簡易修正
+
+* [#153](https://github.com/shintar0/home-lab/issues/153)レビュー修正 ([ae1c920](https://github.com/shintar0/home-lab/commit/ae1c92028de105fac5758d1f280a2ad47f151b63))
+
+### ⚡️ 改善
+
+* [#151anniversary](https://github.com/shintar0/home-lab/issues/151anniversary):編集機能を追加 ([da30a90](https://github.com/shintar0/home-lab/commit/da30a9043fc9b4ac0b97245e8e4ccff5aaa5ee25))
+
 ## [7.1.0](https://github.com/shintar0/home-lab/compare/v7.0.0...v7.1.0) (2026-04-11)
 
 ### ✨ 新機能
