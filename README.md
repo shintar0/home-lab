@@ -27,6 +27,7 @@
 - Bookmark: ブックマーク
 - Golf: ゴルフスコア管理
 - Growth: 成長曲線
+- Karaoke: カラオケ持ち曲管理
 - Mahjong: 麻雀スコア管理
 - Mail: メール
 - Manga: 漫画
