@@ -82,7 +82,8 @@
                                 <span v-for="g in item.genres" :key="g.id"
                                     class="badge badge-soft badge-secondary text-xs">{{ g.name }}</span>
                             </div>
-                            <p v-if="item.day.memo" class="text-xs text-base-content/60 mt-1 truncate">{{ item.day.memo }}</p>
+                            <p v-if="item.day.memo" class="text-xs text-base-content/60 mt-1 truncate">{{ item.day.memo
+                                }}</p>
                         </div>
                     </div>
                     <div class="flex gap-1 shrink-0">
@@ -132,7 +133,8 @@
                                 <span v-for="g in item.genres" :key="g.id"
                                     class="badge badge-soft badge-secondary text-xs">{{ g.name }}</span>
                             </div>
-                            <p v-if="item.day.memo" class="text-xs text-base-content/60 mt-1 truncate">{{ item.day.memo }}</p>
+                            <p v-if="item.day.memo" class="text-xs text-base-content/60 mt-1 truncate">{{ item.day.memo
+                                }}</p>
                         </div>
                     </div>
                     <button class="btn btn-ghost btn-xs shrink-0" @click.stop="openEditModal(item)">
@@ -205,15 +207,14 @@
                         <span>終了日</span>
                         <span class="text-xs text-base-content/50 ml-1">（任意）</span>
                     </label>
-                    <input type="date" v-model="editForm.end_date" class="input input-sm w-full"
-                        :min="editForm.date" />
+                    <input type="date" v-model="editForm.end_date" class="input input-sm w-full" :min="editForm.date" />
                 </div>
 
                 <!-- 名前 -->
                 <div class="w-full mb-3">
                     <label class="label block mb-1"><span>名前</span></label>
-                    <input type="text" v-model="editForm.name" class="input input-sm w-full"
-                        placeholder="例）結婚記念日、鹿児島旅行" @keydown.enter="executeEdit" />
+                    <input type="text" v-model="editForm.name" class="input input-sm w-full" placeholder="例）結婚記念日、鹿児島旅行"
+                        @keydown.enter="executeEdit" />
                 </div>
 
                 <!-- メモ -->
@@ -250,7 +251,7 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import * as anniversaryApi from "../../api/anniversary";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
-import type { DayGenres, DayWithGenres, Genres } from "../../../types/anniversary";
+import type { DayWithGenres, Genres } from "../../../types/anniversary";
 
 const loading = ref(true);
 const saving = ref(false);
@@ -355,8 +356,6 @@ const handleCreateGenre = async (name: string): Promise<Genres> => {
 // ---- 編集 ----
 const editModalRef = ref<HTMLDialogElement | null>(null);
 const editTarget = ref<DayWithGenres | null>(null);
-// 編集前のジャンル紐付け（差分更新のために junction table の id を保持）
-const originalDayGenres = ref<DayGenres[]>([]);
 
 const editForm = reactive({
     date: "",
@@ -377,15 +376,12 @@ const openEditModal = async (item: DayWithGenres) => {
     editForm.repeat_type = (item.day.repeat_type ?? "yearly") as "yearly" | "monthly" | "none";
     editForm.memo = item.day.memo ?? "";
     editForm.selectedGenres = [...item.genres];
-    // ジャンル差分更新のために junction table の id を取得しておく
-    originalDayGenres.value = await anniversaryApi.getDayGenres(item.day.id);
     editModalRef.value?.showModal();
 };
 
 const closeEditModal = () => {
     editModalRef.value?.close();
     editTarget.value = null;
-    originalDayGenres.value = [];
 };
 
 const executeEdit = async () => {
@@ -402,30 +398,29 @@ const executeEdit = async () => {
             memo: editForm.memo || null,
         });
 
-        // ジャンル差分更新: 削除されたものを remove、追加されたものを attach
-        const originalGenreIds = new Set(originalDayGenres.value.map((dg) => dg.genre_id));
+        // ジャンル差分更新: 保存直前に最新の紐付け状態を取得して差分を計算する
+        // （モーダルを開いてから別タブで変更された場合や再試行時のズレを防ぐため）
+        const currentDayGenres = await anniversaryApi.getDayGenres(editTarget.value.day.id);
+        const currentGenreIds = new Set(currentDayGenres.map((dg) => dg.genre_id));
         const newGenreIds = new Set(editForm.selectedGenres.map((g) => g.id));
 
-        // 削除: もともとあって今はないジャンル
-        for (const dg of originalDayGenres.value) {
-            if (!newGenreIds.has(dg.genre_id)) {
-                await anniversaryApi.deleteDayGenre(dg.id);
-            }
-        }
-        // 追加: 今あってもともとなかったジャンル
-        for (const genre of editForm.selectedGenres) {
-            if (!originalGenreIds.has(genre.id)) {
-                await anniversaryApi.createDayGenre({
-                    day_id: editTarget.value.day.id,
-                    genre_id: genre.id,
-                });
-            }
-        }
+        // 削除・追加を Promise.all で並列実行
+        const deletePromises = currentDayGenres
+            .filter((dg) => !newGenreIds.has(dg.genre_id))
+            .map((dg) => anniversaryApi.deleteDayGenre(dg.id));
+        const createPromises = editForm.selectedGenres
+            .filter((genre) => !currentGenreIds.has(genre.id))
+            .map((genre) => anniversaryApi.createDayGenre({
+                day_id: editTarget.value!.day.id,
+                genre_id: genre.id,
+            }));
+        await Promise.all([...deletePromises, ...createPromises]);
 
         closeEditModal();
         await fetchData();
     } catch (e) {
         console.error(e);
+        alert("保存に失敗しました。もう一度お試しください。");
     } finally {
         saving.value = false;
     }
@@ -458,9 +453,10 @@ const executeDelete = async () => {
 };
 
 onMounted(async () => {
-    [allGenres.value] = await Promise.all([
+    const [genres] = await Promise.all([
         anniversaryApi.getGenres(),
+        fetchData(),
     ]);
-    await fetchData();
+    allGenres.value = genres;
 });
 </script>
