@@ -9,6 +9,7 @@ import golfRoutes from "./golf.routes.js";
 import growthRoutes from "./growth.routes.js";
 import healthRoutes from "./health.routes.js";
 import homeRoutes from "./home.routes.js";
+import karaokeRoutes from "./karaoke.routes.js";
 import mahjongRoutes from "./mahjong.routes.js";
 import mailRoutes from "./mail.routes.js";
 import mangaRoutes from "./manga.routes.js";
@@ -56,5 +57,6 @@ router.use("/manga", mangaRoutes);
 router.use("/movie", movieRoutes);
 router.use("/mail", mailRoutes);
 router.use("/chain", chainRoutes);
+router.use("/karaoke", karaokeRoutes);
 
 export default router;

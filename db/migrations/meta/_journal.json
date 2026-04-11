@@ -421,6 +421,13 @@
 			"when": 1775818904414,
 			"tag": "0059_feature_mail_subject_filter",
 			"breakpoints": true
+		},
+		{
+			"idx": 60,
+			"version": "7",
+			"when": 1775876354136,
+			"tag": "0060_karaoke_songs",
+			"breakpoints": true
 		}
 	]
 }
