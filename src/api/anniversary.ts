@@ -117,6 +117,16 @@ export const createGenre = async (
 };
 
 /**
+ * 指定記念日のジャンル紐付け一覧を取得（junction table の id を含む）
+ *
+ * @param dayId 記念日ID
+ * @returns ジャンル紐付けの配列（deleteDayGenre に必要な id を含む）
+ */
+export const getDayGenres = async (dayId: number): Promise<DayGenres[]> => {
+	return request<DayGenres[]>(`/anniversary/days/${dayId}/genres`);
+};
+
+/**
  * 記念日とジャンルを紐付け
  *
  * @param data 紐付けデータ（day_id, genre_id）

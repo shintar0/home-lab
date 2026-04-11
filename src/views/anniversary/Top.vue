@@ -85,9 +85,14 @@
                             <p v-if="item.day.memo" class="text-xs text-base-content/60 mt-1 truncate">{{ item.day.memo }}</p>
                         </div>
                     </div>
-                    <button class="btn btn-ghost btn-xs text-error shrink-0" @click="confirmDelete(item)">
-                        <span class="material-symbols-outlined text-sm">delete</span>
-                    </button>
+                    <div class="flex gap-1 shrink-0">
+                        <button class="btn btn-ghost btn-xs" @click="openEditModal(item)">
+                            <span class="material-symbols-outlined text-sm">edit</span>
+                        </button>
+                        <button class="btn btn-ghost btn-xs text-error" @click="confirmDelete(item)">
+                            <span class="material-symbols-outlined text-sm">delete</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -130,6 +135,9 @@
                             <p v-if="item.day.memo" class="text-xs text-base-content/60 mt-1 truncate">{{ item.day.memo }}</p>
                         </div>
                     </div>
+                    <button class="btn btn-ghost btn-xs shrink-0" @click.stop="openEditModal(item)">
+                        <span class="material-symbols-outlined text-sm">edit</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -151,16 +159,103 @@
                 <button>close</button>
             </form>
         </dialog>
+        <!-- 編集モーダル -->
+        <dialog ref="editModalRef" class="modal">
+            <div class="modal-box max-w-md">
+                <h3 class="font-bold text-lg mb-4">記念日を編集</h3>
+
+                <!-- 種別 -->
+                <div class="w-full mb-3">
+                    <label class="label block mb-1"><span>種別</span></label>
+                    <div class="flex gap-2">
+                        <button type="button" class="btn btn-sm flex-1"
+                            :class="editForm.event_type === 'anniversary' ? 'btn-primary' : 'btn-ghost btn-outline'"
+                            @click="editForm.event_type = 'anniversary'">
+                            <span class="material-symbols-outlined text-base">celebration</span>
+                            記念日
+                        </button>
+                        <button type="button" class="btn btn-sm flex-1"
+                            :class="editForm.event_type === 'memory' ? 'btn-secondary' : 'btn-ghost btn-outline'"
+                            @click="editForm.event_type = 'memory'">
+                            <span class="material-symbols-outlined text-base">photo_album</span>
+                            思い出
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 繰り返し -->
+                <div class="w-full mb-3">
+                    <label class="label block mb-1"><span>繰り返し</span></label>
+                    <select v-model="editForm.repeat_type" class="select select-sm w-full">
+                        <option value="yearly">毎年</option>
+                        <option value="monthly">毎月</option>
+                        <option value="none">繰り返しなし</option>
+                    </select>
+                </div>
+
+                <!-- 開始日 -->
+                <div class="w-full mb-3">
+                    <label class="label block mb-1"><span>開始日</span></label>
+                    <input type="date" v-model="editForm.date" class="input input-sm w-full" />
+                </div>
+
+                <!-- 終了日 -->
+                <div class="w-full mb-3">
+                    <label class="label block mb-1">
+                        <span>終了日</span>
+                        <span class="text-xs text-base-content/50 ml-1">（任意）</span>
+                    </label>
+                    <input type="date" v-model="editForm.end_date" class="input input-sm w-full"
+                        :min="editForm.date" />
+                </div>
+
+                <!-- 名前 -->
+                <div class="w-full mb-3">
+                    <label class="label block mb-1"><span>名前</span></label>
+                    <input type="text" v-model="editForm.name" class="input input-sm w-full"
+                        placeholder="例）結婚記念日、鹿児島旅行" @keydown.enter="executeEdit" />
+                </div>
+
+                <!-- メモ -->
+                <div class="w-full mb-3">
+                    <label class="label block mb-1">
+                        <span>メモ</span>
+                        <span class="text-xs text-base-content/50 ml-1">（任意）</span>
+                    </label>
+                    <textarea v-model="editForm.memo" class="textarea textarea-sm w-full" rows="2" />
+                </div>
+
+                <!-- ジャンル -->
+                <div class="w-full mb-3">
+                    <label class="label block mb-1"><span>ジャンル</span></label>
+                    <AutocompleteSelect :options="allGenres" v-model="editForm.selectedGenres" :multiple="true"
+                        placeholder="ジャンルを検索または新規追加..." :onCreate="handleCreateGenre" />
+                </div>
+
+                <div class="modal-action">
+                    <button class="btn btn-ghost" @click="closeEditModal">キャンセル</button>
+                    <button class="btn btn-primary" :disabled="!editForm.name.trim() || !editForm.date || saving"
+                        @click="executeEdit">
+                        <span v-if="saving" class="loading loading-spinner loading-xs"></span>
+                        保存
+                    </button>
+                </div>
+            </div>
+            <form method="dialog" class="modal-backdrop"><button @click="closeEditModal">close</button></form>
+        </dialog>
     </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import * as anniversaryApi from "../../api/anniversary";
-import type { DayWithGenres } from "../../../types/anniversary";
+import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
+import type { DayGenres, DayWithGenres, Genres } from "../../../types/anniversary";
 
 const loading = ref(true);
+const saving = ref(false);
 const monthAnniversaries = ref<DayWithGenres[]>([]);
+const allGenres = ref<Genres[]>([]);
 const today = new Date();
 const currentYear = ref(today.getFullYear());
 const currentMonth = ref(today.getMonth() + 1);
@@ -250,6 +345,92 @@ const fetchData = async () => {
     }
 };
 
+// ---- ジャンル新規作成コールバック ----
+const handleCreateGenre = async (name: string): Promise<Genres> => {
+    const created = await anniversaryApi.createGenre({ name });
+    allGenres.value = [...allGenres.value, created].sort((a, b) => a.name.localeCompare(b.name));
+    return created;
+};
+
+// ---- 編集 ----
+const editModalRef = ref<HTMLDialogElement | null>(null);
+const editTarget = ref<DayWithGenres | null>(null);
+// 編集前のジャンル紐付け（差分更新のために junction table の id を保持）
+const originalDayGenres = ref<DayGenres[]>([]);
+
+const editForm = reactive({
+    date: "",
+    end_date: "" as string,
+    name: "",
+    event_type: "anniversary" as "anniversary" | "memory",
+    repeat_type: "yearly" as "yearly" | "monthly" | "none",
+    memo: "" as string,
+    selectedGenres: [] as Genres[],
+});
+
+const openEditModal = async (item: DayWithGenres) => {
+    editTarget.value = item;
+    editForm.date = item.day.date;
+    editForm.end_date = item.day.end_date ?? "";
+    editForm.name = item.day.name;
+    editForm.event_type = (item.day.event_type ?? "anniversary") as "anniversary" | "memory";
+    editForm.repeat_type = (item.day.repeat_type ?? "yearly") as "yearly" | "monthly" | "none";
+    editForm.memo = item.day.memo ?? "";
+    editForm.selectedGenres = [...item.genres];
+    // ジャンル差分更新のために junction table の id を取得しておく
+    originalDayGenres.value = await anniversaryApi.getDayGenres(item.day.id);
+    editModalRef.value?.showModal();
+};
+
+const closeEditModal = () => {
+    editModalRef.value?.close();
+    editTarget.value = null;
+    originalDayGenres.value = [];
+};
+
+const executeEdit = async () => {
+    if (!editTarget.value || !editForm.name.trim() || !editForm.date) return;
+    saving.value = true;
+    try {
+        // 記念日本体を更新
+        await anniversaryApi.updateDay(editTarget.value.day.id, {
+            date: editForm.date,
+            end_date: editForm.end_date || null,
+            name: editForm.name.trim(),
+            event_type: editForm.event_type,
+            repeat_type: editForm.repeat_type,
+            memo: editForm.memo || null,
+        });
+
+        // ジャンル差分更新: 削除されたものを remove、追加されたものを attach
+        const originalGenreIds = new Set(originalDayGenres.value.map((dg) => dg.genre_id));
+        const newGenreIds = new Set(editForm.selectedGenres.map((g) => g.id));
+
+        // 削除: もともとあって今はないジャンル
+        for (const dg of originalDayGenres.value) {
+            if (!newGenreIds.has(dg.genre_id)) {
+                await anniversaryApi.deleteDayGenre(dg.id);
+            }
+        }
+        // 追加: 今あってもともとなかったジャンル
+        for (const genre of editForm.selectedGenres) {
+            if (!originalGenreIds.has(genre.id)) {
+                await anniversaryApi.createDayGenre({
+                    day_id: editTarget.value.day.id,
+                    genre_id: genre.id,
+                });
+            }
+        }
+
+        closeEditModal();
+        await fetchData();
+    } catch (e) {
+        console.error(e);
+    } finally {
+        saving.value = false;
+    }
+};
+
 const confirmDelete = (item: DayWithGenres) => {
     deleteTarget.value = item;
     const dialog = document.getElementById("delete_dialog") as HTMLDialogElement;
@@ -276,5 +457,10 @@ const executeDelete = async () => {
     }
 };
 
-onMounted(fetchData);
+onMounted(async () => {
+    [allGenres.value] = await Promise.all([
+        anniversaryApi.getGenres(),
+    ]);
+    await fetchData();
+});
 </script>
