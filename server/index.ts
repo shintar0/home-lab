@@ -26,7 +26,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const isProduction = process.env.NODE_ENV === "production";
 
-app.use(express.json());
+// サムネイル画像のbase64を含むリクエストに対応するため制限を緩和
+app.use(express.json({ limit: "5mb" }));
 
 // HTTPリクエストログ（Morgan）: メソッド・パス・ステータス・レスポンスタイムのみ
 app.use(

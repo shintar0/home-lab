@@ -112,6 +112,7 @@ import { RouterLink, useRouter } from "vue-router";
 import * as karaokeApi from "../../api/karaoke";
 import type { KaraokeArtist, KaraokeSituation } from "../../../types/karaoke";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
+import { compressImage } from "../../utils/image";
 
 const router = useRouter();
 const saving = ref(false);
@@ -166,14 +167,10 @@ async function createSituation(name: string): Promise<KaraokeSituation> {
 }
 
 // ---- サムネイル画像選択 ----
-function onThumbnailFileChange(e: Event) {
+async function onThumbnailFileChange(e: Event) {
     const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-        form.thumbnail = reader.result as string;
-    };
-    reader.readAsDataURL(file);
+    form.thumbnail = await compressImage(file);
 }
 
 // ---- 保存 ----
