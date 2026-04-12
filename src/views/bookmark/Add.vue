@@ -81,6 +81,7 @@ import { RouterLink, useRouter } from "vue-router";
 import * as bookmarkApi from "../../api/bookmark";
 import type { BookmarkTag } from "../../../types/bookmark";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
+import { compressImage } from "../../utils/image";
 
 const router = useRouter();
 
@@ -123,12 +124,10 @@ async function autoFetchMeta() {
 }
 
 // ---- サムネイル画像選択 ----
-function onThumbnailFileChange(e: Event) {
+async function onThumbnailFileChange(e: Event) {
     const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => { form.thumbnail_url = reader.result as string; };
-    reader.readAsDataURL(file);
+    form.thumbnail_url = await compressImage(file);
 }
 
 // ---- 保存 ----

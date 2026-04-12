@@ -92,6 +92,7 @@ import { onMounted, ref } from "vue";
 import * as mangaApi from "../../api/manga";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import type { MangaAuthor, MangaBook, MangaCircle } from "../../../types/manga";
+import { compressImage } from "../../utils/image";
 
 const loading = ref(true);
 const saving = ref(false);
@@ -167,22 +168,18 @@ const createCircleForBook = async (name: string): Promise<MangaCircle> => {
     return created;
 };
 
-/** 単行本表紙をアップロード（ファイル→base64→API） */
+/** 単行本表紙をアップロード（ファイル→圧縮base64→API） */
 const uploadBookThumbnail = async (bookId: number, event: Event) => {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-        const base64 = reader.result as string;
-        try {
-            const result = await mangaApi.upsertMangaBookThumbnail(bookId, base64);
-            bookThumbnails.value[bookId] = result.thumbnail;
-        } catch (e) { console.error(e); }
-    };
-    reader.readAsDataURL(file);
     // 同じファイルを再選択できるようにリセット
     input.value = "";
+    try {
+        const base64 = await compressImage(file);
+        const result = await mangaApi.upsertMangaBookThumbnail(bookId, base64);
+        bookThumbnails.value[bookId] = result.thumbnail;
+    } catch (e) { console.error(e); }
 };
 
 /** 単行本表紙を削除 */

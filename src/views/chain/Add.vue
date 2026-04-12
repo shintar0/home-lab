@@ -62,6 +62,7 @@ import { onMounted, reactive, ref } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import * as chainApi from "../../api/chain";
+import { compressImage } from "../../utils/image";
 import type { ChainTag } from "../../../types/chain";
 
 const router = useRouter();
@@ -83,12 +84,10 @@ async function createTag(name: string): Promise<ChainTag> {
 }
 
 // ---- アイコンファイル選択 ----
-function onIconFileChange(e: Event) {
+async function onIconFileChange(e: Event) {
     const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => { form.icon = reader.result as string; };
-    reader.readAsDataURL(file);
+    form.icon = await compressImage(file);
 }
 
 // ---- 保存 ----

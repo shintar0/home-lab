@@ -164,6 +164,7 @@ import { RouterLink } from "vue-router";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import * as chainApi from "../../api/chain";
 import type { ChainStoreWithTags, ChainTag } from "../../../types/chain";
+import { compressImage } from "../../utils/image";
 
 // ---- 状態 ----
 const loading = ref(true);
@@ -241,12 +242,10 @@ function openEditModal(store: ChainStoreWithTags) {
 }
 
 // ---- アイコンファイル選択 ----
-function onIconFileChange(e: Event) {
+async function onIconFileChange(e: Event) {
     const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => { form.icon = reader.result as string; };
-    reader.readAsDataURL(file);
+    form.icon = await compressImage(file);
 }
 
 // ---- 保存 ----
