@@ -1,3 +1,9 @@
+## [7.1.2](https://github.com/shintar0/home-lab/compare/v7.1.1...v7.1.2) (2026-04-12)
+
+### 🐛 バグ修正
+
+* karaoke 画像保存時のPaloadTooLargeErrorを修正 ([80c3581](https://github.com/shintar0/home-lab/commit/80c3581bfd2751961d99376e6e8c5de848aa7886))
+
 ## [7.1.1](https://github.com/shintar0/home-lab/compare/v7.1.0...v7.1.1) (2026-04-11)
 
 ### 🩹 簡易修正
