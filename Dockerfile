@@ -9,7 +9,8 @@ COPY --from=oven/bun:latest /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 
 # 依存関係ファイルを先にコピーしてキャッシュを活用
-COPY package.json bun.lockb ./
+# bunfig.toml は trustedDependencies（sharp等）の設定を含むため、bun install 前にコピーが必要
+COPY package.json bun.lockb bunfig.toml ./
 
 # BuildKitキャッシュマウントを使用してbunストアを永続化
 # package.jsonのversionフィールド変更でDockerレイヤーキャッシュが壊れても高速を維持
@@ -38,7 +39,8 @@ COPY --from=oven/bun:latest /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 
 # 依存関係ファイルをコピー
-COPY package.json bun.lockb ./
+# bunfig.toml は trustedDependencies（sharp等）の設定を含むため、bun install 前にコピーが必要
+COPY package.json bun.lockb bunfig.toml ./
 
 # BuildKitキャッシュマウントを使用してbunストアを永続化
 RUN --mount=type=cache,target=/root/.bun/install/cache \
