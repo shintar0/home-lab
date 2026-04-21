@@ -3,11 +3,11 @@ pre-commit:
   commands:
     lint:
       glob: "*.{js,ts}"
-      run: pnpm biome check --write {staged_files}
+      run: bun run biome check --write {staged_files}
     format:
       glob: "*.{js,ts,json}"
-      run: pnpm biome format --write {staged_files}
+      run: bun run biome format --write {staged_files}
     typecheck:
-      run: pnpm typecheck
+      run: bun run typecheck
     test:
-      run: pnpm test
+      run: bun run test

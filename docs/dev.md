@@ -9,11 +9,11 @@
 
 ```bash
 # バックエンド・フロントエンドを同時起動（推奨）
-pnpm dev
+bun run dev
 
 # 個別起動
-pnpm dev:backend    # Express (tsx watch) → :3000
-pnpm dev:frontend   # Vite Dev Server → :5173
+bun run dev:backend    # Express (tsx watch) → :3000
+bun run dev:frontend   # Vite Dev Server → :5173
 ```
 
 > フロントエンドの Vite は `/api/*` を `:3000` にプロキシします。  
@@ -22,45 +22,45 @@ pnpm dev:frontend   # Vite Dev Server → :5173
 ## ビルド
 
 ```bash
-pnpm build            # フロント + バックエンド両方ビルド
-pnpm build:frontend   # Vite ビルド → dist-frontend/
-pnpm build:backend    # tsc ビルド → dist-backend/
+bun run build            # フロント + バックエンド両方ビルド
+bun run build:frontend   # Vite ビルド → dist-frontend/
+bun run build:backend    # tsc ビルド → dist-backend/
 ```
 
 ## テスト
 
 ```bash
-pnpm test                        # 全テスト実行（vitest run）
-pnpm test:watch                  # ウォッチモードで実行
-pnpm test:project <project名>    # 特定プロジェクトのみ実行
-pnpm test:coverage               # カバレッジ付きで実行
+bun run test                        # 全テスト実行（vitest run）
+bun run test:watch                  # ウォッチモードで実行
+bun run test:project <project名>    # 特定プロジェクトのみ実行
+bun run test:coverage               # カバレッジ付きで実行
 ```
 
 > DB スキーマを変更した場合は、テスト前に以下を実行してください：
 > ```bash
-> pnpm db:migrate:test
+> bun run db:migrate:test
 > ```
 
 ## 型チェック
 
 ```bash
-pnpm typecheck             # フロント + バックエンド両方
-pnpm typecheck:frontend    # Vue / フロントエンドのみ
-pnpm typecheck:backend     # Express / バックエンドのみ
+bun run typecheck             # フロント + バックエンド両方
+bun run typecheck:frontend    # Vue / フロントエンドのみ
+bun run typecheck:backend     # Express / バックエンドのみ
 ```
 
 ## Lint / Format
 
 ```bash
-pnpm format       # Biome によるフォーマット（自動修正）
-pnpm lint         # Biome による静的解析
-pnpm lint:fix     # Biome による静的解析 + 自動修正
+bun run format       # Biome によるフォーマット（自動修正）
+bun run lint         # Biome による静的解析
+bun run lint:fix     # Biome による静的解析 + 自動修正
 ```
 
 ## コミット前の一括チェック
 
 ```bash
-pnpm precommit
+bun run precommit
 # 内部では: format → lint:fix → typecheck → test
 ```
 
@@ -70,19 +70,19 @@ pnpm precommit
 
 ```bash
 # マイグレーションファイルの生成（スキーマ変更後）
-pnpm db:generate <migration名>
+bun run db:generate <migration名>
 
 # カスタムマイグレーションファイルの生成（データ移行など）
-pnpm db:generate:custom <migration名>
+bun run db:generate:custom <migration名>
 
 # マイグレーションの実行
-pnpm db:migrate:dev     # 開発 DB
-pnpm db:migrate:test    # テスト DB
-pnpm db:migrate:prod    # 本番 DB（慎重に）
-pnpm db:migrate:ci      # CI 環境（GitHub Actions）
+bun run db:migrate:dev     # 開発 DB
+bun run db:migrate:test    # テスト DB
+bun run db:migrate:prod    # 本番 DB（慎重に）
+bun run db:migrate:ci      # CI 環境（GitHub Actions）
 
 # Drizzle Studio（GUI でDB閲覧・編集）
-pnpm db:studio
+bun run db:studio
 ```
 
 ## DB への直接接続（psql）
@@ -101,7 +101,7 @@ PGPASSWORD=test_password psql -U test_user -d test_db -h test-postgres
 
 ```bash
 # package.json の version を更新してから実行
-pnpm release
+bun run release
 ```
 
 `scripts/release.sh` を実行し、コミット・プッシュ・タグ付けを自動で行います。  

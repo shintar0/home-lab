@@ -21,7 +21,7 @@ if ! gh auth status --hostname github.com > /dev/null 2>&1; then
 fi
 
 # 依存関係のインストール
-pnpm install
+bun install
 
 # データベースのマイグレーション
-pnpm db:migrate:dev
+bun run db:migrate:dev

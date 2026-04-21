@@ -1,4 +1,4 @@
-name: Check pnpm package updates
+name: Check bun package updates
 
 on:
   schedule:
@@ -15,9 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: latest
+      - uses: oven-sh/setup-bun@v2
 
       - uses: actions/setup-node@v4
         with:
@@ -26,7 +24,7 @@ jobs:
       - uses: shintar0/check-update-action@v1
         id: check_updates
         with:
-          manager: pnpm
+          manager: bun
           enable_slack: true
           webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
           whitelist_file: whitelist.yaml
