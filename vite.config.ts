@@ -4,9 +4,23 @@ import vue from "@vitejs/plugin-vue";
 import Markdown from "unplugin-vue-markdown/vite";
 import { defineConfig } from "vite";
 
+const devcontainerUrlPlugin = (): import("vite").Plugin => ({
+	name: "devcontainer-url",
+	configureServer(server) {
+		const original = server.printUrls.bind(server);
+		server.printUrls = () => {
+			original();
+			server.config.logger.info(
+				"  ➜  DevContainer: \x1b[36mhttp://localhost:10110/\x1b[0m",
+			);
+		};
+	},
+});
+
 export default defineConfig({
 	plugins: [
 		tailwindcss(),
+		devcontainerUrlPlugin(),
 		vue({
 			include: [/\.vue$/, /\.md$/],
 		}),
