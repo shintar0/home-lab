@@ -102,7 +102,7 @@
 ```
 git tag v* → GitHub Actions
     ↓
-1. pnpm db:migrate:ci    # Supabase へのマイグレーション
+1. bun run db:migrate:ci    # Supabase へのマイグレーション
 2. fly deploy            # Fly.io へのコンテナデプロイ
 ```
 

@@ -20,7 +20,7 @@
 `main` ブランチへの push をトリガーに GitHub Actions が自動で以下を実行する。
 
 1. **Semantic Release**（コミットメッセージを解析してバージョン管理・CHANGELOG・GitHub Release を自動生成）
-2. DB マイグレーション（`pnpm db:migrate:ci`）
+2. DB マイグレーション（`bun run db:migrate:ci`）
 3. Fly.io へのデプロイ（`flyctl deploy --ha=false --remote-only`）
 
 ### 手順
@@ -92,13 +92,13 @@ fly secrets list --app home-lab
 1. DB マイグレーションを実行する（スキーマ変更がある場合のみ）
 
 ```bash
-pnpm db:migrate:prod
+bun run db:migrate:prod
 ```
 
 2. Fly.io にデプロイする
 
 ```bash
-pnpm deploy:prod
+bun run deploy:prod
 ```
 
 デプロイが成功すると `https://home-lab.fly.dev` でアクセス可能になる。

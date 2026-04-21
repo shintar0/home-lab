@@ -27,8 +27,8 @@ RUN mkdir -p -m 755 /etc/apt/keyrings && \
     apt-get update && \
     apt-get install -y gh
 
-# pnpm
-RUN npm install -g pnpm
+# bun
+COPY --from=oven/bun:latest /usr/local/bin/bun /usr/local/bin/bun
 
 # Fly.io CLI（flyctl）をインストール
 # コンテナ内から --remote-only でデプロイするため（Docker 不要）

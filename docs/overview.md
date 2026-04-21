@@ -31,7 +31,7 @@ home-lab は家庭内で利用する複数の管理機能を一つのアプリ�
 |----------|------|----------|
 | 言語 | TypeScript | 5.x |
 | ランタイム | Node.js | 24 |
-| パッケージマネージャ | pnpm | 10.x |
+| パッケージマネージャ | bun | 1.x |
 | バックエンドフレームワーク | Express | 5.x |
 | フロントエンドフレームワーク | Vue 3 | 3.x |
 | CSS フレームワーク | TailwindCSS + daisyUI | 4.x / 5.x |
@@ -64,7 +64,7 @@ Express サーバーがフロントエンドのビルド成果物（`dist-fronte
     - `workflows/deploy.yaml`: GitHubActionsを利用したCD設定ファイル
     - `copilot-instructions.md`: GitHubCopilotへの指示書（`../AGENTS.md`へのシンボリックリンク）
 - `.local`: git管理しないメモ
-- `.pnpm-store`: pnpmのパッケージキャッシュ
+- `.bun`: bunのキャッシュ（`~/.bun/install/cache`）
 - `.vscode/settings.json`: VSCodeの環境設定
 - `db/`: DB関連
     - `migrations/`: Drizzle Kitが自動生成するマイグレーションSQL
@@ -81,7 +81,7 @@ Express サーバーがフロントエンドのビルド成果物（`dist-fronte
     - `api.md`: API設計
     - `db.md`: DB設計
     - `web.md`: Web（フロントエンド）設計
-- `node_modules/`: 依存パッケージ（pnpm管理）
+- `node_modules/`: 依存パッケージ（bun管理）
 - `public/`: ファビコン・Web App Manifestなどのフロント静的ファイル
 - `scripts/`
     - `get_token.ts`: GoogleAPIのリフレッシュトークン取得スクリプト
@@ -103,8 +103,7 @@ Express サーバーがフロントエンドのビルド成果物（`dist-fronte
 - `index.html`: エントリポイント
 - `lefthook.yaml`: lefthook（githook）用設定
 - `package.json`: 依存パッケージ・スクリプト定義
-- `pnpm-lock.yaml`: pnpmの依存関係ロックファイル
-- `pnpm-workspace.yaml`: pnpmワークスペース設定
+- `bun.lockb`: bunの依存関係ロックファイル（バイナリ形式）
 - `postcss.config.js`: PostCSS設定（TailwindCSS・Autoprefixer）
 - `README.md`: 説明
 - `tsconfig.backend.json`: バックエンド用TypeScript設定

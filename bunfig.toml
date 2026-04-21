@@ -1,0 +1,3 @@
+[install]
+# スクリプト実行を許可するパッケージ（サプライチェーン攻撃対策 / sharp のビルドスクリプトが必要）
+trustedDependencies = ["sharp"]
