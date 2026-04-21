@@ -7,11 +7,12 @@ import { defineConfig } from "vite";
 const devcontainerUrlPlugin = (): import("vite").Plugin => ({
 	name: "devcontainer-url",
 	configureServer(server) {
+		const port = process.env.DEVCONTAINER_FRONTEND_PORT ?? "10110";
 		const original = server.printUrls.bind(server);
 		server.printUrls = () => {
 			original();
 			server.config.logger.info(
-				"  ➜  DevContainer: \x1b[36mhttp://localhost:10110/\x1b[0m",
+				`  ➜  DevContainer: \x1b[36mhttp://localhost:${port}/\x1b[0m`,
 			);
 		};
 	},

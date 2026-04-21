@@ -9,6 +9,8 @@ services:
       - ..:/workspace:cached
     command: sleep infinity
     working_dir: /workspace
+    environment:
+      DEVCONTAINER_FRONTEND_PORT: "10110"
     ports:
       - "10111:3000"
       - "10110:5173"
