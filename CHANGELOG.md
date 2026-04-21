@@ -1,3 +1,13 @@
+## [7.2.0](https://github.com/shintar0/home-lab/compare/v7.1.4...v7.2.0) (2026-04-21)
+
+### ✨ 新機能
+
+* pnpm -> bun への移行 ([683ff61](https://github.com/shintar0/home-lab/commit/683ff6190c5cd245a9ca44b7a38a482538bca55d))
+
+### 🐛 バグ修正
+
+* bunfig.toml のコピータイミング修正 ([ca9db81](https://github.com/shintar0/home-lab/commit/ca9db81dc3b7680dc4b33c73384e04b9d5899511))
+
 ## [7.1.4](https://github.com/shintar0/home-lab/compare/v7.1.3...v7.1.4) (2026-04-21)
 
 ### 🐛 バグ修正
