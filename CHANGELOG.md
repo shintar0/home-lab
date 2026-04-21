@@ -1,3 +1,9 @@
+## [7.1.4](https://github.com/shintar0/home-lab/compare/v7.1.3...v7.1.4) (2026-04-21)
+
+### 🐛 バグ修正
+
+* FIX: devcontainerでSSHエイリアスが解決できずPushが失敗する問題の修正 ([9492089](https://github.com/shintar0/home-lab/commit/94920891aeb5261704a40bb7aa435eda7be05bce)), closes [#158](https://github.com/shintar0/home-lab/issues/158)
+
 ## [7.1.3](https://github.com/shintar0/home-lab/compare/v7.1.2...v7.1.3) (2026-04-16)
 
 ## [7.1.2](https://github.com/shintar0/home-lab/compare/v7.1.1...v7.1.2) (2026-04-12)
