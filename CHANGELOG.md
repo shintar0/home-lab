@@ -1,3 +1,10 @@
+## [7.2.1](https://github.com/shintar0/home-lab/compare/v7.2.0...v7.2.1) (2026-04-25)
+
+### 🐛 バグ修正
+
+* FIX: DockerfileのロックファイルをBun新形式に対応 ([3fb3be0](https://github.com/shintar0/home-lab/commit/3fb3be07baf11fdb32616693b3631a1316141387))
+* vitestの起動コマンドをnpx -> bun に修正 ([1b5d2a1](https://github.com/shintar0/home-lab/commit/1b5d2a13bb3b9779c0baf0a9092606b64708a13b))
+
 ## [7.2.0](https://github.com/shintar0/home-lab/compare/v7.1.4...v7.2.0) (2026-04-21)
 
 ### ✨ 新機能
