@@ -10,7 +10,7 @@ WORKDIR /app
 
 # 依存関係ファイルを先にコピーしてキャッシュを活用
 # bunfig.toml は trustedDependencies（sharp等）の設定を含むため、bun install 前にコピーが必要
-COPY package.json bun.lockb bunfig.toml ./
+COPY package.json bun.lock bunfig.toml ./
 
 # BuildKitキャッシュマウントを使用してbunストアを永続化
 # package.jsonのversionフィールド変更でDockerレイヤーキャッシュが壊れても高速を維持
@@ -40,7 +40,7 @@ WORKDIR /app
 
 # 依存関係ファイルをコピー
 # bunfig.toml は trustedDependencies（sharp等）の設定を含むため、bun install 前にコピーが必要
-COPY package.json bun.lockb bunfig.toml ./
+COPY package.json bun.lock bunfig.toml ./
 
 # BuildKitキャッシュマウントを使用してbunストアを永続化
 RUN --mount=type=cache,target=/root/.bun/install/cache \
