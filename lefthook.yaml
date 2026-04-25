@@ -10,4 +10,4 @@ pre-commit:
     typecheck:
       run: bun run typecheck
     test:
-      run: bun run test
+      run: npx vitest run
