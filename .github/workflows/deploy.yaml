@@ -26,17 +26,38 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # マージされたPRに「🚫 NO RELEASE」ラベルがある場合はリリース・デプロイをスキップ
+      - name: リリーススキップ条件を確認
+        id: check-labels
+        run: |
+          PR_NUMBER=$(gh api repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls --jq '.[0].number // empty')
+          if [ -n "$PR_NUMBER" ]; then
+            LABELS=$(gh pr view "$PR_NUMBER" --json labels --jq '.labels[].name')
+            if echo "$LABELS" | grep -qF "🚫 NO RELEASE"; then
+              echo "skip=true" >> $GITHUB_OUTPUT
+              echo "🚫 NO RELEASE ラベルを検出。リリースとデプロイをスキップします。"
+            else
+              echo "skip=false" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "skip=false" >> $GITHUB_OUTPUT
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       # コミットメッセージを解析してバージョン管理・CHANGELOG・GitHub Release を自動生成
       # リリースルールに該当しないコミット（♻️ 📝 など）はバージョン更新なしでもデプロイは実行される
       # LEFTHOOK=0: @semantic-release/git の git commit 時に lefthook pre-commit フックが
       #             起動してテストが走るのを防ぐ（CI 環境にテスト DB が存在しないため）
       - name: Semantic Release
+        if: steps.check-labels.outputs.skip != 'true'
         run: bun run semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LEFTHOOK: 0
 
       - name: Run DB migrations (production)
+        if: steps.check-labels.outputs.skip != 'true'
         run: bun run db:migrate:ci
         env:
           POSTGRES_HOST: ${{ secrets.POSTGRES_HOST }}
@@ -47,8 +68,10 @@ jobs:
           POSTGRES_SSL: ${{ secrets.POSTGRES_SSL }}
 
       - uses: superfly/flyctl-actions/setup-flyctl@master
+        if: steps.check-labels.outputs.skip != 'true'
 
       - name: Deploy
+        if: steps.check-labels.outputs.skip != 'true'
         run: flyctl deploy --ha=false --remote-only
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
