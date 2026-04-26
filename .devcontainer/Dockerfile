@@ -1,4 +1,4 @@
-FROM node:24
+FROM oven/bun:latest
 
 # ロケールをインストール
 RUN apt-get update && \
@@ -13,7 +13,7 @@ ENV LC_ALL=ja_JP.UTF-8
 
 # PostgreSQL 17 クライアント・動画サムネイル生成用のffmpegをインストール
 RUN apt-get update && \
-    apt-get install -y wget gnupg ffmpeg && \
+    apt-get install -y wget gnupg ffmpeg curl && \
     wget -q https://www.postgresql.org/media/keys/ACCC4CF8.asc -O - | apt-key add - && \
     echo "deb http://apt.postgresql.org/pub/repos/apt/ bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list && \
     apt-get update && \
@@ -27,9 +27,6 @@ RUN mkdir -p -m 755 /etc/apt/keyrings && \
     apt-get update && \
     apt-get install -y gh
 
-# bun
-COPY --from=oven/bun:latest /usr/local/bin/bun /usr/local/bin/bun
-
 # Fly.io CLI（flyctl）をインストール
 # コンテナ内から --remote-only でデプロイするため（Docker 不要）
 RUN curl -L https://fly.io/install.sh | FLYCTL_INSTALL=/usr/local sh
@@ -37,6 +34,9 @@ ENV PATH="/usr/local/bin:$PATH"
 
 # sudo をインストール
 RUN apt-get update && apt-get install -y sudo
+
+# node ユーザーを作成（oven/bun イメージには存在しないため）
+RUN useradd -m -u 1000 -s /bin/bash node
 
 # node ユーザーに sudo 権限を付与
 RUN echo "node ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers

@@ -1,6 +1,5 @@
 # [home-lab](https://home-lab.fly.dev/)
 
-![Node.js](https://img.shields.io/badge/Node.js-24-green?logo=node.js)
 ![bun](https://img.shields.io/badge/bun-1.3.13-FBF0DF?logo=bun)
 ![Vue](https://img.shields.io/badge/Vue-3.5.31-42b883?logo=vue.js)
 ![Express](https://img.shields.io/badge/Express-5.2.1-000000?logo=express)
