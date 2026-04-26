@@ -1,3 +1,9 @@
+## [7.2.2](https://github.com/shintar0/home-lab/compare/v7.2.1...v7.2.2) (2026-04-26)
+
+### 🐛 バグ修正
+
+* bunユーザーのUID重複とstartスクリプトのnode残存を修正 ([b9d176e](https://github.com/shintar0/home-lab/commit/b9d176e7262e1aed2c5280ff614fa934cfc09357))
+
 ## [7.2.1](https://github.com/shintar0/home-lab/compare/v7.2.0...v7.2.1) (2026-04-25)
 
 ### 🐛 バグ修正
