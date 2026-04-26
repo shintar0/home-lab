@@ -1,10 +1,7 @@
 # ========================================
 # ビルドステージ: フロントエンド・バックエンドをコンパイル
 # ========================================
-FROM node:24-slim AS builder
-
-# bun をインストール
-COPY --from=oven/bun:latest /usr/local/bin/bun /usr/local/bin/bun
+FROM oven/bun:1 AS builder
 
 WORKDIR /app
 
@@ -26,15 +23,12 @@ RUN bun run build
 # ========================================
 # 本番ステージ: 最小限のファイルのみ含む軽量イメージ
 # ========================================
-FROM node:24-slim AS production
+FROM oven/bun:1 AS production
 
 # BuildKitキャッシュマウントでaptキャッシュを永続化（ffmpegのフルインストールを回避）
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     apt-get update && apt-get install -y --no-install-recommends ffmpeg
-
-# bun をインストール
-COPY --from=oven/bun:latest /usr/local/bin/bun /usr/local/bin/bun
 
 WORKDIR /app
 
@@ -58,4 +52,4 @@ ENV TZ=Asia/Tokyo
 
 EXPOSE 3000
 
-CMD ["node", "dist-backend/server/index.js"]
+CMD ["bun", "dist-backend/server/index.js"]
