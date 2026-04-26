@@ -35,8 +35,10 @@ ENV PATH="/usr/local/bin:$PATH"
 # sudo をインストール
 RUN apt-get update && apt-get install -y sudo
 
-# node ユーザーを作成（oven/bun イメージには存在しないため）
-RUN useradd -m -u 1000 -s /bin/bash node
+# oven/bun イメージの bun ユーザー（UID 1000）を node にリネーム
+# useradd -u 1000 は UID 重複で失敗するため usermod でリネームする
+RUN apt-get install -y --no-install-recommends passwd && \
+    usermod -l node bun && groupmod -n node bun && usermod -d /home/node -m node
 
 # node ユーザーに sudo 権限を付与
 RUN echo "node ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers

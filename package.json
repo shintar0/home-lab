@@ -10,7 +10,7 @@
 		"build": "bun run build:frontend && bun run build:backend",
 		"build:frontend": "vite build",
 		"build:backend": "tsc -p tsconfig.backend.json",
-		"start": "dotenv -e .env.prod -- node dist-backend/server/index.js",
+		"start": "dotenv -e .env.prod -- bun dist-backend/server/index.js",
 		"deploy:prod": "fly deploy --ha=false --remote-only",
 		"db:generate": "drizzle-kit generate --name",
 		"db:generate:custom": "drizzle-kit generate --custom --name",
