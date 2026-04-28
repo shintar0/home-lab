@@ -1,3 +1,5 @@
+## [7.2.4](https://github.com/shintar0/home-lab/compare/v7.2.3...v7.2.4) (2026-04-28)
+
 ## [7.2.3](https://github.com/shintar0/home-lab/compare/v7.2.2...v7.2.3) (2026-04-28)
 
 ### 🐛 バグ修正
