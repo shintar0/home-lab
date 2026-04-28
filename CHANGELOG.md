@@ -1,3 +1,10 @@
+## [7.2.3](https://github.com/shintar0/home-lab/compare/v7.2.2...v7.2.3) (2026-04-28)
+
+### 🐛 バグ修正
+
+* Dockerビルドエラーの修正 ([ccf56da](https://github.com/shintar0/home-lab/commit/ccf56da063961be5ca1d16691c115cbd3b022118))
+* FIX: レビュー対応 - Dockerビルドエラーの修正方法を改善 ([fdc4d54](https://github.com/shintar0/home-lab/commit/fdc4d54095a274c855bb558c4b15e6100f756ba1))
+
 ## [7.2.2](https://github.com/shintar0/home-lab/compare/v7.2.1...v7.2.2) (2026-04-26)
 
 ### 🐛 バグ修正
