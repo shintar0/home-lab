@@ -5,15 +5,15 @@ FROM oven/bun:1 AS builder
 
 WORKDIR /app
 
-# lefthookのprepareスクリプトがgitを必要とするため、builderステージにのみインストール
-RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
-
 # 依存関係ファイルを先にコピーしてキャッシュを活用
 # bunfig.toml は trustedDependencies（sharp等）の設定を含むため、bun install 前にコピーが必要
 COPY package.json bun.lock bunfig.toml ./
 
-# lefthook installはgitリポジトリが必要なため、ダミーで初期化してからインストール
-RUN git init
+# lefthookのprepareスクリプトがgit rev-parseを呼び出すため、
+# ダミーのgitバイナリとリポジトリ構造を作成（gitパッケージのインストール・--ignore-scripts不要）
+RUN mkdir -p .git/hooks .git/info && \
+    printf '#!/bin/sh\n[ "$1" = "rev-parse" ] && { echo /app; echo /app/.git/hooks; echo /app/.git/info; echo /app/.git; }\n' > /usr/local/bin/git && \
+    chmod +x /usr/local/bin/git
 
 # BuildKitキャッシュマウントを使用してbunストアを永続化
 # package.jsonのversionフィールド変更でDockerレイヤーキャッシュが壊れても高速を維持
@@ -42,10 +42,16 @@ WORKDIR /app
 # bunfig.toml は trustedDependencies（sharp等）の設定を含むため、bun install 前にコピーが必要
 COPY package.json bun.lock bunfig.toml ./
 
+# lefthookのprepareスクリプト対応
+# --productionではlefthookがdevDependencyのためインストールされず、PATHで探される
+# ダミーのlefthookバイナリを配置するだけで十分（node_modules/.bin/lefthookが存在しないため）
+RUN mkdir -p .git/hooks .git/info && \
+    printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/lefthook && \
+    chmod +x /usr/local/bin/lefthook
+
 # BuildKitキャッシュマウントを使用してbunストアを永続化
-# --ignore-scripts: productionインストールではprepare等のライフサイクルスクリプト不要
 RUN --mount=type=cache,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile --production --ignore-scripts
+    bun install --frozen-lockfile --production
 
 # ビルド成果物をコピー
 # dist-backend/server/index.js が dist-frontend/ を ../../dist-frontend として参照するため、
