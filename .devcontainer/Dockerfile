@@ -12,10 +12,13 @@ ENV LANGUAGE=ja_JP:en
 ENV LC_ALL=ja_JP.UTF-8
 
 # PostgreSQL 17 クライアント・動画サムネイル生成用のffmpegをインストール
+# apt-key は非推奨のため /etc/apt/keyrings/ に署名鍵を配置する方式を使用
 RUN apt-get update && \
     apt-get install -y wget gnupg ffmpeg curl && \
-    wget -q https://www.postgresql.org/media/keys/ACCC4CF8.asc -O - | apt-key add - && \
-    echo "deb http://apt.postgresql.org/pub/repos/apt/ bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list && \
+    mkdir -p /etc/apt/keyrings && \
+    wget -q https://www.postgresql.org/media/keys/ACCC4CF8.asc -O /etc/apt/keyrings/postgresql.asc && \
+    . /etc/os-release && \
+    echo "deb [signed-by=/etc/apt/keyrings/postgresql.asc] http://apt.postgresql.org/pub/repos/apt/ ${VERSION_CODENAME}-pgdg main" > /etc/apt/sources.list.d/pgdg.list && \
     apt-get update && \
     apt-get install -y postgresql-client-17
 
