@@ -5,9 +5,15 @@ FROM oven/bun:1 AS builder
 
 WORKDIR /app
 
+# lefthookのprepareスクリプトがgitを必要とするため、builderステージにのみインストール
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+
 # 依存関係ファイルを先にコピーしてキャッシュを活用
 # bunfig.toml は trustedDependencies（sharp等）の設定を含むため、bun install 前にコピーが必要
 COPY package.json bun.lock bunfig.toml ./
+
+# lefthook installはgitリポジトリが必要なため、ダミーで初期化してからインストール
+RUN git init
 
 # BuildKitキャッシュマウントを使用してbunストアを永続化
 # package.jsonのversionフィールド変更でDockerレイヤーキャッシュが壊れても高速を維持
@@ -37,8 +43,9 @@ WORKDIR /app
 COPY package.json bun.lock bunfig.toml ./
 
 # BuildKitキャッシュマウントを使用してbunストアを永続化
+# --ignore-scripts: productionインストールではprepare等のライフサイクルスクリプト不要
 RUN --mount=type=cache,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile --production
+    bun install --frozen-lockfile --production --ignore-scripts
 
 # ビルド成果物をコピー
 # dist-backend/server/index.js が dist-frontend/ を ../../dist-frontend として参照するため、
