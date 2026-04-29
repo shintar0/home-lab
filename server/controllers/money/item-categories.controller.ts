@@ -9,6 +9,7 @@ import {
 } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createItemCategoriesRepository } from "../../repositories/money/item-categories.repository.js";
 import * as itemCategoriesService from "../../services/money/item-categories.service.js";
 
 /**
@@ -25,7 +26,11 @@ export const getItemCategories = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid item category filters");
 	}
-	const result = await itemCategoriesService.getItemCategories(params.data, db);
+	const repo = createItemCategoriesRepository(db);
+	const result = await itemCategoriesService.getItemCategories(
+		params.data,
+		repo,
+	);
 	res.json(result);
 };
 
@@ -42,9 +47,10 @@ export const getItemCategoryById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
+	const repo = createItemCategoriesRepository(db);
 	const item = await itemCategoriesService.getItemCategoryById(
 		params.data.id,
-		db,
+		repo,
 	);
 	res.json(item);
 };
@@ -66,10 +72,11 @@ export const upsertItemCategory = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid item category data");
 	}
+	const repo = createItemCategoriesRepository(db);
 	const itemCategory = await itemCategoriesService.upsertItemCategory(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(itemCategory);
 };
@@ -87,6 +94,7 @@ export const deleteItemCategory = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await itemCategoriesService.deleteItemCategory(params.data.id, db);
+	const repo = createItemCategoriesRepository(db);
+	await itemCategoriesService.deleteItemCategory(params.data.id, repo);
 	res.status(204).send();
 };

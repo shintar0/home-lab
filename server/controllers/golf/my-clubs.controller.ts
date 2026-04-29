@@ -3,6 +3,7 @@ import { myClubContentSchema } from "../../../validations/golf/my-clubs.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createMyClubsRepository } from "../../repositories/golf/myClubs.repository.js";
 import * as myClubsService from "../../services/golf/my-clubs.service.js";
 
 /**
@@ -12,7 +13,8 @@ export const getAllMyClubs = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const clubs = await myClubsService.getMyClubs(db);
+	const repo = createMyClubsRepository(db);
+	const clubs = await myClubsService.getMyClubs(repo);
 	res.json(clubs);
 };
 
@@ -27,7 +29,8 @@ export const getMyClubById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const club = await myClubsService.getMyClubById(params.data.id, db);
+	const repo = createMyClubsRepository(db);
+	const club = await myClubsService.getMyClubById(params.data.id, repo);
 	res.json(club);
 };
 
@@ -42,7 +45,8 @@ export const createMyClub = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid my-club data");
 	}
-	const created = await myClubsService.createMyClub(body.data, db);
+	const repo = createMyClubsRepository(db);
+	const created = await myClubsService.createMyClub(body.data, repo);
 	res.status(201).json(created);
 };
 
@@ -61,10 +65,11 @@ export const updateMyClub = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid my-club data");
 	}
+	const repo = createMyClubsRepository(db);
 	const updated = await myClubsService.updateMyClub(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(updated);
 };
@@ -80,6 +85,7 @@ export const deleteMyClub = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await myClubsService.deleteMyClub(params.data.id, db);
+	const repo = createMyClubsRepository(db);
+	await myClubsService.deleteMyClub(params.data.id, repo);
 	res.status(204).send();
 };

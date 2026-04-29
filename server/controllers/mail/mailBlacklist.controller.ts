@@ -6,7 +6,7 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
-import { NotFoundError } from "../../errors/NotFoundError.js";
+import { createMailBlacklistRepository } from "../../repositories/mail/mailBlacklist.repository.js";
 import * as mailBlacklistService from "../../services/mail/mailBlacklist.service.js";
 
 /**
@@ -16,7 +16,8 @@ export const getAllMailBlacklist = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await mailBlacklistService.getMailBlacklist(db);
+	const repo = createMailBlacklistRepository(db);
+	const result = await mailBlacklistService.getMailBlacklist(repo);
 	res.json(result);
 };
 
@@ -32,7 +33,11 @@ export const createMailBlacklist = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid request body");
 	}
-	const result = await mailBlacklistService.insertMailBlacklist(db, body.data);
+	const repo = createMailBlacklistRepository(db);
+	const result = await mailBlacklistService.insertMailBlacklist(
+		repo,
+		body.data,
+	);
 	res.status(201).json(result);
 };
 
@@ -53,14 +58,12 @@ export const updateMailBlacklist = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid request body");
 	}
+	const repo = createMailBlacklistRepository(db);
 	const result = await mailBlacklistService.updateMailBlacklist(
-		db,
+		repo,
 		params.data.id,
 		body.data,
 	);
-	if (!result) {
-		throw new NotFoundError("Blacklist entry not found");
-	}
 	res.json(result);
 };
 
@@ -77,12 +80,7 @@ export const deleteMailBlacklist = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const deleted = await mailBlacklistService.deleteMailBlacklist(
-		db,
-		params.data.id,
-	);
-	if (!deleted) {
-		throw new NotFoundError("Blacklist entry not found");
-	}
+	const repo = createMailBlacklistRepository(db);
+	await mailBlacklistService.deleteMailBlacklist(repo, params.data.id);
 	res.status(204).send();
 };

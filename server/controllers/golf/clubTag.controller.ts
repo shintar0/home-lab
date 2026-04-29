@@ -8,6 +8,7 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createClubTagRepository } from "../../repositories/golf/clubTag.repository.js";
 import * as clubTagService from "../../services/golf/clubTag.service.js";
 
 /**
@@ -17,13 +18,13 @@ export const getAllClubTags = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await clubTagService.getClubTags(db);
+	const repo = createClubTagRepository(db);
+	const result = await clubTagService.getClubTags(repo);
 	res.json(result);
 };
 
 /**
  * POST /api/golf/clubs/tags - ゴルフ場タグを新規作成
- * @throws {BadRequestError} 無効なリクエストボディの場合
  */
 export const createClubTag = async (
 	req: Request,
@@ -33,14 +34,13 @@ export const createClubTag = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid tag data");
 	}
-	const tag = await clubTagService.createClubTag(body.data.name, db);
+	const repo = createClubTagRepository(db);
+	const tag = await clubTagService.createClubTag(body.data.name, repo);
 	res.status(201).json(tag);
 };
 
 /**
  * DELETE /api/golf/clubs/tags/:tagId - ゴルフ場タグを削除
- * @throws {BadRequestError} 無効なIDパラメータの場合
- * @throws {NotFoundError} タグが見つからない場合
  */
 export const deleteClubTag = async (
 	req: Request,
@@ -50,13 +50,13 @@ export const deleteClubTag = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid tag ID parameter");
 	}
-	await clubTagService.deleteClubTag(params.data.tagId, db);
+	const repo = createClubTagRepository(db);
+	await clubTagService.deleteClubTag(params.data.tagId, repo);
 	res.status(204).send();
 };
 
 /**
  * GET /api/golf/clubs/:id/tags - 指定ゴルフ場のタグ一覧を取得
- * @throws {BadRequestError} 無効なIDパラメータの場合
  */
 export const getClubTagsByClubId = async (
 	req: Request,
@@ -66,13 +66,13 @@ export const getClubTagsByClubId = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const tags = await clubTagService.getTagsByClubId(params.data.id, db);
+	const repo = createClubTagRepository(db);
+	const tags = await clubTagService.getTagsByClubId(params.data.id, repo);
 	res.json(tags);
 };
 
 /**
  * POST /api/golf/clubs/:id/tags - ゴルフ場にタグを付ける
- * @throws {BadRequestError} 無効なIDパラメータまたはリクエストボディの場合
  */
 export const attachTagToClub = async (
 	req: Request,
@@ -86,18 +86,17 @@ export const attachTagToClub = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid tag data");
 	}
+	const repo = createClubTagRepository(db);
 	const relation = await clubTagService.attachTagToClub(
 		params.data.id,
 		body.data.tag_id,
-		db,
+		repo,
 	);
 	res.status(201).json(relation);
 };
 
 /**
  * DELETE /api/golf/clubs/:id/tags/:tagId - ゴルフ場からタグを外す
- * @throws {BadRequestError} 無効なIDパラメータの場合
- * @throws {NotFoundError} 紐付けが見つからない場合
  */
 export const detachTagFromClub = async (
 	req: Request,
@@ -107,6 +106,11 @@ export const detachTagFromClub = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await clubTagService.detachTagFromClub(params.data.id, params.data.tagId, db);
+	const repo = createClubTagRepository(db);
+	await clubTagService.detachTagFromClub(
+		params.data.id,
+		params.data.tagId,
+		repo,
+	);
 	res.status(204).send();
 };

@@ -3,13 +3,15 @@ import { clubContentSchema } from "../../../validations/golf/clubs.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createClubsRepository } from "../../repositories/golf/clubs.repository.js";
 import * as clubsService from "../../services/golf/clubs.service.js";
 
 /**
  * GET /api/golf/clubs - 全ゴルフ場を取得
  */
 export const getAllClubs = async (_: Request, res: Response): Promise<void> => {
-	const clubs = await clubsService.getClubs(db);
+	const repo = createClubsRepository(db);
+	const clubs = await clubsService.getClubs(repo);
 	res.json(clubs);
 };
 
@@ -24,7 +26,8 @@ export const getClubById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const club = await clubsService.getClubById(params.data.id, db);
+	const repo = createClubsRepository(db);
+	const club = await clubsService.getClubById(params.data.id, repo);
 	res.json(club);
 };
 
@@ -39,7 +42,8 @@ export const createClub = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid club data");
 	}
-	const createdClub = await clubsService.createClub(body.data, db);
+	const repo = createClubsRepository(db);
+	const createdClub = await clubsService.createClub(body.data, repo);
 	res.status(201).json(createdClub);
 };
 
@@ -58,10 +62,11 @@ export const updateClub = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid club data");
 	}
+	const repo = createClubsRepository(db);
 	const updatedClub = await clubsService.updateClub(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(updatedClub);
 };
@@ -77,6 +82,7 @@ export const deleteClub = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await clubsService.deleteClub(params.data.id, db);
+	const repo = createClubsRepository(db);
+	await clubsService.deleteClub(params.data.id, repo);
 	res.status(204).send();
 };

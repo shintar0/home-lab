@@ -1,36 +1,30 @@
-import { eq } from "drizzle-orm";
-import { genres } from "../../../db/schema/anniversary.js";
 import type { Genres } from "../../../types/anniversary.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { GenresRepository } from "../../repositories/anniversary/genres.repository.js";
 
 /**
  * [一覧取得] 全ジャンルを取得
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo GenresRepository
  * @return 全ジャンルの配列
  */
 export const getAnniversaryGenres = async (
-	db: typeof import("../../db.js").db,
+	repo: GenresRepository,
 ): Promise<Genres[]> => {
-	return await db.select().from(genres).orderBy(genres.name);
+	return await repo.findAll();
 };
 
 /**
  * [個別取得] IDでジャンルを取得
  * @param id ジャンルID
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo GenresRepository
  * @return ジャンル
  * @throws {NotFoundError} ジャンルが見つからない場合
  */
 export const getAnniversaryGenreById = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: GenresRepository,
 ): Promise<Genres> => {
-	const result = await db
-		.select()
-		.from(genres)
-		.where(eq(genres.id, id))
-		.limit(1);
-	const genre = result[0];
+	const genre = await repo.findById(id);
 	if (!genre) {
 		throw new NotFoundError(`Anniversary genre with ID ${id} not found.`);
 	}
@@ -40,56 +34,48 @@ export const getAnniversaryGenreById = async (
 /**
  * [新規作成] ジャンルを新規作成
  * @param newGenre 新規作成するジャンルデータ
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo GenresRepository
  * @returns 作成されたジャンル
  */
 export const createAnniversaryGenre = async (
 	newGenre: Omit<Genres, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db.js").db,
+	repo: GenresRepository,
 ): Promise<Genres> => {
-	const result = await db.insert(genres).values(newGenre).returning();
-	return result[0];
+	return await repo.create(newGenre);
 };
 
 /**
  * [更新] ジャンルを更新
  * @param id ジャンルID
  * @param newGenre 更新するジャンルデータ
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo GenresRepository
  * @returns 更新されたジャンル
  * @throws {NotFoundError} ジャンルが見つからない場合
  */
 export const updateAnniversaryGenre = async (
 	id: number,
 	newGenre: Omit<Genres, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db.js").db,
+	repo: GenresRepository,
 ): Promise<Genres> => {
-	const result = await db
-		.update(genres)
-		.set({
-			name: newGenre.name,
-			updated_at: new Date(),
-		})
-		.where(eq(genres.id, id))
-		.returning();
-	if (!result || result.length === 0) {
+	const updated = await repo.update(id, newGenre);
+	if (!updated) {
 		throw new NotFoundError(`Anniversary genre with ID ${id} not found.`);
 	}
-	return result[0];
+	return updated;
 };
 
 /**
  * [削除] ジャンルを削除
  * @param id ジャンルID
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo GenresRepository
  * @throws {NotFoundError} ジャンルが見つからない場合
  */
 export const deleteAnniversaryGenre = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: GenresRepository,
 ): Promise<void> => {
-	const result = await db.delete(genres).where(eq(genres.id, id)).returning();
-	if (!result || result.length === 0) {
+	const deleted = await repo.delete(id);
+	if (!deleted) {
 		throw new NotFoundError(`Anniversary genre with ID ${id} not found.`);
 	}
 };

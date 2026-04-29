@@ -1,14 +1,5 @@
-import { and, eq, inArray } from "drizzle-orm";
-import {
-	karaokeArtists,
-	karaokeSituations,
-	karaokeSongSituations,
-	karaokeSongs,
-} from "../../../db/schema/karaoke.js";
 import type {
-	KaraokeArtist,
 	KaraokeSituation,
-	KaraokeSong,
 	KaraokeSongWithDetails,
 } from "../../../types/karaoke.js";
 import type {
@@ -16,77 +7,39 @@ import type {
 	KaraokeUpdateInput,
 } from "../../../validations/karaoke/song.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type {
+	FindKaraokeSongsOptions,
+	KaraokeRepository,
+} from "../../repositories/karaoke/karaoke.repository.js";
+
+/** [内部ヘルパー] songIdsに紐づくシチュエーションをMap形式で一括取得 */
+const fetchSituationMap = async (
+	songIds: number[],
+	repo: KaraokeRepository,
+): Promise<Map<number, KaraokeSituation[]>> => {
+	const situationRows = await repo.findSituationsBySongIds(songIds);
+	const map = new Map<number, KaraokeSituation[]>();
+	for (const row of situationRows) {
+		const list = map.get(row.song_id) ?? [];
+		list.push(row.situation);
+		map.set(row.song_id, list);
+	}
+	return map;
+};
 
 /**
  * [一覧取得] カラオケ曲一覧をアーティスト・シチュエーション込みで取得
- * @param situationId 指定時はそのシチュエーションが付いた曲のみ返す
- * @param artistId 指定時はそのアーティストの曲のみ返す
- * @param db Drizzle ORMのDBインスタンス
- * @returns アーティスト・シチュエーション付き曲の配列
+ * @param options situationId / artistId でフィルタリング可能
  */
 export const getKaraokeSongs = async (
-	db: typeof import("../../db.js").db,
-	situationId?: number,
-	artistId?: number,
+	options: FindKaraokeSongsOptions,
+	repo: KaraokeRepository,
 ): Promise<KaraokeSongWithDetails[]> => {
-	// ベースクエリ（アーティストをJOIN）
-	const baseQuery = db
-		.select({ song: karaokeSongs, artist: karaokeArtists })
-		.from(karaokeSongs)
-		.innerJoin(karaokeArtists, eq(karaokeSongs.artist_id, karaokeArtists.id));
+	const rows = await repo.findSongs(options);
+	if (rows.length === 0) return [];
 
-	let rows: { song: KaraokeSong; artist: KaraokeArtist }[];
-
-	if (situationId !== undefined) {
-		// シチュエーションIDでフィルタリング：song_situations との INNER JOIN で絞り込む
-		rows = await baseQuery
-			.innerJoin(
-				karaokeSongSituations,
-				and(
-					eq(karaokeSongSituations.song_id, karaokeSongs.id),
-					eq(karaokeSongSituations.situation_id, situationId),
-				),
-			)
-			.where(
-				artistId !== undefined
-					? eq(karaokeSongs.artist_id, artistId)
-					: undefined,
-			)
-			.orderBy(karaokeSongs.title);
-	} else if (artistId !== undefined) {
-		rows = await baseQuery
-			.where(eq(karaokeSongs.artist_id, artistId))
-			.orderBy(karaokeSongs.title);
-	} else {
-		rows = await baseQuery.orderBy(karaokeSongs.title);
-	}
-
-	if (rows.length === 0) {
-		return [];
-	}
-
-	// 取得した曲に紐づくシチュエーションを一括取得してマージする
 	const songIds = rows.map((r) => r.song.id);
-	const situationRows = await db
-		.select({
-			song_id: karaokeSongSituations.song_id,
-			situation: karaokeSituations,
-		})
-		.from(karaokeSongSituations)
-		.innerJoin(
-			karaokeSituations,
-			eq(karaokeSongSituations.situation_id, karaokeSituations.id),
-		)
-		.where(inArray(karaokeSongSituations.song_id, songIds))
-		.orderBy(karaokeSituations.name);
-
-	// song_id をキーにシチュエーションをグループ化する
-	const situationsBySongId = new Map<number, KaraokeSituation[]>();
-	for (const row of situationRows) {
-		const list = situationsBySongId.get(row.song_id) ?? [];
-		list.push(row.situation);
-		situationsBySongId.set(row.song_id, list);
-	}
+	const situationsBySongId = await fetchSituationMap(songIds, repo);
 
 	return rows.map((r) => ({
 		...r.song,
@@ -97,122 +50,64 @@ export const getKaraokeSongs = async (
 
 /**
  * [1件取得] カラオケ曲を1件取得
- * @param id 曲ID
- * @param db Drizzle ORMのDBインスタンス
- * @returns アーティスト・シチュエーション付き曲
  * @throws {NotFoundError} 曲が見つからない場合
  */
 export const getKaraokeSongById = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: KaraokeRepository,
 ): Promise<KaraokeSongWithDetails> => {
-	const rows = await db
-		.select({ song: karaokeSongs, artist: karaokeArtists })
-		.from(karaokeSongs)
-		.innerJoin(karaokeArtists, eq(karaokeSongs.artist_id, karaokeArtists.id))
-		.where(eq(karaokeSongs.id, id));
-	if (rows.length === 0) {
+	const row = await repo.findSongWithArtist(id);
+	if (!row) {
 		throw new NotFoundError(`Karaoke song with ID ${id} not found.`);
 	}
-	const { song, artist } = rows[0];
-	const situations = await getSituationsForSong(song.id, db);
-	return { ...song, artist, situations };
+	const situations = await repo.findSituationsBySongId(row.song.id);
+	return { ...row.song, artist: row.artist, situations };
 };
 
-/**
- * [新規作成] カラオケ曲を新規作成
- * @param body リクエストボディ（situation_idsが含まれる場合はシチュエーションも紐付ける）
- * @param db Drizzle ORMのDBインスタンス
- * @returns 作成された曲（アーティスト・シチュエーション情報含む）
- */
+/** [新規作成] カラオケ曲を新規作成 */
 export const createKaraokeSong = async (
 	body: KaraokeCreateInput,
-	db: typeof import("../../db.js").db,
+	repo: KaraokeRepository,
 ): Promise<KaraokeSongWithDetails> => {
-	const result = await db
-		.insert(karaokeSongs)
-		.values({
-			title: body.title,
-			artist_id: body.artist_id,
-			thumbnail: body.thumbnail ?? null,
-			difficulty: body.difficulty,
-			proficiency: body.proficiency,
-			has_sung: body.has_sung ?? false,
-			// 省略時は true（歌える）。false は「歌えない」判定済みの場合のみ
-			can_sing: body.can_sing ?? true,
-		})
-		.returning();
-	const song = result[0];
-
-	// 指定されたシチュエーションを曲に紐付ける
-	if (body.situation_ids.length > 0) {
-		await db.insert(karaokeSongSituations).values(
-			body.situation_ids.map((situationId) => ({
-				song_id: song.id,
-				situation_id: situationId,
-			})),
-		);
-	}
-
-	return getKaraokeSongById(song.id, db);
+	const song = await repo.createSong({
+		title: body.title,
+		artist_id: body.artist_id,
+		thumbnail: body.thumbnail ?? null,
+		difficulty: body.difficulty,
+		proficiency: body.proficiency,
+		has_sung: body.has_sung ?? false,
+		can_sing: body.can_sing ?? true,
+	});
+	await repo.attachSituations(song.id, body.situation_ids);
+	return getKaraokeSongById(song.id, repo);
 };
 
 /**
  * [更新] カラオケ曲のメタデータを更新
- * @param id 曲ID
- * @param body リクエストボディ
- * @param db Drizzle ORMのDBインスタンス
- * @returns 更新された曲
  * @throws {NotFoundError} 曲が見つからない場合
  */
 export const updateKaraokeSong = async (
 	id: number,
 	body: KaraokeUpdateInput,
-	db: typeof import("../../db.js").db,
+	repo: KaraokeRepository,
 ): Promise<KaraokeSongWithDetails> => {
-	const result = await db
-		.update(karaokeSongs)
-		.set({ ...body, updated_at: new Date() })
-		.where(eq(karaokeSongs.id, id))
-		.returning();
-	if (result.length === 0) {
+	const updated = await repo.updateSong(id, body);
+	if (!updated) {
 		throw new NotFoundError(`Karaoke song with ID ${id} not found.`);
 	}
-	return getKaraokeSongById(id, db);
+	return getKaraokeSongById(id, repo);
 };
 
 /**
  * [削除] カラオケ曲をDBから削除
- * @param id 曲ID
- * @param db Drizzle ORMのDBインスタンス
  * @throws {NotFoundError} 曲が見つからない場合
  */
 export const deleteKaraokeSong = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: KaraokeRepository,
 ): Promise<void> => {
-	const result = await db
-		.delete(karaokeSongs)
-		.where(eq(karaokeSongs.id, id))
-		.returning();
-	if (result.length === 0) {
+	const deleted = await repo.deleteSong(id);
+	if (!deleted) {
 		throw new NotFoundError(`Karaoke song with ID ${id} not found.`);
 	}
-};
-
-/** [内部ヘルパー] 曲IDに紐づくシチュエーション一覧を取得 */
-const getSituationsForSong = async (
-	songId: number,
-	db: typeof import("../../db.js").db,
-): Promise<KaraokeSituation[]> => {
-	const rows = await db
-		.select({ situation: karaokeSituations })
-		.from(karaokeSongSituations)
-		.innerJoin(
-			karaokeSituations,
-			eq(karaokeSongSituations.situation_id, karaokeSituations.id),
-		)
-		.where(eq(karaokeSongSituations.song_id, songId))
-		.orderBy(karaokeSituations.name);
-	return rows.map((r) => r.situation);
 };

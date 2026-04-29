@@ -3,6 +3,7 @@ import { mangaThumbnailCreateBodySchema } from "../../../validations/manga/thumb
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createMangaThumbnailRepository } from "../../repositories/manga/mangaThumbnail.repository.js";
 import * as thumbnailService from "../../services/manga/mangaThumbnail.service.js";
 
 /**
@@ -19,7 +20,7 @@ export const getMangaThumbnail = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const result = await thumbnailService.getMangaThumbnail(params.data.id, db);
+	const result = await thumbnailService.getMangaThumbnail(params.data.id, createMangaThumbnailRepository(db));
 	res.json(result);
 };
 
@@ -45,7 +46,7 @@ export const upsertMangaThumbnail = async (
 	const result = await thumbnailService.upsertMangaThumbnail(
 		params.data.id,
 		body.data.source_page,
-		db,
+		createMangaThumbnailRepository(db),
 	);
 	res.status(201).json(result);
 };
@@ -63,6 +64,6 @@ export const deleteMangaThumbnail = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await thumbnailService.deleteMangaThumbnail(params.data.id, db);
+	await thumbnailService.deleteMangaThumbnail(params.data.id, createMangaThumbnailRepository(db));
 	res.status(204).send();
 };

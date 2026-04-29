@@ -9,6 +9,7 @@ import {
 } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createAssetsRepository } from "../../repositories/money/assets.repository.js";
 import * as assetsService from "../../services/money/assets.service.js";
 
 /**
@@ -23,12 +24,13 @@ export const getAllAssets = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid query parameters");
 	}
+	const repo = createAssetsRepository(db);
 	const assets = await assetsService.getAssets(
 		params.data.start_year,
 		params.data.start_month,
 		params.data.end_year,
 		params.data.end_month,
-		db,
+		repo,
 	);
 	res.json(assets);
 };
@@ -44,7 +46,8 @@ export const getAssetById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const asset = await assetsService.getAssetById(params.data.id, db);
+	const repo = createAssetsRepository(db);
+	const asset = await assetsService.getAssetById(params.data.id, repo);
 	res.json(asset);
 };
 
@@ -59,7 +62,8 @@ export const upsertAsset = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid asset data");
 	}
-	const asset = await assetsService.upsertAsset(body.data, db);
+	const repo = createAssetsRepository(db);
+	const asset = await assetsService.upsertAsset(body.data, repo);
 	res.json(asset);
 };
 
@@ -74,7 +78,8 @@ export const deleteAsset = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await assetsService.deleteAsset(params.data.id, db);
+	const repo = createAssetsRepository(db);
+	await assetsService.deleteAsset(params.data.id, repo);
 	res.status(204).send();
 };
 
@@ -86,11 +91,12 @@ export const lockMonth = async (req: Request, res: Response): Promise<void> => {
 	if (!body.success) {
 		throw new BadRequestError("Invalid lock data");
 	}
+	const repo = createAssetsRepository(db);
 	const asset = await assetsService.lockMonth(
 		body.data.year,
 		body.data.month,
 		body.data.locked,
-		db,
+		repo,
 	);
 	res.json(asset);
 };

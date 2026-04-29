@@ -3,6 +3,7 @@ import { mangaAuthorCreateBodySchema } from "../../../validations/manga/author.j
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createMangaAuthorRepository } from "../../repositories/manga/mangaAuthor.repository.js";
 import * as mangaAuthorService from "../../services/manga/mangaAuthor.service.js";
 
 /**
@@ -13,7 +14,7 @@ export const getAllMangaAuthors = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await mangaAuthorService.getMangaAuthors(db);
+	const result = await mangaAuthorService.getMangaAuthors(createMangaAuthorRepository(db));
 	res.json(result);
 };
 
@@ -30,7 +31,7 @@ export const createMangaAuthor = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid author data");
 	}
-	const author = await mangaAuthorService.createMangaAuthor(body.data, db);
+	const author = await mangaAuthorService.createMangaAuthor(body.data, createMangaAuthorRepository(db));
 	res.status(201).json(author);
 };
 
@@ -47,6 +48,6 @@ export const deleteMangaAuthor = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await mangaAuthorService.deleteMangaAuthor(params.data.id, db);
+	await mangaAuthorService.deleteMangaAuthor(params.data.id, createMangaAuthorRepository(db));
 	res.status(204).send();
 };

@@ -1,226 +1,113 @@
-import { and, eq, inArray } from "drizzle-orm";
-import {
-	bookmarkBookmarkTags,
-	bookmarks,
-	bookmarkTags,
-} from "../../../db/schema/bookmark.js";
-import type {
-	Bookmark,
-	BookmarkTag,
-	BookmarkWithTags,
-} from "../../../types/bookmark.js";
+import type { BookmarkWithTags } from "../../../types/bookmark.js";
 import type {
 	BookmarkCreateInput,
 	BookmarkUpdateInput,
 } from "../../../validations/bookmark/bookmarks.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type {
+	BookmarksRepository,
+	FindAllBookmarksOptions,
+} from "../../repositories/bookmark/bookmarks.repository.js";
 
-/**
- * [内部ヘルパー] ブックマーク配列にタグを付けて返す
- */
-const attachTagsToBookmarks = async (
-	bookmarkRows: Bookmark[],
-	db: typeof import("../../db.js").db,
+/** [一覧取得] ブックマーク一覧をタグ込みで取得（hidden フラグと tagId でフィルタリング） */
+export const getBookmarks = async (
+	options: FindAllBookmarksOptions,
+	repo: BookmarksRepository,
 ): Promise<BookmarkWithTags[]> => {
+	const bookmarkRows = await repo.findAll(options);
 	if (bookmarkRows.length === 0) return [];
-	const ids = bookmarkRows.map((b) => b.id);
-	const tagRows = await db
-		.select({
-			bookmark_id: bookmarkBookmarkTags.bookmark_id,
-			tag: bookmarkTags,
-		})
-		.from(bookmarkBookmarkTags)
-		.innerJoin(bookmarkTags, eq(bookmarkBookmarkTags.tag_id, bookmarkTags.id))
-		.where(inArray(bookmarkBookmarkTags.bookmark_id, ids))
-		.orderBy(bookmarkTags.name);
-
-	const tagsByBookmarkId = new Map<number, BookmarkTag[]>();
-	for (const row of tagRows) {
-		const list = tagsByBookmarkId.get(row.bookmark_id) ?? [];
-		list.push(row.tag);
-		tagsByBookmarkId.set(row.bookmark_id, list);
-	}
+	const tagsByBookmarkId = await repo.findTagsByBookmarkIds(
+		bookmarkRows.map((b) => b.id),
+	);
 	return bookmarkRows.map((b) => ({
 		...b,
 		tags: tagsByBookmarkId.get(b.id) ?? [],
 	}));
 };
 
-/**
- * [一覧取得] ブックマーク一覧をタグ込みで取得（hidden フラグと tagId でフィルタリング）
- * @param hidden true のとき隠しブックマークのみ返す
- * @param db Drizzle ORMのDBインスタンス
- * @param tagId 指定時はそのタグが付いたブックマークのみ返す
- * @returns タグ付きブックマークの配列
- */
-export const getBookmarks = async (
-	hidden: boolean,
-	db: typeof import("../../db.js").db,
-	tagId?: number,
-): Promise<BookmarkWithTags[]> => {
-	let bookmarkRows: Bookmark[];
-
-	if (tagId !== undefined) {
-		// タグIDでフィルタリング：bookmark_bookmark_tags との INNER JOIN で絞り込む
-		const joined = await db
-			.selectDistinct({ bookmark: bookmarks })
-			.from(bookmarks)
-			.innerJoin(
-				bookmarkBookmarkTags,
-				and(
-					eq(bookmarkBookmarkTags.bookmark_id, bookmarks.id),
-					eq(bookmarkBookmarkTags.tag_id, tagId),
-				),
-			)
-			.where(eq(bookmarks.hidden, hidden))
-			.orderBy(bookmarks.created_at);
-		bookmarkRows = joined.map((r) => r.bookmark);
-	} else {
-		bookmarkRows = await db
-			.select()
-			.from(bookmarks)
-			.where(eq(bookmarks.hidden, hidden))
-			.orderBy(bookmarks.created_at);
-	}
-
-	return await attachTagsToBookmarks(bookmarkRows, db);
-};
-
-/**
- * [1件取得] ブックマークを1件取得
- * @param id ブックマークID
- * @param db Drizzle ORMのDBインスタンス
- * @returns タグ付きブックマーク
- * @throws {NotFoundError} ブックマークが見つからない場合
- */
+/** [1件取得] ブックマークを1件取得 */
 export const getBookmarkById = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: BookmarksRepository,
 ): Promise<BookmarkWithTags> => {
-	const rows = await db.select().from(bookmarks).where(eq(bookmarks.id, id));
-	if (rows.length === 0) {
+	const bookmark = await repo.findById(id);
+	if (!bookmark) {
 		throw new NotFoundError(`Bookmark with ID ${id} not found.`);
 	}
-	const [result] = await attachTagsToBookmarks(rows, db);
-	return result;
+	const tagsByBookmarkId = await repo.findTagsByBookmarkIds([id]);
+	return { ...bookmark, tags: tagsByBookmarkId.get(id) ?? [] };
 };
 
-/**
- * [新規作成] ブックマークを新規作成（tag_ids が指定された場合はタグも同時に追加）
- * @param body リクエストボディ
- * @param meta OGPから取得したメタ情報（タイトル・サムネイル）
- * @param db Drizzle ORMのDBインスタンス
- * @returns 作成されたタグ付きブックマーク
- */
+/** [新規作成] ブックマークを新規作成（tag_ids が指定された場合はタグも同時に追加） */
 export const createBookmark = async (
 	body: BookmarkCreateInput,
 	meta: { title: string | null; thumbnail_url: string | null },
-	db: typeof import("../../db.js").db,
+	repo: BookmarksRepository,
 ): Promise<BookmarkWithTags> => {
 	// body に title/thumbnail_url が指定されている場合はそれを優先（iOSのWeb Share Targetで
 	// ページタイトルが渡される場合など、クライアント側の情報がより正確なケースに対応）
 	const title = body.title ?? meta.title;
 	const thumbnail_url = body.thumbnail_url ?? meta.thumbnail_url;
-	const [bookmark] = await db
-		.insert(bookmarks)
-		.values({
-			url: body.url,
-			title,
-			thumbnail_url,
-			hidden: body.hidden ?? false,
-		})
-		.returning();
+
+	const bookmark = await repo.create({
+		url: body.url,
+		title,
+		thumbnail_url,
+		hidden: body.hidden ?? false,
+	});
 
 	// tag_ids があればタグを一括追加
-	if (body.tag_ids && body.tag_ids.length > 0) {
-		await db
-			.insert(bookmarkBookmarkTags)
-			.values(
-				body.tag_ids.map((tagId) => ({
-					bookmark_id: bookmark.id,
-					tag_id: tagId,
-				})),
-			)
-			.onConflictDoNothing();
+	const tagIds = body.tag_ids ?? [];
+	if (tagIds.length > 0) {
+		await repo.addTags(bookmark.id, tagIds);
 	}
 
-	const [result] = await attachTagsToBookmarks([bookmark], db);
-	return result;
+	const tagsByBookmarkId = await repo.findTagsByBookmarkIds([bookmark.id]);
+	return { ...bookmark, tags: tagsByBookmarkId.get(bookmark.id) ?? [] };
 };
 
-/**
- * [更新] ブックマークを更新（tag_ids が指定された場合はタグを全置換）
- * @param id ブックマークID
- * @param body リクエストボディ
- * @param db Drizzle ORMのDBインスタンス
- * @returns 更新されたタグ付きブックマーク
- * @throws {NotFoundError} ブックマークが見つからない場合
- */
+/** [更新] ブックマークを更新（tag_ids が指定された場合はタグを全置換） */
 export const updateBookmark = async (
 	id: number,
 	body: BookmarkUpdateInput,
-	db: typeof import("../../db.js").db,
+	repo: BookmarksRepository,
 ): Promise<BookmarkWithTags> => {
-	const result = await db
-		.update(bookmarks)
-		.set({
-			url: body.url,
-			title: body.title ?? null,
-			thumbnail_url: body.thumbnail_url ?? null,
-			...(body.hidden !== undefined ? { hidden: body.hidden } : {}),
-			updated_at: new Date(),
-		})
-		.where(eq(bookmarks.id, id))
-		.returning();
+	const bookmark = await repo.update(id, {
+		url: body.url,
+		title: body.title ?? null,
+		thumbnail_url: body.thumbnail_url ?? null,
+		...(body.hidden !== undefined ? { hidden: body.hidden } : {}),
+	});
 
-	if (result.length === 0) {
+	if (!bookmark) {
 		throw new NotFoundError(`Bookmark with ID ${id} not found.`);
 	}
-	const [bookmark] = result;
 
 	// tag_ids が指定された場合はタグを全置換（先に全削除してから再登録）
 	if (body.tag_ids !== undefined) {
-		await db
-			.delete(bookmarkBookmarkTags)
-			.where(eq(bookmarkBookmarkTags.bookmark_id, id));
-		if (body.tag_ids && body.tag_ids.length > 0) {
-			await db.insert(bookmarkBookmarkTags).values(
-				body.tag_ids.map((tagId) => ({
-					bookmark_id: id,
-					tag_id: tagId,
-				})),
-			);
+		const newTagIds = body.tag_ids ?? [];
+		await repo.deleteTags(id);
+		if (newTagIds.length > 0) {
+			await repo.insertTags(id, newTagIds);
 		}
 	}
 
-	const [updated] = await attachTagsToBookmarks([bookmark], db);
-	return updated;
+	const tagsByBookmarkId = await repo.findTagsByBookmarkIds([id]);
+	return { ...bookmark, tags: tagsByBookmarkId.get(id) ?? [] };
 };
 
-/**
- * [削除] ブックマークを削除
- * @param id ブックマークID
- * @param db Drizzle ORMのDBインスタンス
- * @throws {NotFoundError} ブックマークが見つからない場合
- */
+/** [削除] ブックマークを削除 */
 export const deleteBookmark = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: BookmarksRepository,
 ): Promise<void> => {
-	const result = await db
-		.delete(bookmarks)
-		.where(eq(bookmarks.id, id))
-		.returning();
-	if (result.length === 0) {
+	const found = await repo.delete(id);
+	if (!found) {
 		throw new NotFoundError(`Bookmark with ID ${id} not found.`);
 	}
 };
 
-/**
- * [メタ取得] URLからOGPタイトル・サムネイルを取得
- * @param url 対象URL
- * @returns タイトルとサムネイルURL（取得できない場合はnull）
- */
+/** [メタ取得] URLからOGPタイトル・サムネイルを取得 */
 export const fetchUrlMeta = async (
 	url: string,
 ): Promise<{ title: string | null; thumbnail_url: string | null }> => {

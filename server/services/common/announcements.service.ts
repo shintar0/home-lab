@@ -1,19 +1,19 @@
 import type { Announcement } from "../../../types/common.js";
+import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
 import { getSettingByKey } from "./settings.service.js";
 
 /**
  * [一覧取得] アクティブなアナウンス一覧を返す
  * 各アナウンスは既知の設定キーを確認して有効かどうか判定する
- * @return アクティブなアナウンスの配列（アクティブなものがなければ空配列）
  */
 export const getAnnouncements = async (
-	db: typeof import("../../db.js").db,
+	repo: SettingsRepository,
 ): Promise<Announcement[]> => {
 	const announcements: Announcement[] = [];
 
 	// Gmail OAuthエラー通知済みフラグを確認
 	const gmailOAuthError = await getSettingByKey(
-		db,
+		repo,
 		"notify.gmail_oauth_error_notified",
 	);
 	if (gmailOAuthError?.value === "true") {

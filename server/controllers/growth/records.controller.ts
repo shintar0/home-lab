@@ -6,6 +6,7 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createRecordsRepository } from "../../repositories/growth/records.repository.js";
 import * as recordsService from "../../services/growth/records.service.js";
 
 /**
@@ -21,7 +22,11 @@ export const getRecordsController = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const result = await recordsService.getRecords(params.data.child_id, db);
+	const repo = createRecordsRepository(db);
+	const result = await recordsService.getRecords(
+		{ childId: params.data.child_id },
+		repo,
+	);
 	res.status(200).json(result);
 };
 
@@ -33,7 +38,8 @@ export const getRecordByIdController = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const result = await recordsService.getRecordById(params.data.id, db);
+	const repo = createRecordsRepository(db);
+	const result = await recordsService.getRecordById(params.data.id, repo);
 	res.status(200).json(result);
 };
 
@@ -50,7 +56,8 @@ export const createRecordController = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid record data");
 	}
-	const result = await recordsService.createRecord(body.data, db);
+	const repo = createRecordsRepository(db);
+	const result = await recordsService.createRecord(body.data, repo);
 	res.status(201).json(result);
 };
 
@@ -66,10 +73,11 @@ export const updateRecordController = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid record data");
 	}
+	const repo = createRecordsRepository(db);
 	const result = await recordsService.updateRecord(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.status(200).json(result);
 };
@@ -82,6 +90,7 @@ export const deleteRecordController = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await recordsService.deleteRecord(params.data.id, db);
+	const repo = createRecordsRepository(db);
+	await recordsService.deleteRecord(params.data.id, repo);
 	res.status(204).send();
 };

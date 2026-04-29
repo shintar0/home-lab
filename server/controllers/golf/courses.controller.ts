@@ -3,6 +3,7 @@ import { courseContentSchema } from "../../../validations/golf/courses.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createCoursesRepository } from "../../repositories/golf/courses.repository.js";
 import * as coursesService from "../../services/golf/courses.service.js";
 
 /**
@@ -12,7 +13,8 @@ export const getAllCourses = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const courses = await coursesService.getCourses(db);
+	const repo = createCoursesRepository(db);
+	const courses = await coursesService.getCourses(repo);
 	res.json(courses);
 };
 
@@ -27,7 +29,8 @@ export const getCourseById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const course = await coursesService.getCourseById(params.data.id, db);
+	const repo = createCoursesRepository(db);
+	const course = await coursesService.getCourseById(params.data.id, repo);
 	res.json(course);
 };
 
@@ -42,7 +45,8 @@ export const createCourse = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid course data");
 	}
-	const createdCourse = await coursesService.createCourse(body.data, db);
+	const repo = createCoursesRepository(db);
+	const createdCourse = await coursesService.createCourse(body.data, repo);
 	res.status(201).json(createdCourse);
 };
 
@@ -61,10 +65,11 @@ export const updateCourse = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid course data");
 	}
+	const repo = createCoursesRepository(db);
 	const updatedCourse = await coursesService.updateCourse(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(updatedCourse);
 };
@@ -80,6 +85,7 @@ export const deleteCourse = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await coursesService.deleteCourse(params.data.id, db);
+	const repo = createCoursesRepository(db);
+	await coursesService.deleteCourse(params.data.id, repo);
 	res.status(204).send();
 };

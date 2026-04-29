@@ -8,6 +8,7 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createMangaTagRepository } from "../../repositories/manga/mangaTag.repository.js";
 import * as mangaTagService from "../../services/manga/mangaTag.service.js";
 
 /** :id と :tagId を両方持つルートパラメータスキーマ */
@@ -36,7 +37,7 @@ export const getAllMangaTags = async (
 	const result = await mangaTagService.getMangaTags(
 		query.data.hidden,
 		query.data.super_secret,
-		db,
+		createMangaTagRepository(db),
 	);
 	res.json(result);
 };
@@ -54,7 +55,7 @@ export const createMangaTag = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid tag data");
 	}
-	const tag = await mangaTagService.createMangaTag(body.data.name, db);
+	const tag = await mangaTagService.createMangaTag(body.data.name, createMangaTagRepository(db));
 	res.status(201).json(tag);
 };
 
@@ -71,7 +72,7 @@ export const deleteMangaTag = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid tag ID parameter");
 	}
-	await mangaTagService.deleteMangaTag(params.data.tagId, db);
+	await mangaTagService.deleteMangaTag(params.data.tagId, createMangaTagRepository(db));
 	res.status(204).send();
 };
 
@@ -88,7 +89,7 @@ export const getMangaTagsByMangaId = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const tags = await mangaTagService.getTagsByMangaId(params.data.id, db);
+	const tags = await mangaTagService.getTagsByMangaId(params.data.id, createMangaTagRepository(db));
 	res.json(tags);
 };
 
@@ -112,7 +113,7 @@ export const attachTagToManga = async (
 	const relation = await mangaTagService.attachTagToManga(
 		params.data.id,
 		body.data.tag_id,
-		db,
+		createMangaTagRepository(db),
 	);
 	res.status(201).json(relation);
 };
@@ -133,7 +134,7 @@ export const detachTagFromManga = async (
 	await mangaTagService.detachTagFromManga(
 		params.data.id,
 		params.data.tagId,
-		db,
+		createMangaTagRepository(db),
 	);
 	res.status(204).send();
 };

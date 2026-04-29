@@ -6,12 +6,11 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createSpotsRepository } from "../../repositories/spot/spots.repository.js";
 import * as spotsService from "../../services/spot/spots.service.js";
 
 /**
  * GET /api/spots - スポット一覧を取得
- * クエリパラメータでジャンル・訪問済みフィルタが可能
- * @returns スポットの配列
  */
 export const getAllSpots = async (
 	req: Request,
@@ -21,7 +20,8 @@ export const getAllSpots = async (
 	if (!query.success) {
 		throw new BadRequestError("Invalid query parameters");
 	}
-	const result = await spotsService.getSpots(query.data, db);
+	const repo = createSpotsRepository(db);
+	const result = await spotsService.getSpots(query.data, repo);
 	res.json(result);
 };
 
@@ -29,7 +29,6 @@ export const getAllSpots = async (
  * GET /api/spots/:id - 指定IDのスポットを取得
  * @throws {BadRequestError} 無効なIDパラメータの場合
  * @throws {NotFoundError} スポットが見つからない場合
- * @returns スポット
  */
 export const getSpotById = async (
 	req: Request,
@@ -39,14 +38,14 @@ export const getSpotById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const spot = await spotsService.getSpotById(params.data.id, db);
+	const repo = createSpotsRepository(db);
+	const spot = await spotsService.getSpotById(params.data.id, repo);
 	res.json(spot);
 };
 
 /**
  * POST /api/spots - スポットを新規作成
  * @throws {BadRequestError} 無効なリクエストボディの場合
- * @returns 作成されたスポット
  */
 export const createSpot = async (
 	req: Request,
@@ -56,7 +55,8 @@ export const createSpot = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid spot data");
 	}
-	const spot = await spotsService.createSpot(body.data, db);
+	const repo = createSpotsRepository(db);
+	const spot = await spotsService.createSpot(body.data, repo);
 	res.status(201).json(spot);
 };
 
@@ -64,7 +64,6 @@ export const createSpot = async (
  * PUT /api/spots/:id - スポットを更新
  * @throws {BadRequestError} 無効なIDパラメータまたはリクエストボディの場合
  * @throws {NotFoundError} スポットが見つからない場合
- * @returns 更新されたスポット
  */
 export const updateSpot = async (
 	req: Request,
@@ -78,7 +77,8 @@ export const updateSpot = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid spot data");
 	}
-	const spot = await spotsService.updateSpot(params.data.id, body.data, db);
+	const repo = createSpotsRepository(db);
+	const spot = await spotsService.updateSpot(params.data.id, body.data, repo);
 	res.json(spot);
 };
 
@@ -95,6 +95,7 @@ export const deleteSpot = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await spotsService.deleteSpot(params.data.id, db);
+	const repo = createSpotsRepository(db);
+	await spotsService.deleteSpot(params.data.id, repo);
 	res.status(204).send();
 };

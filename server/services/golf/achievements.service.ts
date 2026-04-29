@@ -1,12 +1,3 @@
-import { asc, eq, inArray } from "drizzle-orm";
-import {
-	clubs,
-	courses,
-	holes,
-	roundCourses,
-	rounds,
-	scores,
-} from "../../../db/schema/golf.js";
 import type {
 	GolfAchievementCategory,
 	GolfAchievementItem,
@@ -18,9 +9,11 @@ import {
 	type AchievementHoleRow,
 	type RoundAchievementData,
 } from "../../const/golf/achievement-categories.js";
+import type { AchievementsRepository } from "../../repositories/golf/achievements.repository.js";
 
+/** [実績取得] 全実績カテゴリの達成状況を取得 */
 export const getAchievements = async (
-	db: typeof import("../../db.js").db,
+	repo: AchievementsRepository,
 ): Promise<GolfAchievements> => {
 	const categoriesState: {
 		definition: AchievementCategoryDefinition;
@@ -44,10 +37,7 @@ export const getAchievements = async (
 		},
 	}));
 
-	const roundsData = await db
-		.select({ id: rounds.id, played_at: rounds.played_at })
-		.from(rounds)
-		.orderBy(asc(rounds.played_at));
+	const roundsData = await repo.findAllRounds();
 
 	if (roundsData.length === 0) {
 		return { categories: categoriesState.map((state) => state.response) };
@@ -55,42 +45,25 @@ export const getAchievements = async (
 
 	const roundIds = roundsData.map((round) => round.id);
 
-	const roundCourseRows = await db
-		.select({
-			round_id: roundCourses.round_id,
-			course_id: roundCourses.course_id,
-			order: roundCourses.order,
-		})
-		.from(roundCourses)
-		.where(inArray(roundCourses.round_id, roundIds));
+	const roundCourseRows = await repo.findRoundCoursesByRoundIds(roundIds);
 
 	const courseIds = [...new Set(roundCourseRows.map((row) => row.course_id))];
 	const courseMap = new Map<
 		number,
 		{ id: number; name: string; club_id: number }
 	>();
-	if (courseIds.length > 0) {
-		const courseRows = await db
-			.select({ id: courses.id, name: courses.name, club_id: courses.club_id })
-			.from(courses)
-			.where(inArray(courses.id, courseIds));
-		for (const courseRow of courseRows) {
-			courseMap.set(courseRow.id, courseRow);
-		}
+	const courseRows = await repo.findCoursesByIds(courseIds);
+	for (const courseRow of courseRows) {
+		courseMap.set(courseRow.id, courseRow);
 	}
 
 	const clubIds = [
 		...new Set(Array.from(courseMap.values()).map((course) => course.club_id)),
 	];
 	const clubMap = new Map<number, { id: number; name: string }>();
-	if (clubIds.length > 0) {
-		const clubRows = await db
-			.select({ id: clubs.id, name: clubs.name })
-			.from(clubs)
-			.where(inArray(clubs.id, clubIds));
-		for (const clubRow of clubRows) {
-			clubMap.set(clubRow.id, clubRow);
-		}
+	const clubRows = await repo.findClubsByIds(clubIds);
+	for (const clubRow of clubRows) {
+		clubMap.set(clubRow.id, clubRow);
 	}
 
 	const roundCourseMap = new Map<
@@ -103,17 +76,7 @@ export const getAchievements = async (
 		roundCourseMap.set(row.round_id, bucket);
 	}
 
-	const scoreRows = await db
-		.select({
-			round_id: scores.round_id,
-			strokes: scores.strokes,
-			putters: scores.putters,
-			par: holes.par,
-			hole_number: holes.hole_number,
-		})
-		.from(scores)
-		.innerJoin(holes, eq(scores.hole_id, holes.id))
-		.where(inArray(scores.round_id, roundIds));
+	const scoreRows = await repo.findScoreRowsByRoundIds(roundIds);
 
 	const roundHolesMap = new Map<number, AchievementHoleRow[]>();
 	for (const row of scoreRows) {
@@ -141,12 +104,8 @@ export const getAchievements = async (
 		let maxPutts = -Infinity;
 		for (const hole of holeRows) {
 			const diff = hole.strokes - hole.par;
-			if (diff > maxOverPar) {
-				maxOverPar = diff;
-			}
-			if (hole.putters > maxPutts) {
-				maxPutts = hole.putters;
-			}
+			if (diff > maxOverPar) maxOverPar = diff;
+			if (hole.putters > maxPutts) maxPutts = hole.putters;
 		}
 
 		const courseEntries = roundCourseMap.get(roundRow.id) ?? [];
@@ -174,9 +133,7 @@ export const getAchievements = async (
 		const shouldContinue = categoriesState.some((state) =>
 			state.response.items.some((item) => !item.achieved_at),
 		);
-		if (!shouldContinue) {
-			break;
-		}
+		if (!shouldContinue) break;
 
 		for (const state of categoriesState) {
 			const { definition, response } = state;

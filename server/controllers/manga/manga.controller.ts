@@ -9,6 +9,7 @@ import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import { getPutPresignedUrl } from "../../lib/r2.js";
+import { createMangaRepository } from "../../repositories/manga/manga.repository.js";
 import * as mangaService from "../../services/manga/manga.service.js";
 
 /**
@@ -26,11 +27,14 @@ export const getAllMangas = async (
 	if (!query.success) {
 		throw new BadRequestError("Invalid query parameters");
 	}
+	const repo = createMangaRepository(db);
 	const result = await mangaService.getMangas(
-		query.data.hidden,
-		query.data.super_secret,
-		db,
-		query.data.tag_id,
+		{
+			hidden: query.data.hidden,
+			superSecret: query.data.super_secret,
+			tagId: query.data.tag_id,
+		},
+		repo,
 	);
 	res.json(result);
 };
@@ -49,7 +53,8 @@ export const getMangaById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const manga = await mangaService.getMangaById(params.data.id, db);
+	const repo = createMangaRepository(db);
+	const manga = await mangaService.getMangaById(params.data.id, repo);
 	res.json(manga);
 };
 
@@ -66,7 +71,8 @@ export const createManga = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid manga data");
 	}
-	const manga = await mangaService.createManga(body.data, db);
+	const repo = createMangaRepository(db);
+	const manga = await mangaService.createManga(body.data, repo);
 	res.status(201).json(manga);
 };
 
@@ -88,7 +94,8 @@ export const updateManga = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid manga data");
 	}
-	const manga = await mangaService.updateManga(params.data.id, body.data, db);
+	const repo = createMangaRepository(db);
+	const manga = await mangaService.updateManga(params.data.id, body.data, repo);
 	res.json(manga);
 };
 
@@ -105,7 +112,8 @@ export const deleteManga = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await mangaService.deleteManga(params.data.id, db);
+	const repo = createMangaRepository(db);
+	await mangaService.deleteManga(params.data.id, repo);
 	res.status(204).send();
 };
 

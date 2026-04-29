@@ -1,86 +1,55 @@
-import { asc, desc, eq } from "drizzle-orm";
-import { categories } from "../../../db/schema/money.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { CategoriesRepository } from "../../repositories/money/categories.repository.js";
 
-type Categories = typeof categories.$inferSelect;
+type Categories = Awaited<ReturnType<CategoriesRepository["findAll"]>>[number];
 
-/**
- * [一覧取得] 全カテゴリを取得
- */
+/** [一覧取得] 全カテゴリを取得 */
 export const getCategories = async (
-	db: typeof import("../../db.js").db,
+	repo: CategoriesRepository,
 ): Promise<Categories[]> => {
-	// enabled 降順（有効を先に）→ 名前昇順 で並べる
-	return await db
-		.select()
-		.from(categories)
-		.orderBy(desc(categories.enabled), asc(categories.name));
+	return await repo.findAll();
 };
 
-/**
- * [個別取得] IDでカテゴリを取得
- */
+/** [個別取得] IDでカテゴリを取得 */
 export const getCategoryById = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: CategoriesRepository,
 ): Promise<Categories> => {
-	const result = await db
-		.select()
-		.from(categories)
-		.where(eq(categories.id, id))
-		.limit(1);
-	const category = result[0];
+	const category = await repo.findById(id);
 	if (!category) {
 		throw new NotFoundError(`Category with ID ${id} not found.`);
 	}
 	return category;
 };
 
-/**
- * [新規作成] カテゴリを新規作成
- */
+/** [新規作成] カテゴリを新規作成 */
 export const createCategory = async (
 	newCategory: Omit<Categories, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db.js").db,
+	repo: CategoriesRepository,
 ): Promise<Categories> => {
-	const result = await db.insert(categories).values(newCategory).returning();
-	return result[0];
+	return await repo.create(newCategory);
 };
 
-/**
- * [更新] カテゴリを更新
- */
+/** [更新] カテゴリを更新 */
 export const updateCategory = async (
 	id: number,
 	newCategory: Omit<Categories, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db.js").db,
+	repo: CategoriesRepository,
 ): Promise<Categories> => {
-	const result = await db
-		.update(categories)
-		.set({
-			...newCategory,
-			updated_at: new Date(),
-		})
-		.where(eq(categories.id, id))
-		.returning();
-	if (!result || result.length === 0) {
+	const result = await repo.update(id, newCategory);
+	if (!result) {
 		throw new NotFoundError(`Category with ID ${id} not found.`);
 	}
-	return result[0];
+	return result;
 };
 
-/**
- * [削除] カテゴリを削除
- */
+/** [削除] カテゴリを削除 */
 export const deleteCategory = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: CategoriesRepository,
 ): Promise<void> => {
-	const result = await db
-		.delete(categories)
-		.where(eq(categories.id, id))
-		.returning();
-	if (!result || result.length === 0) {
+	const found = await repo.delete(id);
+	if (!found) {
 		throw new NotFoundError(`Category with ID ${id} not found.`);
 	}
 };

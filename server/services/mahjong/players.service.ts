@@ -1,78 +1,60 @@
-import { eq } from "drizzle-orm";
-import { players } from "../../../db/schema/mahjong.js";
 import type { Players } from "../../../types/mahjong.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { PlayersRepository } from "../../repositories/mahjong/players.repository.js";
 
-/**
- * [一覧取得] 全プレーヤーを名前順で取得
- */
+/** [一覧取得] 全プレーヤーを名前順で取得 */
 export const getPlayers = async (
-	db: typeof import("../../db.js").db,
+	repo: PlayersRepository,
 ): Promise<Players[]> => {
-	return await db.select().from(players).orderBy(players.name);
+	return await repo.findAll();
 };
 
-/**
- * [個別取得] IDでプレーヤーを取得
+/** [個別取得] IDでプレーヤーを取得
  * @throws {NotFoundError} プレーヤーが見つからない場合
  */
 export const getPlayerById = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: PlayersRepository,
 ): Promise<Players> => {
-	const result = await db
-		.select()
-		.from(players)
-		.where(eq(players.id, id))
-		.limit(1);
-	const player = result[0];
+	const player = await repo.findById(id);
 	if (!player) {
 		throw new NotFoundError(`Player with ID ${id} not found.`);
 	}
 	return player;
 };
 
-/**
- * [新規作成] プレーヤーを新規作成
- */
+/** [新規作成] プレーヤーを新規作成 */
 export const createPlayer = async (
 	newPlayer: Omit<Players, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db.js").db,
+	repo: PlayersRepository,
 ): Promise<Players> => {
-	const result = await db.insert(players).values(newPlayer).returning();
-	return result[0];
+	return await repo.create(newPlayer);
 };
 
-/**
- * [更新] プレーヤーを更新
+/** [更新] プレーヤーを更新
  * @throws {NotFoundError} プレーヤーが見つからない場合
  */
 export const updatePlayer = async (
 	id: number,
 	newPlayer: Omit<Players, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db.js").db,
+	repo: PlayersRepository,
 ): Promise<Players> => {
-	const result = await db
-		.update(players)
-		.set({ ...newPlayer, updated_at: new Date() })
-		.where(eq(players.id, id))
-		.returning();
-	if (!result[0]) {
+	const result = await repo.update(id, newPlayer);
+	if (!result) {
 		throw new NotFoundError(`Player with ID ${id} not found.`);
 	}
-	return result[0];
+	return result;
 };
 
-/**
- * [削除] プレーヤーを削除
+/** [削除] プレーヤーを削除
  * @throws {NotFoundError} プレーヤーが見つからない場合
  */
 export const deletePlayer = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: PlayersRepository,
 ): Promise<void> => {
-	const result = await db.delete(players).where(eq(players.id, id)).returning();
-	if (!result[0]) {
+	const found = await repo.delete(id);
+	if (!found) {
 		throw new NotFoundError(`Player with ID ${id} not found.`);
 	}
 };

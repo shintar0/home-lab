@@ -1,48 +1,29 @@
-import { eq } from "drizzle-orm";
-import { karaokeArtists } from "../../../db/schema/karaoke.js";
 import type { KaraokeArtist } from "../../../types/karaoke.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { KaraokeArtistRepository } from "../../repositories/karaoke/karaokeArtist.repository.js";
 
-/**
- * [一覧取得] 全アーティストを名前順で取得
- * @param db Drizzle ORMのDBインスタンス
- * @returns アーティストの配列
- */
+/** [一覧取得] 全アーティストを名前順で取得 */
 export const getKaraokeArtists = async (
-	db: typeof import("../../db.js").db,
+	repo: KaraokeArtistRepository,
 ): Promise<KaraokeArtist[]> => {
-	return db.select().from(karaokeArtists).orderBy(karaokeArtists.name);
+	return repo.findAll();
 };
 
-/**
- * [新規作成] アーティストを新規作成
- * @param name アーティスト名
- * @param db Drizzle ORMのDBインスタンス
- * @returns 作成されたアーティスト
- */
+/** [新規作成] アーティストを新規作成 */
 export const createKaraokeArtist = async (
 	name: string,
-	db: typeof import("../../db.js").db,
+	repo: KaraokeArtistRepository,
 ): Promise<KaraokeArtist> => {
-	const result = await db.insert(karaokeArtists).values({ name }).returning();
-	return result[0];
+	return repo.create(name);
 };
 
-/**
- * [削除] アーティストを削除
- * @param id アーティストID
- * @param db Drizzle ORMのDBインスタンス
- * @throws {NotFoundError} アーティストが見つからない場合
- */
+/** [削除] アーティストを削除 */
 export const deleteKaraokeArtist = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: KaraokeArtistRepository,
 ): Promise<void> => {
-	const result = await db
-		.delete(karaokeArtists)
-		.where(eq(karaokeArtists.id, id))
-		.returning();
-	if (result.length === 0) {
+	const deleted = await repo.delete(id);
+	if (!deleted) {
 		throw new NotFoundError(`Karaoke artist with ID ${id} not found.`);
 	}
 };

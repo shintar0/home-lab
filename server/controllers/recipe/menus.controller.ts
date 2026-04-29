@@ -3,6 +3,7 @@ import { menuContentSchema } from "../../../validations/recipe/menus.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createMenusRepository } from "../../repositories/recipe/menus.repository.js";
 import * as menusService from "../../services/recipe/menus.service.js";
 
 /**
@@ -13,7 +14,8 @@ export const getAllRecipeMenus = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const menus = await menusService.getRecipeMenus(db);
+	const repo = createMenusRepository(db);
+	const menus = await menusService.getRecipeMenus(repo);
 	res.json(menus);
 };
 
@@ -31,7 +33,8 @@ export const getRecipeMenuById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const menu = await menusService.getRecipeMenuById(params.data.id, db);
+	const repo = createMenusRepository(db);
+	const menu = await menusService.getRecipeMenuById(params.data.id, repo);
 	res.json(menu);
 };
 
@@ -50,7 +53,8 @@ export const createRecipeMenu = async (
 		throw new BadRequestError("Invalid menu data");
 	}
 
-	const createdMenu = await menusService.createRecipeMenu(body.data, db);
+	const repo = createMenusRepository(db);
+	const createdMenu = await menusService.createRecipeMenu(body.data, repo);
 	res.status(201).json(createdMenu);
 };
 
@@ -74,10 +78,11 @@ export const updateRecipeMenu = async (
 		throw new BadRequestError("Invalid menu data");
 	}
 
+	const repo = createMenusRepository(db);
 	const updatedMenu = await menusService.updateRecipeMenu(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(updatedMenu);
 };
@@ -96,6 +101,7 @@ export const deleteRecipeMenu = async (
 		throw new BadRequestError("Invalid ID parameter");
 	}
 
-	await menusService.deleteRecipeMenu(params.data.id, db);
+	const repo = createMenusRepository(db);
+	await menusService.deleteRecipeMenu(params.data.id, repo);
 	res.status(204).send();
 };

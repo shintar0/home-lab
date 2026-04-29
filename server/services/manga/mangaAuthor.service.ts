@@ -1,52 +1,44 @@
-import { eq } from "drizzle-orm";
-import { mangaAuthors } from "../../../db/schema/manga.js";
 import type { MangaAuthor } from "../../../types/manga.js";
 import type { MangaAuthorCreateInput } from "../../../validations/manga/author.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { MangaAuthorRepository } from "../../repositories/manga/mangaAuthor.repository.js";
 
 /**
  * [一覧取得] 作者一覧を名前順で取得
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo MangaAuthorRepository
  * @returns 作者の配列
  */
 export const getMangaAuthors = async (
-	db: typeof import("../../db.js").db,
+	repo: MangaAuthorRepository,
 ): Promise<MangaAuthor[]> => {
-	return db.select().from(mangaAuthors).orderBy(mangaAuthors.name);
+	return repo.findAll();
 };
 
 /**
  * [新規作成] 作者を新規作成
  * @param body リクエストボディ
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo MangaAuthorRepository
  * @returns 作成された作者
  */
 export const createMangaAuthor = async (
 	body: MangaAuthorCreateInput,
-	db: typeof import("../../db.js").db,
+	repo: MangaAuthorRepository,
 ): Promise<MangaAuthor> => {
-	const result = await db
-		.insert(mangaAuthors)
-		.values({ name: body.name })
-		.returning();
-	return result[0];
+	return repo.create({ name: body.name });
 };
 
 /**
  * [削除] 作者を削除
  * @param id 作者ID
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo MangaAuthorRepository
  * @throws {NotFoundError} 作者が見つからない場合
  */
 export const deleteMangaAuthor = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: MangaAuthorRepository,
 ): Promise<void> => {
-	const result = await db
-		.delete(mangaAuthors)
-		.where(eq(mangaAuthors.id, id))
-		.returning();
-	if (result.length === 0) {
+	const deleted = await repo.delete(id);
+	if (!deleted) {
 		throw new NotFoundError(`Author with ID ${id} not found.`);
 	}
 };

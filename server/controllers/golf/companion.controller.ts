@@ -8,6 +8,7 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createCompanionRepository } from "../../repositories/golf/companion.repository.js";
 import * as companionService from "../../services/golf/companion.service.js";
 
 /**
@@ -17,7 +18,8 @@ export const getAllCompanions = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await companionService.getCompanions(db);
+	const repo = createCompanionRepository(db);
+	const result = await companionService.getCompanions(repo);
 	res.json(result);
 };
 
@@ -32,7 +34,8 @@ export const createCompanion = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid companion data");
 	}
-	const result = await companionService.createCompanion(body.data, db);
+	const repo = createCompanionRepository(db);
+	const result = await companionService.createCompanion(body.data, repo);
 	res.status(201).json(result);
 };
 
@@ -51,10 +54,11 @@ export const updateCompanion = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid companion data");
 	}
+	const repo = createCompanionRepository(db);
 	const result = await companionService.updateCompanion(
 		params.data.companionId,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(result);
 };
@@ -70,7 +74,8 @@ export const deleteCompanion = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await companionService.deleteCompanion(params.data.companionId, db);
+	const repo = createCompanionRepository(db);
+	await companionService.deleteCompanion(params.data.companionId, repo);
 	res.status(204).send();
 };
 
@@ -85,9 +90,10 @@ export const getCompanionsByRoundId = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
+	const repo = createCompanionRepository(db);
 	const result = await companionService.getCompanionsByRoundId(
 		params.data.id,
-		db,
+		repo,
 	);
 	res.json(result);
 };
@@ -107,10 +113,11 @@ export const attachCompanionToRound = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid companion data");
 	}
+	const repo = createCompanionRepository(db);
 	await companionService.attachCompanionToRound(
 		params.data.id,
 		body.data.companion_id,
-		db,
+		repo,
 	);
 	res.status(204).send();
 };
@@ -126,10 +133,11 @@ export const detachCompanionFromRound = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
+	const repo = createCompanionRepository(db);
 	await companionService.detachCompanionFromRound(
 		params.data.id,
 		params.data.companionId,
-		db,
+		repo,
 	);
 	res.status(204).send();
 };

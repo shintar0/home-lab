@@ -3,6 +3,7 @@ import { z } from "zod";
 import { karaokeArtistCreateBodySchema } from "../../../validations/karaoke/artist.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createKaraokeArtistRepository } from "../../repositories/karaoke/karaokeArtist.repository.js";
 import * as karaokeArtistService from "../../services/karaoke/karaokeArtist.service.js";
 
 /** artistId のみのルートパラメータスキーマ */
@@ -12,20 +13,19 @@ const artistIdParamSchema = z.object({
 
 /**
  * GET /api/karaoke/artists - アーティスト一覧を取得
- * @returns アーティストの配列
  */
 export const getAllKaraokeArtists = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await karaokeArtistService.getKaraokeArtists(db);
+	const repo = createKaraokeArtistRepository(db);
+	const result = await karaokeArtistService.getKaraokeArtists(repo);
 	res.json(result);
 };
 
 /**
  * POST /api/karaoke/artists - アーティストを新規作成
  * @throws {BadRequestError} 無効なリクエストボディの場合
- * @returns 作成されたアーティスト
  */
 export const createKaraokeArtist = async (
 	req: Request,
@@ -35,9 +35,10 @@ export const createKaraokeArtist = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid artist data");
 	}
+	const repo = createKaraokeArtistRepository(db);
 	const artist = await karaokeArtistService.createKaraokeArtist(
 		body.data.name,
-		db,
+		repo,
 	);
 	res.status(201).json(artist);
 };
@@ -55,6 +56,7 @@ export const deleteKaraokeArtist = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid artist ID parameter");
 	}
-	await karaokeArtistService.deleteKaraokeArtist(params.data.artistId, db);
+	const repo = createKaraokeArtistRepository(db);
+	await karaokeArtistService.deleteKaraokeArtist(params.data.artistId, repo);
 	res.status(204).send();
 };

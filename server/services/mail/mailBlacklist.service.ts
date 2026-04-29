@@ -1,63 +1,53 @@
-import { asc, eq } from "drizzle-orm";
-import { mailBlacklist } from "../../../db/schema/mail.js";
 import type { MailBlacklist } from "../../../types/mail.js";
-
-type Db = typeof import("../../db.js").db;
+import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { MailBlacklistRepository } from "../../repositories/mail/mailBlacklist.repository.js";
 
 /** [一覧取得] ブラックリスト一覧を取得する */
-export const getMailBlacklist = async (db: Db): Promise<MailBlacklist[]> => {
-	return await db
-		.select()
-		.from(mailBlacklist)
-		.orderBy(asc(mailBlacklist.created_at));
+export const getMailBlacklist = async (
+	repo: MailBlacklistRepository,
+): Promise<MailBlacklist[]> => {
+	return await repo.findAll();
 };
 
 /** [メールアドレス一覧取得] ブロック判定用にemailのみ取得する */
-export const getBlacklistedEmails = async (db: Db): Promise<string[]> => {
-	const rows = await db
-		.select({ email: mailBlacklist.email })
-		.from(mailBlacklist);
-	return rows.map((r) => r.email);
+export const getBlacklistedEmails = async (
+	repo: MailBlacklistRepository,
+): Promise<string[]> => {
+	return await repo.findAllEmails();
 };
 
 /** [登録] ブラックリストにメールアドレスを追加する */
 export const insertMailBlacklist = async (
-	db: Db,
+	repo: MailBlacklistRepository,
 	values: { email: string; memo?: string | null },
 ): Promise<MailBlacklist> => {
-	const [inserted] = await db
-		.insert(mailBlacklist)
-		.values({ email: values.email, memo: values.memo ?? null })
-		.returning();
-	return inserted;
+	return await repo.create(values);
 };
 
-/** [更新] ブラックリストのエントリを更新する */
+/** [更新] ブラックリストのエントリを更新する
+ * @throws {NotFoundError} エントリが見つからない場合
+ */
 export const updateMailBlacklist = async (
-	db: Db,
+	repo: MailBlacklistRepository,
 	id: number,
 	values: { email: string; memo?: string | null },
-): Promise<MailBlacklist | null> => {
-	const [updated] = await db
-		.update(mailBlacklist)
-		.set({
-			email: values.email,
-			memo: values.memo ?? null,
-			updated_at: new Date(),
-		})
-		.where(eq(mailBlacklist.id, id))
-		.returning();
-	return updated ?? null;
+): Promise<MailBlacklist> => {
+	const result = await repo.update(id, values);
+	if (!result) {
+		throw new NotFoundError(`Blacklist entry with ID ${id} not found.`);
+	}
+	return result;
 };
 
-/** [削除] ブラックリストからエントリを削除する */
+/** [削除] ブラックリストからエントリを削除する
+ * @throws {NotFoundError} エントリが見つからない場合
+ */
 export const deleteMailBlacklist = async (
-	db: Db,
+	repo: MailBlacklistRepository,
 	id: number,
-): Promise<boolean> => {
-	const [deleted] = await db
-		.delete(mailBlacklist)
-		.where(eq(mailBlacklist.id, id))
-		.returning();
-	return !!deleted;
+): Promise<void> => {
+	const deleted = await repo.delete(id);
+	if (!deleted) {
+		throw new NotFoundError(`Blacklist entry with ID ${id} not found.`);
+	}
 };

@@ -7,13 +7,13 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createKaraokeRepository } from "../../repositories/karaoke/karaoke.repository.js";
 import * as karaokeService from "../../services/karaoke/karaoke.service.js";
 
 /**
  * GET /api/karaoke - カラオケ曲一覧を取得
  * ?situation_id=X のとき指定シチュエーションが付いた曲のみ返す
  * ?artist_id=X のとき指定アーティストの曲のみ返す
- * @returns アーティスト・シチュエーション付き曲の配列
  */
 export const getAllKaraokeSongs = async (
 	req: Request,
@@ -23,10 +23,10 @@ export const getAllKaraokeSongs = async (
 	if (!query.success) {
 		throw new BadRequestError("Invalid query parameters");
 	}
+	const repo = createKaraokeRepository(db);
 	const result = await karaokeService.getKaraokeSongs(
-		db,
-		query.data.situation_id,
-		query.data.artist_id,
+		{ situationId: query.data.situation_id, artistId: query.data.artist_id },
+		repo,
 	);
 	res.json(result);
 };
@@ -35,7 +35,6 @@ export const getAllKaraokeSongs = async (
  * GET /api/karaoke/:id - 指定IDのカラオケ曲詳細を取得
  * @throws {BadRequestError} 無効なIDパラメータの場合
  * @throws {NotFoundError} 曲が見つからない場合
- * @returns アーティスト・シチュエーション付き曲の詳細
  */
 export const getKaraokeSongById = async (
 	req: Request,
@@ -45,14 +44,14 @@ export const getKaraokeSongById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const song = await karaokeService.getKaraokeSongById(params.data.id, db);
+	const repo = createKaraokeRepository(db);
+	const song = await karaokeService.getKaraokeSongById(params.data.id, repo);
 	res.json(song);
 };
 
 /**
  * POST /api/karaoke - カラオケ曲を新規登録
  * @throws {BadRequestError} 無効なリクエストボディの場合
- * @returns 作成された曲
  */
 export const createKaraokeSong = async (
 	req: Request,
@@ -62,7 +61,8 @@ export const createKaraokeSong = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid karaoke song data");
 	}
-	const song = await karaokeService.createKaraokeSong(body.data, db);
+	const repo = createKaraokeRepository(db);
+	const song = await karaokeService.createKaraokeSong(body.data, repo);
 	res.status(201).json(song);
 };
 
@@ -70,7 +70,6 @@ export const createKaraokeSong = async (
  * PUT /api/karaoke/:id - カラオケ曲を更新
  * @throws {BadRequestError} 無効なIDまたはリクエストボディの場合
  * @throws {NotFoundError} 曲が見つからない場合
- * @returns 更新された曲
  */
 export const updateKaraokeSong = async (
 	req: Request,
@@ -84,10 +83,11 @@ export const updateKaraokeSong = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid karaoke song data");
 	}
+	const repo = createKaraokeRepository(db);
 	const song = await karaokeService.updateKaraokeSong(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(song);
 };
@@ -105,6 +105,7 @@ export const deleteKaraokeSong = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await karaokeService.deleteKaraokeSong(params.data.id, db);
+	const repo = createKaraokeRepository(db);
+	await karaokeService.deleteKaraokeSong(params.data.id, repo);
 	res.status(204).send();
 };

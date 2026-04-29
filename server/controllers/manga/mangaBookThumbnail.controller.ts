@@ -3,6 +3,7 @@ import { z } from "zod";
 import { mangaBookThumbnailCreateBodySchema } from "../../../validations/manga/bookThumbnail.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createMangaBookThumbnailRepository } from "../../repositories/manga/mangaBookThumbnail.repository.js";
 import * as bookThumbnailService from "../../services/manga/mangaBookThumbnail.service.js";
 
 /** bookId パラメータスキーマ */
@@ -26,7 +27,7 @@ export const getMangaBookThumbnail = async (
 	}
 	const result = await bookThumbnailService.getMangaBookThumbnail(
 		params.data.bookId,
-		db,
+		createMangaBookThumbnailRepository(db),
 	);
 	res.json(result);
 };
@@ -52,7 +53,7 @@ export const upsertMangaBookThumbnail = async (
 	const result = await bookThumbnailService.upsertMangaBookThumbnail(
 		params.data.bookId,
 		body.data,
-		db,
+		createMangaBookThumbnailRepository(db),
 	);
 	res.status(201).json(result);
 };
@@ -70,6 +71,6 @@ export const deleteMangaBookThumbnail = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await bookThumbnailService.deleteMangaBookThumbnail(params.data.bookId, db);
+	await bookThumbnailService.deleteMangaBookThumbnail(params.data.bookId, createMangaBookThumbnailRepository(db));
 	res.status(204).send();
 };
