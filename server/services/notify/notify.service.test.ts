@@ -555,7 +555,7 @@ describe("notify.service", () => {
 			expect(result.executed).toBe(false);
 		});
 
-		it("invalid_grant時にDB接続エラーが発生 → Slack通知を試みて executed:false を返す", async () => {
+		it("invalid_grant時にDB接続エラーが発生 → Slack通知を送らずに executed:false を返す", async () => {
 			vi.mocked(fetchUnreadMessages).mockRejectedValue(
 				new Error("invalid_grant"),
 			);
@@ -583,10 +583,8 @@ describe("notify.service", () => {
 				executed: false,
 				message: "リフレッシュトークンが失効しています",
 			});
-			// DB接続エラー時もSlack通知が試みられることを確認
-			expect(fetchMock).toHaveBeenCalledOnce();
-			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-			expect(body.text).toContain("リフレッシュトークン");
+			// DB接続エラー時はSlack通知を送らない（重複通知を防ぐため）
+			expect(fetchMock).not.toHaveBeenCalled();
 		});
 
 		it("認証回復後のDB接続エラー → Slack通知が送られず processed:false で続行", async () => {
@@ -621,16 +619,16 @@ describe("notify.service", () => {
 				executed: false,
 				message: "未読メールはありません",
 			});
-			// DB接続エラー時もSlack通知は送られない（エラーハンドリング済み）
+			// DB接続エラー時もSlack通知は送られない
 			expect(fetchMock).not.toHaveBeenCalled();
 		});
 
-		it("invalid_grant時にDB接続エラーとSlack送信失敗が同時に発生 → エラーログ出力のみ", async () => {
+		it("invalid_grant時にDB接続エラーが発生し、フラグが未設定 → ログ出力のみで処理が続行", async () => {
 			vi.mocked(fetchUnreadMessages).mockRejectedValue(
 				new Error("invalid_grant"),
 			);
 
-			// SettingsRepositoryをモック化
+			// SettingsRepositoryをモック化してDB接続エラーをシミュレート
 			const mockSettingsRepo = {
 				findAll: vi.fn(),
 				findByKey: vi
@@ -640,9 +638,6 @@ describe("notify.service", () => {
 					),
 				upsert: vi.fn(),
 			};
-
-			// Slack送信も失敗させる
-			fetchMock.mockRejectedValue(new Error("Slack API error"));
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -656,9 +651,8 @@ describe("notify.service", () => {
 				executed: false,
 				message: "リフレッシュトークンが失効しています",
 			});
-			// エラーが発生してもジョブは正常に完了することを確認
-			// Slack通知試行時に失敗してもエラーがスローされない
-			expect(fetchMock).toHaveBeenCalledOnce();
+			// DB接続エラー時はSlack通知を送らない（フラグ状態が不確実なため）
+			expect(fetchMock).not.toHaveBeenCalled();
 		});
 	});
 

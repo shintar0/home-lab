@@ -34,6 +34,10 @@ import { getSubjectFilterKeywords } from "../mail/subjectFilter.service.js";
 /** OAuthエラー通知済みフラグのキー */
 const GMAIL_OAUTH_ERROR_NOTIFIED_KEY = "notify.gmail_oauth_error_notified";
 
+/** Gmail OAuth エラー時のSlack通知メッセージ */
+const GMAIL_OAUTH_ERROR_MESSAGE =
+	"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。";
+
 /** 各ジョブの実行結果を表す型 */
 export type NotifyJobResult = {
 	job: string;
@@ -228,33 +232,25 @@ export const executeGmailNotificationJob = async (
 	} catch (err) {
 		if (err instanceof Error && err.message === "invalid_grant") {
 			// 既通知フラグを確認して、未通知の場合のみSlack送信する（重複通知防止）
+			let hasNotificationFlag = false;
 			try {
 				const notified = await getSettingByKey(
 					settingsRepo,
 					GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
 				);
-				if (notified?.value !== "true") {
-					await postToSlack(
-						"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。",
-					);
+				hasNotificationFlag = notified?.value === "true";
+				if (!hasNotificationFlag) {
+					await postToSlack(GMAIL_OAUTH_ERROR_MESSAGE);
 					await upsertSettings(settingsRepo, {
 						key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
 						value: "true",
 					});
 				}
 			} catch (dbErr) {
-				// DB接続エラーの場合はログに記録してSlack通知のみ試みる
+				// DB接続エラーの場合はログに記録
 				logger.error("Settings repository error in Gmail job:", dbErr);
-				try {
-					await postToSlack(
-						"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。",
-					);
-				} catch (slackErr) {
-					logger.error(
-						"Failed to notify Slack about Gmail OAuth error:",
-						slackErr,
-					);
-				}
+				// DB取得に失敗した場合、Slack通知は試みない（重複通知を防ぐため）
+				// フラグの状態が不確実なため、通知スキップが安全
 			}
 			return {
 				job: "gmailNotification",
