@@ -33,7 +33,10 @@ export function registerDailyCron() {
 					});
 				}
 			} catch (err) {
-				logger.error("Error in daily 00:00 backup cron job:", err);
+				logger.error("Error in daily 00:00 backup cron job:", {
+					error: err instanceof Error ? err.message : String(err),
+					stack: err instanceof Error ? err.stack : undefined,
+				});
 				// 失敗時も Slack へ通知
 				const webhookUrl = process.env.SLACK_WEBHOOK_URL;
 				if (webhookUrl) {
@@ -63,7 +66,10 @@ export function registerDailyCron() {
 			try {
 				await runDaily0900Jobs();
 			} catch (err) {
-				logger.error("Error in daily 09:00 cron job:", err);
+				logger.error("Error in daily 09:00 cron job:", {
+					error: err instanceof Error ? err.message : String(err),
+					stack: err instanceof Error ? err.stack : undefined,
+				});
 			}
 		},
 		start: true,
@@ -79,7 +85,10 @@ export function registerDailyCron() {
 			try {
 				await runDaily1200Jobs();
 			} catch (err) {
-				logger.error("Error in daily 12:00 cron job:", err);
+				logger.error("Error in daily 12:00 cron job:", {
+					error: err instanceof Error ? err.message : String(err),
+					stack: err instanceof Error ? err.stack : undefined,
+				});
 			}
 		},
 		start: true,
@@ -95,7 +104,10 @@ export function registerDailyCron() {
 			try {
 				await runDaily1800Jobs();
 			} catch (err) {
-				logger.error("Error in daily 18:00 cron job:", err);
+				logger.error("Error in daily 18:00 cron job:", {
+					error: err instanceof Error ? err.message : String(err),
+					stack: err instanceof Error ? err.stack : undefined,
+				});
 			}
 		},
 		start: true,

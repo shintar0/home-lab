@@ -554,6 +554,106 @@ describe("notify.service", () => {
 			expect(fetchMock).not.toHaveBeenCalled();
 			expect(result.executed).toBe(false);
 		});
+
+		it("invalid_grant時にDB接続エラーが発生 → Slack通知を送らずに executed:false を返す", async () => {
+			vi.mocked(fetchUnreadMessages).mockRejectedValue(
+				new Error("invalid_grant"),
+			);
+
+			// SettingsRepositoryをモック化してDB接続エラーをシミュレート
+			const mockSettingsRepo = {
+				findAll: vi.fn(),
+				findByKey: vi
+					.fn()
+					.mockRejectedValue(
+						new Error("connection failure during authentication"),
+					),
+				upsert: vi.fn(),
+			};
+
+			const result = await executeGmailNotificationJob(
+				mockSettingsRepo,
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
+
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: false,
+				message: "リフレッシュトークンが失効しています",
+			});
+			// DB接続エラー時はSlack通知を送らない（重複通知を防ぐため）
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
+
+		it("認証回復後のDB接続エラー → Slack通知が送られず processed:false で続行", async () => {
+			// エラー通知済みフラグが立っている状態を作る
+			await db.insert(settings).values({
+				key: "notify.gmail_oauth_error_notified",
+				value: "true",
+			});
+			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
+
+			// SettingsRepositoryをモック化してDB接続エラーをシミュレート
+			// （2回目の getSettingByKey がエラーになる状況）
+			const mockSettingsRepo = {
+				findAll: vi.fn(),
+				findByKey: vi
+					.fn()
+					.mockRejectedValue(
+						new Error("connection failure during authentication"),
+					),
+				upsert: vi.fn(),
+			};
+
+			const result = await executeGmailNotificationJob(
+				mockSettingsRepo,
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
+
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: false,
+				message: "未読メールはありません",
+			});
+			// DB接続エラー時もSlack通知は送られない
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
+
+		it("invalid_grant時にDB接続エラーが発生し、フラグが未設定 → ログ出力のみで処理が続行", async () => {
+			vi.mocked(fetchUnreadMessages).mockRejectedValue(
+				new Error("invalid_grant"),
+			);
+
+			// SettingsRepositoryをモック化してDB接続エラーをシミュレート
+			const mockSettingsRepo = {
+				findAll: vi.fn(),
+				findByKey: vi
+					.fn()
+					.mockRejectedValue(
+						new Error("connection failure during authentication"),
+					),
+				upsert: vi.fn(),
+			};
+
+			const result = await executeGmailNotificationJob(
+				mockSettingsRepo,
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
+
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: false,
+				message: "リフレッシュトークンが失効しています",
+			});
+			// DB接続エラー時はSlack通知を送らない（フラグ状態が不確実なため）
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
 	});
 
 	describe("executePollenForecastJob", () => {

@@ -34,6 +34,10 @@ import { getSubjectFilterKeywords } from "../mail/subjectFilter.service.js";
 /** OAuthエラー通知済みフラグのキー */
 const GMAIL_OAUTH_ERROR_NOTIFIED_KEY = "notify.gmail_oauth_error_notified";
 
+/** Gmail OAuth エラー時のSlack通知メッセージ */
+const GMAIL_OAUTH_ERROR_MESSAGE =
+	"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。";
+
 /** 各ジョブの実行結果を表す型 */
 export type NotifyJobResult = {
 	job: string;
@@ -228,18 +232,25 @@ export const executeGmailNotificationJob = async (
 	} catch (err) {
 		if (err instanceof Error && err.message === "invalid_grant") {
 			// 既通知フラグを確認して、未通知の場合のみSlack送信する（重複通知防止）
-			const notified = await getSettingByKey(
-				settingsRepo,
-				GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-			);
-			if (notified?.value !== "true") {
-				await postToSlack(
-					"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。",
+			let hasNotificationFlag = false;
+			try {
+				const notified = await getSettingByKey(
+					settingsRepo,
+					GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
 				);
-				await upsertSettings(settingsRepo, {
-					key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-					value: "true",
-				});
+				hasNotificationFlag = notified?.value === "true";
+				if (!hasNotificationFlag) {
+					await postToSlack(GMAIL_OAUTH_ERROR_MESSAGE);
+					await upsertSettings(settingsRepo, {
+						key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+						value: "true",
+					});
+				}
+			} catch (dbErr) {
+				// DB接続エラーの場合はログに記録
+				logger.error("Settings repository error in Gmail job:", dbErr);
+				// DB取得に失敗した場合、Slack通知は試みない（重複通知を防ぐため）
+				// フラグの状態が不確実なため、通知スキップが安全
 			}
 			return {
 				job: "gmailNotification",
@@ -250,15 +261,20 @@ export const executeGmailNotificationJob = async (
 		throw err;
 	}
 	// 認証回復後（fetchUnreadMessages成功）はフラグが立っている場合のみリセット（不要なDB書き込みを防ぐ）
-	const notifiedFlag = await getSettingByKey(
-		settingsRepo,
-		GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-	);
-	if (notifiedFlag?.value === "true") {
-		await upsertSettings(settingsRepo, {
-			key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-			value: "false",
-		});
+	try {
+		const notifiedFlag = await getSettingByKey(
+			settingsRepo,
+			GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+		);
+		if (notifiedFlag?.value === "true") {
+			await upsertSettings(settingsRepo, {
+				key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+				value: "false",
+			});
+		}
+	} catch (dbErr) {
+		// DB接続エラーの場合はログに記録して続行する（通知処理は中断しない）
+		logger.error("Settings repository error in Gmail job (recovery):", dbErr);
 	}
 	if (unreadMessages.length === 0) {
 		return {

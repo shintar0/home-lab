@@ -12,7 +12,11 @@ export function registerMinutelyCron() {
 				const result = await Promise.all([sendMinutelyNotification()]);
 				logger.info("Minutely notification job result:", result);
 			} catch (err) {
-				logger.error("Error in cron job:", err);
+				// DB接続エラーやその他のエラーを詳細ログ出力
+				logger.error("Error in minutely cron job:", {
+					error: err instanceof Error ? err.message : String(err),
+					stack: err instanceof Error ? err.stack : undefined,
+				});
 			}
 		},
 		start: true,
