@@ -228,18 +228,33 @@ export const executeGmailNotificationJob = async (
 	} catch (err) {
 		if (err instanceof Error && err.message === "invalid_grant") {
 			// 既通知フラグを確認して、未通知の場合のみSlack送信する（重複通知防止）
-			const notified = await getSettingByKey(
-				settingsRepo,
-				GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-			);
-			if (notified?.value !== "true") {
-				await postToSlack(
-					"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。",
+			try {
+				const notified = await getSettingByKey(
+					settingsRepo,
+					GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
 				);
-				await upsertSettings(settingsRepo, {
-					key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-					value: "true",
-				});
+				if (notified?.value !== "true") {
+					await postToSlack(
+						"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。",
+					);
+					await upsertSettings(settingsRepo, {
+						key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+						value: "true",
+					});
+				}
+			} catch (dbErr) {
+				// DB接続エラーの場合はログに記録してSlack通知のみ試みる
+				logger.error("Settings repository error in Gmail job:", dbErr);
+				try {
+					await postToSlack(
+						"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。",
+					);
+				} catch (slackErr) {
+					logger.error(
+						"Failed to notify Slack about Gmail OAuth error:",
+						slackErr,
+					);
+				}
 			}
 			return {
 				job: "gmailNotification",
@@ -250,15 +265,20 @@ export const executeGmailNotificationJob = async (
 		throw err;
 	}
 	// 認証回復後（fetchUnreadMessages成功）はフラグが立っている場合のみリセット（不要なDB書き込みを防ぐ）
-	const notifiedFlag = await getSettingByKey(
-		settingsRepo,
-		GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-	);
-	if (notifiedFlag?.value === "true") {
-		await upsertSettings(settingsRepo, {
-			key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-			value: "false",
-		});
+	try {
+		const notifiedFlag = await getSettingByKey(
+			settingsRepo,
+			GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+		);
+		if (notifiedFlag?.value === "true") {
+			await upsertSettings(settingsRepo, {
+				key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+				value: "false",
+			});
+		}
+	} catch (dbErr) {
+		// DB接続エラーの場合はログに記録して続行する（通知処理は中断しない）
+		logger.error("Settings repository error in Gmail job (recovery):", dbErr);
 	}
 	if (unreadMessages.length === 0) {
 		return {
