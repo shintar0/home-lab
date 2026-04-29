@@ -55,7 +55,9 @@ const makeMangaWithTags = (overrides = {}) => ({
 });
 
 /** モックリポジトリを生成するヘルパー */
-const mockRepo = (overrides: Partial<MangaRepository> = {}): MangaRepository => ({
+const mockRepo = (
+	overrides: Partial<MangaRepository> = {},
+): MangaRepository => ({
 	findAll: vi.fn().mockResolvedValue([]),
 	findById: vi.fn().mockResolvedValue(makeManga()),
 	create: vi.fn().mockResolvedValue(makeMangaWithTags()),
@@ -124,6 +126,8 @@ describe("createManga", () => {
 				title: "新規漫画",
 				r2_prefix: "manga/new/",
 				page_count: 10,
+				hidden: false,
+				super_secret: false,
 				tag_ids: [],
 			},
 			repo,

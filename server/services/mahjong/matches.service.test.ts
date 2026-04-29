@@ -3,11 +3,11 @@ import type { GameWithScores, Matches } from "../../../types/mahjong.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 import type { GamesRepository } from "../../repositories/mahjong/games.repository.js";
 import type {
+	MatchesRepository,
 	MatchGameRow,
 	MatchPlayerRow,
 	MatchPlayerWithChip,
 	MatchScoreRow,
-	MatchesRepository,
 } from "../../repositories/mahjong/matches.repository.js";
 import {
 	createMatch,
@@ -20,12 +20,16 @@ import {
 /** モック用の対局データを生成するヘルパー */
 const makeMatch = (overrides: Partial<Matches> = {}): Matches => ({
 	id: 1,
+	name: null,
 	played_at: new Date("2024-06-01T10:00:00.000Z"),
+	location: null,
 	match_type: 4,
 	game_fee: 0,
+	fly_threshold: 30000,
 	rate: 50,
 	chip_rate: 100,
 	uma_type: "10-20",
+	bottom_uma: 0,
 	created_at: new Date("2024-01-01T00:00:00.000Z"),
 	updated_at: new Date("2024-01-01T00:00:00.000Z"),
 	...overrides,
@@ -130,9 +134,7 @@ describe("getMatchById", () => {
 		};
 		const matchesRepo = mockMatchesRepo({
 			findById: vi.fn().mockResolvedValue(match),
-			findMatchPlayersByMatchId: vi
-				.fn()
-				.mockResolvedValue(matchPlayerWithChip),
+			findMatchPlayersByMatchId: vi.fn().mockResolvedValue(matchPlayerWithChip),
 			findPlayersByIds: vi.fn().mockResolvedValue([playerRow]),
 		});
 		const gamesRepo = mockGamesRepo({
@@ -167,12 +169,16 @@ describe("createMatch", () => {
 		});
 		const result = await createMatch(
 			{
+				name: null,
 				played_at: new Date("2024-06-01T10:00:00.000Z"),
+				location: null,
 				match_type: 4,
 				game_fee: 0,
+				fly_threshold: 30000,
 				rate: 50,
 				chip_rate: 100,
 				uma_type: "10-20",
+				bottom_uma: 0,
 				player_ids: [1, 2, 3, 4],
 				chips: [0, 0, 0, 0],
 			},
@@ -195,12 +201,16 @@ describe("updateMatch", () => {
 		const result = await updateMatch(
 			1,
 			{
+				name: null,
 				played_at: new Date("2024-06-01T10:00:00.000Z"),
+				location: null,
 				match_type: 4,
 				game_fee: 0,
+				fly_threshold: 30000,
 				rate: 100,
 				chip_rate: 100,
 				uma_type: "10-20",
+				bottom_uma: 0,
 				player_ids: [1, 2, 3, 4],
 			},
 			matchesRepo,
@@ -216,12 +226,16 @@ describe("updateMatch", () => {
 			updateMatch(
 				999,
 				{
+					name: null,
 					played_at: new Date(),
+					location: null,
 					match_type: 4,
 					game_fee: 0,
+					fly_threshold: 30000,
 					rate: 50,
 					chip_rate: 100,
 					uma_type: "10-20",
+					bottom_uma: 0,
 					player_ids: [1, 2],
 				},
 				matchesRepo,

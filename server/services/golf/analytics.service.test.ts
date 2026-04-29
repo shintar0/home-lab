@@ -16,7 +16,10 @@ const daysAgo = (n: number): Date => {
 };
 
 /** テスト用ラウンドを生成するヘルパー */
-const makeRound = (id: number, played_at: Date = daysAgo(1)): AnalyticsRoundRow => ({
+const makeRound = (
+	id: number,
+	played_at: Date = daysAgo(1),
+): AnalyticsRoundRow => ({
 	id,
 	played_at,
 });
@@ -25,7 +28,6 @@ const makeRound = (id: number, played_at: Date = daysAgo(1)): AnalyticsRoundRow 
 const makeScoreRow = (
 	overrides: Partial<AnalyticsScoreRow> & { round_id: number },
 ): AnalyticsScoreRow => ({
-	round_id: overrides.round_id,
 	strokes: 4,
 	putters: 2,
 	par: 4,
@@ -79,7 +81,7 @@ describe("getAnalytics", () => {
 		it("last_6_months: 6ヶ月以内のラウンドのみ使用する", async () => {
 			const rounds = [
 				makeRound(1, daysAgo(300)), // 6ヶ月以上前 → 除外
-				makeRound(2, daysAgo(30)),  // 6ヶ月以内 → 含む
+				makeRound(2, daysAgo(30)), // 6ヶ月以内 → 含む
 			];
 			const scoreRows = [makeScoreRow({ round_id: 2 })];
 			const repo = mockRepo(rounds, scoreRows);
@@ -103,22 +105,28 @@ describe("getAnalytics", () => {
 			const rounds = Array.from({ length: 8 }, (_, i) =>
 				makeRound(i + 1, daysAgo(i * 10)),
 			);
-			const scoreRows = rounds.slice(0, 5).map((r) => makeScoreRow({ round_id: r.id }));
+			const scoreRows = rounds
+				.slice(0, 5)
+				.map((r) => makeScoreRow({ round_id: r.id }));
 			const repo = mockRepo(rounds, scoreRows);
 			await getAnalytics("last_5_rounds", repo);
-			expect(repo.findScoreRowsByRoundIds).toHaveBeenCalledWith([1, 2, 3, 4, 5]);
+			expect(repo.findScoreRowsByRoundIds).toHaveBeenCalledWith([
+				1, 2, 3, 4, 5,
+			]);
 		});
 
 		it("last_10_rounds: 最初の10件のラウンドを使用する", async () => {
 			const rounds = Array.from({ length: 15 }, (_, i) =>
 				makeRound(i + 1, daysAgo(i * 10)),
 			);
-			const scoreRows = rounds.slice(0, 10).map((r) => makeScoreRow({ round_id: r.id }));
+			const scoreRows = rounds
+				.slice(0, 10)
+				.map((r) => makeScoreRow({ round_id: r.id }));
 			const repo = mockRepo(rounds, scoreRows);
 			await getAnalytics("last_10_rounds", repo);
-			expect(repo.findScoreRowsByRoundIds).toHaveBeenCalledWith(
-				[1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-			);
+			expect(repo.findScoreRowsByRoundIds).toHaveBeenCalledWith([
+				1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+			]);
 		});
 
 		it("フィルタ後にラウンドが0件 → EMPTY_ANALYTICS を返す", async () => {
@@ -269,9 +277,21 @@ describe("getAnalytics", () => {
 		it("打球方向・当たりの分布が正しく集計される", async () => {
 			const rounds = [makeRound(1)];
 			const scoreRows = [
-				makeScoreRow({ round_id: 1, tee_shot_direction: "FW", tee_shot_result: "ストレート" }),
-				makeScoreRow({ round_id: 1, tee_shot_direction: "FW", tee_shot_result: "ドロー" }),
-				makeScoreRow({ round_id: 1, tee_shot_direction: "左", tee_shot_result: null }),
+				makeScoreRow({
+					round_id: 1,
+					tee_shot_direction: "FW",
+					tee_shot_result: "ストレート",
+				}),
+				makeScoreRow({
+					round_id: 1,
+					tee_shot_direction: "FW",
+					tee_shot_result: "ドロー",
+				}),
+				makeScoreRow({
+					round_id: 1,
+					tee_shot_direction: "左",
+					tee_shot_result: null,
+				}),
 			];
 			const repo = mockRepo(rounds, scoreRows);
 			const result = await getAnalytics("all", repo);

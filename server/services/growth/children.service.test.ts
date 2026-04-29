@@ -86,7 +86,7 @@ describe("createChild", () => {
 		const child = makeChild({ name: "新しい子" });
 		const repo = mockRepo({ create: vi.fn().mockResolvedValue(child) });
 		const result = await createChild(
-			{ name: "新しい子", birth_date: "2021-05-01", sex: "male" },
+			{ name: "新しい子", birth_date: new Date("2021-05-01"), sex: "male" },
 			repo,
 		);
 		expect(result.name).toBe("新しい子");
@@ -102,7 +102,7 @@ describe("updateChild", () => {
 		const repo = mockRepo({ update: vi.fn().mockResolvedValue(child) });
 		const result = await updateChild(
 			1,
-			{ name: "更新後の名前", birth_date: "2020-01-01", sex: "male" },
+			{ name: "更新後の名前", birth_date: new Date("2020-01-01"), sex: "male" },
 			repo,
 		);
 		expect(result.name).toBe("更新後の名前");
@@ -113,7 +113,7 @@ describe("updateChild", () => {
 		await expect(
 			updateChild(
 				999,
-				{ name: "不在", birth_date: "2020-01-01", sex: "male" },
+				{ name: "不在", birth_date: new Date("2020-01-01"), sex: "male" },
 				repo,
 			),
 		).rejects.toThrow(NotFoundError);

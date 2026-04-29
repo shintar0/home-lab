@@ -91,7 +91,7 @@ describe("getSpots", () => {
 	it("スポット一覧を返す", async () => {
 		const spot = makeSpot({ name: "渋谷スポット" });
 		const repo = mockRepo({ findAll: vi.fn().mockResolvedValue([spot]) });
-		const result = await getSpots({}, repo);
+		const result = await getSpots({ visited: undefined }, repo);
 		expect(result).toHaveLength(1);
 		expect(result[0].name).toBe("渋谷スポット");
 	});
@@ -104,13 +104,13 @@ describe("getSpots", () => {
 
 	it("visited未指定でもfindAllを呼ぶ", async () => {
 		const repo = mockRepo();
-		await getSpots({}, repo);
+		await getSpots({ visited: undefined }, repo);
 		expect(repo.findAll).toHaveBeenCalledWith({ visited: undefined });
 	});
 
 	it("登録なしの場合は空配列を返す", async () => {
 		const repo = mockRepo({ findAll: vi.fn().mockResolvedValue([]) });
-		const result = await getSpots({}, repo);
+		const result = await getSpots({ visited: undefined }, repo);
 		expect(result).toEqual([]);
 	});
 });
@@ -175,7 +175,11 @@ describe("updateSpot", () => {
 	it("更新されたスポットを返す", async () => {
 		const updated = makeSpot({ name: "更新スポット" });
 		const repo = mockRepo({ update: vi.fn().mockResolvedValue(updated) });
-		const result = await updateSpot(1, makeBody({ name: "更新スポット" }), repo);
+		const result = await updateSpot(
+			1,
+			makeBody({ name: "更新スポット" }),
+			repo,
+		);
 		expect(result.name).toBe("更新スポット");
 	});
 

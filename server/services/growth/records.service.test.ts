@@ -66,7 +66,7 @@ describe("getRecords", () => {
 
 	it("オプションを Repository に渡す", async () => {
 		const repo = mockRepo();
-		const options: FindRecordsOptions = { child_id: 2 };
+		const options: FindRecordsOptions = { childId: 2 };
 		await getRecords(options, repo);
 		expect(repo.findAll).toHaveBeenCalledWith(options);
 	});
@@ -97,7 +97,12 @@ describe("createRecord", () => {
 		const record = makeRecord({ height: "76.0" });
 		const repo = mockRepo({ create: vi.fn().mockResolvedValue(record) });
 		const result = await createRecord(
-			{ child_id: 1, record_date: "2024-07-01", height: "76.0", weight: null },
+			{
+				child_id: 1,
+				record_date: new Date("2024-07-01"),
+				height: 76.0,
+				weight: null,
+			},
 			repo,
 		);
 		expect(result.height).toBe("76.0");
@@ -113,7 +118,12 @@ describe("updateRecord", () => {
 		const repo = mockRepo({ update: vi.fn().mockResolvedValue(record) });
 		const result = await updateRecord(
 			1,
-			{ child_id: 1, record_date: "2024-07-01", height: "77.0", weight: null },
+			{
+				child_id: 1,
+				record_date: new Date("2024-07-01"),
+				height: 77.0,
+				weight: null,
+			},
 			repo,
 		);
 		expect(result.height).toBe("77.0");
@@ -124,7 +134,12 @@ describe("updateRecord", () => {
 		await expect(
 			updateRecord(
 				999,
-				{ child_id: 1, record_date: "2024-07-01", height: null, weight: null },
+				{
+					child_id: 1,
+					record_date: new Date("2024-07-01"),
+					height: null,
+					weight: null,
+				},
 				repo,
 			),
 		).rejects.toThrow(NotFoundError);

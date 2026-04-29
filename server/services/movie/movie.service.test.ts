@@ -4,7 +4,9 @@ import type { MovieRepository } from "../../repositories/movie/movie.repository.
 
 // R2 ライブラリをモック（DB接続・実通信なし）
 vi.mock("../../lib/r2.js", () => ({
-	getPresignedUrl: vi.fn().mockResolvedValue("https://r2.example.com/movie.mp4"),
+	getPresignedUrl: vi
+		.fn()
+		.mockResolvedValue("https://r2.example.com/movie.mp4"),
 	deleteObject: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -49,7 +51,9 @@ const makeMovieWithTags = (overrides = {}) => ({
 });
 
 /** モックリポジトリを生成するヘルパー */
-const mockRepo = (overrides: Partial<MovieRepository> = {}): MovieRepository => ({
+const mockRepo = (
+	overrides: Partial<MovieRepository> = {},
+): MovieRepository => ({
 	findAll: vi.fn().mockResolvedValue([]),
 	findTagsByMovieIds: vi.fn().mockResolvedValue([]),
 	findById: vi.fn().mockResolvedValue(makeMovie()),
@@ -86,12 +90,15 @@ describe("getMovies", () => {
 
 	it("タグがある場合は動画にマージされる", async () => {
 		const movie = makeMovie({ id: 5 });
-		const tag = { id: 10, name: "アクション", created_at: now, updated_at: now };
+		const tag = {
+			id: 10,
+			name: "アクション",
+			created_at: now,
+			updated_at: now,
+		};
 		const repo = mockRepo({
 			findAll: vi.fn().mockResolvedValue([movie]),
-			findTagsByMovieIds: vi
-				.fn()
-				.mockResolvedValue([{ movie_id: 5, tag }]),
+			findTagsByMovieIds: vi.fn().mockResolvedValue([{ movie_id: 5, tag }]),
 		});
 		const result = await getMovies({ hidden: false, superSecret: false }, repo);
 		expect(result[0].tags).toHaveLength(1);
@@ -128,6 +135,8 @@ describe("createMovie", () => {
 			{
 				title: "新規動画",
 				r2_key: "movie/new.mp4",
+				hidden: false,
+				super_secret: false,
 				tag_ids: [],
 			},
 			repo,
@@ -149,6 +158,8 @@ describe("createMovie", () => {
 			{
 				title: "タグ付き動画",
 				r2_key: "movie/tagged.mp4",
+				hidden: false,
+				super_secret: false,
 				tag_ids: [2],
 			},
 			repo,
