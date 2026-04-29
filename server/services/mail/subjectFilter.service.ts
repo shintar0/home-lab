@@ -1,63 +1,53 @@
-import { asc, eq } from "drizzle-orm";
-import { subjectFilters } from "../../../db/schema/mail.js";
 import type { SubjectFilter } from "../../../types/mail.js";
-
-type Db = typeof import("../../db.js").db;
+import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { SubjectFilterRepository } from "../../repositories/mail/subjectFilter.repository.js";
 
 /** [一覧取得] 件名フィルター一覧を取得する */
-export const getSubjectFilters = async (db: Db): Promise<SubjectFilter[]> => {
-	return await db
-		.select()
-		.from(subjectFilters)
-		.orderBy(asc(subjectFilters.created_at));
+export const getSubjectFilters = async (
+	repo: SubjectFilterRepository,
+): Promise<SubjectFilter[]> => {
+	return await repo.findAll();
 };
 
 /** [キーワード一覧取得] ブロック判定用にkeywordのみ取得する */
-export const getSubjectFilterKeywords = async (db: Db): Promise<string[]> => {
-	const rows = await db
-		.select({ keyword: subjectFilters.keyword })
-		.from(subjectFilters);
-	return rows.map((r) => r.keyword);
+export const getSubjectFilterKeywords = async (
+	repo: SubjectFilterRepository,
+): Promise<string[]> => {
+	return await repo.findAllKeywords();
 };
 
 /** [登録] 件名フィルターにキーワードを追加する */
 export const insertSubjectFilter = async (
-	db: Db,
+	repo: SubjectFilterRepository,
 	values: { keyword: string; memo?: string | null },
 ): Promise<SubjectFilter> => {
-	const [inserted] = await db
-		.insert(subjectFilters)
-		.values({ keyword: values.keyword, memo: values.memo ?? null })
-		.returning();
-	return inserted;
+	return await repo.create(values);
 };
 
-/** [更新] 件名フィルターのエントリを更新する */
+/** [更新] 件名フィルターのエントリを更新する
+ * @throws {NotFoundError} エントリが見つからない場合
+ */
 export const updateSubjectFilter = async (
-	db: Db,
+	repo: SubjectFilterRepository,
 	id: number,
 	values: { keyword: string; memo?: string | null },
-): Promise<SubjectFilter | null> => {
-	const [updated] = await db
-		.update(subjectFilters)
-		.set({
-			keyword: values.keyword,
-			memo: values.memo ?? null,
-			updated_at: new Date(),
-		})
-		.where(eq(subjectFilters.id, id))
-		.returning();
-	return updated ?? null;
+): Promise<SubjectFilter> => {
+	const result = await repo.update(id, values);
+	if (!result) {
+		throw new NotFoundError(`Subject filter entry with ID ${id} not found.`);
+	}
+	return result;
 };
 
-/** [削除] 件名フィルターからエントリを削除する */
+/** [削除] 件名フィルターからエントリを削除する
+ * @throws {NotFoundError} エントリが見つからない場合
+ */
 export const deleteSubjectFilter = async (
-	db: Db,
+	repo: SubjectFilterRepository,
 	id: number,
-): Promise<boolean> => {
-	const [deleted] = await db
-		.delete(subjectFilters)
-		.where(eq(subjectFilters.id, id))
-		.returning();
-	return !!deleted;
+): Promise<void> => {
+	const deleted = await repo.delete(id);
+	if (!deleted) {
+		throw new NotFoundError(`Subject filter entry with ID ${id} not found.`);
+	}
 };

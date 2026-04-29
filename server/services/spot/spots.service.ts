@@ -1,132 +1,83 @@
-import { and, eq } from "drizzle-orm";
-import { spots } from "../../../db/schema/spot.js";
 import type { Spot } from "../../../types/spot.js";
 import type {
 	SpotBodyInput,
 	SpotQueryInput,
 } from "../../../validations/spot/spots.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { SpotsRepository } from "../../repositories/spot/spots.repository.js";
 
-/**
- * [一覧取得] スポット一覧を取得（訪問済みフィルタ可能）
- * @param query フィルタ条件
- * @param db Drizzle ORMのDBインスタンス
- * @returns スポットの配列
- */
+/** [一覧取得] スポット一覧を取得（訪問済みフィルタ可能） */
 export const getSpots = async (
 	query: SpotQueryInput,
-	db: typeof import("../../db.js").db,
+	repo: SpotsRepository,
 ): Promise<Spot[]> => {
-	const conditions = [];
-
-	if (query.visited !== undefined) {
-		conditions.push(eq(spots.visited, query.visited));
-	}
-
-	return await db
-		.select()
-		.from(spots)
-		.where(conditions.length > 0 ? and(...conditions) : undefined)
-		.orderBy(spots.created_at);
+	return repo.findAll({ visited: query.visited });
 };
 
-/**
- * [1件取得] スポットを1件取得
- * @param id スポットID
- * @param db Drizzle ORMのDBインスタンス
- * @returns スポット
- * @throws {NotFoundError} スポットが見つからない場合
- */
+/** [1件取得] スポットを1件取得 */
 export const getSpotById = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: SpotsRepository,
 ): Promise<Spot> => {
-	const rows = await db.select().from(spots).where(eq(spots.id, id));
-	if (rows.length === 0) {
+	const spot = await repo.findById(id);
+	if (!spot) {
 		throw new NotFoundError(`Spot with ID ${id} not found.`);
 	}
-	return rows[0];
+	return spot;
 };
 
-/**
- * [新規作成] スポットを新規作成
- * @param body リクエストボディ
- * @param db Drizzle ORMのDBインスタンス
- * @returns 作成されたスポット
- */
+/** [新規作成] スポットを新規作成 */
 export const createSpot = async (
 	body: SpotBodyInput,
-	db: typeof import("../../db.js").db,
+	repo: SpotsRepository,
 ): Promise<Spot> => {
-	const result = await db
-		.insert(spots)
-		.values({
-			name: body.name,
-			tags: body.tags ?? null,
-			chain_id: body.chain_id ?? null,
-			lat: body.lat ?? null,
-			lng: body.lng ?? null,
-			address: body.address ?? null,
-			url: body.url ?? null,
-			memo: body.memo ?? null,
-			visited: body.visited,
-			visited_date: body.visited_date ?? null,
-			rating: body.rating ?? null,
-		})
-		.returning();
-	return result[0];
+	return repo.create({
+		name: body.name,
+		tags: body.tags ?? null,
+		chain_id: body.chain_id ?? null,
+		lat: body.lat ?? null,
+		lng: body.lng ?? null,
+		address: body.address ?? null,
+		url: body.url ?? null,
+		memo: body.memo ?? null,
+		visited: body.visited,
+		visited_date: body.visited_date ?? null,
+		rating: body.rating ?? null,
+	});
 };
 
-/**
- * [更新] スポットを更新
- * @param id スポットID
- * @param body リクエストボディ
- * @param db Drizzle ORMのDBインスタンス
- * @returns 更新されたスポット
- * @throws {NotFoundError} スポットが見つからない場合
- */
+/** [更新] スポットを更新 */
 export const updateSpot = async (
 	id: number,
 	body: SpotBodyInput,
-	db: typeof import("../../db.js").db,
+	repo: SpotsRepository,
 ): Promise<Spot> => {
-	const result = await db
-		.update(spots)
-		.set({
-			name: body.name,
-			tags: body.tags ?? null,
-			chain_id: body.chain_id ?? null,
-			lat: body.lat ?? null,
-			lng: body.lng ?? null,
-			address: body.address ?? null,
-			url: body.url ?? null,
-			memo: body.memo ?? null,
-			visited: body.visited,
-			visited_date: body.visited_date ?? null,
-			rating: body.rating ?? null,
-			updated_at: new Date(),
-		})
-		.where(eq(spots.id, id))
-		.returning();
-
-	if (result.length === 0) {
+	const updated = await repo.update(id, {
+		name: body.name,
+		tags: body.tags ?? null,
+		chain_id: body.chain_id ?? null,
+		lat: body.lat ?? null,
+		lng: body.lng ?? null,
+		address: body.address ?? null,
+		url: body.url ?? null,
+		memo: body.memo ?? null,
+		visited: body.visited,
+		visited_date: body.visited_date ?? null,
+		rating: body.rating ?? null,
+	});
+	if (!updated) {
 		throw new NotFoundError(`Spot with ID ${id} not found.`);
 	}
-	return result[0];
+	return updated;
 };
 
-/**
- * [削除] スポットを削除
- * @param id スポットID
- * @param db Drizzle ORMのDBインスタンス
- * @throws {NotFoundError} スポットが見つからない場合
- */
+/** [削除] スポットを削除 */
 export const deleteSpot = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: SpotsRepository,
 ): Promise<void> => {
-	const result = await db.delete(spots).where(eq(spots.id, id)).returning();
-	if (result.length === 0) {
+	const deleted = await repo.delete(id);
+	if (!deleted) {
 		throw new NotFoundError(`Spot with ID ${id} not found.`);
 	}
 };

@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { settingContentSchema } from "../../../validations/common/settings.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createSettingsRepository } from "../../repositories/common/settings.repository.js";
 import * as settingsService from "../../services/common/settings.service.js";
 
 /**
@@ -11,7 +12,8 @@ export const getCommonSettings = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const settings = await settingsService.getSettings(db);
+	const repo = createSettingsRepository(db);
+	const settings = await settingsService.getSettings(repo);
 	res.json(settings);
 };
 
@@ -26,6 +28,7 @@ export const upsertCommonSetting = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid settings data");
 	}
-	const setting = await settingsService.upsertSettings(db, body.data);
+	const repo = createSettingsRepository(db);
+	const setting = await settingsService.upsertSettings(repo, body.data);
 	res.json(setting);
 };

@@ -1,138 +1,61 @@
-import { and, eq } from "drizzle-orm";
-import {
-	karaokeSituations,
-	karaokeSongSituations,
-} from "../../../db/schema/karaoke.js";
 import type {
 	KaraokeSituation,
 	KaraokeSongSituation,
 } from "../../../types/karaoke.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { KaraokeSituationRepository } from "../../repositories/karaoke/karaokeSituation.repository.js";
 
-/**
- * [一覧取得] 全シチュエーションを名前順で取得
- * @param db Drizzle ORMのDBインスタンス
- * @returns シチュエーションの配列
- */
+/** [一覧取得] 全シチュエーションを名前順で取得 */
 export const getKaraokeSituations = async (
-	db: typeof import("../../db.js").db,
+	repo: KaraokeSituationRepository,
 ): Promise<KaraokeSituation[]> => {
-	return db.select().from(karaokeSituations).orderBy(karaokeSituations.name);
+	return repo.findAll();
 };
 
-/**
- * [新規作成] シチュエーションを新規作成
- * @param name シチュエーション名
- * @param db Drizzle ORMのDBインスタンス
- * @returns 作成されたシチュエーション
- */
+/** [新規作成] シチュエーションを新規作成 */
 export const createKaraokeSituation = async (
 	name: string,
-	db: typeof import("../../db.js").db,
+	repo: KaraokeSituationRepository,
 ): Promise<KaraokeSituation> => {
-	const result = await db
-		.insert(karaokeSituations)
-		.values({ name })
-		.returning();
-	return result[0];
+	return repo.create(name);
 };
 
-/**
- * [削除] シチュエーションを削除（関連する song_situations も cascade で削除される）
- * @param id シチュエーションID
- * @param db Drizzle ORMのDBインスタンス
- * @throws {NotFoundError} シチュエーションが見つからない場合
- */
+/** [削除] シチュエーションを削除（関連する song_situations も cascade で削除される） */
 export const deleteKaraokeSituation = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: KaraokeSituationRepository,
 ): Promise<void> => {
-	const result = await db
-		.delete(karaokeSituations)
-		.where(eq(karaokeSituations.id, id))
-		.returning();
-	if (result.length === 0) {
+	const deleted = await repo.delete(id);
+	if (!deleted) {
 		throw new NotFoundError(`Karaoke situation with ID ${id} not found.`);
 	}
 };
 
-/**
- * [曲別取得] 指定曲IDのシチュエーション一覧を取得
- * @param songId 曲ID
- * @param db Drizzle ORMのDBインスタンス
- * @returns シチュエーションの配列
- */
+/** [曲別取得] 指定曲IDのシチュエーション一覧を取得 */
 export const getSituationsBySongId = async (
 	songId: number,
-	db: typeof import("../../db.js").db,
+	repo: KaraokeSituationRepository,
 ): Promise<KaraokeSituation[]> => {
-	const rows = await db
-		.select({ situation: karaokeSituations })
-		.from(karaokeSongSituations)
-		.innerJoin(
-			karaokeSituations,
-			eq(karaokeSongSituations.situation_id, karaokeSituations.id),
-		)
-		.where(eq(karaokeSongSituations.song_id, songId))
-		.orderBy(karaokeSituations.name);
-	return rows.map((r) => r.situation);
+	return repo.findBySongId(songId);
 };
 
-/**
- * [シチュエーション付け] 曲にシチュエーションを付ける（既に付いている場合はそのまま返す）
- * @param songId 曲ID
- * @param situationId シチュエーションID
- * @param db Drizzle ORMのDBインスタンス
- * @returns 作成またはすでに存在する紐付けレコード
- */
+/** [シチュエーション付け] 曲にシチュエーションを付ける（既に付いている場合はそのまま返す） */
 export const attachSituationToSong = async (
 	songId: number,
 	situationId: number,
-	db: typeof import("../../db.js").db,
+	repo: KaraokeSituationRepository,
 ): Promise<KaraokeSongSituation> => {
-	// 既存の紐付けを確認してから挿入する
-	const existing = await db
-		.select()
-		.from(karaokeSongSituations)
-		.where(
-			and(
-				eq(karaokeSongSituations.song_id, songId),
-				eq(karaokeSongSituations.situation_id, situationId),
-			),
-		)
-		.limit(1);
-	if (existing.length > 0) {
-		return existing[0];
-	}
-	const result = await db
-		.insert(karaokeSongSituations)
-		.values({ song_id: songId, situation_id: situationId })
-		.returning();
-	return result[0];
+	return repo.attachToSong(songId, situationId);
 };
 
-/**
- * [シチュエーション外し] 曲からシチュエーションを外す
- * @param songId 曲ID
- * @param situationId シチュエーションID
- * @param db Drizzle ORMのDBインスタンス
- * @throws {NotFoundError} 紐付けが見つからない場合
- */
+/** [シチュエーション外し] 曲からシチュエーションを外す */
 export const detachSituationFromSong = async (
 	songId: number,
 	situationId: number,
-	db: typeof import("../../db.js").db,
+	repo: KaraokeSituationRepository,
 ): Promise<void> => {
-	const result = await db
-		.delete(karaokeSongSituations)
-		.where(
-			and(
-				eq(karaokeSongSituations.song_id, songId),
-				eq(karaokeSongSituations.situation_id, situationId),
-			),
-		)
-		.returning();
-	if (result.length === 0) {
+	const deleted = await repo.detachFromSong(songId, situationId);
+	if (!deleted) {
 		throw new NotFoundError(
 			`Karaoke song_situation song_id=${songId} situation_id=${situationId} not found.`,
 		);

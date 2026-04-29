@@ -6,7 +6,7 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
-import { NotFoundError } from "../../errors/NotFoundError.js";
+import { createSubjectFilterRepository } from "../../repositories/mail/subjectFilter.repository.js";
 import * as subjectFilterService from "../../services/mail/subjectFilter.service.js";
 
 /**
@@ -16,7 +16,8 @@ export const getAllSubjectFilters = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await subjectFilterService.getSubjectFilters(db);
+	const repo = createSubjectFilterRepository(db);
+	const result = await subjectFilterService.getSubjectFilters(repo);
 	res.json(result);
 };
 
@@ -32,7 +33,11 @@ export const createSubjectFilter = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid request body");
 	}
-	const result = await subjectFilterService.insertSubjectFilter(db, body.data);
+	const repo = createSubjectFilterRepository(db);
+	const result = await subjectFilterService.insertSubjectFilter(
+		repo,
+		body.data,
+	);
 	res.status(201).json(result);
 };
 
@@ -53,14 +58,12 @@ export const updateSubjectFilter = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid request body");
 	}
+	const repo = createSubjectFilterRepository(db);
 	const result = await subjectFilterService.updateSubjectFilter(
-		db,
+		repo,
 		params.data.id,
 		body.data,
 	);
-	if (!result) {
-		throw new NotFoundError("Subject filter entry not found");
-	}
 	res.json(result);
 };
 
@@ -77,12 +80,7 @@ export const deleteSubjectFilter = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const deleted = await subjectFilterService.deleteSubjectFilter(
-		db,
-		params.data.id,
-	);
-	if (!deleted) {
-		throw new NotFoundError("Subject filter entry not found");
-	}
+	const repo = createSubjectFilterRepository(db);
+	await subjectFilterService.deleteSubjectFilter(repo, params.data.id);
 	res.status(204).send();
 };

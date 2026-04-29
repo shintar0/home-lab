@@ -123,6 +123,14 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
+					name: "⛓️ chain",
+					include: ["server/**/chain/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
+			{
+				extends: true,
+				test: {
 					name: "📚 manga",
 					include: ["server/**/manga/**/*.test.ts"],
 					fileParallelism: false,
@@ -157,6 +165,14 @@ export default defineConfig({
 				test: {
 					name: "📧 mail",
 					include: ["server/**/mail/**/*.test.ts"],
+					fileParallelism: false,
+				},
+			},
+			{
+				extends: true,
+				test: {
+					name: "🎤 karaoke",
+					include: ["server/**/karaoke/**/*.test.ts"],
 					fileParallelism: false,
 				},
 			},

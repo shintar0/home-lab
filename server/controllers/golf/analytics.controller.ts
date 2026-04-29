@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { analyticsPeriodSchema } from "../../../validations/golf/analytics.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createAnalyticsRepository } from "../../repositories/golf/analytics.repository.js";
 import { getAnalytics } from "../../services/golf/analytics.service.js";
 
 /**
@@ -17,6 +18,7 @@ export const getGolfAnalytics = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid period parameter");
 	}
-	const analytics = await getAnalytics(params.data.period, db);
+	const repo = createAnalyticsRepository(db);
+	const analytics = await getAnalytics(params.data.period, repo);
 	res.json(analytics);
 };

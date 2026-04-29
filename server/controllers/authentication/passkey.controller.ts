@@ -12,6 +12,7 @@ import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import { UnauthorizedError } from "../../errors/UnauthorizedError.js";
+import { createPasskeyRepository } from "../../repositories/authentication/passkey.repository.js";
 import * as passkeyService from "../../services/authentication/passkey.service.js";
 import * as tokenService from "../../services/authentication/token.service.js";
 
@@ -23,7 +24,8 @@ export const checkPasskeyExists = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const exists = await passkeyService.passkeyExists(db);
+	const repo = createPasskeyRepository(db);
+	const exists = await passkeyService.passkeyExists(repo);
 	res.json({ exists });
 };
 
@@ -41,8 +43,9 @@ export const beginInitialRegister = async (
 	}
 
 	try {
+		const repo = createPasskeyRepository(db);
 		const options = await passkeyService.beginInitialRegistration(
-			db,
+			repo,
 			body.data.adminCode,
 		);
 		res.json(options);
@@ -64,7 +67,8 @@ export const beginRegister = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const options = await passkeyService.beginRegistration(db);
+	const repo = createPasskeyRepository(db);
+	const options = await passkeyService.beginRegistration(repo);
 	res.json(options);
 };
 
@@ -81,8 +85,9 @@ export const finishRegister = async (
 		throw new BadRequestError("無効なリクエストボディです");
 	}
 
+	const repo = createPasskeyRepository(db);
 	await passkeyService.finishRegistration(
-		db,
+		repo,
 		body.data.response as unknown as RegistrationResponseJSON,
 		body.data.name ?? "デバイス",
 	);
@@ -97,7 +102,8 @@ export const beginVerify = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const options = await passkeyService.beginAuthentication(db);
+	const repo = createPasskeyRepository(db);
+	const options = await passkeyService.beginAuthentication(repo);
 	res.json(options);
 };
 
@@ -114,8 +120,9 @@ export const finishVerify = async (
 		throw new BadRequestError("無効なリクエストボディです");
 	}
 
+	const repo = createPasskeyRepository(db);
 	const result = await passkeyService.finishAuthentication(
-		db,
+		repo,
 		body.data.response as unknown as AuthenticationResponseJSON,
 	);
 
@@ -135,7 +142,8 @@ export const listPasskeys = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const keys = await passkeyService.listPasskeys(db);
+	const repo = createPasskeyRepository(db);
+	const keys = await passkeyService.listPasskeys(repo);
 	res.json(keys);
 };
 
@@ -152,6 +160,7 @@ export const deletePasskey = async (
 		throw new BadRequestError("無効なID パラメータです");
 	}
 
-	await passkeyService.removePasskey(db, params.data.id);
+	const repo = createPasskeyRepository(db);
+	await passkeyService.removePasskey(repo, params.data.id);
 	res.status(204).send();
 };

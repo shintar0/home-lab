@@ -6,6 +6,8 @@ import {
 } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createAssetsRepository } from "../../repositories/money/assets.repository.js";
+import { createMonthlyMemosRepository } from "../../repositories/money/monthly-memos.repository.js";
 import * as monthlyMemosService from "../../services/money/monthly-memos.service.js";
 
 /**
@@ -25,7 +27,7 @@ export const getAllMonthlyMemos = async (
 		params.data.start_month,
 		params.data.end_year,
 		params.data.end_month,
-		db,
+		createMonthlyMemosRepository(db),
 	);
 	res.json(memos);
 };
@@ -41,7 +43,10 @@ export const getMonthlyMemoById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const memo = await monthlyMemosService.getMonthlyMemoById(params.data.id, db);
+	const memo = await monthlyMemosService.getMonthlyMemoById(
+		params.data.id,
+		createMonthlyMemosRepository(db),
+	);
 	res.json(memo);
 };
 
@@ -56,7 +61,11 @@ export const upsertMonthlyMemo = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid monthly memo data");
 	}
-	const memo = await monthlyMemosService.upsertMonthlyMemo(body.data, db);
+	const memo = await monthlyMemosService.upsertMonthlyMemo(
+		body.data,
+		createMonthlyMemosRepository(db),
+		createAssetsRepository(db),
+	);
 	res.json(memo);
 };
 
@@ -71,6 +80,10 @@ export const deleteMonthlyMemo = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await monthlyMemosService.deleteMonthlyMemo(params.data.id, db);
+	await monthlyMemosService.deleteMonthlyMemo(
+		params.data.id,
+		createMonthlyMemosRepository(db),
+		createAssetsRepository(db),
+	);
 	res.status(204).send();
 };

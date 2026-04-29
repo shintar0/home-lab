@@ -6,6 +6,7 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createGamesRepository } from "../../repositories/mahjong/games.repository.js";
 import * as gamesService from "../../services/mahjong/games.service.js";
 
 /**
@@ -19,7 +20,8 @@ export const createGame = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid game data");
 	}
-	const created = await gamesService.createGame(body.data, db);
+	const repo = createGamesRepository(db);
+	const created = await gamesService.createGame(body.data, repo);
 	res.status(201).json(created);
 };
 
@@ -38,10 +40,11 @@ export const updateGame = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid game data");
 	}
+	const repo = createGamesRepository(db);
 	const updated = await gamesService.updateGame(
 		params.data.id,
 		body.data.scores,
-		db,
+		repo,
 	);
 	res.json(updated);
 };
@@ -57,6 +60,7 @@ export const deleteGame = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await gamesService.deleteGame(params.data.id, db);
+	const repo = createGamesRepository(db);
+	await gamesService.deleteGame(params.data.id, repo);
 	res.status(204).send();
 };

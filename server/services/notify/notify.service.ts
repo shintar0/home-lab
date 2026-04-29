@@ -1,4 +1,3 @@
-import { db } from "../../db.js";
 import { InternalServerError } from "../../errors/InternalServerError.js";
 import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail.js";
 import {
@@ -6,6 +5,13 @@ import {
 	POLLEN_LEVEL_EMOJI,
 } from "../../lib/pollen.js";
 import logger from "../../logger.js";
+import type { DaysRepository } from "../../repositories/anniversary/days.repository.js";
+import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
+import type { ChildrenRepository } from "../../repositories/growth/children.repository.js";
+import type { MailBlacklistRepository } from "../../repositories/mail/mailBlacklist.repository.js";
+import type { NotifiedMailRepository } from "../../repositories/mail/notifiedMail.repository.js";
+import type { SubjectFilterRepository } from "../../repositories/mail/subjectFilter.repository.js";
+import type { RecommendationRepository } from "../../repositories/recipe/recommendation.repository.js";
 import { getTodayAnniversaryDays } from "../../services/anniversary/days.service.js";
 import { getChildren } from "../../services/growth/children.service.js";
 import { getRandomRecommendations } from "../../services/recipe/recommendation.service.js";
@@ -59,8 +65,10 @@ const postToSlack = async (text: string): Promise<void> => {
 /**
  * 記念日通知ジョブ
  */
-export const executeAnniversaryJob = async (): Promise<NotifyJobResult> => {
-	const todayAnniversaries = await getTodayAnniversaryDays(db);
+export const executeAnniversaryJob = async (
+	daysRepo: DaysRepository,
+): Promise<NotifyJobResult> => {
+	const todayAnniversaries = await getTodayAnniversaryDays(daysRepo);
 	if (todayAnniversaries.length === 0) {
 		return {
 			job: "anniversary",
@@ -104,7 +112,9 @@ export const executeMoneyJob = async (): Promise<NotifyJobResult> => {
 /**
  * growth: 成長お祝いジョブ
  */
-export const executeGrowthJob = async (): Promise<NotifyJobResult> => {
+export const executeGrowthJob = async (
+	childrenRepo: ChildrenRepository,
+): Promise<NotifyJobResult> => {
 	// 祝福する日齢
 	const targetDays = [
 		50, 100, 150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 900, 1000,
@@ -112,7 +122,7 @@ export const executeGrowthJob = async (): Promise<NotifyJobResult> => {
 	// 祝福する月齢（1~36ヶ月）
 	const targetMonths = Array.from({ length: 36 }, (_, i) => i + 1);
 
-	const children = await getChildren(db);
+	const children = await getChildren(childrenRepo);
 	if (children.length === 0) {
 		return {
 			job: "growth",
@@ -173,171 +183,179 @@ export const executeGrowthJob = async (): Promise<NotifyJobResult> => {
  * 晩御飯おすすめ通知ジョブ
  * 1ヶ月以上食べていないメニューからランダムに最大5件選んで通知する
  */
-export const executeDinnerRecommendationJob =
-	async (): Promise<NotifyJobResult> => {
-		const recommendations = await getRandomRecommendations(db, 5);
-		if (recommendations.length === 0) {
-			return {
-				job: "dinnerRecommendation",
-				executed: false,
-				message: "おすすめできるメニューがありません",
-			};
-		}
-		const menuList = recommendations
-			.map((r, i) => {
-				const days =
-					r.days_since_last_ate !== null
-						? `${r.days_since_last_ate}日前に食べました`
-						: "未食";
-				return `${i + 1}. ${r.menu_name}（${days}）`;
-			})
-			.join("\n");
-		const text = `🍽️ 今夜のおすすめ晩御飯はこちら！\n${menuList}\n<https://home-lab.fly.dev/recipe|アプリを開く>`;
-		await postToSlack(text);
+export const executeDinnerRecommendationJob = async (
+	recommendationRepo: RecommendationRepository,
+): Promise<NotifyJobResult> => {
+	const recommendations = await getRandomRecommendations(recommendationRepo, 5);
+	if (recommendations.length === 0) {
 		return {
 			job: "dinnerRecommendation",
-			executed: true,
-			message: `${recommendations.length}件の晩御飯おすすめを通知しました`,
+			executed: false,
+			message: "おすすめできるメニューがありません",
 		};
+	}
+	const menuList = recommendations
+		.map((r, i) => {
+			const days =
+				r.days_since_last_ate !== null
+					? `${r.days_since_last_ate}日前に食べました`
+					: "未食";
+			return `${i + 1}. ${r.menu_name}（${days}）`;
+		})
+		.join("\n");
+	const text = `🍽️ 今夜のおすすめ晩御飯はこちら！\n${menuList}\n<https://home-lab.fly.dev/recipe|アプリを開く>`;
+	await postToSlack(text);
+	return {
+		job: "dinnerRecommendation",
+		executed: true,
+		message: `${recommendations.length}件の晩御飯おすすめを通知しました`,
 	};
+};
 
 /**
  * Gmail通知ジョブ-新着メールがある場合に通知する
  */
-export const executeGmailNotificationJob =
-	async (): Promise<NotifyJobResult> => {
-		// 未読のメールを取得（リフレッシュトークン失効時はSlack通知して終了）
-		let unreadMessages: Awaited<ReturnType<typeof fetchUnreadMessages>>;
-		try {
-			unreadMessages = await fetchUnreadMessages();
-		} catch (err) {
-			if (err instanceof Error && err.message === "invalid_grant") {
-				// 既通知フラグを確認して、未通知の場合のみSlack送信する（重複通知防止）
-				const notified = await getSettingByKey(
-					db,
-					GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+export const executeGmailNotificationJob = async (
+	settingsRepo: SettingsRepository,
+	notifiedMailRepo: NotifiedMailRepository,
+	blacklistRepo: MailBlacklistRepository,
+	subjectFilterRepo: SubjectFilterRepository,
+): Promise<NotifyJobResult> => {
+	// 未読のメールを取得（リフレッシュトークン失効時はSlack通知して終了）
+	let unreadMessages: Awaited<ReturnType<typeof fetchUnreadMessages>>;
+	try {
+		unreadMessages = await fetchUnreadMessages();
+	} catch (err) {
+		if (err instanceof Error && err.message === "invalid_grant") {
+			// 既通知フラグを確認して、未通知の場合のみSlack送信する（重複通知防止）
+			const notified = await getSettingByKey(
+				settingsRepo,
+				GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+			);
+			if (notified?.value !== "true") {
+				await postToSlack(
+					"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。",
 				);
-				if (notified?.value !== "true") {
-					await postToSlack(
-						"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。",
-					);
-					await upsertSettings(db, {
-						key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-						value: "true",
-					});
-				}
-				return {
-					job: "gmailNotification",
-					executed: false,
-					message: "リフレッシュトークンが失効しています",
-				};
+				await upsertSettings(settingsRepo, {
+					key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+					value: "true",
+				});
 			}
-			throw err;
-		}
-		// 認証回復後（fetchUnreadMessages成功）はフラグが立っている場合のみリセット（不要なDB書き込みを防ぐ）
-		const notifiedFlag = await getSettingByKey(
-			db,
-			GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-		);
-		if (notifiedFlag?.value === "true") {
-			await upsertSettings(db, {
-				key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-				value: "false",
-			});
-		}
-		if (unreadMessages.length === 0) {
 			return {
 				job: "gmailNotification",
 				executed: false,
-				message: "未読メールはありません",
+				message: "リフレッシュトークンが失効しています",
 			};
 		}
-		// DBに保存しているメールのIDとGmail APIから取得したメールのIDを比較して
-		const results = await Promise.all(
-			unreadMessages.map(async (msg) => {
-				// null を除外して undefined に統一する
-				const rows = await getNotifiedMails(db, msg.id ?? undefined);
-				return { msg, isNew: rows.length === 0 };
-			}),
-		);
-		// DBに存在しないメールがあれば新着メールとみなす
-		const newMails = results.filter((r) => r.isNew).map((r) => r.msg);
-		if (newMails.length === 0) {
-			return {
-				job: "gmailNotification",
-				executed: false,
-				message: "新着メールはありません",
-			};
-		}
+		throw err;
+	}
+	// 認証回復後（fetchUnreadMessages成功）はフラグが立っている場合のみリセット（不要なDB書き込みを防ぐ）
+	const notifiedFlag = await getSettingByKey(
+		settingsRepo,
+		GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+	);
+	if (notifiedFlag?.value === "true") {
+		await upsertSettings(settingsRepo, {
+			key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
+			value: "false",
+		});
+	}
+	if (unreadMessages.length === 0) {
+		return {
+			job: "gmailNotification",
+			executed: false,
+			message: "未読メールはありません",
+		};
+	}
+	// DBに保存しているメールのIDとGmail APIから取得したメールのIDを比較して
+	const results = await Promise.all(
+		unreadMessages.map(async (msg) => {
+			// null を除外して undefined に統一する
+			const rows = await getNotifiedMails(
+				notifiedMailRepo,
+				msg.id ?? undefined,
+			);
+			return { msg, isNew: rows.length === 0 };
+		}),
+	);
+	// DBに存在しないメールがあれば新着メールとみなす
+	const newMails = results.filter((r) => r.isNew).map((r) => r.msg);
+	if (newMails.length === 0) {
+		return {
+			job: "gmailNotification",
+			executed: false,
+			message: "新着メールはありません",
+		};
+	}
 
-		// ブラックリストのメールアドレス一覧と件名フィルターキーワード一覧を取得して除外する
-		const [blacklistedEmails, rawSubjectKeywords] = await Promise.all([
-			getBlacklistedEmails(db),
-			getSubjectFilterKeywords(db),
-		]);
-		// キーワードをあらかじめ小文字化しておく（ループ内での繰り返し変換を避けるため）
-		const subjectKeywords = rawSubjectKeywords.map((kw) => kw.toLowerCase());
+	// ブラックリストのメールアドレス一覧と件名フィルターキーワード一覧を取得して除外する
+	const [blacklistedEmails, rawSubjectKeywords] = await Promise.all([
+		getBlacklistedEmails(blacklistRepo),
+		getSubjectFilterKeywords(subjectFilterRepo),
+	]);
+	// キーワードをあらかじめ小文字化しておく（ループ内での繰り返し変換を避けるため）
+	const subjectKeywords = rawSubjectKeywords.map((kw) => kw.toLowerCase());
 
-		// 新着メールがあれば詳細を取得し、Slackに通知する
-		let notifiedCount = 0;
-		let blacklistedCount = 0;
-		for (const mail of newMails) {
-			// id が存在しないメールはスキップする（型上は null | undefined の可能性がある）
-			if (!mail.id) continue;
-			const detail = await fetchMessageDetail(mail.id);
-			// ブラックリストに登録されているメールアドレスからのメールはスキップする
-			if (blacklistedEmails.some((bl) => detail.from.includes(bl))) {
-				blacklistedCount++;
-				// 通知済みとしてDBに保存（次回実行時に再度ブラックリスト判定しないようにするため）
-				await insertNotifiedMail(db, {
-					message_id: mail.id,
-					from: detail.from,
-					subject: detail.subject,
-				});
-				continue;
-			}
-			// 件名フィルターに登録されているキーワードが件名に含まれるメールはスキップする（大文字小文字区別なし）
-			const subjectLower = detail.subject.toLowerCase();
-			if (subjectKeywords.some((kw) => subjectLower.includes(kw))) {
-				blacklistedCount++;
-				// 通知済みとしてDBに保存（次回実行時に再度フィルター判定しないようにするため）
-				await insertNotifiedMail(db, {
-					message_id: mail.id,
-					from: detail.from,
-					subject: detail.subject,
-				});
-				continue;
-			}
-			const text = `📧 新着メールがあります！\n件名: ${detail.subject}\n送信者: ${detail.from}\n<https://home-lab.fly.dev/mail|アプリを開く>`;
-			await postToSlack(text);
-			// 通知済みとしてDBに保存（次回実行時に重複通知しないようにするため）
-			await insertNotifiedMail(db, {
+	// 新着メールがあれば詳細を取得し、Slackに通知する
+	let notifiedCount = 0;
+	let blacklistedCount = 0;
+	for (const mail of newMails) {
+		// id が存在しないメールはスキップする（型上は null | undefined の可能性がある）
+		if (!mail.id) continue;
+		const detail = await fetchMessageDetail(mail.id);
+		// ブラックリストに登録されているメールアドレスからのメールはスキップする
+		if (blacklistedEmails.some((bl) => detail.from.includes(bl))) {
+			blacklistedCount++;
+			// 通知済みとしてDBに保存（次回実行時に再度ブラックリスト判定しないようにするため）
+			await insertNotifiedMail(notifiedMailRepo, {
 				message_id: mail.id,
 				from: detail.from,
 				subject: detail.subject,
 			});
-			notifiedCount++;
+			continue;
 		}
+		// 件名フィルターに登録されているキーワードが件名に含まれるメールはスキップする（大文字小文字区別なし）
+		const subjectLower = detail.subject.toLowerCase();
+		if (subjectKeywords.some((kw) => subjectLower.includes(kw))) {
+			blacklistedCount++;
+			// 通知済みとしてDBに保存（次回実行時に再度フィルター判定しないようにするため）
+			await insertNotifiedMail(notifiedMailRepo, {
+				message_id: mail.id,
+				from: detail.from,
+				subject: detail.subject,
+			});
+			continue;
+		}
+		const text = `📧 新着メールがあります！\n件名: ${detail.subject}\n送信者: ${detail.from}\n<https://home-lab.fly.dev/mail|アプリを開く>`;
+		await postToSlack(text);
+		// 通知済みとしてDBに保存（次回実行時に重複通知しないようにするため）
+		await insertNotifiedMail(notifiedMailRepo, {
+			message_id: mail.id,
+			from: detail.from,
+			subject: detail.subject,
+		});
+		notifiedCount++;
+	}
 
-		if (blacklistedCount > 0) {
-			logger.info(
-				`Gmail通知ジョブ: ブラックリストにより ${blacklistedCount} 件の通知をスキップしました`,
-			);
-		}
+	if (blacklistedCount > 0) {
+		logger.info(
+			`Gmail通知ジョブ: ブラックリストにより ${blacklistedCount} 件の通知をスキップしました`,
+		);
+	}
 
-		if (notifiedCount === 0) {
-			return {
-				job: "gmailNotification",
-				executed: false,
-				message: `新着メールはありません（ブラックリストによりスキップ: ${blacklistedCount}件）`,
-			};
-		}
+	if (notifiedCount === 0) {
 		return {
 			job: "gmailNotification",
-			executed: true,
-			message: `${notifiedCount}件の新着メールを通知しました（ブラックリストによりスキップ: ${blacklistedCount}件）`,
+			executed: false,
+			message: `新着メールはありません（ブラックリストによりスキップ: ${blacklistedCount}件）`,
 		};
+	}
+	return {
+		job: "gmailNotification",
+		executed: true,
+		message: `${notifiedCount}件の新着メールを通知しました（ブラックリストによりスキップ: ${blacklistedCount}件）`,
 	};
+};
 
 /**
  * 花粉飛散予報通知ジョブ

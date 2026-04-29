@@ -3,13 +3,15 @@ import { childContentSchema } from "../../../validations/growth/children.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createChildrenRepository } from "../../repositories/growth/children.repository.js";
 import * as childrenService from "../../services/growth/children.service.js";
 
 export const getChildrenController = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await childrenService.getChildren(db);
+	const repo = createChildrenRepository(db);
+	const result = await childrenService.getChildren(repo);
 	res.status(200).json(result);
 };
 
@@ -21,7 +23,8 @@ export const getChildByIdController = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const result = await childrenService.getChildById(params.data.id, db);
+	const repo = createChildrenRepository(db);
+	const result = await childrenService.getChildById(params.data.id, repo);
 	res.status(200).json(result);
 };
 
@@ -33,7 +36,8 @@ export const createChildController = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid child data");
 	}
-	const result = await childrenService.createChild(body.data, db);
+	const repo = createChildrenRepository(db);
+	const result = await childrenService.createChild(body.data, repo);
 	res.status(201).json(result);
 };
 
@@ -49,10 +53,11 @@ export const updateChildController = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid child data");
 	}
+	const repo = createChildrenRepository(db);
 	const result = await childrenService.updateChild(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.status(200).json(result);
 };
@@ -65,6 +70,7 @@ export const deleteChildController = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await childrenService.deleteChild(params.data.id, db);
+	const repo = createChildrenRepository(db);
+	await childrenService.deleteChild(params.data.id, repo);
 	res.status(204).send();
 };

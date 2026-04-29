@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { db } from "../../db.js";
+import { createHomeCountsRepository } from "../../repositories/home/home-counts.repository.js";
 import * as homeCountsService from "../../services/home/home-counts.service.js";
 
 /**
@@ -10,6 +11,7 @@ export const getHomeCounts = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const counts = await homeCountsService.getHomeCounts(db);
+	const repo = createHomeCountsRepository(db);
+	const counts = await homeCountsService.getHomeCounts(repo);
 	res.json(counts);
 };

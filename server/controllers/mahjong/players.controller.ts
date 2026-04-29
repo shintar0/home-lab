@@ -3,6 +3,7 @@ import { playerContentSchema } from "../../../validations/mahjong/players.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createPlayersRepository } from "../../repositories/mahjong/players.repository.js";
 import * as playersService from "../../services/mahjong/players.service.js";
 
 /**
@@ -12,7 +13,8 @@ export const getAllPlayers = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await playersService.getPlayers(db);
+	const repo = createPlayersRepository(db);
+	const result = await playersService.getPlayers(repo);
 	res.json(result);
 };
 
@@ -27,7 +29,8 @@ export const getPlayerById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const player = await playersService.getPlayerById(params.data.id, db);
+	const repo = createPlayersRepository(db);
+	const player = await playersService.getPlayerById(params.data.id, repo);
 	res.json(player);
 };
 
@@ -42,7 +45,8 @@ export const createPlayer = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid player data");
 	}
-	const created = await playersService.createPlayer(body.data, db);
+	const repo = createPlayersRepository(db);
+	const created = await playersService.createPlayer(body.data, repo);
 	res.status(201).json(created);
 };
 
@@ -61,10 +65,11 @@ export const updatePlayer = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid player data");
 	}
+	const repo = createPlayersRepository(db);
 	const updated = await playersService.updatePlayer(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(updated);
 };
@@ -80,6 +85,7 @@ export const deletePlayer = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await playersService.deletePlayer(params.data.id, db);
+	const repo = createPlayersRepository(db);
+	await playersService.deletePlayer(params.data.id, repo);
 	res.status(204).send();
 };

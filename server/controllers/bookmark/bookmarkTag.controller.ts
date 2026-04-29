@@ -8,6 +8,7 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createBookmarkTagRepository } from "../../repositories/bookmark/bookmarkTag.repository.js";
 import * as bookmarkTagService from "../../services/bookmark/bookmarkTag.service.js";
 
 /** :id と :tagId を両方持つルートパラメータスキーマ */
@@ -35,7 +36,7 @@ export const getAllBookmarkTags = async (
 	}
 	const result = await bookmarkTagService.getBookmarkTags(
 		query.data.hidden,
-		db,
+		createBookmarkTagRepository(db),
 	);
 	res.json(result);
 };
@@ -53,7 +54,10 @@ export const createBookmarkTag = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid tag data");
 	}
-	const tag = await bookmarkTagService.createBookmarkTag(body.data.name, db);
+	const tag = await bookmarkTagService.createBookmarkTag(
+		body.data.name,
+		createBookmarkTagRepository(db),
+	);
 	res.status(201).json(tag);
 };
 
@@ -70,7 +74,10 @@ export const deleteBookmarkTag = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid tag ID parameter");
 	}
-	await bookmarkTagService.deleteBookmarkTag(params.data.tagId, db);
+	await bookmarkTagService.deleteBookmarkTag(
+		params.data.tagId,
+		createBookmarkTagRepository(db),
+	);
 	res.status(204).send();
 };
 
@@ -87,7 +94,10 @@ export const getBookmarkTagsByBookmarkId = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const tags = await bookmarkTagService.getTagsByBookmarkId(params.data.id, db);
+	const tags = await bookmarkTagService.getTagsByBookmarkId(
+		params.data.id,
+		createBookmarkTagRepository(db),
+	);
 	res.json(tags);
 };
 
@@ -111,7 +121,7 @@ export const attachTagToBookmark = async (
 	const result = await bookmarkTagService.attachTagToBookmark(
 		params.data.id,
 		body.data.tag_id,
-		db,
+		createBookmarkTagRepository(db),
 	);
 	res.status(201).json(result);
 };
@@ -132,7 +142,7 @@ export const detachTagFromBookmark = async (
 	await bookmarkTagService.detachTagFromBookmark(
 		params.data.id,
 		params.data.tagId,
-		db,
+		createBookmarkTagRepository(db),
 	);
 	res.status(204).send();
 };

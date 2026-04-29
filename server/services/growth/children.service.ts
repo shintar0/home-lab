@@ -1,36 +1,30 @@
-import { eq } from "drizzle-orm";
-import { children } from "../../../db/schema/growth.js";
 import type { Children } from "../../../types/growth.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { ChildrenRepository } from "../../repositories/growth/children.repository.js";
 
 /**
  * [一覧取得] 全子供を取得
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo ChildrenRepository
  * @return 全子供の配列
  */
 export const getChildren = async (
-	db: typeof import("../../db.js").db,
+	repo: ChildrenRepository,
 ): Promise<Children[]> => {
-	return await db.select().from(children);
+	return await repo.findAll();
 };
 
 /**
  * [個別取得] IDで子供を取得
  * @param id 子供ID
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo ChildrenRepository
  * @return 子供
  * @throws {NotFoundError} 子供が見つからない場合
  */
 export const getChildById = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: ChildrenRepository,
 ): Promise<Children> => {
-	const result = await db
-		.select()
-		.from(children)
-		.where(eq(children.id, id))
-		.limit(1);
-	const child = result[0];
+	const child = await repo.findById(id);
 	if (!child) {
 		throw new NotFoundError(`Child with ID ${id} not found.`);
 	}
@@ -40,58 +34,48 @@ export const getChildById = async (
 /**
  * [新規作成] 子供を新規作成
  * @param newChild 新規作成する子供データ
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo ChildrenRepository
  * @returns 作成された子供
  */
 export const createChild = async (
 	newChild: Omit<Children, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db.js").db,
+	repo: ChildrenRepository,
 ): Promise<Children> => {
-	const result = await db.insert(children).values(newChild).returning();
-	return result[0];
+	return await repo.create(newChild);
 };
 
 /**
  * [更新] 子供を更新
  * @param id 子供ID
  * @param newChild 更新する子供データ
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo ChildrenRepository
  * @returns 更新された子供
+ * @throws {NotFoundError} 子供が見つからない場合
  */
 export const updateChild = async (
 	id: number,
 	newChild: Omit<Children, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db.js").db,
+	repo: ChildrenRepository,
 ): Promise<Children> => {
-	const result = await db
-		.update(children)
-		.set({
-			...newChild,
-			updated_at: new Date(),
-		})
-		.where(eq(children.id, id))
-		.returning();
-	if (!result || result.length === 0) {
+	const result = await repo.update(id, newChild);
+	if (!result) {
 		throw new NotFoundError(`Child with ID ${id} not found.`);
 	}
-	return result[0];
+	return result;
 };
 
 /**
  * [削除] 子供を削除
  * @param id 子供ID
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo ChildrenRepository
  * @throws {NotFoundError} 子供が見つからない場合
  */
 export const deleteChild = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: ChildrenRepository,
 ): Promise<void> => {
-	const result = await db
-		.delete(children)
-		.where(eq(children.id, id))
-		.returning();
-	if (!result || result.length === 0) {
+	const found = await repo.delete(id);
+	if (!found) {
 		throw new NotFoundError(`Child with ID ${id} not found.`);
 	}
 };

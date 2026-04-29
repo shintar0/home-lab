@@ -3,6 +3,7 @@ import { roundContentSchema } from "../../../validations/golf/rounds.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createRoundsRepository } from "../../repositories/golf/rounds.repository.js";
 import * as roundsService from "../../services/golf/rounds.service.js";
 
 /**
@@ -12,7 +13,8 @@ export const getAllRounds = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const rounds = await roundsService.getRounds(db);
+	const repo = createRoundsRepository(db);
+	const rounds = await roundsService.getRounds(repo);
 	res.json(rounds);
 };
 
@@ -27,7 +29,8 @@ export const getRoundById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const round = await roundsService.getRoundById(params.data.id, db);
+	const repo = createRoundsRepository(db);
+	const round = await roundsService.getRoundById(params.data.id, repo);
 	res.json(round);
 };
 
@@ -42,7 +45,8 @@ export const createRound = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid round data");
 	}
-	const createdRound = await roundsService.createRound(body.data, db);
+	const repo = createRoundsRepository(db);
+	const createdRound = await roundsService.createRound(body.data, repo);
 	res.status(201).json(createdRound);
 };
 
@@ -61,10 +65,11 @@ export const updateRound = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid round data");
 	}
+	const repo = createRoundsRepository(db);
 	const updatedRound = await roundsService.updateRound(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(updatedRound);
 };
@@ -80,6 +85,7 @@ export const deleteRound = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await roundsService.deleteRound(params.data.id, db);
+	const repo = createRoundsRepository(db);
+	await roundsService.deleteRound(params.data.id, repo);
 	res.status(204).send();
 };

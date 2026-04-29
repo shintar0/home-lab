@@ -3,13 +3,13 @@ import { movieThumbnailCreateBodySchema } from "../../../validations/movie/thumb
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createMovieThumbnailRepository } from "../../repositories/movie/movieThumbnail.repository.js";
 import * as thumbnailService from "../../services/movie/movieThumbnail.service.js";
 
 /**
  * GET /api/movie/:id/thumbnail - 動画のサムネイルを取得
  * @throws {BadRequestError} 無効なIDパラメータの場合
  * @throws {NotFoundError} サムネイルが存在しない場合
- * @returns サムネイルレコード（thumbnail は base64 WebP）
  */
 export const getMovieThumbnail = async (
 	req: Request,
@@ -19,16 +19,15 @@ export const getMovieThumbnail = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const result = await thumbnailService.getMovieThumbnail(params.data.id, db);
+	const repo = createMovieThumbnailRepository(db);
+	const result = await thumbnailService.getMovieThumbnail(params.data.id, repo);
 	res.json(result);
 };
 
 /**
  * POST /api/movie/:id/thumbnail - 動画のサムネイルを生成・保存
- * 指定秒数のフレームをffmpegで抽出してWebPに変換し、DBへupsertする
  * @throws {BadRequestError} 無効なIDまたはリクエストボディの場合
  * @throws {NotFoundError} 動画が見つからない場合
- * @returns 保存されたサムネイルレコード
  */
 export const upsertMovieThumbnail = async (
 	req: Request,
@@ -42,11 +41,12 @@ export const upsertMovieThumbnail = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid thumbnail data");
 	}
+	const repo = createMovieThumbnailRepository(db);
 	const result = await thumbnailService.upsertMovieThumbnail(
 		params.data.id,
 		body.data.source_sec,
 		body.data.crop_position,
-		db,
+		repo,
 	);
 	res.status(201).json(result);
 };
@@ -64,6 +64,7 @@ export const deleteMovieThumbnail = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await thumbnailService.deleteMovieThumbnail(params.data.id, db);
+	const repo = createMovieThumbnailRepository(db);
+	await thumbnailService.deleteMovieThumbnail(params.data.id, repo);
 	res.status(204).send();
 };

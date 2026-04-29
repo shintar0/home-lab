@@ -3,6 +3,7 @@ import { categoryGroupContentSchema } from "../../../validations/money/category-
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createCategoryGroupsRepository } from "../../repositories/money/category-groups.repository.js";
 import * as categoryGroupsService from "../../services/money/category-groups.service.js";
 
 /**
@@ -12,7 +13,8 @@ export const getAllCategoryGroups = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const groups = await categoryGroupsService.getCategoryGroups(db);
+	const repo = createCategoryGroupsRepository(db);
+	const groups = await categoryGroupsService.getCategoryGroups(repo);
 	res.json(groups);
 };
 
@@ -27,9 +29,10 @@ export const getCategoryGroupById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
+	const repo = createCategoryGroupsRepository(db);
 	const group = await categoryGroupsService.getCategoryGroupById(
 		params.data.id,
-		db,
+		repo,
 	);
 	res.json(group);
 };
@@ -45,9 +48,10 @@ export const createCategoryGroup = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid category group data");
 	}
+	const repo = createCategoryGroupsRepository(db);
 	const createdGroup = await categoryGroupsService.createCategoryGroup(
 		body.data,
-		db,
+		repo,
 	);
 	res.status(201).json(createdGroup);
 };
@@ -67,10 +71,11 @@ export const updateCategoryGroup = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid category group data");
 	}
+	const repo = createCategoryGroupsRepository(db);
 	const updatedGroup = await categoryGroupsService.updateCategoryGroup(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(updatedGroup);
 };
@@ -86,6 +91,7 @@ export const deleteCategoryGroup = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await categoryGroupsService.deleteCategoryGroup(params.data.id, db);
+	const repo = createCategoryGroupsRepository(db);
+	await categoryGroupsService.deleteCategoryGroup(params.data.id, repo);
 	res.status(204).send();
 };

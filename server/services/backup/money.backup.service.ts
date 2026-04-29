@@ -1,13 +1,6 @@
 import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
-import {
-	assets,
-	categories,
-	categoryGroups,
-	monthlyMemos,
-	records,
-} from "../../../db/schema/money.js";
 import { db } from "../../db.js";
 import {
 	deleteObjects,
@@ -16,6 +9,10 @@ import {
 	putObject,
 } from "../../lib/r2.js";
 import logger from "../../logger.js";
+import {
+	createMoneyBackupRepository,
+	type MoneyBackupRepository,
+} from "../../repositories/backup/money-backup.repository.js";
 
 const gzipAsync = promisify(gzip);
 
@@ -28,28 +25,9 @@ const MAX_BACKUP_FILES = 180;
 /**
  * バックアップ対象テーブルのデータをまとめて取得し JSON 化する
  */
-async function fetchAllData(): Promise<string> {
-	const [
-		assetsData,
-		monthlyMemosData,
-		recordsData,
-		categoriesData,
-		categoryGroupsData,
-	] = await Promise.all([
-		db.select().from(assets),
-		db.select().from(monthlyMemos),
-		db.select().from(records),
-		db.select().from(categories),
-		db.select().from(categoryGroups),
-	]);
-
-	return JSON.stringify({
-		assets: assetsData,
-		monthly_memos: monthlyMemosData,
-		records: recordsData,
-		categories: categoriesData,
-		category_groups: categoryGroupsData,
-	});
+async function fetchAllData(repo: MoneyBackupRepository): Promise<string> {
+	const data = await repo.fetchAllData();
+	return JSON.stringify(data);
 }
 
 /**
@@ -128,7 +106,8 @@ export async function runMoneyBackup(): Promise<{
 
 	// 1. データ取得
 	logger.info("[backup:money] データを取得中...");
-	const json = await fetchAllData();
+	const repo = createMoneyBackupRepository(db);
+	const json = await fetchAllData(repo);
 	logger.info(`[backup:money] データ取得完了 (${json.length} bytes)`);
 
 	// 2. 差分チェック

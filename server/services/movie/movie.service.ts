@@ -1,9 +1,6 @@
-import { and, eq, inArray } from "drizzle-orm";
-import { movieMovieTags, movies, movieTags } from "../../../db/schema/movie.js";
 import type {
 	Movie,
 	MovieDetail,
-	MovieTag,
 	MovieWithTags,
 } from "../../../types/movie.js";
 import type {
@@ -12,100 +9,44 @@ import type {
 } from "../../../validations/movie/movie.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 import { deleteObject, getPresignedUrl } from "../../lib/r2.js";
+import type {
+	FindMoviesOptions,
+	MovieRepository,
+} from "../../repositories/movie/movie.repository.js";
 
-/**
- * [一覧取得] 動画一覧をタグ込みで取得（hidden/super_secret/tag_id でフィルタリング）
- * @param hidden true のとき隠し動画のみ返す
- * @param superSecret true のときスーパーシークレット動画のみ返す
- * @param tagId 指定時はそのタグが付いた動画のみ返す
- * @param db Drizzle ORMのDBインスタンス
- * @returns タグ付き動画の配列
- */
+/** [一覧取得] 動画一覧をタグ込みで取得（hidden/super_secret/tag_id でフィルタリング） */
 export const getMovies = async (
-	hidden: boolean,
-	superSecret: boolean,
-	db: typeof import("../../db.js").db,
-	tagId?: number,
+	options: FindMoviesOptions,
+	repo: MovieRepository,
 ): Promise<MovieWithTags[]> => {
-	// super_secret=true の場合はスーパーシークレット動画のみ、
-	// hidden=true の場合は隠し動画のみ、それ以外は通常動画
-	const visibilityCondition = superSecret
-		? eq(movies.super_secret, true)
-		: hidden
-			? eq(movies.hidden, true)
-			: and(eq(movies.hidden, false), eq(movies.super_secret, false));
+	const movieRows = await repo.findAll(options);
+	if (movieRows.length === 0) return [];
 
-	let movieRows: Movie[];
-	if (tagId !== undefined) {
-		// タグIDでフィルタリング：movie_tags との INNER JOIN で絞り込む
-		const joined = await db
-			.selectDistinct({ movie: movies })
-			.from(movies)
-			.innerJoin(
-				movieMovieTags,
-				and(
-					eq(movieMovieTags.movie_id, movies.id),
-					eq(movieMovieTags.tag_id, tagId),
-				),
-			)
-			.where(visibilityCondition)
-			.orderBy(movies.created_at);
-		movieRows = joined.map((r) => r.movie);
-	} else {
-		movieRows = await db
-			.select()
-			.from(movies)
-			.where(visibilityCondition)
-			.orderBy(movies.created_at);
-	}
-
-	if (movieRows.length === 0) {
-		return [];
-	}
-
-	// 取得した動画に紐づくタグを一括取得してマージする
 	const movieIds = movieRows.map((m) => m.id);
-	const tagRows = await db
-		.select({
-			movie_id: movieMovieTags.movie_id,
-			tag: movieTags,
-		})
-		.from(movieMovieTags)
-		.innerJoin(movieTags, eq(movieMovieTags.tag_id, movieTags.id))
-		.where(inArray(movieMovieTags.movie_id, movieIds))
-		.orderBy(movieTags.name);
+	const tagRows = await repo.findTagsByMovieIds(movieIds);
 
-	// movie_id をキーにタグをグループ化する
-	const tagsByMovieId = new Map<number, MovieTag[]>();
+	const tagsByMovieId = new Map<number, (typeof tagRows)[number]["tag"][]>();
 	for (const row of tagRows) {
 		const list = tagsByMovieId.get(row.movie_id) ?? [];
 		list.push(row.tag);
 		tagsByMovieId.set(row.movie_id, list);
 	}
 
-	return movieRows.map((m) => ({
-		...m,
-		tags: tagsByMovieId.get(m.id) ?? [],
-	}));
+	return movieRows.map((m) => ({ ...m, tags: tagsByMovieId.get(m.id) ?? [] }));
 };
 
 /**
  * [1件取得] 動画を1件取得し、署名付き再生URLを生成して返す
- * @param id 動画ID
- * @param db Drizzle ORMのDBインスタンス
- * @returns 動画詳細（play_urlを含む）
  * @throws {NotFoundError} 動画が見つからない場合
  */
 export const getMovieById = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: MovieRepository,
 ): Promise<MovieDetail> => {
-	const rows = await db.select().from(movies).where(eq(movies.id, id));
-	if (rows.length === 0) {
+	const movie = await repo.findById(id);
+	if (!movie) {
 		throw new NotFoundError(`Movie with ID ${id} not found.`);
 	}
-	const movie = rows[0];
-
 	// 再生用の署名付きURLを生成（有効期限2時間）
 	const play_url = await getPresignedUrl(
 		movie.r2_key,
@@ -115,90 +56,53 @@ export const getMovieById = async (
 	return { ...movie, play_url };
 };
 
-/**
- * [新規作成] 動画を新規作成
- * @param body リクエストボディ（tag_idsが含まれる場合はタグも紐付ける）
- * @param db Drizzle ORMのDBインスタンス
- * @returns 作成された動画（タグ情報含む）
- */
+/** [新規作成] 動画を新規作成 */
 export const createMovie = async (
 	body: MovieCreateInput,
-	db: typeof import("../../db.js").db,
+	repo: MovieRepository,
 ): Promise<MovieWithTags> => {
-	const result = await db
-		.insert(movies)
-		.values({
-			title: body.title,
-			r2_key: body.r2_key,
-			duration_sec: body.duration_sec ?? null,
-			hidden: body.hidden ?? false,
-			super_secret: body.super_secret ?? false,
-		})
-		.returning();
-	const movie = result[0];
+	const movie = await repo.create({
+		title: body.title,
+		r2_key: body.r2_key,
+		duration_sec: body.duration_sec ?? null,
+		hidden: body.hidden ?? false,
+		super_secret: body.super_secret ?? false,
+	});
 
-	// 指定されたタグを動画に紐付ける
-	if (body.tag_ids.length > 0) {
-		await db
-			.insert(movieMovieTags)
-			.values(
-				body.tag_ids.map((tagId) => ({ movie_id: movie.id, tag_id: tagId })),
-			);
-	}
-
-	// 紐付けたタグを取得して返す
+	await repo.attachTags(movie.id, body.tag_ids);
 	const tags =
-		body.tag_ids.length > 0
-			? await db
-					.select({ tag: movieTags })
-					.from(movieMovieTags)
-					.innerJoin(movieTags, eq(movieMovieTags.tag_id, movieTags.id))
-					.where(eq(movieMovieTags.movie_id, movie.id))
-					.orderBy(movieTags.name)
-					.then((rows) => rows.map((r) => r.tag))
-			: [];
-
+		body.tag_ids.length > 0 ? await repo.findTagsByMovieId(movie.id) : [];
 	return { ...movie, tags };
 };
 
 /**
  * [更新] 動画のメタデータを更新
- * @param id 動画ID
- * @param body リクエストボディ
- * @param db Drizzle ORMのDBインスタンス
- * @returns 更新された動画
  * @throws {NotFoundError} 動画が見つからない場合
  */
 export const updateMovie = async (
 	id: number,
 	body: MovieUpdateInput,
-	db: typeof import("../../db.js").db,
+	repo: MovieRepository,
 ): Promise<Movie> => {
-	const result = await db
-		.update(movies)
-		.set({ ...body, updated_at: new Date() })
-		.where(eq(movies.id, id))
-		.returning();
-	if (result.length === 0) {
+	const updated = await repo.update(id, body);
+	if (!updated) {
 		throw new NotFoundError(`Movie with ID ${id} not found.`);
 	}
-	return result[0];
+	return updated;
 };
 
 /**
  * [削除] 動画をDBから削除し、R2のファイルも即時削除する
- * @param id 動画ID
- * @param db Drizzle ORMのDBインスタンス
  * @throws {NotFoundError} 動画が見つからない場合
  */
 export const deleteMovie = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: MovieRepository,
 ): Promise<void> => {
-	const result = await db.delete(movies).where(eq(movies.id, id)).returning();
-	if (result.length === 0) {
+	const deleted = await repo.delete(id);
+	if (!deleted) {
 		throw new NotFoundError(`Movie with ID ${id} not found.`);
 	}
 	// DBから削除後、R2のファイルを即時削除する
-	await deleteObject(result[0].r2_key, process.env.R2_MEDIA_BUCKET);
+	await deleteObject(deleted.r2_key, process.env.R2_MEDIA_BUCKET);
 };

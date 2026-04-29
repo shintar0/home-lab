@@ -6,6 +6,7 @@ import {
 } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createHistoriesRepository } from "../../repositories/recipe/histories.repository.js";
 import * as historiesService from "../../services/recipe/histories.service.js";
 
 /**
@@ -21,10 +22,10 @@ export const getAllRecipeHistories = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid date filter parameters");
 	}
+	const repo = createHistoriesRepository(db);
 	const histories = await historiesService.getRecipeHistories(
-		params.data.start_date,
-		params.data.end_date,
-		db,
+		{ startDate: params.data.start_date, endDate: params.data.end_date },
+		repo,
 	);
 	res.json(histories);
 };
@@ -43,9 +44,10 @@ export const getRecipeHistoryById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
+	const repo = createHistoriesRepository(db);
 	const history = await historiesService.getRecipeHistoryById(
 		params.data.id,
-		db,
+		repo,
 	);
 	res.json(history);
 };
@@ -65,9 +67,10 @@ export const createRecipeHistory = async (
 		throw new BadRequestError("Invalid history data");
 	}
 
+	const repo = createHistoriesRepository(db);
 	const createdHistory = await historiesService.createRecipeHistory(
 		body.data,
-		db,
+		repo,
 	);
 	res.status(201).json(createdHistory);
 };
@@ -92,10 +95,11 @@ export const updateRecipeHistory = async (
 		throw new BadRequestError("Invalid history data");
 	}
 
+	const repo = createHistoriesRepository(db);
 	const updatedHistory = await historiesService.updateRecipeHistory(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(updatedHistory);
 };
@@ -114,6 +118,7 @@ export const deleteRecipeHistory = async (
 		throw new BadRequestError("Invalid ID parameter");
 	}
 
-	await historiesService.deleteRecipeHistory(params.data.id, db);
+	const repo = createHistoriesRepository(db);
+	await historiesService.deleteRecipeHistory(params.data.id, repo);
 	res.status(204).send();
 };

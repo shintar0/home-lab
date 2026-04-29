@@ -1,8 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { eq } from "drizzle-orm";
-import { settings } from "../../../db/schema/common.js";
-
-type Db = typeof import("../../db.js").db;
+import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
 
 const PASSWORD_HASH_KEY = "auth.settings_password_hash";
 const PASSWORD_SALT_KEY = "auth.settings_password_salt";
@@ -21,7 +18,7 @@ const hashPassword = (password: string, salt: string): string => {
  * ソルトと HMAC ハッシュを settings テーブルに保存する
  */
 const setupPasswordByKey = async (
-	db: Db,
+	repo: SettingsRepository,
 	password: string,
 	hashKey: string,
 	saltKey: string,
@@ -29,28 +26,18 @@ const setupPasswordByKey = async (
 	const salt = randomBytes(32).toString("hex");
 	const hash = hashPassword(password, salt);
 
-	await db
-		.insert(settings)
-		.values({ key: saltKey, value: salt })
-		.onConflictDoUpdate({ target: settings.key, set: { value: salt } });
-
-	await db
-		.insert(settings)
-		.values({ key: hashKey, value: hash })
-		.onConflictDoUpdate({ target: settings.key, set: { value: hash } });
+	await repo.upsert({ key: saltKey, value: salt });
+	await repo.upsert({ key: hashKey, value: hash });
 };
 
 /**
  * 指定キーでパスワードが設定済みかどうかを確認
  */
 const isPasswordConfiguredByKey = async (
-	db: Db,
+	repo: SettingsRepository,
 	hashKey: string,
 ): Promise<boolean> => {
-	const [row] = await db
-		.select()
-		.from(settings)
-		.where(eq(settings.key, hashKey));
+	const row = await repo.findByKey(hashKey);
 	return !!row;
 };
 
@@ -59,20 +46,15 @@ const isPasswordConfiguredByKey = async (
  * タイミング攻撃を防ぐため timingSafeEqual を使用
  */
 const verifyPasswordByKey = async (
-	db: Db,
+	repo: SettingsRepository,
 	password: string,
 	hashKey: string,
 	saltKey: string,
 ): Promise<boolean> => {
-	const [saltRow] = await db
-		.select()
-		.from(settings)
-		.where(eq(settings.key, saltKey));
-
-	const [hashRow] = await db
-		.select()
-		.from(settings)
-		.where(eq(settings.key, hashKey));
+	const [saltRow, hashRow] = await Promise.all([
+		repo.findByKey(saltKey),
+		repo.findByKey(hashKey),
+	]);
 
 	if (!saltRow?.value || !hashRow?.value) {
 		return false;
@@ -96,19 +78,24 @@ const verifyPasswordByKey = async (
  * ソルトと HMAC ハッシュを settings テーブルに保存する
  */
 export const setupSettingsPassword = async (
-	db: Db,
+	repo: SettingsRepository,
 	password: string,
 ): Promise<void> => {
-	return setupPasswordByKey(db, password, PASSWORD_HASH_KEY, PASSWORD_SALT_KEY);
+	return setupPasswordByKey(
+		repo,
+		password,
+		PASSWORD_HASH_KEY,
+		PASSWORD_SALT_KEY,
+	);
 };
 
 /**
  * 設定パスワードが設定済みかどうかを確認
  */
 export const isSettingsPasswordConfigured = async (
-	db: Db,
+	repo: SettingsRepository,
 ): Promise<boolean> => {
-	return isPasswordConfiguredByKey(db, PASSWORD_HASH_KEY);
+	return isPasswordConfiguredByKey(repo, PASSWORD_HASH_KEY);
 };
 
 /**
@@ -116,11 +103,11 @@ export const isSettingsPasswordConfigured = async (
  * タイミング攻撃を防ぐため timingSafeEqual を使用
  */
 export const verifySettingsPassword = async (
-	db: Db,
+	repo: SettingsRepository,
 	password: string,
 ): Promise<boolean> => {
 	return verifyPasswordByKey(
-		db,
+		repo,
 		password,
 		PASSWORD_HASH_KEY,
 		PASSWORD_SALT_KEY,
@@ -133,11 +120,11 @@ export const verifySettingsPassword = async (
  * スーパーシークレットパスワードを設定（初回 or 更新）
  */
 export const setupSuperSecretPassword = async (
-	db: Db,
+	repo: SettingsRepository,
 	password: string,
 ): Promise<void> => {
 	return setupPasswordByKey(
-		db,
+		repo,
 		password,
 		SUPER_SECRET_HASH_KEY,
 		SUPER_SECRET_SALT_KEY,
@@ -148,20 +135,20 @@ export const setupSuperSecretPassword = async (
  * スーパーシークレットパスワードが設定済みかどうかを確認
  */
 export const isSuperSecretPasswordConfigured = async (
-	db: Db,
+	repo: SettingsRepository,
 ): Promise<boolean> => {
-	return isPasswordConfiguredByKey(db, SUPER_SECRET_HASH_KEY);
+	return isPasswordConfiguredByKey(repo, SUPER_SECRET_HASH_KEY);
 };
 
 /**
  * スーパーシークレットパスワードを検証する
  */
 export const verifySuperSecretPassword = async (
-	db: Db,
+	repo: SettingsRepository,
 	password: string,
 ): Promise<boolean> => {
 	return verifyPasswordByKey(
-		db,
+		repo,
 		password,
 		SUPER_SECRET_HASH_KEY,
 		SUPER_SECRET_SALT_KEY,

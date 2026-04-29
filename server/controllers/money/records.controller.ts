@@ -6,6 +6,8 @@ import {
 } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createAssetsRepository } from "../../repositories/money/assets.repository.js";
+import { createRecordsRepository } from "../../repositories/money/records.repository.js";
 import * as recordsService from "../../services/money/records.service.js";
 
 /**
@@ -25,7 +27,7 @@ export const getAllRecords = async (
 		params.data.start_month,
 		params.data.end_year,
 		params.data.end_month,
-		db,
+		createRecordsRepository(db),
 	);
 	res.json(records);
 };
@@ -41,7 +43,10 @@ export const getRecordById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const record = await recordsService.getRecordById(params.data.id, db);
+	const record = await recordsService.getRecordById(
+		params.data.id,
+		createRecordsRepository(db),
+	);
 	res.json(record);
 };
 
@@ -56,7 +61,11 @@ export const upsertRecord = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid record data");
 	}
-	const record = await recordsService.upsertRecord(body.data, db);
+	const record = await recordsService.upsertRecord(
+		body.data,
+		createRecordsRepository(db),
+		createAssetsRepository(db),
+	);
 	res.json(record);
 };
 
@@ -71,6 +80,10 @@ export const deleteRecord = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await recordsService.deleteRecord(params.data.id, db);
+	await recordsService.deleteRecord(
+		params.data.id,
+		createRecordsRepository(db),
+		createAssetsRepository(db),
+	);
 	res.status(204).send();
 };

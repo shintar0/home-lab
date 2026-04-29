@@ -3,6 +3,7 @@ import { dayGenreContentSchema } from "../../../validations/anniversary/dayGenre
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createDayGenresRepository } from "../../repositories/anniversary/dayGenres.repository.js";
 import * as dayGenresService from "../../services/anniversary/dayGenres.service.js";
 
 /**
@@ -18,9 +19,10 @@ export const getDayGenresByDayId = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid dayId parameter");
 	}
+	const repo = createDayGenresRepository(db);
 	const result = await dayGenresService.getAnniversaryDayGenresByDayId(
 		params.data.id,
-		db,
+		repo,
 	);
 	res.json(result);
 };
@@ -38,9 +40,10 @@ export const createDayGenre = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid day-genre data");
 	}
+	const repo = createDayGenresRepository(db);
 	const created = await dayGenresService.createAnniversaryDayGenre(
 		body.data,
-		db,
+		repo,
 	);
 	res.status(201).json(created);
 };
@@ -58,6 +61,7 @@ export const deleteDayGenre = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await dayGenresService.deleteAnniversaryDayGenre(params.data.id, db);
+	const repo = createDayGenresRepository(db);
+	await dayGenresService.deleteAnniversaryDayGenre(params.data.id, repo);
 	res.status(204).send();
 };

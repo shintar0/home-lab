@@ -1,7 +1,8 @@
-import { and, between, eq, sql } from "drizzle-orm";
 import { monthlyMemos } from "../../../db/schema/money.js";
 import { ForbiddenError } from "../../errors/ForbiddenError.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { AssetsRepository } from "../../repositories/money/assets.repository.js";
+import type { MonthlyMemosRepository } from "../../repositories/money/monthly-memos.repository.js";
 import { isMonthLocked } from "./assets.service.js";
 
 type MonthlyMemos = typeof monthlyMemos.$inferSelect;
@@ -12,28 +13,18 @@ type MonthlyMemos = typeof monthlyMemos.$inferSelect;
  * @param startMonth 取得開始月
  * @param endYear 取得終了年
  * @param endMonth 取得終了月
- * @param db Drizzle ORMのDBインスタンス
+ * @param repo MonthlyMemosRepository
  */
 export const getMonthlyMemos = async (
 	startYear: number,
 	startMonth: number,
 	endYear: number,
 	endMonth: number,
-	db: typeof import("../../db.js").db,
+	repo: MonthlyMemosRepository,
 ): Promise<MonthlyMemos[]> => {
-	// monthlyMemosのyear+monthでbetween検索
 	const start = startYear * 100 + startMonth;
 	const end = endYear * 100 + endMonth;
-	return await db
-		.select()
-		.from(monthlyMemos)
-		.where(
-			between(
-				sql`${monthlyMemos.year} * 100 + ${monthlyMemos.month}`,
-				start,
-				end,
-			),
-		);
+	return repo.findByRange(start, end);
 };
 
 /**
@@ -41,14 +32,9 @@ export const getMonthlyMemos = async (
  */
 export const getMonthlyMemoById = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: MonthlyMemosRepository,
 ): Promise<MonthlyMemos> => {
-	const result = await db
-		.select()
-		.from(monthlyMemos)
-		.where(eq(monthlyMemos.id, id))
-		.limit(1);
-	const memo = result[0];
+	const memo = await repo.findById(id);
 	if (!memo) {
 		throw new NotFoundError(`Monthly memo with ID ${id} not found.`);
 	}
@@ -60,40 +46,18 @@ export const getMonthlyMemoById = async (
  */
 export const upsertMonthlyMemo = async (
 	newMemo: Omit<MonthlyMemos, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db.js").db,
+	repo: MonthlyMemosRepository,
+	assetsRepo: AssetsRepository,
 ): Promise<MonthlyMemos> => {
-	// ロックされている月は更新不可
-	if (await isMonthLocked(newMemo.year, newMemo.month, db)) {
+	if (await isMonthLocked(newMemo.year, newMemo.month, assetsRepo)) {
 		throw new ForbiddenError("この月はロックされています。");
 	}
-	// 既存レコードをyear+monthで検索
-	const existing = await db
-		.select()
-		.from(monthlyMemos)
-		.where(
-			and(
-				eq(monthlyMemos.year, newMemo.year),
-				eq(monthlyMemos.month, newMemo.month),
-			),
-		)
-		.limit(1);
 
-	if (existing.length > 0) {
-		// 更新
-		const result = await db
-			.update(monthlyMemos)
-			.set({
-				...newMemo,
-				updated_at: new Date(),
-			})
-			.where(eq(monthlyMemos.id, existing[0].id))
-			.returning();
-		return result[0];
+	const existing = await repo.findByYearMonth(newMemo.year, newMemo.month);
+	if (existing) {
+		return repo.update(existing.id, newMemo);
 	}
-
-	// 新規作成
-	const result = await db.insert(monthlyMemos).values(newMemo).returning();
-	return result[0];
+	return repo.create(newMemo);
 };
 
 /**
@@ -101,19 +65,15 @@ export const upsertMonthlyMemo = async (
  */
 export const deleteMonthlyMemo = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: MonthlyMemosRepository,
+	assetsRepo: AssetsRepository,
 ): Promise<void> => {
-	// 削除前にロック確認
-	const target = await db
-		.select()
-		.from(monthlyMemos)
-		.where(eq(monthlyMemos.id, id))
-		.limit(1);
-	if (!target[0]) {
+	const target = await repo.findById(id);
+	if (!target) {
 		throw new NotFoundError(`Monthly memo with ID ${id} not found.`);
 	}
-	if (await isMonthLocked(target[0].year, target[0].month, db)) {
+	if (await isMonthLocked(target.year, target.month, assetsRepo)) {
 		throw new ForbiddenError("この月はロックされています。");
 	}
-	await db.delete(monthlyMemos).where(eq(monthlyMemos.id, id));
+	await repo.delete(id);
 };

@@ -6,6 +6,7 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createEntriesRepository } from "../../repositories/password/entries.repository.js";
 import * as entriesService from "../../services/password/entries.service.js";
 
 /**
@@ -20,11 +21,11 @@ export const getAllPasswordEntries = async (
 	if (!query.success) {
 		throw new BadRequestError("Invalid query parameters");
 	}
-	const entries = await entriesService.getPasswordEntries(
-		db,
-		query.data.q,
-		query.data.loginType,
-	);
+	const repo = createEntriesRepository(db);
+	const entries = await entriesService.getPasswordEntries(repo, {
+		q: query.data.q,
+		loginType: query.data.loginType,
+	});
 	res.json(entries);
 };
 
@@ -41,7 +42,8 @@ export const createPasswordEntry = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid entry data");
 	}
-	const entry = await entriesService.createPasswordEntry(body.data, db);
+	const repo = createEntriesRepository(db);
+	const entry = await entriesService.createPasswordEntry(body.data, repo);
 	res.status(201).json(entry);
 };
 
@@ -63,10 +65,11 @@ export const updatePasswordEntry = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid entry data");
 	}
+	const repo = createEntriesRepository(db);
 	const entry = await entriesService.updatePasswordEntry(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(entry);
 };
@@ -85,6 +88,7 @@ export const deletePasswordEntry = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await entriesService.deletePasswordEntry(params.data.id, db);
+	const repo = createEntriesRepository(db);
+	await entriesService.deletePasswordEntry(params.data.id, repo);
 	res.status(204).send();
 };

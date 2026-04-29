@@ -7,6 +7,7 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createKaraokeSituationRepository } from "../../repositories/karaoke/karaokeSituation.repository.js";
 import * as karaokeSituationService from "../../services/karaoke/karaokeSituation.service.js";
 
 /** :id と :situationId を両方持つルートパラメータスキーマ */
@@ -22,20 +23,19 @@ const situationIdParamSchema = z.object({
 
 /**
  * GET /api/karaoke/situations - シチュエーション一覧を取得
- * @returns シチュエーションの配列
  */
 export const getAllKaraokeSituations = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await karaokeSituationService.getKaraokeSituations(db);
+	const repo = createKaraokeSituationRepository(db);
+	const result = await karaokeSituationService.getKaraokeSituations(repo);
 	res.json(result);
 };
 
 /**
  * POST /api/karaoke/situations - シチュエーションを新規作成
  * @throws {BadRequestError} 無効なリクエストボディの場合
- * @returns 作成されたシチュエーション
  */
 export const createKaraokeSituation = async (
 	req: Request,
@@ -45,9 +45,10 @@ export const createKaraokeSituation = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid situation data");
 	}
+	const repo = createKaraokeSituationRepository(db);
 	const situation = await karaokeSituationService.createKaraokeSituation(
 		body.data.name,
-		db,
+		repo,
 	);
 	res.status(201).json(situation);
 };
@@ -65,9 +66,10 @@ export const deleteKaraokeSituation = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid situation ID parameter");
 	}
+	const repo = createKaraokeSituationRepository(db);
 	await karaokeSituationService.deleteKaraokeSituation(
 		params.data.situationId,
-		db,
+		repo,
 	);
 	res.status(204).send();
 };
@@ -75,7 +77,6 @@ export const deleteKaraokeSituation = async (
 /**
  * GET /api/karaoke/:id/situations - 指定曲のシチュエーション一覧を取得
  * @throws {BadRequestError} 無効なIDパラメータの場合
- * @returns シチュエーションの配列
  */
 export const getSituationsByKaraokeSongId = async (
 	req: Request,
@@ -85,9 +86,10 @@ export const getSituationsByKaraokeSongId = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
+	const repo = createKaraokeSituationRepository(db);
 	const situations = await karaokeSituationService.getSituationsBySongId(
 		params.data.id,
-		db,
+		repo,
 	);
 	res.json(situations);
 };
@@ -95,7 +97,6 @@ export const getSituationsByKaraokeSongId = async (
 /**
  * POST /api/karaoke/:id/situations - 曲にシチュエーションを付ける
  * @throws {BadRequestError} 無効なIDパラメータまたはリクエストボディの場合
- * @returns 作成された紐付けレコード
  */
 export const attachSituationToKaraokeSong = async (
 	req: Request,
@@ -109,10 +110,11 @@ export const attachSituationToKaraokeSong = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid situation data");
 	}
+	const repo = createKaraokeSituationRepository(db);
 	const relation = await karaokeSituationService.attachSituationToSong(
 		params.data.id,
 		body.data.situation_id,
-		db,
+		repo,
 	);
 	res.status(201).json(relation);
 };
@@ -130,10 +132,11 @@ export const detachSituationFromKaraokeSong = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
+	const repo = createKaraokeSituationRepository(db);
 	await karaokeSituationService.detachSituationFromSong(
 		params.data.id,
 		params.data.situationId,
-		db,
+		repo,
 	);
 	res.status(204).send();
 };

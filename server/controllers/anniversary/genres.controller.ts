@@ -3,6 +3,7 @@ import { genreContentSchema } from "../../../validations/anniversary/genres.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createGenresRepository } from "../../repositories/anniversary/genres.repository.js";
 import * as genresService from "../../services/anniversary/genres.service.js";
 
 /**
@@ -13,7 +14,8 @@ export const getAllAnniversaryGenres = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await genresService.getAnniversaryGenres(db);
+	const repo = createGenresRepository(db);
+	const result = await genresService.getAnniversaryGenres(repo);
 	res.json(result);
 };
 
@@ -31,9 +33,10 @@ export const getAnniversaryGenreById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
+	const repo = createGenresRepository(db);
 	const result = await genresService.getAnniversaryGenreById(
 		params.data.id,
-		db,
+		repo,
 	);
 	res.json(result);
 };
@@ -51,7 +54,8 @@ export const createAnniversaryGenre = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid genre data");
 	}
-	const created = await genresService.createAnniversaryGenre(body.data, db);
+	const repo = createGenresRepository(db);
+	const created = await genresService.createAnniversaryGenre(body.data, repo);
 	res.status(201).json(created);
 };
 
@@ -73,10 +77,11 @@ export const updateAnniversaryGenre = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid genre data");
 	}
+	const repo = createGenresRepository(db);
 	const updated = await genresService.updateAnniversaryGenre(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(updated);
 };
@@ -94,6 +99,7 @@ export const deleteAnniversaryGenre = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await genresService.deleteAnniversaryGenre(params.data.id, db);
+	const repo = createGenresRepository(db);
+	await genresService.deleteAnniversaryGenre(params.data.id, repo);
 	res.status(204).send();
 };

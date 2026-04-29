@@ -1,86 +1,57 @@
-import { asc, eq } from "drizzle-orm";
-import { categoryGroups } from "../../../db/schema/money.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
+import type { CategoryGroupsRepository } from "../../repositories/money/category-groups.repository.js";
 
-type CategoryGroups = typeof categoryGroups.$inferSelect;
+type CategoryGroups = Awaited<
+	ReturnType<CategoryGroupsRepository["findAll"]>
+>[number];
 
-/**
- * [一覧取得] 全カテゴリグループを取得
- */
+/** [一覧取得] 全カテゴリグループを取得 */
 export const getCategoryGroups = async (
-	db: typeof import("../../db.js").db,
+	repo: CategoryGroupsRepository,
 ): Promise<CategoryGroups[]> => {
-	// 名前昇順で並べる
-	return await db
-		.select()
-		.from(categoryGroups)
-		.orderBy(asc(categoryGroups.name));
+	return await repo.findAll();
 };
 
-/**
- * [個別取得] IDでカテゴリグループを取得
- */
+/** [個別取得] IDでカテゴリグループを取得 */
 export const getCategoryGroupById = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: CategoryGroupsRepository,
 ): Promise<CategoryGroups> => {
-	const result = await db
-		.select()
-		.from(categoryGroups)
-		.where(eq(categoryGroups.id, id))
-		.limit(1);
-	const group = result[0];
+	const group = await repo.findById(id);
 	if (!group) {
 		throw new NotFoundError(`Category group with ID ${id} not found.`);
 	}
 	return group;
 };
 
-/**
- * [新規作成] カテゴリグループを新規作成
- */
+/** [新規作成] カテゴリグループを新規作成 */
 export const createCategoryGroup = async (
 	newGroup: Omit<CategoryGroups, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db.js").db,
+	repo: CategoryGroupsRepository,
 ): Promise<CategoryGroups> => {
-	const result = await db.insert(categoryGroups).values(newGroup).returning();
-	return result[0];
+	return await repo.create(newGroup);
 };
 
-/**
- * [更新] カテゴリグループを更新
- */
+/** [更新] カテゴリグループを更新 */
 export const updateCategoryGroup = async (
 	id: number,
 	newGroup: Omit<CategoryGroups, "id" | "created_at" | "updated_at">,
-	db: typeof import("../../db.js").db,
+	repo: CategoryGroupsRepository,
 ): Promise<CategoryGroups> => {
-	const result = await db
-		.update(categoryGroups)
-		.set({
-			...newGroup,
-			updated_at: new Date(),
-		})
-		.where(eq(categoryGroups.id, id))
-		.returning();
-	if (!result || result.length === 0) {
+	const result = await repo.update(id, newGroup);
+	if (!result) {
 		throw new NotFoundError(`Category group with ID ${id} not found.`);
 	}
-	return result[0];
+	return result;
 };
 
-/**
- * [削除] カテゴリグループを削除
- */
+/** [削除] カテゴリグループを削除 */
 export const deleteCategoryGroup = async (
 	id: number,
-	db: typeof import("../../db.js").db,
+	repo: CategoryGroupsRepository,
 ): Promise<void> => {
-	const result = await db
-		.delete(categoryGroups)
-		.where(eq(categoryGroups.id, id))
-		.returning();
-	if (!result || result.length === 0) {
+	const found = await repo.delete(id);
+	if (!found) {
 		throw new NotFoundError(`Category group with ID ${id} not found.`);
 	}
 };

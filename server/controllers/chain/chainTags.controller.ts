@@ -3,6 +3,7 @@ import { chainTagBodySchema } from "../../../validations/chain/chainTags.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createChainTagsRepository } from "../../repositories/chain/chainTags.repository.js";
 import * as chainTagsService from "../../services/chain/chainTags.service.js";
 
 /**
@@ -13,7 +14,8 @@ export const getAllChainTags = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await chainTagsService.getChainTags(db);
+	const repo = createChainTagsRepository(db);
+	const result = await chainTagsService.getChainTags(repo);
 	res.json(result);
 };
 
@@ -30,7 +32,8 @@ export const createChainTag = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid chain tag data");
 	}
-	const tag = await chainTagsService.createChainTag(body.data.name, db);
+	const repo = createChainTagsRepository(db);
+	const tag = await chainTagsService.createChainTag(body.data.name, repo);
 	res.status(201).json(tag);
 };
 
@@ -47,6 +50,7 @@ export const deleteChainTag = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await chainTagsService.deleteChainTag(params.data.id, db);
+	const repo = createChainTagsRepository(db);
+	await chainTagsService.deleteChainTag(params.data.id, repo);
 	res.status(204).send();
 };

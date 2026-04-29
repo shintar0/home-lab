@@ -3,6 +3,7 @@ import { dayContentSchema } from "../../../validations/anniversary/days.js";
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createDaysRepository } from "../../repositories/anniversary/days.repository.js";
 import * as daysService from "../../services/anniversary/days.service.js";
 
 /**
@@ -13,7 +14,8 @@ export const getNextAnniversaryDay = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await daysService.getNextAnniversaryDay(db);
+	const repo = createDaysRepository(db);
+	const result = await daysService.getNextAnniversaryDay(repo);
 	res.json(result);
 };
 
@@ -25,7 +27,8 @@ export const getAllAnniversaryDays = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await daysService.getAnniversaryDays(db);
+	const repo = createDaysRepository(db);
+	const result = await daysService.getAnniversaryDays(repo);
 	res.json(result);
 };
 
@@ -46,7 +49,8 @@ export const getAnniversaryDaysByMonth = async (
 	if (!Number.isInteger(year) || year < 1) {
 		throw new BadRequestError("Invalid year parameter.");
 	}
-	const result = await daysService.getAnniversaryDaysByMonth(month, year, db);
+	const repo = createDaysRepository(db);
+	const result = await daysService.getAnniversaryDaysByMonth(month, year, repo);
 	res.json(result);
 };
 
@@ -64,7 +68,8 @@ export const getAnniversaryDayById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const result = await daysService.getAnniversaryDayById(params.data.id, db);
+	const repo = createDaysRepository(db);
+	const result = await daysService.getAnniversaryDayById(params.data.id, repo);
 	res.json(result);
 };
 
@@ -81,6 +86,7 @@ export const createAnniversaryDay = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid day data");
 	}
+	const repo = createDaysRepository(db);
 	const created = await daysService.createAnniversaryDay(
 		{
 			...body.data,
@@ -88,7 +94,7 @@ export const createAnniversaryDay = async (
 			repeat_type: body.data.repeat_type ?? null,
 			memo: body.data.memo ?? null,
 		},
-		db,
+		repo,
 	);
 	res.status(201).json(created);
 };
@@ -111,6 +117,7 @@ export const updateAnniversaryDay = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid day data");
 	}
+	const repo = createDaysRepository(db);
 	const updated = await daysService.updateAnniversaryDay(
 		params.data.id,
 		{
@@ -119,7 +126,7 @@ export const updateAnniversaryDay = async (
 			repeat_type: body.data.repeat_type ?? null,
 			memo: body.data.memo ?? null,
 		},
-		db,
+		repo,
 	);
 	res.json(updated);
 };
@@ -137,6 +144,7 @@ export const deleteAnniversaryDay = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await daysService.deleteAnniversaryDay(params.data.id, db);
+	const repo = createDaysRepository(db);
+	await daysService.deleteAnniversaryDay(params.data.id, repo);
 	res.status(204).send();
 };

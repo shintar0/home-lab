@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { standardGrowthDataQuerySchema } from "../../../validations/growth/standard-growth-data.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createStandardGrowthDataRepository } from "../../repositories/growth/standard-growth-data.repository.js";
 import * as standardGrowthDataService from "../../services/growth/standard-growth-data.service.js";
 
 /**
@@ -19,7 +20,7 @@ export const getStandardGrowthDataController = async (
 	}
 	const result = await standardGrowthDataService.getStandardGrowthData(
 		query.data.sex,
-		db,
+		createStandardGrowthDataRepository(db),
 	);
 	res.status(200).json(result);
 };

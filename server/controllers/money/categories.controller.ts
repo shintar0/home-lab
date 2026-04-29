@@ -3,6 +3,7 @@ import { categoryContentSchema } from "../../../validations/money/categories.js"
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createCategoriesRepository } from "../../repositories/money/categories.repository.js";
 import * as categoriesService from "../../services/money/categories.service.js";
 
 /**
@@ -12,7 +13,8 @@ export const getAllCategories = async (
 	_: Request,
 	res: Response,
 ): Promise<void> => {
-	const categories = await categoriesService.getCategories(db);
+	const repo = createCategoriesRepository(db);
+	const categories = await categoriesService.getCategories(repo);
 	res.json(categories);
 };
 
@@ -27,7 +29,11 @@ export const getCategoryById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const category = await categoriesService.getCategoryById(params.data.id, db);
+	const repo = createCategoriesRepository(db);
+	const category = await categoriesService.getCategoryById(
+		params.data.id,
+		repo,
+	);
 	res.json(category);
 };
 
@@ -42,7 +48,11 @@ export const createCategory = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid category data");
 	}
-	const createdCategory = await categoriesService.createCategory(body.data, db);
+	const repo = createCategoriesRepository(db);
+	const createdCategory = await categoriesService.createCategory(
+		body.data,
+		repo,
+	);
 	res.status(201).json(createdCategory);
 };
 
@@ -61,10 +71,11 @@ export const updateCategory = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid category data");
 	}
+	const repo = createCategoriesRepository(db);
 	const updatedCategory = await categoriesService.updateCategory(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(updatedCategory);
 };
@@ -80,6 +91,7 @@ export const deleteCategory = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await categoriesService.deleteCategory(params.data.id, db);
+	const repo = createCategoriesRepository(db);
+	await categoriesService.deleteCategory(params.data.id, repo);
 	res.status(204).send();
 };

@@ -9,6 +9,7 @@ import {
 	scores,
 } from "../../../db/schema/golf.js";
 import { db } from "../../db.js";
+import { createRoundBulkRepository } from "../../repositories/golf/roundBulk.repository.js";
 import {
 	createRoundBulk,
 	deleteRoundBulk,
@@ -62,7 +63,7 @@ describe("golf.round-bulk.service", () => {
 					club: { type: "existing", club_id: existingClubId },
 					courses: [{ type: "existing", course_id: existingCourseId }],
 				},
-				db,
+				createRoundBulkRepository(db),
 			);
 
 			expect(result.round_id).toBeDefined();
@@ -92,7 +93,7 @@ describe("golf.round-bulk.service", () => {
 						},
 					],
 				},
-				db,
+				createRoundBulkRepository(db),
 			);
 
 			expect(result.round_id).toBeDefined();
@@ -127,7 +128,7 @@ describe("golf.round-bulk.service", () => {
 						putters: 2,
 					})),
 				},
-				db,
+				createRoundBulkRepository(db),
 			);
 
 			expect(result.score_ids.length).toBe(9);
@@ -158,7 +159,7 @@ describe("golf.round-bulk.service", () => {
 						{ type: "existing", course_id: course2[0].id },
 					],
 				},
-				db,
+				createRoundBulkRepository(db),
 			);
 
 			expect(result.course_ids.length).toBe(2);
@@ -182,7 +183,7 @@ describe("golf.round-bulk.service", () => {
 						club: { type: "existing", club_id: 99999 },
 						courses: [{ type: "existing", course_id: existingCourseId }],
 					},
-					db,
+					createRoundBulkRepository(db),
 				),
 			).rejects.toThrow("Club with ID 99999 not found.");
 		});
@@ -195,7 +196,7 @@ describe("golf.round-bulk.service", () => {
 						club: { type: "existing", club_id: existingClubId },
 						courses: [{ type: "existing", course_id: 99999 }],
 					},
-					db,
+					createRoundBulkRepository(db),
 				),
 			).rejects.toThrow("Course with ID 99999 not found.");
 		});
@@ -209,7 +210,7 @@ describe("golf.round-bulk.service", () => {
 					club: { type: "existing", club_id: existingClubId },
 					courses: [{ type: "existing", course_id: existingCourseId }],
 				},
-				db,
+				createRoundBulkRepository(db),
 			);
 
 			const secondCourseRows = await db
@@ -244,7 +245,7 @@ describe("golf.round-bulk.service", () => {
 						putters: 2,
 					})),
 				},
-				db,
+				createRoundBulkRepository(db),
 			);
 
 			const roundCourseRows = await db
@@ -273,7 +274,7 @@ describe("golf.round-bulk.service", () => {
 						club: { type: "existing", club_id: existingClubId },
 						courses: [{ type: "existing", course_id: existingCourseId }],
 					},
-					db,
+					createRoundBulkRepository(db),
 				),
 			).rejects.toThrow("Round with ID 99999 not found.");
 		});
@@ -292,10 +293,10 @@ describe("golf.round-bulk.service", () => {
 						putters: 2,
 					})),
 				},
-				db,
+				createRoundBulkRepository(db),
 			);
 
-			await deleteRoundBulk(created.round_id, db);
+			await deleteRoundBulk(created.round_id, createRoundBulkRepository(db));
 
 			const roundRows = await db
 				.select()
@@ -316,9 +317,9 @@ describe("golf.round-bulk.service", () => {
 		});
 
 		it("存在しないラウンドIDはNotFoundErrorを返す", async () => {
-			await expect(deleteRoundBulk(99999, db)).rejects.toThrow(
-				"Round with ID 99999 not found.",
-			);
+			await expect(
+				deleteRoundBulk(99999, createRoundBulkRepository(db)),
+			).rejects.toThrow("Round with ID 99999 not found.");
 		});
 	});
 });

@@ -7,6 +7,7 @@ import {
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createBookmarksRepository } from "../../repositories/bookmark/bookmarks.repository.js";
 import * as bookmarksService from "../../services/bookmark/bookmarks.service.js";
 
 /**
@@ -22,10 +23,10 @@ export const getAllBookmarks = async (
 	if (!query.success) {
 		throw new BadRequestError("Invalid query parameters");
 	}
+	const repo = createBookmarksRepository(db);
 	const result = await bookmarksService.getBookmarks(
-		query.data.hidden,
-		db,
-		query.data.tag_id,
+		{ hidden: query.data.hidden, tagId: query.data.tag_id },
+		repo,
 	);
 	res.json(result);
 };
@@ -44,7 +45,8 @@ export const getBookmarkById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const bookmark = await bookmarksService.getBookmarkById(params.data.id, db);
+	const repo = createBookmarksRepository(db);
+	const bookmark = await bookmarksService.getBookmarkById(params.data.id, repo);
 	res.json(bookmark);
 };
 
@@ -84,7 +86,8 @@ export const createBookmark = async (
 		throw new BadRequestError("Invalid bookmark data");
 	}
 	const meta = await bookmarksService.fetchUrlMeta(body.data.url);
-	const bookmark = await bookmarksService.createBookmark(body.data, meta, db);
+	const repo = createBookmarksRepository(db);
+	const bookmark = await bookmarksService.createBookmark(body.data, meta, repo);
 	res.status(201).json(bookmark);
 };
 
@@ -106,10 +109,11 @@ export const updateBookmark = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid bookmark data");
 	}
+	const repo = createBookmarksRepository(db);
 	const bookmark = await bookmarksService.updateBookmark(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(bookmark);
 };
@@ -127,6 +131,7 @@ export const deleteBookmark = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await bookmarksService.deleteBookmark(params.data.id, db);
+	const repo = createBookmarksRepository(db);
+	await bookmarksService.deleteBookmark(params.data.id, repo);
 	res.status(204).send();
 };

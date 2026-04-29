@@ -1,6 +1,5 @@
-import { desc, eq, inArray } from "drizzle-orm";
-import { holes, rounds, scores } from "../../../db/schema/golf.js";
 import type { AnalyticsPeriod, GolfAnalytics } from "../../../types/golf.js";
+import type { AnalyticsRepository } from "../../repositories/golf/analytics.repository.js";
 
 /** 小数点以下を指定桁数で丸める */
 const roundNum = (value: number, decimals: number): number =>
@@ -34,18 +33,12 @@ const EMPTY_ANALYTICS: GolfAnalytics = {
 
 /**
  * [分析取得] 指定期間のゴルフ分析データを取得
- * @param period 分析期間
- * @param db Drizzle ORMのDBインスタンス
- * @returns 分析データ
  */
 export const getAnalytics = async (
 	period: AnalyticsPeriod,
-	db: typeof import("../../db.js").db,
+	repo: AnalyticsRepository,
 ): Promise<GolfAnalytics> => {
-	const allRounds = await db
-		.select({ id: rounds.id, played_at: rounds.played_at })
-		.from(rounds)
-		.orderBy(desc(rounds.played_at));
+	const allRounds = await repo.findAllRounds();
 
 	if (allRounds.length === 0) return EMPTY_ANALYTICS;
 
@@ -70,26 +63,7 @@ export const getAnalytics = async (
 	const roundIds = filteredRounds.map((r) => r.id);
 	if (roundIds.length === 0) return EMPTY_ANALYTICS;
 
-	// スコアとホール情報を結合して取得
-	const scoreRows = await db
-		.select({
-			round_id: scores.round_id,
-			strokes: scores.strokes,
-			putters: scores.putters,
-			par: holes.par,
-			tee_shot_direction: scores.tee_shot_direction,
-			tee_shot_result: scores.tee_shot_result,
-			ob: scores.ob,
-			bunker: scores.bunker,
-			penalty: scores.penalty,
-		})
-		.from(scores)
-		.innerJoin(holes, eq(scores.hole_id, holes.id))
-		.where(
-			roundIds.length === 1
-				? eq(scores.round_id, roundIds[0])
-				: inArray(scores.round_id, roundIds),
-		);
+	const scoreRows = await repo.findScoreRowsByRoundIds(roundIds);
 
 	if (scoreRows.length === 0) return EMPTY_ANALYTICS;
 
@@ -125,14 +99,10 @@ export const getAnalytics = async (
 	const roundTotals = [...roundMap.values()];
 	const roundCount = roundTotals.length;
 
-	// 平均スコア・パット数
 	const totalStrokes = roundTotals.reduce((s, r) => s + r.strokes, 0);
 	const totalPutters = roundTotals.reduce((s, r) => s + r.putters, 0);
 
-	// オン率計算: アプローチ打数 = strokes - putters
-	// パーオン: アプローチ打数 <= par - 2（GIRに相当）
-	// ボギーオン: アプローチ打数 <= par - 1
-	// ダボオン: アプローチ打数 <= par
+	// オン率計算
 	const parOnCount = scoreRows.filter(
 		(r) => r.strokes - r.putters <= r.par - 2,
 	).length;
@@ -144,7 +114,7 @@ export const getAnalytics = async (
 	).length;
 	const oneTwoPuttCount = scoreRows.filter((r) => r.putters <= 2).length;
 
-	// フェアウェイ率: par4/5 で打球方向が入力されているホール
+	// フェアウェイ率
 	const fairwayEligible = scoreRows.filter(
 		(r) => r.par > 3 && r.tee_shot_direction !== null,
 	);
@@ -152,14 +122,14 @@ export const getAnalytics = async (
 		(r) => r.tee_shot_direction === "FW",
 	).length;
 
-	// クリーンヒット率: 当たりが入力されているホール
+	// クリーンヒット率
 	const cleanResults = new Set(["ストレート", "ドロー", "フェード"]);
 	const resultEligible = scoreRows.filter((r) => r.tee_shot_result !== null);
 	const cleanHitCount = resultEligible.filter(
 		(r) => r.tee_shot_result !== null && cleanResults.has(r.tee_shot_result),
 	).length;
 
-	// par3 ワンオン率: par3 で打球方向が入力されているホール
+	// par3 ワンオン率
 	const par3Eligible = scoreRows.filter(
 		(r) => r.par === 3 && r.tee_shot_direction !== null,
 	);
@@ -170,7 +140,6 @@ export const getAnalytics = async (
 	// 打球方向・当たりの分布
 	const directionDist: Record<string, number> = {};
 	const resultDist: Record<string, number> = {};
-
 	for (const row of scoreRows) {
 		if (row.tee_shot_direction) {
 			directionDist[row.tee_shot_direction] =
@@ -182,7 +151,6 @@ export const getAnalytics = async (
 		}
 	}
 
-	// 平均OB・ペナルティ・バンカーは全スコアを持つラウンド数で割る
 	const totalOB = roundTotals.reduce((s, r) => s + r.ob, 0);
 	const totalPenalty = roundTotals.reduce((s, r) => s + r.penalty, 0);
 	const totalBunker = roundTotals.reduce((s, r) => s + r.bunker, 0);

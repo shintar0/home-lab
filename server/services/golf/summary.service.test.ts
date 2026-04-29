@@ -8,6 +8,7 @@ import {
 	scores,
 } from "../../../db/schema/golf.js";
 import { db } from "../../db.js";
+import { createSummaryRepository } from "../../repositories/golf/summary.repository.js";
 import { getGolfSummary } from "./summary.service.js";
 
 describe("golf.summary.service", () => {
@@ -52,7 +53,7 @@ describe("golf.summary.service", () => {
 			const result = await getGolfSummary(
 				"1970-01-01",
 				new Date().toISOString().split("T")[0],
-				db,
+				createSummaryRepository(db),
 			);
 			expect(result.best).toBeNull();
 			expect(result.latest).toBeNull();
@@ -76,7 +77,7 @@ describe("golf.summary.service", () => {
 			const result = await getGolfSummary(
 				"1970-01-01",
 				new Date().toISOString().split("T")[0],
-				db,
+				createSummaryRepository(db),
 			);
 			expect(result.best).toBeNull();
 			expect(result.latest).toBeNull();
@@ -107,7 +108,7 @@ describe("golf.summary.service", () => {
 			const result = await getGolfSummary(
 				"1970-01-01",
 				new Date().toISOString().split("T")[0],
-				db,
+				createSummaryRepository(db),
 			);
 			expect(result.best).not.toBeNull();
 			expect(result.best?.total_strokes).toBe(45); // 5 * 9
@@ -163,7 +164,7 @@ describe("golf.summary.service", () => {
 			const result = await getGolfSummary(
 				"1970-01-01",
 				new Date().toISOString().split("T")[0],
-				db,
+				createSummaryRepository(db),
 			);
 
 			// ベストスコアはラウンド1
@@ -218,11 +219,19 @@ describe("golf.summary.service", () => {
 			await db.insert(scores).values(scores2);
 
 			// 2月1日〜2月28日で絞り込み → 該当なし
-			const result1 = await getGolfSummary("2025-02-01", "2025-02-28", db);
+			const result1 = await getGolfSummary(
+				"2025-02-01",
+				"2025-02-28",
+				createSummaryRepository(db),
+			);
 			expect(result1.round_count).toBe(0);
 
 			// 1月1日〜1月31日で絞り込み → ラウンド1のみ
-			const result2 = await getGolfSummary("2025-01-01", "2025-01-31", db);
+			const result2 = await getGolfSummary(
+				"2025-01-01",
+				"2025-01-31",
+				createSummaryRepository(db),
+			);
 			expect(result2.round_count).toBe(1);
 			expect(result2.best?.total_strokes).toBe(36);
 		});

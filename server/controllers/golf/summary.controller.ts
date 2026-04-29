@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { dateFilterParamsSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
+import { createSummaryRepository } from "../../repositories/golf/summary.repository.js";
 import { getGolfSummary } from "../../services/golf/summary.service.js";
 
 /**
@@ -19,10 +20,11 @@ export const getSummary = async (
 		return;
 	}
 
+	const repo = createSummaryRepository(db);
 	const summary = await getGolfSummary(
 		params.data.start_date,
 		params.data.end_date,
-		db,
+		repo,
 	);
 	res.json(summary);
 };

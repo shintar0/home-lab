@@ -3,6 +3,7 @@ import { chainStoreBodySchema } from "../../../validations/chain/chainStores.js"
 import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
+import { createChainStoresRepository } from "../../repositories/chain/chainStores.repository.js";
 import * as chainStoresService from "../../services/chain/chainStores.service.js";
 
 /**
@@ -13,7 +14,8 @@ export const getAllChainStores = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await chainStoresService.getChainStores(db);
+	const repo = createChainStoresRepository(db);
+	const result = await chainStoresService.getChainStores(repo);
 	res.json(result);
 };
 
@@ -31,9 +33,10 @@ export const getChainStoreById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
+	const repo = createChainStoresRepository(db);
 	const chainStore = await chainStoresService.getChainStoreById(
 		params.data.id,
-		db,
+		repo,
 	);
 	res.json(chainStore);
 };
@@ -51,7 +54,8 @@ export const createChainStore = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid chain store data");
 	}
-	const chainStore = await chainStoresService.createChainStore(body.data, db);
+	const repo = createChainStoresRepository(db);
+	const chainStore = await chainStoresService.createChainStore(body.data, repo);
 	res.status(201).json(chainStore);
 };
 
@@ -73,10 +77,11 @@ export const updateChainStore = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid chain store data");
 	}
+	const repo = createChainStoresRepository(db);
 	const chainStore = await chainStoresService.updateChainStore(
 		params.data.id,
 		body.data,
-		db,
+		repo,
 	);
 	res.json(chainStore);
 };
@@ -94,6 +99,7 @@ export const deleteChainStore = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await chainStoresService.deleteChainStore(params.data.id, db);
+	const repo = createChainStoresRepository(db);
+	await chainStoresService.deleteChainStore(params.data.id, repo);
 	res.status(204).send();
 };

@@ -6,6 +6,7 @@ import {
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import { UnauthorizedError } from "../../errors/UnauthorizedError.js";
+import { createSettingsRepository } from "../../repositories/common/settings.repository.js";
 import * as settingsPasswordService from "../../services/common/settings-password.service.js";
 
 /**
@@ -16,8 +17,9 @@ export const getSuperSecretPasswordStatus = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
+	const repo = createSettingsRepository(db);
 	const configured =
-		await settingsPasswordService.isSuperSecretPasswordConfigured(db);
+		await settingsPasswordService.isSuperSecretPasswordConfigured(repo);
 	res.json({ configured });
 };
 
@@ -35,8 +37,9 @@ export const setupSuperSecretPassword = async (
 		throw new BadRequestError("Invalid password data");
 	}
 
+	const repo = createSettingsRepository(db);
 	const alreadyConfigured =
-		await settingsPasswordService.isSuperSecretPasswordConfigured(db);
+		await settingsPasswordService.isSuperSecretPasswordConfigured(repo);
 
 	if (alreadyConfigured) {
 		// 変更時は現在のパスワードで認証が必要
@@ -47,7 +50,7 @@ export const setupSuperSecretPassword = async (
 			);
 		}
 		const valid = await settingsPasswordService.verifySuperSecretPassword(
-			db,
+			repo,
 			currentPassword,
 		);
 		if (!valid) {
@@ -56,7 +59,7 @@ export const setupSuperSecretPassword = async (
 	}
 
 	await settingsPasswordService.setupSuperSecretPassword(
-		db,
+		repo,
 		body.data.password,
 	);
 	res.status(201).json({ success: true });
@@ -76,8 +79,9 @@ export const verifySuperSecretPassword = async (
 		throw new BadRequestError("Password is required and must be a string");
 	}
 
+	const repo = createSettingsRepository(db);
 	const valid = await settingsPasswordService.verifySuperSecretPassword(
-		db,
+		repo,
 		body.data.password,
 	);
 	res.json({ match: valid });
