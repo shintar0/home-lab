@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import type { MyClubs } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 import type { MyClubsRepository } from "../../repositories/golf/myClubs.repository.js";
-import type { MyClubs } from "../../../types/golf.js";
 import {
 	createMyClub,
 	deleteMyClub,

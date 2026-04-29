@@ -295,10 +295,10 @@ describe("getAnalytics", () => {
 			];
 			const repo = mockRepo(rounds, scoreRows);
 			const result = await getAnalytics("all", repo);
-			expect(result.detail.direction_distribution["FW"]).toBe(2);
-			expect(result.detail.direction_distribution["左"]).toBe(1);
-			expect(result.detail.result_distribution["ストレート"]).toBe(1);
-			expect(result.detail.result_distribution["ドロー"]).toBe(1);
+			expect(result.detail.direction_distribution.FW).toBe(2);
+			expect(result.detail.direction_distribution.左).toBe(1);
+			expect(result.detail.result_distribution.ストレート).toBe(1);
+			expect(result.detail.result_distribution.ドロー).toBe(1);
 		});
 
 		it("ob / penalty / bunker の平均が正しく計算される", async () => {

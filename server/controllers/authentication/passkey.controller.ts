@@ -12,9 +12,9 @@ import { idParamSchema } from "../../../validations/util.js";
 import { db } from "../../db.js";
 import { BadRequestError } from "../../errors/BadRequestError.js";
 import { UnauthorizedError } from "../../errors/UnauthorizedError.js";
+import { createPasskeyRepository } from "../../repositories/authentication/passkey.repository.js";
 import * as passkeyService from "../../services/authentication/passkey.service.js";
 import * as tokenService from "../../services/authentication/token.service.js";
-import { createPasskeyRepository } from "../../repositories/authentication/passkey.repository.js";
 
 /**
  * GET /api/authentication/passkey/exists
@@ -44,7 +44,10 @@ export const beginInitialRegister = async (
 
 	try {
 		const repo = createPasskeyRepository(db);
-		const options = await passkeyService.beginInitialRegistration(repo, body.data.adminCode);
+		const options = await passkeyService.beginInitialRegistration(
+			repo,
+			body.data.adminCode,
+		);
 		res.json(options);
 	} catch (err) {
 		const message = err instanceof Error ? err.message : String(err);
@@ -83,7 +86,11 @@ export const finishRegister = async (
 	}
 
 	const repo = createPasskeyRepository(db);
-	await passkeyService.finishRegistration(repo, body.data.response as unknown as RegistrationResponseJSON, body.data.name ?? "デバイス");
+	await passkeyService.finishRegistration(
+		repo,
+		body.data.response as unknown as RegistrationResponseJSON,
+		body.data.name ?? "デバイス",
+	);
 	res.status(201).json({ verified: true });
 };
 
@@ -114,7 +121,10 @@ export const finishVerify = async (
 	}
 
 	const repo = createPasskeyRepository(db);
-	const result = await passkeyService.finishAuthentication(repo, body.data.response as unknown as AuthenticationResponseJSON);
+	const result = await passkeyService.finishAuthentication(
+		repo,
+		body.data.response as unknown as AuthenticationResponseJSON,
+	);
 
 	if (!result.verified) {
 		throw new UnauthorizedError("認証に失敗しました");

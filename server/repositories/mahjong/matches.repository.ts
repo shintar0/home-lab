@@ -175,9 +175,7 @@ export const createMatchesRepository = (db: DbType): MatchesRepository => ({
 
 			if (gameRows.length > 0) {
 				const gameIds = gameRows.map((g) => g.id);
-				await tx
-					.delete(gameScores)
-					.where(inArray(gameScores.game_id, gameIds));
+				await tx.delete(gameScores).where(inArray(gameScores.game_id, gameIds));
 			}
 			await tx.delete(games).where(eq(games.match_id, id));
 			await tx.delete(matchPlayers).where(eq(matchPlayers.match_id, id));

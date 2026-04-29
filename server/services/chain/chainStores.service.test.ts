@@ -126,11 +126,7 @@ describe("updateChainStore", () => {
 		const repo = mockRepo({
 			updateWithTags: vi.fn().mockResolvedValue(updated),
 		});
-		const result = await updateChainStore(
-			1,
-			{ name: "更新後チェーン" },
-			repo,
-		);
+		const result = await updateChainStore(1, { name: "更新後チェーン" }, repo);
 		expect(result.name).toBe("更新後チェーン");
 		expect(repo.updateWithTags).toHaveBeenCalledWith(
 			1,
@@ -143,9 +139,9 @@ describe("updateChainStore", () => {
 		const repo = mockRepo({
 			updateWithTags: vi.fn().mockResolvedValue(undefined),
 		});
-		await expect(
-			updateChainStore(999, { name: "x" }, repo),
-		).rejects.toThrow(NotFoundError);
+		await expect(updateChainStore(999, { name: "x" }, repo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 });
 

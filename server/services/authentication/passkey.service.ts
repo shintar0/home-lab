@@ -34,7 +34,9 @@ export const beginRegistration = async (repo: PasskeyRepository) => {
 		userName: "homelab",
 		userID: new TextEncoder().encode("homelab-user"),
 		attestationType: "none",
-		excludeCredentials: existingPasskeys.map((pk) => ({ id: pk.credential_id })),
+		excludeCredentials: existingPasskeys.map((pk) => ({
+			id: pk.credential_id,
+		})),
 		authenticatorSelection: {
 			// プラットフォーム認証器（Face ID / Touch ID / Windows Hello 等）のみ使用
 			authenticatorAttachment: "platform",
@@ -139,7 +141,10 @@ export const finishAuthentication = async (
 	}
 
 	// リプレイ攻撃防止のためカウンターを更新
-	await repo.updateCounter(passkey.credential_id, verification.authenticationInfo.newCounter);
+	await repo.updateCounter(
+		passkey.credential_id,
+		verification.authenticationInfo.newCounter,
+	);
 
 	return { verified: true };
 };
@@ -147,7 +152,9 @@ export const finishAuthentication = async (
 /**
  * パスキーが1件以上存在するか確認する
  */
-export const passkeyExists = async (repo: PasskeyRepository): Promise<boolean> => {
+export const passkeyExists = async (
+	repo: PasskeyRepository,
+): Promise<boolean> => {
 	return repo.passkeyExists();
 };
 
@@ -155,7 +162,10 @@ export const passkeyExists = async (repo: PasskeyRepository): Promise<boolean> =
  * 管理者コードを検証して初回パスキー登録を開始する
  * settingsテーブルの admin_code と照合し、一致した場合のみチャレンジを発行する
  */
-export const beginInitialRegistration = async (repo: PasskeyRepository, adminCode: string) => {
+export const beginInitialRegistration = async (
+	repo: PasskeyRepository,
+	adminCode: string,
+) => {
 	// パスキーが既に存在する場合は初回登録フローを使えない
 	const exists = await repo.passkeyExists();
 	if (exists) {

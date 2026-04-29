@@ -24,10 +24,7 @@ export interface BookmarkTagRepository {
 	attachTag(bookmarkId: number, tagId: number): Promise<BookmarkBookmarkTag>;
 	detachTag(bookmarkId: number, tagId: number): Promise<boolean>;
 	deleteTagsByBookmarkId(bookmarkId: number): Promise<void>;
-	attachTags(
-		bookmarkId: number,
-		tagIds: number[],
-	): Promise<void>;
+	attachTags(bookmarkId: number, tagIds: number[]): Promise<void>;
 	findTagsByBookmarkIds(
 		bookmarkIds: number[],
 	): Promise<{ bookmark_id: number; tag: BookmarkTag }[]>;
@@ -44,10 +41,7 @@ export const createBookmarkTagRepository = (
 				bookmarkBookmarkTags,
 				eq(bookmarkBookmarkTags.tag_id, bookmarkTags.id),
 			)
-			.innerJoin(
-				bookmarks,
-				eq(bookmarkBookmarkTags.bookmark_id, bookmarks.id),
-			)
+			.innerJoin(bookmarks, eq(bookmarkBookmarkTags.bookmark_id, bookmarks.id))
 			.where(eq(bookmarks.hidden, hidden))
 			.orderBy(bookmarkTags.name);
 		return rows.map((r) => r.tag);
@@ -79,10 +73,7 @@ export const createBookmarkTagRepository = (
 		const rows = await db
 			.select({ tag: bookmarkTags })
 			.from(bookmarkBookmarkTags)
-			.innerJoin(
-				bookmarkTags,
-				eq(bookmarkBookmarkTags.tag_id, bookmarkTags.id),
-			)
+			.innerJoin(bookmarkTags, eq(bookmarkBookmarkTags.tag_id, bookmarkTags.id))
 			.where(eq(bookmarkBookmarkTags.bookmark_id, bookmarkId))
 			.orderBy(bookmarkTags.name);
 		return rows.map((r) => r.tag);
@@ -133,7 +124,9 @@ export const createBookmarkTagRepository = (
 		if (tagIds.length === 0) return;
 		await db
 			.insert(bookmarkBookmarkTags)
-			.values(tagIds.map((tagId) => ({ bookmark_id: bookmarkId, tag_id: tagId })));
+			.values(
+				tagIds.map((tagId) => ({ bookmark_id: bookmarkId, tag_id: tagId })),
+			);
 	},
 
 	findTagsByBookmarkIds: async (bookmarkIds) => {
@@ -144,10 +137,7 @@ export const createBookmarkTagRepository = (
 				tag: bookmarkTags,
 			})
 			.from(bookmarkBookmarkTags)
-			.innerJoin(
-				bookmarkTags,
-				eq(bookmarkBookmarkTags.tag_id, bookmarkTags.id),
-			)
+			.innerJoin(bookmarkTags, eq(bookmarkBookmarkTags.tag_id, bookmarkTags.id))
 			.where(inArray(bookmarkBookmarkTags.bookmark_id, bookmarkIds))
 			.orderBy(bookmarkTags.name);
 	},

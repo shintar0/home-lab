@@ -81,7 +81,12 @@ export const setupSettingsPassword = async (
 	repo: SettingsRepository,
 	password: string,
 ): Promise<void> => {
-	return setupPasswordByKey(repo, password, PASSWORD_HASH_KEY, PASSWORD_SALT_KEY);
+	return setupPasswordByKey(
+		repo,
+		password,
+		PASSWORD_HASH_KEY,
+		PASSWORD_SALT_KEY,
+	);
 };
 
 /**

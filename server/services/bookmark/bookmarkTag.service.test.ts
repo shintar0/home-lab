@@ -179,9 +179,7 @@ describe("attachTagToBookmark", () => {
 describe("detachTagFromBookmark", () => {
 	it("正常に外せる場合は何も返さない", async () => {
 		const repo = mockRepo({ detachTag: vi.fn().mockResolvedValue(true) });
-		await expect(
-			detachTagFromBookmark(10, 1, repo),
-		).resolves.toBeUndefined();
+		await expect(detachTagFromBookmark(10, 1, repo)).resolves.toBeUndefined();
 		expect(repo.detachTag).toHaveBeenCalledWith(10, 1);
 	});
 

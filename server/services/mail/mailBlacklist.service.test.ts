@@ -88,7 +88,9 @@ describe("insertMailBlacklist", () => {
 	it("作成されたエントリを返す", async () => {
 		const entry = makeEntry({ email: "new@example.com" });
 		const repo = mockRepo({ create: vi.fn().mockResolvedValue(entry) });
-		const result = await insertMailBlacklist(repo, { email: "new@example.com" });
+		const result = await insertMailBlacklist(repo, {
+			email: "new@example.com",
+		});
 		expect(result.email).toBe("new@example.com");
 	});
 
@@ -114,7 +116,9 @@ describe("updateMailBlacklist", () => {
 			email: "updated@example.com",
 		});
 		expect(result.email).toBe("updated@example.com");
-		expect(repo.update).toHaveBeenCalledWith(1, { email: "updated@example.com" });
+		expect(repo.update).toHaveBeenCalledWith(1, {
+			email: "updated@example.com",
+		});
 	});
 
 	it("Repository が null を返した場合は NotFoundError をスロー", async () => {

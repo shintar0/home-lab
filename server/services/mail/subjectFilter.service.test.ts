@@ -86,7 +86,9 @@ describe("insertSubjectFilter", () => {
 	it("作成されたエントリを返す", async () => {
 		const filter = makeFilter({ keyword: "新規キーワード" });
 		const repo = mockRepo({ create: vi.fn().mockResolvedValue(filter) });
-		const result = await insertSubjectFilter(repo, { keyword: "新規キーワード" });
+		const result = await insertSubjectFilter(repo, {
+			keyword: "新規キーワード",
+		});
 		expect(result.keyword).toBe("新規キーワード");
 	});
 

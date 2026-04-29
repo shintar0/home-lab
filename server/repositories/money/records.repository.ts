@@ -28,11 +28,7 @@ export const createRecordsRepository = (db: DbType): RecordsRepository => ({
 			.select()
 			.from(records)
 			.where(
-				between(
-					sql`${records.year} * 100 + ${records.month}`,
-					start,
-					end,
-				),
+				between(sql`${records.year} * 100 + ${records.month}`, start, end),
 			);
 	},
 

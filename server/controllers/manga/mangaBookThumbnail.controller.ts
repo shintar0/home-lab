@@ -71,6 +71,9 @@ export const deleteMangaBookThumbnail = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await bookThumbnailService.deleteMangaBookThumbnail(params.data.bookId, createMangaBookThumbnailRepository(db));
+	await bookThumbnailService.deleteMangaBookThumbnail(
+		params.data.bookId,
+		createMangaBookThumbnailRepository(db),
+	);
 	res.status(204).send();
 };

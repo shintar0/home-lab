@@ -44,12 +44,6 @@ const makeMovie = (
 	...overrides,
 });
 
-/** タグ付き動画データ */
-const makeMovieWithTags = (overrides = {}) => ({
-	...makeMovie(overrides),
-	tags: [],
-});
-
 /** モックリポジトリを生成するヘルパー */
 const mockRepo = (
 	overrides: Partial<MovieRepository> = {},

@@ -95,7 +95,11 @@ describe("updateAnniversaryGenre", () => {
 	it("更新されたジャンルを返す", async () => {
 		const updated = makeGenre({ id: 2, name: "更新ジャンル" });
 		const repo = mockRepo({ update: vi.fn().mockResolvedValue(updated) });
-		const result = await updateAnniversaryGenre(2, { name: "更新ジャンル" }, repo);
+		const result = await updateAnniversaryGenre(
+			2,
+			{ name: "更新ジャンル" },
+			repo,
+		);
 		expect(result.name).toBe("更新ジャンル");
 		expect(repo.update).toHaveBeenCalledWith(2, { name: "更新ジャンル" });
 	});

@@ -23,7 +23,9 @@ const makeSetting = (
 });
 
 /** モックの SettingsRepository を生成するヘルパー */
-const mockRepo = (overrides: Partial<SettingsRepository> = {}): SettingsRepository => ({
+const mockRepo = (
+	overrides: Partial<SettingsRepository> = {},
+): SettingsRepository => ({
 	findAll: vi.fn().mockResolvedValue([]),
 	findByKey: vi.fn().mockResolvedValue(null),
 	upsert: vi.fn().mockResolvedValue(makeSetting()),
@@ -75,9 +77,15 @@ describe("upsertSettings", () => {
 	it("設定を upsert して返す", async () => {
 		const setting = makeSetting({ key: "app.name", value: "HomeLab" });
 		const repo = mockRepo({ upsert: vi.fn().mockResolvedValue(setting) });
-		const result = await upsertSettings(repo, { key: "app.name", value: "HomeLab" });
+		const result = await upsertSettings(repo, {
+			key: "app.name",
+			value: "HomeLab",
+		});
 		expect(result.key).toBe("app.name");
 		expect(result.value).toBe("HomeLab");
-		expect(repo.upsert).toHaveBeenCalledWith({ key: "app.name", value: "HomeLab" });
+		expect(repo.upsert).toHaveBeenCalledWith({
+			key: "app.name",
+			value: "HomeLab",
+		});
 	});
 });

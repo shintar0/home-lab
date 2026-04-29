@@ -55,7 +55,10 @@ export const createMangaTag = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid tag data");
 	}
-	const tag = await mangaTagService.createMangaTag(body.data.name, createMangaTagRepository(db));
+	const tag = await mangaTagService.createMangaTag(
+		body.data.name,
+		createMangaTagRepository(db),
+	);
 	res.status(201).json(tag);
 };
 
@@ -72,7 +75,10 @@ export const deleteMangaTag = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid tag ID parameter");
 	}
-	await mangaTagService.deleteMangaTag(params.data.tagId, createMangaTagRepository(db));
+	await mangaTagService.deleteMangaTag(
+		params.data.tagId,
+		createMangaTagRepository(db),
+	);
 	res.status(204).send();
 };
 
@@ -89,7 +95,10 @@ export const getMangaTagsByMangaId = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const tags = await mangaTagService.getTagsByMangaId(params.data.id, createMangaTagRepository(db));
+	const tags = await mangaTagService.getTagsByMangaId(
+		params.data.id,
+		createMangaTagRepository(db),
+	);
 	res.json(tags);
 };
 

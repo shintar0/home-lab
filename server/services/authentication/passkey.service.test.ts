@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { PasskeyRepository } from "../../repositories/authentication/passkey.repository.js";
 import {
 	beginAuthentication,
@@ -60,7 +60,9 @@ const makePasskey = (
 });
 
 /** モックの PasskeyRepository を生成するヘルパー */
-const mockRepo = (overrides: Partial<PasskeyRepository> = {}): PasskeyRepository => ({
+const mockRepo = (
+	overrides: Partial<PasskeyRepository> = {},
+): PasskeyRepository => ({
 	getAllPasskeys: vi.fn().mockResolvedValue([]),
 	saveChallenge: vi.fn().mockResolvedValue(undefined),
 	consumeChallenge: vi.fn().mockResolvedValue(null),
@@ -83,13 +85,20 @@ describe("beginRegistration", () => {
 		const result = await beginRegistration(repo);
 		expect(result.challenge).toBe("test-registration-challenge");
 		// チャレンジが保存されること
-		expect(repo.saveChallenge).toHaveBeenCalledWith("registration", "test-registration-challenge");
+		expect(repo.saveChallenge).toHaveBeenCalledWith(
+			"registration",
+			"test-registration-challenge",
+		);
 	});
 
 	it("既存パスキーがある場合は excludeCredentials に渡す", async () => {
-		const { generateRegistrationOptions } = await import("@simplewebauthn/server");
+		const { generateRegistrationOptions } = await import(
+			"@simplewebauthn/server"
+		);
 		const passkey = makePasskey({ credential_id: "existing-cred" });
-		const repo = mockRepo({ getAllPasskeys: vi.fn().mockResolvedValue([passkey]) });
+		const repo = mockRepo({
+			getAllPasskeys: vi.fn().mockResolvedValue([passkey]),
+		});
 		await beginRegistration(repo);
 		expect(generateRegistrationOptions).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -105,22 +114,31 @@ describe("beginRegistration", () => {
 describe("finishRegistration", () => {
 	it("検証成功後にパスキーを保存して { verified: true } を返す", async () => {
 		const repo = mockRepo({
-			consumeChallenge: vi.fn().mockResolvedValue("test-registration-challenge"),
+			consumeChallenge: vi
+				.fn()
+				.mockResolvedValue("test-registration-challenge"),
 		});
-		const mockResponse = { id: "cred-id-abc" } as Parameters<typeof finishRegistration>[1];
+		const mockResponse = { id: "cred-id-abc" } as Parameters<
+			typeof finishRegistration
+		>[1];
 		const result = await finishRegistration(repo, mockResponse, "My Device");
 		expect(result).toEqual({ verified: true });
 		expect(repo.insertPasskey).toHaveBeenCalledWith(
-			expect.objectContaining({ credential_id: "cred-id-abc", name: "My Device" }),
+			expect.objectContaining({
+				credential_id: "cred-id-abc",
+				name: "My Device",
+			}),
 		);
 	});
 
 	it("チャレンジが存在しない場合はエラーをスロー", async () => {
-		const repo = mockRepo({ consumeChallenge: vi.fn().mockResolvedValue(null) });
+		const repo = mockRepo({
+			consumeChallenge: vi.fn().mockResolvedValue(null),
+		});
 		const mockResponse = {} as Parameters<typeof finishRegistration>[1];
-		await expect(finishRegistration(repo, mockResponse, "My Device")).rejects.toThrow(
-			"チャレンジが見つかりません",
-		);
+		await expect(
+			finishRegistration(repo, mockResponse, "My Device"),
+		).rejects.toThrow("チャレンジが見つかりません");
 	});
 });
 
@@ -133,7 +151,10 @@ describe("beginAuthentication", () => {
 		const result = await beginAuthentication(repo);
 		expect(result.challenge).toBe("test-authentication-challenge");
 		// チャレンジが保存されること
-		expect(repo.saveChallenge).toHaveBeenCalledWith("authentication", "test-authentication-challenge");
+		expect(repo.saveChallenge).toHaveBeenCalledWith(
+			"authentication",
+			"test-authentication-challenge",
+		);
 	});
 });
 
@@ -144,10 +165,14 @@ describe("finishAuthentication", () => {
 	it("検証成功後にカウンターを更新して { verified: true } を返す", async () => {
 		const passkey = makePasskey({ credential_id: "cred-id-abc", counter: 0 });
 		const repo = mockRepo({
-			consumeChallenge: vi.fn().mockResolvedValue("test-authentication-challenge"),
+			consumeChallenge: vi
+				.fn()
+				.mockResolvedValue("test-authentication-challenge"),
 			findPasskeyByCredentialId: vi.fn().mockResolvedValue(passkey),
 		});
-		const mockResponse = { id: "cred-id-abc" } as Parameters<typeof finishAuthentication>[1];
+		const mockResponse = { id: "cred-id-abc" } as Parameters<
+			typeof finishAuthentication
+		>[1];
 		const result = await finishAuthentication(repo, mockResponse);
 		expect(result).toEqual({ verified: true });
 		// カウンターが更新されること
@@ -155,8 +180,12 @@ describe("finishAuthentication", () => {
 	});
 
 	it("チャレンジが存在しない場合はエラーをスロー", async () => {
-		const repo = mockRepo({ consumeChallenge: vi.fn().mockResolvedValue(null) });
-		const mockResponse = { id: "cred-id-abc" } as Parameters<typeof finishAuthentication>[1];
+		const repo = mockRepo({
+			consumeChallenge: vi.fn().mockResolvedValue(null),
+		});
+		const mockResponse = { id: "cred-id-abc" } as Parameters<
+			typeof finishAuthentication
+		>[1];
 		await expect(finishAuthentication(repo, mockResponse)).rejects.toThrow(
 			"チャレンジが見つかりません",
 		);
@@ -164,10 +193,14 @@ describe("finishAuthentication", () => {
 
 	it("パスキーが見つからない場合はエラーをスロー", async () => {
 		const repo = mockRepo({
-			consumeChallenge: vi.fn().mockResolvedValue("test-authentication-challenge"),
+			consumeChallenge: vi
+				.fn()
+				.mockResolvedValue("test-authentication-challenge"),
 			findPasskeyByCredentialId: vi.fn().mockResolvedValue(undefined),
 		});
-		const mockResponse = { id: "unknown-cred" } as Parameters<typeof finishAuthentication>[1];
+		const mockResponse = { id: "unknown-cred" } as Parameters<
+			typeof finishAuthentication
+		>[1];
 		await expect(finishAuthentication(repo, mockResponse)).rejects.toThrow(
 			"登録されたパスキーが見つかりません",
 		);
@@ -251,7 +284,9 @@ describe("listPasskeys", () => {
 // ----------------------------------------------------------------
 describe("removePasskey", () => {
 	it("パスキーを削除する", async () => {
-		const repo = mockRepo({ removePasskey: vi.fn().mockResolvedValue(undefined) });
+		const repo = mockRepo({
+			removePasskey: vi.fn().mockResolvedValue(undefined),
+		});
 		await removePasskey(repo, 1);
 		expect(repo.removePasskey).toHaveBeenCalledWith(1);
 	});

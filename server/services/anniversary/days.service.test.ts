@@ -5,8 +5,8 @@ import {
 	createAnniversaryDay,
 	deleteAnniversaryDay,
 	getAnniversaryDayById,
-	getAnniversaryDaysByMonth,
 	getAnniversaryDays,
+	getAnniversaryDaysByMonth,
 	getNextAnniversaryDay,
 	getTodayAnniversaryDays,
 	updateAnniversaryDay,
@@ -45,9 +45,7 @@ const makeGenreJoinRow = (dayId = 1) => ({
 	genre_updated_at: new Date("2024-01-01T00:00:00.000Z"),
 });
 
-const mockRepo = (
-	overrides: Partial<DaysRepository> = {},
-): DaysRepository => ({
+const mockRepo = (overrides: Partial<DaysRepository> = {}): DaysRepository => ({
 	findAll: vi.fn().mockResolvedValue([]),
 	findById: vi.fn().mockResolvedValue(makeDay()),
 	create: vi.fn().mockResolvedValue(makeDay()),
@@ -245,7 +243,9 @@ describe("deleteAnniversaryDay", () => {
 
 	it("Repositoryがfalseを返した場合はNotFoundErrorをスロー", async () => {
 		const repo = mockRepo({ delete: vi.fn().mockResolvedValue(false) });
-		await expect(deleteAnniversaryDay(999, repo)).rejects.toThrow(NotFoundError);
+		await expect(deleteAnniversaryDay(999, repo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 });
 
@@ -306,9 +306,11 @@ describe("getTodayAnniversaryDays", () => {
 
 	it("一致する記念日がない場合は空配列を返す", async () => {
 		const repo = mockRepo({
-			findAll: vi.fn().mockResolvedValue([
-				makeDay({ date: "2024-06-16", repeat_type: "none" }),
-			]),
+			findAll: vi
+				.fn()
+				.mockResolvedValue([
+					makeDay({ date: "2024-06-16", repeat_type: "none" }),
+				]),
 			findAllDayGenresWithGenre: vi.fn().mockResolvedValue([]),
 		});
 		const result = await getTodayAnniversaryDays(repo);

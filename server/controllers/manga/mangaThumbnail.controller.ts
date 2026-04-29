@@ -20,7 +20,10 @@ export const getMangaThumbnail = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const result = await thumbnailService.getMangaThumbnail(params.data.id, createMangaThumbnailRepository(db));
+	const result = await thumbnailService.getMangaThumbnail(
+		params.data.id,
+		createMangaThumbnailRepository(db),
+	);
 	res.json(result);
 };
 
@@ -64,6 +67,9 @@ export const deleteMangaThumbnail = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await thumbnailService.deleteMangaThumbnail(params.data.id, createMangaThumbnailRepository(db));
+	await thumbnailService.deleteMangaThumbnail(
+		params.data.id,
+		createMangaThumbnailRepository(db),
+	);
 	res.status(204).send();
 };

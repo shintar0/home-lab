@@ -98,9 +98,9 @@ describe("updateMangaBook", () => {
 
 	it("Repository が null を返した場合は NotFoundError をスロー", async () => {
 		const repo = mockRepo({ update: vi.fn().mockResolvedValue(null) });
-		await expect(
-			updateMangaBook(999, { name: "x" }, repo),
-		).rejects.toThrow(NotFoundError);
+		await expect(updateMangaBook(999, { name: "x" }, repo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 });
 

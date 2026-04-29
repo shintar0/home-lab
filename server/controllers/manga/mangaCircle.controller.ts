@@ -14,7 +14,9 @@ export const getAllMangaCircles = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await mangaCircleService.getMangaCircles(createMangaCircleRepository(db));
+	const result = await mangaCircleService.getMangaCircles(
+		createMangaCircleRepository(db),
+	);
 	res.json(result);
 };
 
@@ -31,7 +33,10 @@ export const createMangaCircle = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid circle data");
 	}
-	const circle = await mangaCircleService.createMangaCircle(body.data, createMangaCircleRepository(db));
+	const circle = await mangaCircleService.createMangaCircle(
+		body.data,
+		createMangaCircleRepository(db),
+	);
 	res.status(201).json(circle);
 };
 
@@ -48,6 +53,9 @@ export const deleteMangaCircle = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await mangaCircleService.deleteMangaCircle(params.data.id, createMangaCircleRepository(db));
+	await mangaCircleService.deleteMangaCircle(
+		params.data.id,
+		createMangaCircleRepository(db),
+	);
 	res.status(204).send();
 };

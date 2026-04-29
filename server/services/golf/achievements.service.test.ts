@@ -19,7 +19,10 @@ const mockRepo = (
 });
 
 /** テスト用ラウンドデータを生成するヘルパー */
-const makeRound = (id: number, played_at = new Date("2024-06-01")): AchievementsRoundRow => ({
+const makeRound = (
+	id: number,
+	played_at = new Date("2024-06-01"),
+): AchievementsRoundRow => ({
 	id,
 	played_at,
 });
@@ -56,15 +59,15 @@ describe("getAchievements", () => {
 		it("全アイテムが未達成で返る", async () => {
 			const repo = mockRepo({
 				findAllRounds: vi.fn().mockResolvedValue([makeRound(1)]),
-				findRoundCoursesByRoundIds: vi.fn().mockResolvedValue([
-					{ round_id: 1, course_id: 10, order: 1 },
-				]),
-				findCoursesByIds: vi.fn().mockResolvedValue([
-					{ id: 10, name: "テストコース", club_id: 100 },
-				]),
-				findClubsByIds: vi.fn().mockResolvedValue([
-					{ id: 100, name: "テストクラブ" },
-				]),
+				findRoundCoursesByRoundIds: vi
+					.fn()
+					.mockResolvedValue([{ round_id: 1, course_id: 10, order: 1 }]),
+				findCoursesByIds: vi
+					.fn()
+					.mockResolvedValue([{ id: 10, name: "テストコース", club_id: 100 }]),
+				findClubsByIds: vi
+					.fn()
+					.mockResolvedValue([{ id: 100, name: "テストクラブ" }]),
 				// スコアなし
 				findScoreRowsByRoundIds: vi.fn().mockResolvedValue([]),
 			});
@@ -93,18 +96,20 @@ describe("getAchievements", () => {
 		it("全 repo メソッドが順番に呼ばれる", async () => {
 			const repo = mockRepo({
 				findAllRounds: vi.fn().mockResolvedValue([makeRound(1)]),
-				findRoundCoursesByRoundIds: vi.fn().mockResolvedValue([
-					{ round_id: 1, course_id: 10, order: 1 },
-				]),
-				findCoursesByIds: vi.fn().mockResolvedValue([
-					{ id: 10, name: "テストコース", club_id: 100 },
-				]),
-				findClubsByIds: vi.fn().mockResolvedValue([
-					{ id: 100, name: "テストクラブ" },
-				]),
-				findScoreRowsByRoundIds: vi.fn().mockResolvedValue([
-					{ round_id: 1, strokes: 4, putters: 2, par: 4, hole_number: 1 },
-				]),
+				findRoundCoursesByRoundIds: vi
+					.fn()
+					.mockResolvedValue([{ round_id: 1, course_id: 10, order: 1 }]),
+				findCoursesByIds: vi
+					.fn()
+					.mockResolvedValue([{ id: 10, name: "テストコース", club_id: 100 }]),
+				findClubsByIds: vi
+					.fn()
+					.mockResolvedValue([{ id: 100, name: "テストクラブ" }]),
+				findScoreRowsByRoundIds: vi
+					.fn()
+					.mockResolvedValue([
+						{ round_id: 1, strokes: 4, putters: 2, par: 4, hole_number: 1 },
+					]),
 			});
 			const result = await getAchievements(repo);
 			expect(repo.findAllRounds).toHaveBeenCalledOnce();
@@ -119,21 +124,23 @@ describe("getAchievements", () => {
 		it("ホールインワンのスコアデータで該当実績が達成済みになる", async () => {
 			// ホールインワン: par=3, strokes=1
 			const repo = mockRepo({
-				findAllRounds: vi.fn().mockResolvedValue([
-					makeRound(1, new Date("2024-06-01")),
-				]),
-				findRoundCoursesByRoundIds: vi.fn().mockResolvedValue([
-					{ round_id: 1, course_id: 10, order: 1 },
-				]),
-				findCoursesByIds: vi.fn().mockResolvedValue([
-					{ id: 10, name: "テストコース", club_id: 100 },
-				]),
-				findClubsByIds: vi.fn().mockResolvedValue([
-					{ id: 100, name: "テストクラブ" },
-				]),
-				findScoreRowsByRoundIds: vi.fn().mockResolvedValue([
-					{ round_id: 1, strokes: 1, putters: 1, par: 3, hole_number: 1 },
-				]),
+				findAllRounds: vi
+					.fn()
+					.mockResolvedValue([makeRound(1, new Date("2024-06-01"))]),
+				findRoundCoursesByRoundIds: vi
+					.fn()
+					.mockResolvedValue([{ round_id: 1, course_id: 10, order: 1 }]),
+				findCoursesByIds: vi
+					.fn()
+					.mockResolvedValue([{ id: 10, name: "テストコース", club_id: 100 }]),
+				findClubsByIds: vi
+					.fn()
+					.mockResolvedValue([{ id: 100, name: "テストクラブ" }]),
+				findScoreRowsByRoundIds: vi
+					.fn()
+					.mockResolvedValue([
+						{ round_id: 1, strokes: 1, putters: 1, par: 3, hole_number: 1 },
+					]),
 			});
 			const result = await getAchievements(repo);
 			// ホールカテゴリの hole-hole-in-one アイテムが達成されていることを確認

@@ -3,10 +3,17 @@ import type { SettingsRepository } from "../../repositories/common/settings.repo
 import { getAnnouncements } from "./announcements.service.js";
 
 /** モックの SettingsRepository を生成するヘルパー */
-const mockRepo = (overrides: Partial<SettingsRepository> = {}): SettingsRepository => ({
+const mockRepo = (
+	overrides: Partial<SettingsRepository> = {},
+): SettingsRepository => ({
 	findAll: vi.fn().mockResolvedValue([]),
 	findByKey: vi.fn().mockResolvedValue(null),
-	upsert: vi.fn().mockResolvedValue({ key: "k", value: "v", created_at: new Date(), updated_at: new Date() }),
+	upsert: vi.fn().mockResolvedValue({
+		key: "k",
+		value: "v",
+		created_at: new Date(),
+		updated_at: new Date(),
+	}),
 	...overrides,
 });
 

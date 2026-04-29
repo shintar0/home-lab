@@ -30,7 +30,9 @@ const makeCategory = (
 });
 
 /** モックの CategoriesRepository を生成するヘルパー */
-const mockRepo = (overrides: Partial<CategoriesRepository> = {}): CategoriesRepository => ({
+const mockRepo = (
+	overrides: Partial<CategoriesRepository> = {},
+): CategoriesRepository => ({
 	findAll: vi.fn().mockResolvedValue([]),
 	findById: vi.fn().mockResolvedValue(undefined),
 	create: vi.fn().mockResolvedValue(makeCategory()),
@@ -105,7 +107,9 @@ describe("updateCategory", () => {
 	it("存在しないIDの場合は NotFoundError をスロー", async () => {
 		const repo = mockRepo({ update: vi.fn().mockResolvedValue(undefined) });
 		const body = { name: "x", group_id: 1, enabled: 1 };
-		await expect(updateCategory(999, body, repo)).rejects.toThrow(NotFoundError);
+		await expect(updateCategory(999, body, repo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 });
 

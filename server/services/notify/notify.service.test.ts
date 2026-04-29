@@ -115,7 +115,9 @@ describe("notify.service", () => {
 		});
 
 		it("候補メニューがない場合 → Slackを呼ばずに executed:false を返す", async () => {
-			const result = await executeDinnerRecommendationJob(createRecommendationRepository(db));
+			const result = await executeDinnerRecommendationJob(
+				createRecommendationRepository(db),
+			);
 
 			expect(result).toEqual({
 				job: "dinnerRecommendation",
@@ -139,7 +141,9 @@ describe("notify.service", () => {
 				meal_type: "dinner",
 			});
 
-			const result = await executeDinnerRecommendationJob(createRecommendationRepository(db));
+			const result = await executeDinnerRecommendationJob(
+				createRecommendationRepository(db),
+			);
 
 			expect(result.executed).toBe(false);
 			expect(fetchMock).not.toHaveBeenCalled();
@@ -148,7 +152,9 @@ describe("notify.service", () => {
 		it("1ヶ月以上食べていないメニューがある場合 → Slack通知を1回送信して executed:true を返す", async () => {
 			await db.insert(menus).values([{ name: "カレーライス" }]);
 
-			const result = await executeDinnerRecommendationJob(createRecommendationRepository(db));
+			const result = await executeDinnerRecommendationJob(
+				createRecommendationRepository(db),
+			);
 
 			expect(result).toEqual({
 				job: "dinnerRecommendation",
@@ -173,7 +179,9 @@ describe("notify.service", () => {
 					{ name: "メニュー6" },
 				]);
 
-			const result = await executeDinnerRecommendationJob(createRecommendationRepository(db));
+			const result = await executeDinnerRecommendationJob(
+				createRecommendationRepository(db),
+			);
 
 			expect(result.executed).toBe(true);
 			expect(result.message).toBe("5件の晩御飯おすすめを通知しました");
@@ -226,7 +234,12 @@ describe("notify.service", () => {
 		it("未読メールがない場合 → Slackを呼ばずに executed:false を返す", async () => {
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
 
-			const result = await executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db));
+			const result = await executeGmailNotificationJob(
+				createSettingsRepository(db),
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
 
 			expect(result).toEqual({
 				job: "gmailNotification",
@@ -240,7 +253,12 @@ describe("notify.service", () => {
 				new Error("invalid_grant"),
 			);
 
-			const result = await executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db));
+			const result = await executeGmailNotificationJob(
+				createSettingsRepository(db),
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
 
 			expect(result).toEqual({
 				job: "gmailNotification",
@@ -263,7 +281,12 @@ describe("notify.service", () => {
 				new Error("invalid_grant"),
 			);
 
-			const result = await executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db));
+			const result = await executeGmailNotificationJob(
+				createSettingsRepository(db),
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
 
 			expect(result).toEqual({
 				job: "gmailNotification",
@@ -283,7 +306,12 @@ describe("notify.service", () => {
 			// 未読メールなし（正常復帰）
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
 
-			const result = await executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db));
+			const result = await executeGmailNotificationJob(
+				createSettingsRepository(db),
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
 
 			expect(result).toEqual({
 				job: "gmailNotification",
@@ -300,9 +328,14 @@ describe("notify.service", () => {
 				new Error("network error"),
 			);
 
-			await expect(executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db))).rejects.toThrow(
-				"network error",
-			);
+			await expect(
+				executeGmailNotificationJob(
+					createSettingsRepository(db),
+					createNotifiedMailRepository(db),
+					createMailBlacklistRepository(db),
+					createSubjectFilterRepository(db),
+				),
+			).rejects.toThrow("network error");
 			expect(fetchMock).not.toHaveBeenCalled();
 		});
 
@@ -324,7 +357,12 @@ describe("notify.service", () => {
 				subject: "New email",
 			});
 
-			const result = await executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db));
+			const result = await executeGmailNotificationJob(
+				createSettingsRepository(db),
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
 
 			expect(result).toEqual({
 				job: "gmailNotification",
@@ -343,7 +381,12 @@ describe("notify.service", () => {
 				from: "sender@example.com",
 			});
 
-			const result = await executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db));
+			const result = await executeGmailNotificationJob(
+				createSettingsRepository(db),
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
 
 			expect(result).toEqual({
 				job: "gmailNotification",
@@ -367,7 +410,12 @@ describe("notify.service", () => {
 				from: "sender@example.com",
 			});
 
-			const result = await executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db));
+			const result = await executeGmailNotificationJob(
+				createSettingsRepository(db),
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
 
 			expect(result).toEqual({
 				job: "gmailNotification",
@@ -397,7 +445,12 @@ describe("notify.service", () => {
 				from: "blocked@example.com",
 			});
 
-			const result = await executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db));
+			const result = await executeGmailNotificationJob(
+				createSettingsRepository(db),
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
 
 			// Slackへの通知は行われない
 			expect(fetchMock).not.toHaveBeenCalled();
@@ -430,7 +483,12 @@ describe("notify.service", () => {
 					from: "blocked@example.com",
 				});
 
-			const result = await executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db));
+			const result = await executeGmailNotificationJob(
+				createSettingsRepository(db),
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
 
 			// 通常メールの Slack 通知 1 回のみ
 			expect(fetchMock).toHaveBeenCalledOnce();
@@ -456,7 +514,12 @@ describe("notify.service", () => {
 				from: "noreply@github.com",
 			});
 
-			const result = await executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db));
+			const result = await executeGmailNotificationJob(
+				createSettingsRepository(db),
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
 
 			// Slackへの通知は行われない
 			expect(fetchMock).not.toHaveBeenCalled();
@@ -481,7 +544,12 @@ describe("notify.service", () => {
 				from: "noreply@github.com",
 			});
 
-			const result = await executeGmailNotificationJob(createSettingsRepository(db), createNotifiedMailRepository(db), createMailBlacklistRepository(db), createSubjectFilterRepository(db));
+			const result = await executeGmailNotificationJob(
+				createSettingsRepository(db),
+				createNotifiedMailRepository(db),
+				createMailBlacklistRepository(db),
+				createSubjectFilterRepository(db),
+			);
 
 			expect(fetchMock).not.toHaveBeenCalled();
 			expect(result.executed).toBe(false);

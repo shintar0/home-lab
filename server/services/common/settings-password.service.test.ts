@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
 import {
-	SUPER_SECRET_HASH_KEY,
-	SUPER_SECRET_SALT_KEY,
 	isSettingsPasswordConfigured,
 	isSuperSecretPasswordConfigured,
+	SUPER_SECRET_HASH_KEY,
+	SUPER_SECRET_SALT_KEY,
 	setupSettingsPassword,
 	setupSuperSecretPassword,
 	verifySettingsPassword,
@@ -23,18 +23,29 @@ const createInMemoryRepo = (): SettingsRepository => {
 			if (value === undefined) return null;
 			return { key, value, created_at: new Date(), updated_at: new Date() };
 		}),
-		upsert: vi.fn().mockImplementation(async ({ key, value }: { key: string; value: string }) => {
-			store.set(key, value);
-			return { key, value, created_at: new Date(), updated_at: new Date() };
-		}),
+		upsert: vi
+			.fn()
+			.mockImplementation(
+				async ({ key, value }: { key: string; value: string }) => {
+					store.set(key, value);
+					return { key, value, created_at: new Date(), updated_at: new Date() };
+				},
+			),
 	};
 };
 
 /** 固定値を返すシンプルな SettingsRepository モック */
-const mockRepo = (overrides: Partial<SettingsRepository> = {}): SettingsRepository => ({
+const mockRepo = (
+	overrides: Partial<SettingsRepository> = {},
+): SettingsRepository => ({
 	findAll: vi.fn().mockResolvedValue([]),
 	findByKey: vi.fn().mockResolvedValue(null),
-	upsert: vi.fn().mockResolvedValue({ key: "k", value: "v", created_at: new Date(), updated_at: new Date() }),
+	upsert: vi.fn().mockResolvedValue({
+		key: "k",
+		value: "v",
+		created_at: new Date(),
+		updated_at: new Date(),
+	}),
 	...overrides,
 });
 
@@ -114,7 +125,9 @@ describe("setupSuperSecretPassword / isSuperSecretPasswordConfigured", () => {
 		await setupSuperSecretPassword(repo, "supersecret");
 		// SUPER_SECRET_SALT_KEY と SUPER_SECRET_HASH_KEY の2回呼ばれる
 		expect(repo.upsert).toHaveBeenCalledTimes(2);
-		const calls = (repo.upsert as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0].key);
+		const calls = (repo.upsert as ReturnType<typeof vi.fn>).mock.calls.map(
+			(c) => c[0].key,
+		);
 		expect(calls).toContain(SUPER_SECRET_SALT_KEY);
 		expect(calls).toContain(SUPER_SECRET_HASH_KEY);
 	});

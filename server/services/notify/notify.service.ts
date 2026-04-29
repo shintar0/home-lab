@@ -186,33 +186,30 @@ export const executeGrowthJob = async (
 export const executeDinnerRecommendationJob = async (
 	recommendationRepo: RecommendationRepository,
 ): Promise<NotifyJobResult> => {
-	const recommendations = await getRandomRecommendations(
-		recommendationRepo,
-		5,
-	);
-		if (recommendations.length === 0) {
-			return {
-				job: "dinnerRecommendation",
-				executed: false,
-				message: "おすすめできるメニューがありません",
-			};
-		}
-		const menuList = recommendations
-			.map((r, i) => {
-				const days =
-					r.days_since_last_ate !== null
-						? `${r.days_since_last_ate}日前に食べました`
-						: "未食";
-				return `${i + 1}. ${r.menu_name}（${days}）`;
-			})
-			.join("\n");
-		const text = `🍽️ 今夜のおすすめ晩御飯はこちら！\n${menuList}\n<https://home-lab.fly.dev/recipe|アプリを開く>`;
-		await postToSlack(text);
+	const recommendations = await getRandomRecommendations(recommendationRepo, 5);
+	if (recommendations.length === 0) {
 		return {
 			job: "dinnerRecommendation",
-			executed: true,
-			message: `${recommendations.length}件の晩御飯おすすめを通知しました`,
+			executed: false,
+			message: "おすすめできるメニューがありません",
 		};
+	}
+	const menuList = recommendations
+		.map((r, i) => {
+			const days =
+				r.days_since_last_ate !== null
+					? `${r.days_since_last_ate}日前に食べました`
+					: "未食";
+			return `${i + 1}. ${r.menu_name}（${days}）`;
+		})
+		.join("\n");
+	const text = `🍽️ 今夜のおすすめ晩御飯はこちら！\n${menuList}\n<https://home-lab.fly.dev/recipe|アプリを開く>`;
+	await postToSlack(text);
+	return {
+		job: "dinnerRecommendation",
+		executed: true,
+		message: `${recommendations.length}件の晩御飯おすすめを通知しました`,
+	};
 };
 
 /**

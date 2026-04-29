@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { Companion, Rounds } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 import type {
 	RoundCourseInfoRow,
@@ -7,7 +8,6 @@ import type {
 	RoundScoreSumRow,
 	RoundsRepository,
 } from "../../repositories/golf/rounds.repository.js";
-import type { Companion, Rounds } from "../../../types/golf.js";
 import {
 	createRound,
 	deleteRound,
@@ -53,7 +53,10 @@ const makeCourseInfo = (courseId: number): RoundCourseInfoRow => ({
 });
 
 /** テスト用スコア情報行を生成するヘルパー */
-const makeScoreInfo = (courseId: number, holeNumber: number): RoundScoreInfoRow => ({
+const makeScoreInfo = (
+	courseId: number,
+	holeNumber: number,
+): RoundScoreInfoRow => ({
 	hole_id: holeNumber,
 	hole_number: holeNumber,
 	par: 4,
@@ -110,11 +113,13 @@ describe("getRounds", () => {
 	it("コース情報とスコア合計が結合されたラウンド一覧を返す", async () => {
 		const repo = mockRepo({
 			findAll: vi.fn().mockResolvedValue([makeRound(1), makeRound(2)]),
-			findAllRoundCourses: vi.fn().mockResolvedValue([
-				makeRoundCourse(1, 10, 1),
-				makeRoundCourse(1, 20, 2),
-				makeRoundCourse(2, 30, 1),
-			]),
+			findAllRoundCourses: vi
+				.fn()
+				.mockResolvedValue([
+					makeRoundCourse(1, 10, 1),
+					makeRoundCourse(1, 20, 2),
+					makeRoundCourse(2, 30, 1),
+				]),
 			findScoreSumsByRoundIds: vi
 				.fn()
 				.mockResolvedValue([makeScoreSum(1), makeScoreSum(2)]),
@@ -162,9 +167,7 @@ describe("getRoundById", () => {
 		const repo = mockRepo({
 			findById: vi.fn().mockResolvedValue(makeRound(1)),
 			findCourseInfosByRoundId: vi.fn().mockResolvedValue([]),
-			findCompanionsByRoundId: vi
-				.fn()
-				.mockResolvedValue([makeCompanion(1)]),
+			findCompanionsByRoundId: vi.fn().mockResolvedValue([makeCompanion(1)]),
 		});
 		const result = await getRoundById(1, repo);
 		expect(result.id).toBe(1);

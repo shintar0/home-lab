@@ -33,7 +33,9 @@ const makeRecord = (
 });
 
 /** モックの RecordsRepository を生成するヘルパー */
-const mockRepo = (overrides: Partial<RecordsRepository> = {}): RecordsRepository => ({
+const mockRepo = (
+	overrides: Partial<RecordsRepository> = {},
+): RecordsRepository => ({
 	findByRange: vi.fn().mockResolvedValue([]),
 	findById: vi.fn().mockResolvedValue(null),
 	findByCriteria: vi.fn().mockResolvedValue(null),
@@ -129,7 +131,9 @@ describe("upsertRecord", () => {
 		const repo = mockRepo();
 		const assetsRepo = mockAssetsRepo(true);
 		const body = { year: 2024, month: 1, category_id: 1, amount: 5000 };
-		await expect(upsertRecord(body, repo, assetsRepo)).rejects.toThrow(ForbiddenError);
+		await expect(upsertRecord(body, repo, assetsRepo)).rejects.toThrow(
+			ForbiddenError,
+		);
 		// ロック時は create/update が呼ばれないこと
 		expect(repo.create).not.toHaveBeenCalled();
 		expect(repo.update).not.toHaveBeenCalled();
@@ -154,14 +158,18 @@ describe("deleteRecord", () => {
 	it("存在しないIDの場合は NotFoundError をスロー", async () => {
 		const repo = mockRepo({ findById: vi.fn().mockResolvedValue(null) });
 		const assetsRepo = mockAssetsRepo(false);
-		await expect(deleteRecord(999, repo, assetsRepo)).rejects.toThrow(NotFoundError);
+		await expect(deleteRecord(999, repo, assetsRepo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 
 	it("ロックされている月のレコードは ForbiddenError をスロー", async () => {
 		const record = makeRecord();
 		const repo = mockRepo({ findById: vi.fn().mockResolvedValue(record) });
 		const assetsRepo = mockAssetsRepo(true);
-		await expect(deleteRecord(1, repo, assetsRepo)).rejects.toThrow(ForbiddenError);
+		await expect(deleteRecord(1, repo, assetsRepo)).rejects.toThrow(
+			ForbiddenError,
+		);
 		expect(repo.delete).not.toHaveBeenCalled();
 	});
 });

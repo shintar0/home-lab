@@ -5,17 +5,11 @@ import type { MangaMangaTag, MangaTag } from "../../../types/manga.js";
 type DbType = typeof import("../../db.js").db;
 
 export interface MangaTagRepository {
-	findByVisibility(
-		hidden: boolean,
-		superSecret: boolean,
-	): Promise<MangaTag[]>;
+	findByVisibility(hidden: boolean, superSecret: boolean): Promise<MangaTag[]>;
 	create(name: string): Promise<MangaTag>;
 	delete(id: number): Promise<boolean>;
 	findTagsByMangaId(mangaId: number): Promise<MangaTag[]>;
-	findAttachment(
-		mangaId: number,
-		tagId: number,
-	): Promise<MangaMangaTag | null>;
+	findAttachment(mangaId: number, tagId: number): Promise<MangaMangaTag | null>;
 	attachTag(mangaId: number, tagId: number): Promise<MangaMangaTag>;
 	detachTag(mangaId: number, tagId: number): Promise<boolean>;
 }

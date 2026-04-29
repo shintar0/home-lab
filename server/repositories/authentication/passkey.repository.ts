@@ -11,9 +11,19 @@ type Db = typeof import("../../db.js").db;
  */
 export interface PasskeyRepository {
 	getAllPasskeys(): Promise<Passkeys[]>;
-	saveChallenge(key: "registration" | "authentication", value: string): Promise<void>;
-	consumeChallenge(key: "registration" | "authentication"): Promise<string | null>;
-	insertPasskey(values: { credential_id: string; public_key: string; counter: number; name: string }): Promise<void>;
+	saveChallenge(
+		key: "registration" | "authentication",
+		value: string,
+	): Promise<void>;
+	consumeChallenge(
+		key: "registration" | "authentication",
+	): Promise<string | null>;
+	insertPasskey(values: {
+		credential_id: string;
+		public_key: string;
+		counter: number;
+		name: string;
+	}): Promise<void>;
 	findPasskeyByCredentialId(id: string): Promise<Passkeys | undefined>;
 	updateCounter(credentialId: string, newCounter: number): Promise<void>;
 	passkeyExists(): Promise<boolean>;
@@ -37,7 +47,10 @@ export const createPasskeyRepository = (db: Db): PasskeyRepository => ({
 	},
 
 	consumeChallenge: async (key) => {
-		const [row] = await db.select().from(authChallenges).where(eq(authChallenges.key, key));
+		const [row] = await db
+			.select()
+			.from(authChallenges)
+			.where(eq(authChallenges.key, key));
 		if (!row) return null;
 		if (row.expires_at < new Date()) {
 			await db.delete(authChallenges).where(eq(authChallenges.key, key));
@@ -52,12 +65,19 @@ export const createPasskeyRepository = (db: Db): PasskeyRepository => ({
 	},
 
 	findPasskeyByCredentialId: async (id) => {
-		const result = await db.select().from(passkeys).where(eq(passkeys.credential_id, id)).limit(1);
+		const result = await db
+			.select()
+			.from(passkeys)
+			.where(eq(passkeys.credential_id, id))
+			.limit(1);
 		return result[0];
 	},
 
 	updateCounter: async (credentialId, newCounter) => {
-		await db.update(passkeys).set({ counter: newCounter }).where(eq(passkeys.credential_id, credentialId));
+		await db
+			.update(passkeys)
+			.set({ counter: newCounter })
+			.where(eq(passkeys.credential_id, credentialId));
 	},
 
 	passkeyExists: async () => {
@@ -66,12 +86,21 @@ export const createPasskeyRepository = (db: Db): PasskeyRepository => ({
 	},
 
 	getAdminCode: async () => {
-		const [row] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, "admin_code"));
+		const [row] = await db
+			.select({ value: settings.value })
+			.from(settings)
+			.where(eq(settings.key, "admin_code"));
 		return row?.value ?? undefined;
 	},
 
 	listPasskeys: async () => {
-		return db.select({ id: passkeys.id, name: passkeys.name, createdAt: passkeys.created_at }).from(passkeys);
+		return db
+			.select({
+				id: passkeys.id,
+				name: passkeys.name,
+				createdAt: passkeys.created_at,
+			})
+			.from(passkeys);
 	},
 
 	removePasskey: async (id) => {

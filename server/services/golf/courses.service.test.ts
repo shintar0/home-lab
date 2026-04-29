@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import type { Courses } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 import type { CoursesRepository } from "../../repositories/golf/courses.repository.js";
-import type { Courses } from "../../../types/golf.js";
 import {
 	createCourse,
 	deleteCourse,

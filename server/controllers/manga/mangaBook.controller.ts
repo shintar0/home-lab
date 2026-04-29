@@ -22,7 +22,9 @@ export const getAllMangaBooks = async (
 	_req: Request,
 	res: Response,
 ): Promise<void> => {
-	const result = await mangaBookService.getMangaBooks(createMangaBookRepository(db));
+	const result = await mangaBookService.getMangaBooks(
+		createMangaBookRepository(db),
+	);
 	res.json(result);
 };
 
@@ -39,7 +41,10 @@ export const createMangaBook = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid book data");
 	}
-	const book = await mangaBookService.createMangaBook(body.data, createMangaBookRepository(db));
+	const book = await mangaBookService.createMangaBook(
+		body.data,
+		createMangaBookRepository(db),
+	);
 	res.status(201).json(book);
 };
 
@@ -56,7 +61,10 @@ export const deleteMangaBook = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	await mangaBookService.deleteMangaBook(params.data.bookId, createMangaBookRepository(db));
+	await mangaBookService.deleteMangaBook(
+		params.data.bookId,
+		createMangaBookRepository(db),
+	);
 	res.status(204).send();
 };
 

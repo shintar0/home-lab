@@ -66,21 +66,33 @@ describe("getMovieTags", () => {
 	it("表示モードに対応するタグ一覧を返す", async () => {
 		const tag = makeTag();
 		const repo = mockRepo({ findAll: vi.fn().mockResolvedValue([tag]) });
-		const result = await getMovieTags({ hidden: false, superSecret: false }, repo);
+		const result = await getMovieTags(
+			{ hidden: false, superSecret: false },
+			repo,
+		);
 		expect(result).toHaveLength(1);
 		expect(result[0].name).toBe("テストタグ");
-		expect(repo.findAll).toHaveBeenCalledWith({ hidden: false, superSecret: false });
+		expect(repo.findAll).toHaveBeenCalledWith({
+			hidden: false,
+			superSecret: false,
+		});
 	});
 
 	it("hidden=true でリポジトリに転送される", async () => {
 		const repo = mockRepo();
 		await getMovieTags({ hidden: true, superSecret: false }, repo);
-		expect(repo.findAll).toHaveBeenCalledWith({ hidden: true, superSecret: false });
+		expect(repo.findAll).toHaveBeenCalledWith({
+			hidden: true,
+			superSecret: false,
+		});
 	});
 
 	it("空の場合は空配列を返す", async () => {
 		const repo = mockRepo();
-		const result = await getMovieTags({ hidden: false, superSecret: false }, repo);
+		const result = await getMovieTags(
+			{ hidden: false, superSecret: false },
+			repo,
+		);
 		expect(result).toEqual([]);
 	});
 });
@@ -152,7 +164,9 @@ describe("detachTagFromMovie", () => {
 	});
 
 	it("Repository が false を返した場合は NotFoundError をスロー", async () => {
-		const repo = mockRepo({ detachFromMovie: vi.fn().mockResolvedValue(false) });
+		const repo = mockRepo({
+			detachFromMovie: vi.fn().mockResolvedValue(false),
+		});
 		await expect(detachTagFromMovie(10, 999, repo)).rejects.toThrow(
 			NotFoundError,
 		);

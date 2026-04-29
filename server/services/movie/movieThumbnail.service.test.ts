@@ -144,6 +144,8 @@ describe("deleteMovieThumbnail", () => {
 		const repo = mockRepo({
 			deleteByMovieId: vi.fn().mockResolvedValue(false),
 		});
-		await expect(deleteMovieThumbnail(999, repo)).rejects.toThrow(NotFoundError);
+		await expect(deleteMovieThumbnail(999, repo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 });

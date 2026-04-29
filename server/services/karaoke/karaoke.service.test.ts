@@ -83,9 +83,7 @@ const mockRepo = (
 describe("getKaraokeSongs", () => {
 	it("曲一覧をアーティスト・シチュエーション込みで返す", async () => {
 		const situation = makeSituation();
-		const situationRows: KaraokeSituationRow[] = [
-			{ song_id: 1, situation },
-		];
+		const situationRows: KaraokeSituationRow[] = [{ song_id: 1, situation }];
 		const repo = mockRepo({
 			findSongs: vi.fn().mockResolvedValue([makeSongRow()]),
 			findSituationsBySongIds: vi.fn().mockResolvedValue(situationRows),

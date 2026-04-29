@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import type { ClubClubTag, ClubTag } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 import type { ClubTagRepository } from "../../repositories/golf/clubTag.repository.js";
-import type { ClubClubTag, ClubTag } from "../../../types/golf.js";
 import {
 	attachTagToClub,
 	createClubTag,
@@ -116,7 +116,9 @@ describe("getTagsByClubId", () => {
 describe("attachTagToClub", () => {
 	it("紐付けた ClubClubTag を返す", async () => {
 		const relation = makeClubClubTag(10, 5);
-		const repo = mockRepo({ attachToClub: vi.fn().mockResolvedValue(relation) });
+		const repo = mockRepo({
+			attachToClub: vi.fn().mockResolvedValue(relation),
+		});
 		const result = await attachTagToClub(10, 5, repo);
 		expect(result.club_id).toBe(10);
 		expect(result.tag_id).toBe(5);
@@ -135,6 +137,8 @@ describe("detachTagFromClub", () => {
 
 	it("リポジトリが false を返した場合は NotFoundError をスロー", async () => {
 		const repo = mockRepo({ detachFromClub: vi.fn().mockResolvedValue(false) });
-		await expect(detachTagFromClub(10, 999, repo)).rejects.toThrow(NotFoundError);
+		await expect(detachTagFromClub(10, 999, repo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 });

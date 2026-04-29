@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import type { Clubs, ClubTag } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 import type { ClubsRepository } from "../../repositories/golf/clubs.repository.js";
-import type { Clubs, ClubTag } from "../../../types/golf.js";
 import {
 	createClub,
 	deleteClub,
@@ -61,9 +61,7 @@ describe("getClubs", () => {
 		const tag = makeTag(10);
 		const repo = mockRepo({
 			findAll: vi.fn().mockResolvedValue([club]),
-			findTagsByClubIds: vi
-				.fn()
-				.mockResolvedValue([{ club_id: 1, tag }]),
+			findTagsByClubIds: vi.fn().mockResolvedValue([{ club_id: 1, tag }]),
 		});
 		const result = await getClubs(repo);
 		expect(result).toHaveLength(1);

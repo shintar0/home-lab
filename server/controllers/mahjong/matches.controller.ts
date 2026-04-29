@@ -29,7 +29,11 @@ export const getMatchById = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const match = await matchesService.getMatchById(params.data.id, createMatchesRepository(db), createGamesRepository(db));
+	const match = await matchesService.getMatchById(
+		params.data.id,
+		createMatchesRepository(db),
+		createGamesRepository(db),
+	);
 	res.json(match);
 };
 
@@ -44,7 +48,10 @@ export const createMatch = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid match data");
 	}
-	const created = await matchesService.createMatch(body.data, createMatchesRepository(db));
+	const created = await matchesService.createMatch(
+		body.data,
+		createMatchesRepository(db),
+	);
 	res.status(201).json(created);
 };
 

@@ -7,10 +7,7 @@ type DbType = typeof import("../../db.js").db;
 export interface MonthlyMemosRepository {
 	findByRange(start: number, end: number): Promise<MonthlyMemos[]>;
 	findById(id: number): Promise<MonthlyMemos | null>;
-	findByYearMonth(
-		year: number,
-		month: number,
-	): Promise<MonthlyMemos | null>;
+	findByYearMonth(year: number, month: number): Promise<MonthlyMemos | null>;
 	create(
 		values: Omit<MonthlyMemos, "id" | "created_at" | "updated_at">,
 	): Promise<MonthlyMemos>;
@@ -50,9 +47,7 @@ export const createMonthlyMemosRepository = (
 		const result = await db
 			.select()
 			.from(monthlyMemos)
-			.where(
-				and(eq(monthlyMemos.year, year), eq(monthlyMemos.month, month)),
-			)
+			.where(and(eq(monthlyMemos.year, year), eq(monthlyMemos.month, month)))
 			.limit(1);
 		return result[0] ?? null;
 	},

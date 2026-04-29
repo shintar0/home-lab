@@ -38,7 +38,9 @@ const makeAsset = (
 });
 
 /** モックの AssetsRepository を生成するヘルパー */
-const mockRepo = (overrides: Partial<AssetsRepository> = {}): AssetsRepository => ({
+const mockRepo = (
+	overrides: Partial<AssetsRepository> = {},
+): AssetsRepository => ({
 	findByYearMonthRange: vi.fn().mockResolvedValue([]),
 	findById: vi.fn().mockResolvedValue(undefined),
 	findByYearMonth: vi.fn().mockResolvedValue(undefined),
@@ -65,7 +67,9 @@ describe("getAssets", () => {
 	});
 
 	it("資産がない場合は空配列を返す", async () => {
-		const repo = mockRepo({ findByYearMonthRange: vi.fn().mockResolvedValue([]) });
+		const repo = mockRepo({
+			findByYearMonthRange: vi.fn().mockResolvedValue([]),
+		});
 		const result = await getAssets(2024, 1, 2024, 1, repo);
 		expect(result).toEqual([]);
 	});
@@ -98,7 +102,14 @@ describe("upsertAsset", () => {
 			findByYearMonth: vi.fn().mockResolvedValue(undefined),
 			create: vi.fn().mockResolvedValue(created),
 		});
-		const body = { year: 2024, month: 1, cash: 100000, investment: 200000, points: 5000, locked: 0 };
+		const body = {
+			year: 2024,
+			month: 1,
+			cash: 100000,
+			investment: 200000,
+			points: 5000,
+			locked: 0,
+		};
 		const result = await upsertAsset(body, repo);
 		expect(result).toEqual(created);
 		expect(repo.create).toHaveBeenCalled();
@@ -111,7 +122,14 @@ describe("upsertAsset", () => {
 			findByYearMonth: vi.fn().mockResolvedValue(existing),
 			update: vi.fn().mockResolvedValue(updated),
 		});
-		const body = { year: 2024, month: 1, cash: 150000, investment: 200000, points: 5000, locked: 0 };
+		const body = {
+			year: 2024,
+			month: 1,
+			cash: 150000,
+			investment: 200000,
+			points: 5000,
+			locked: 0,
+		};
 		const result = await upsertAsset(body, repo);
 		expect(result.cash).toBe(150000);
 		expect(repo.update).toHaveBeenCalledWith(existing.id, body);
@@ -122,7 +140,14 @@ describe("upsertAsset", () => {
 		const repo = mockRepo({
 			findByYearMonth: vi.fn().mockResolvedValue(existing),
 		});
-		const body = { year: 2024, month: 1, cash: 100000, investment: 200000, points: 5000, locked: 0 };
+		const body = {
+			year: 2024,
+			month: 1,
+			cash: 100000,
+			investment: 200000,
+			points: 5000,
+			locked: 0,
+		};
 		await expect(upsertAsset(body, repo)).rejects.toThrow(ForbiddenError);
 	});
 });

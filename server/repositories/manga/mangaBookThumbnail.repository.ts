@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { mangaBookThumbnails, mangaBooks } from "../../../db/schema/manga.js";
+import { mangaBooks, mangaBookThumbnails } from "../../../db/schema/manga.js";
 
 type MangaBookThumbnail = typeof mangaBookThumbnails.$inferSelect;
 type DbType = typeof import("../../db.js").db;

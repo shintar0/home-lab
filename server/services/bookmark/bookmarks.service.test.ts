@@ -164,7 +164,11 @@ describe("createBookmark", () => {
 			findTagsByBookmarkIds: vi.fn().mockResolvedValue(new Map()),
 		});
 		await createBookmark(
-			{ url: "https://example.com", hidden: false, title: "クライアントタイトル" },
+			{
+				url: "https://example.com",
+				hidden: false,
+				title: "クライアントタイトル",
+			},
 			{ title: "サーバータイトル", thumbnail_url: null },
 			repo,
 		);

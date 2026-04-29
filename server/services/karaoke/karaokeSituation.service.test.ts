@@ -143,9 +143,7 @@ describe("attachSituationToSong", () => {
 describe("detachSituationFromSong", () => {
 	it("正常に紐付けを外せる場合は何も返さない", async () => {
 		const repo = mockRepo({ detachFromSong: vi.fn().mockResolvedValue(true) });
-		await expect(
-			detachSituationFromSong(1, 1, repo),
-		).resolves.toBeUndefined();
+		await expect(detachSituationFromSong(1, 1, repo)).resolves.toBeUndefined();
 	});
 
 	it("Repository が false を返した場合は NotFoundError をスロー", async () => {

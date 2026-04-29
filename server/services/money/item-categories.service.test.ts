@@ -39,7 +39,9 @@ const makeItemCategoryWithDetail = (overrides = {}) => ({
 });
 
 /** モックの ItemCategoriesRepository を生成するヘルパー */
-const mockRepo = (overrides: Partial<ItemCategoriesRepository> = {}): ItemCategoriesRepository => ({
+const mockRepo = (
+	overrides: Partial<ItemCategoriesRepository> = {},
+): ItemCategoriesRepository => ({
 	findAll: vi.fn().mockResolvedValue([]),
 	findById: vi.fn().mockResolvedValue(undefined),
 	upsert: vi.fn().mockResolvedValue(makeItemCategory()),
@@ -63,7 +65,10 @@ describe("getItemCategories", () => {
 
 	it("品目カテゴリがない場合は空配列を返す", async () => {
 		const repo = mockRepo({ findAll: vi.fn().mockResolvedValue([]) });
-		const result = await getItemCategories({ search: null, category_id: null, limit: null }, repo);
+		const result = await getItemCategories(
+			{ search: null, category_id: null, limit: null },
+			repo,
+		);
 		expect(result).toEqual([]);
 	});
 });

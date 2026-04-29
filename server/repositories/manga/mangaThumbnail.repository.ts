@@ -28,10 +28,7 @@ export const createMangaThumbnailRepository = (
 	},
 
 	findMangaById: async (mangaId) => {
-		const result = await db
-			.select()
-			.from(mangas)
-			.where(eq(mangas.id, mangaId));
+		const result = await db.select().from(mangas).where(eq(mangas.id, mangaId));
 		return result[0] ?? null;
 	},
 

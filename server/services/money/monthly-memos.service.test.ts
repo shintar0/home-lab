@@ -31,7 +31,9 @@ const makeMemo = (
 });
 
 /** モックの MonthlyMemosRepository を生成するヘルパー */
-const mockRepo = (overrides: Partial<MonthlyMemosRepository> = {}): MonthlyMemosRepository => ({
+const mockRepo = (
+	overrides: Partial<MonthlyMemosRepository> = {},
+): MonthlyMemosRepository => ({
 	findByRange: vi.fn().mockResolvedValue([]),
 	findById: vi.fn().mockResolvedValue(null),
 	findByYearMonth: vi.fn().mockResolvedValue(null),
@@ -127,7 +129,9 @@ describe("upsertMonthlyMemo", () => {
 		const repo = mockRepo();
 		const assetsRepo = mockAssetsRepo(true);
 		const body = { year: 2024, month: 1, memo: "テストメモ" };
-		await expect(upsertMonthlyMemo(body, repo, assetsRepo)).rejects.toThrow(ForbiddenError);
+		await expect(upsertMonthlyMemo(body, repo, assetsRepo)).rejects.toThrow(
+			ForbiddenError,
+		);
 		// ロック時は create/update が呼ばれないこと
 		expect(repo.create).not.toHaveBeenCalled();
 		expect(repo.update).not.toHaveBeenCalled();
@@ -145,21 +149,27 @@ describe("deleteMonthlyMemo", () => {
 			delete: vi.fn().mockResolvedValue(undefined),
 		});
 		const assetsRepo = mockAssetsRepo(false);
-		await expect(deleteMonthlyMemo(1, repo, assetsRepo)).resolves.toBeUndefined();
+		await expect(
+			deleteMonthlyMemo(1, repo, assetsRepo),
+		).resolves.toBeUndefined();
 		expect(repo.delete).toHaveBeenCalledWith(1);
 	});
 
 	it("存在しないIDの場合は NotFoundError をスロー", async () => {
 		const repo = mockRepo({ findById: vi.fn().mockResolvedValue(null) });
 		const assetsRepo = mockAssetsRepo(false);
-		await expect(deleteMonthlyMemo(999, repo, assetsRepo)).rejects.toThrow(NotFoundError);
+		await expect(deleteMonthlyMemo(999, repo, assetsRepo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 
 	it("ロックされている月のメモは ForbiddenError をスロー", async () => {
 		const memo = makeMemo();
 		const repo = mockRepo({ findById: vi.fn().mockResolvedValue(memo) });
 		const assetsRepo = mockAssetsRepo(true);
-		await expect(deleteMonthlyMemo(1, repo, assetsRepo)).rejects.toThrow(ForbiddenError);
+		await expect(deleteMonthlyMemo(1, repo, assetsRepo)).rejects.toThrow(
+			ForbiddenError,
+		);
 		expect(repo.delete).not.toHaveBeenCalled();
 	});
 });

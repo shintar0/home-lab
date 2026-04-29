@@ -36,7 +36,9 @@ const makeGroup = (
 });
 
 /** モックの CategoryGroupsRepository を生成するヘルパー */
-const mockRepo = (overrides: Partial<CategoryGroupsRepository> = {}): CategoryGroupsRepository => ({
+const mockRepo = (
+	overrides: Partial<CategoryGroupsRepository> = {},
+): CategoryGroupsRepository => ({
 	findAll: vi.fn().mockResolvedValue([]),
 	findById: vi.fn().mockResolvedValue(undefined),
 	create: vi.fn().mockResolvedValue(makeGroup()),
@@ -77,7 +79,9 @@ describe("getCategoryGroupById", () => {
 
 	it("存在しないIDの場合は NotFoundError をスロー", async () => {
 		const repo = mockRepo({ findById: vi.fn().mockResolvedValue(undefined) });
-		await expect(getCategoryGroupById(999, repo)).rejects.toThrow(NotFoundError);
+		await expect(getCategoryGroupById(999, repo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 });
 
@@ -88,7 +92,14 @@ describe("createCategoryGroup", () => {
 	it("新規カテゴリグループを作成して返す", async () => {
 		const created = makeGroup({ name: "収入グループ" });
 		const repo = mockRepo({ create: vi.fn().mockResolvedValue(created) });
-		const body = { name: "収入グループ", type: "income", color: "#00FF00", material_icon_name: "attach_money", enabled: 1, budget: null };
+		const body = {
+			name: "収入グループ",
+			type: "income",
+			color: "#00FF00",
+			material_icon_name: "attach_money",
+			enabled: 1,
+			budget: null,
+		};
 		const result = await createCategoryGroup(body, repo);
 		expect(result.name).toBe("収入グループ");
 		expect(repo.create).toHaveBeenCalledWith(body);
@@ -102,7 +113,14 @@ describe("updateCategoryGroup", () => {
 	it("カテゴリグループを更新して返す", async () => {
 		const updated = makeGroup({ name: "更新グループ" });
 		const repo = mockRepo({ update: vi.fn().mockResolvedValue(updated) });
-		const body = { name: "更新グループ", type: "expense", color: "#FF5733", material_icon_name: "restaurant", enabled: 1, budget: null };
+		const body = {
+			name: "更新グループ",
+			type: "expense",
+			color: "#FF5733",
+			material_icon_name: "restaurant",
+			enabled: 1,
+			budget: null,
+		};
 		const result = await updateCategoryGroup(1, body, repo);
 		expect(result.name).toBe("更新グループ");
 		expect(repo.update).toHaveBeenCalledWith(1, body);
@@ -110,8 +128,17 @@ describe("updateCategoryGroup", () => {
 
 	it("存在しないIDの場合は NotFoundError をスロー", async () => {
 		const repo = mockRepo({ update: vi.fn().mockResolvedValue(undefined) });
-		const body = { name: "x", type: "expense", color: "#FF5733", material_icon_name: "restaurant", enabled: 1, budget: null };
-		await expect(updateCategoryGroup(999, body, repo)).rejects.toThrow(NotFoundError);
+		const body = {
+			name: "x",
+			type: "expense",
+			color: "#FF5733",
+			material_icon_name: "restaurant",
+			enabled: 1,
+			budget: null,
+		};
+		await expect(updateCategoryGroup(999, body, repo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 });
 

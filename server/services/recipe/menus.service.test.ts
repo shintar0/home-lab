@@ -26,7 +26,9 @@ const makeMenu = (
 });
 
 /** モックの MenusRepository を生成するヘルパー */
-const mockRepo = (overrides: Partial<MenusRepository> = {}): MenusRepository => ({
+const mockRepo = (
+	overrides: Partial<MenusRepository> = {},
+): MenusRepository => ({
 	findAll: vi.fn().mockResolvedValue([]),
 	findById: vi.fn().mockResolvedValue(undefined),
 	create: vi.fn().mockResolvedValue(makeMenu()),
@@ -101,7 +103,9 @@ describe("updateRecipeMenu", () => {
 	it("存在しないIDの場合は NotFoundError をスロー", async () => {
 		const repo = mockRepo({ update: vi.fn().mockResolvedValue(undefined) });
 		const body = { name: "x" };
-		await expect(updateRecipeMenu(999, body, repo)).rejects.toThrow(NotFoundError);
+		await expect(updateRecipeMenu(999, body, repo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 });
 

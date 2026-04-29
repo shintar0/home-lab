@@ -119,6 +119,8 @@ describe("deleteMangaThumbnail", () => {
 
 	it("Repository が false を返した場合は NotFoundError をスロー", async () => {
 		const repo = mockRepo({ delete: vi.fn().mockResolvedValue(false) });
-		await expect(deleteMangaThumbnail(999, repo)).rejects.toThrow(NotFoundError);
+		await expect(deleteMangaThumbnail(999, repo)).rejects.toThrow(
+			NotFoundError,
+		);
 	});
 });

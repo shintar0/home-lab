@@ -79,7 +79,11 @@ describe("upsertMangaBookThumbnail", () => {
 	it("単行本が存在しない場合は NotFoundError をスロー", async () => {
 		const repo = mockRepo({ bookExists: vi.fn().mockResolvedValue(false) });
 		await expect(
-			upsertMangaBookThumbnail(999, { thumbnail: "data:image/webp;base64,x" }, repo),
+			upsertMangaBookThumbnail(
+				999,
+				{ thumbnail: "data:image/webp;base64,x" },
+				repo,
+			),
 		).rejects.toThrow(NotFoundError);
 	});
 });

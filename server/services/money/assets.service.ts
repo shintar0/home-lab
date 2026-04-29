@@ -43,7 +43,12 @@ export const upsertAsset = async (
 			throw new ForbiddenError("この月はロックされています。");
 		}
 		const result = await repo.update(existing.id, newAsset);
-		return result!;
+		if (!result) {
+			throw new NotFoundError(
+				`Asset for ${newAsset.year}-${newAsset.month} not found during update.`,
+			);
+		}
+		return result;
 	}
 
 	return await repo.create(newAsset);
@@ -84,7 +89,12 @@ export const lockMonth = async (
 
 	if (existing) {
 		const result = await repo.update(existing.id, { locked });
-		return result!;
+		if (!result) {
+			throw new NotFoundError(
+				`Asset for ${year}-${month} not found during lock update.`,
+			);
+		}
+		return result;
 	}
 
 	return await repo.create({

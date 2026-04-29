@@ -54,7 +54,10 @@ export const createBookmarkTag = async (
 	if (!body.success) {
 		throw new BadRequestError("Invalid tag data");
 	}
-	const tag = await bookmarkTagService.createBookmarkTag(body.data.name, createBookmarkTagRepository(db));
+	const tag = await bookmarkTagService.createBookmarkTag(
+		body.data.name,
+		createBookmarkTagRepository(db),
+	);
 	res.status(201).json(tag);
 };
 
@@ -71,7 +74,10 @@ export const deleteBookmarkTag = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid tag ID parameter");
 	}
-	await bookmarkTagService.deleteBookmarkTag(params.data.tagId, createBookmarkTagRepository(db));
+	await bookmarkTagService.deleteBookmarkTag(
+		params.data.tagId,
+		createBookmarkTagRepository(db),
+	);
 	res.status(204).send();
 };
 
@@ -88,7 +94,10 @@ export const getBookmarkTagsByBookmarkId = async (
 	if (!params.success) {
 		throw new BadRequestError("Invalid ID parameter");
 	}
-	const tags = await bookmarkTagService.getTagsByBookmarkId(params.data.id, createBookmarkTagRepository(db));
+	const tags = await bookmarkTagService.getTagsByBookmarkId(
+		params.data.id,
+		createBookmarkTagRepository(db),
+	);
 	res.json(tags);
 };
 

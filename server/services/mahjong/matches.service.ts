@@ -146,7 +146,12 @@ export const updateMatch = async (
 	repo: MatchesRepository,
 ): Promise<Matches> => {
 	const { player_ids, chips, ...matchData } = data;
-	const updated = await repo.updateWithPlayers(id, matchData, player_ids, chips);
+	const updated = await repo.updateWithPlayers(
+		id,
+		matchData,
+		player_ids,
+		chips,
+	);
 	if (!updated) {
 		throw new NotFoundError(`Match with ID ${id} not found.`);
 	}

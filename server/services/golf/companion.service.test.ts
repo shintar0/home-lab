@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import type { Companion } from "../../../types/golf.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 import type { CompanionRepository } from "../../repositories/golf/companion.repository.js";
-import type { Companion } from "../../../types/golf.js";
 import {
 	attachCompanionToRound,
 	createCompanion,
@@ -95,7 +95,10 @@ describe("createCompanion", () => {
 	it("icon が指定されている場合はそのまま渡す", async () => {
 		const repo = mockRepo();
 		await createCompanion({ name: "テスト", icon: "base64data" }, repo);
-		expect(repo.create).toHaveBeenCalledWith({ name: "テスト", icon: "base64data" });
+		expect(repo.create).toHaveBeenCalledWith({
+			name: "テスト",
+			icon: "base64data",
+		});
 	});
 });
 
@@ -153,7 +156,9 @@ describe("getCompanionsByRoundId", () => {
 // ----------------------------------------------------------------
 describe("attachCompanionToRound", () => {
 	it("ラウンドに同伴者を紐付ける", async () => {
-		const repo = mockRepo({ attachToRound: vi.fn().mockResolvedValue(undefined) });
+		const repo = mockRepo({
+			attachToRound: vi.fn().mockResolvedValue(undefined),
+		});
 		await expect(attachCompanionToRound(10, 1, repo)).resolves.toBeUndefined();
 		expect(repo.attachToRound).toHaveBeenCalledWith(10, 1);
 	});
@@ -165,11 +170,15 @@ describe("attachCompanionToRound", () => {
 describe("detachCompanionFromRound", () => {
 	it("正常に紐付けを外せる場合は何も返さない", async () => {
 		const repo = mockRepo({ detachFromRound: vi.fn().mockResolvedValue(true) });
-		await expect(detachCompanionFromRound(10, 1, repo)).resolves.toBeUndefined();
+		await expect(
+			detachCompanionFromRound(10, 1, repo),
+		).resolves.toBeUndefined();
 	});
 
 	it("リポジトリが false を返した場合は NotFoundError をスロー", async () => {
-		const repo = mockRepo({ detachFromRound: vi.fn().mockResolvedValue(false) });
+		const repo = mockRepo({
+			detachFromRound: vi.fn().mockResolvedValue(false),
+		});
 		await expect(detachCompanionFromRound(10, 999, repo)).rejects.toThrow(
 			NotFoundError,
 		);
