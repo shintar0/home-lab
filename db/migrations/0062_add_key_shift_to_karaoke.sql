@@ -1,0 +1,1 @@
+ALTER TABLE "karaoke"."songs" ADD COLUMN "key_shift" integer DEFAULT 0 NOT NULL;

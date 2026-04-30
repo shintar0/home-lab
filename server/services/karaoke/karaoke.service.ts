@@ -77,6 +77,7 @@ export const createKaraokeSong = async (
 		proficiency: body.proficiency,
 		has_sung: body.has_sung ?? false,
 		can_sing: body.can_sing ?? true,
+		key_shift: body.key_shift ?? 0,
 	});
 	await repo.attachSituations(song.id, body.situation_ids);
 	return getKaraokeSongById(song.id, repo);

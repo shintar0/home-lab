@@ -116,6 +116,13 @@
                         </div>
                     </div>
 
+                    <!-- key_shift表示 -->
+                    <div v-if="song.key_shift !== 0" class="shrink-0 flex items-start pt-0.5">
+                        <span class="badge badge-xs badge-outline font-mono">
+                            {{ song.key_shift === -12 ? '1oct↓' : song.key_shift > 0 ? `Key+${song.key_shift}` : `Key${song.key_shift}` }}
+                        </span>
+                    </div>
+
                     <!-- 操作ボタン -->
                     <div class="flex gap-1 shrink-0">
                         <button class="btn btn-ghost btn-xs" title="編集" @click="openEditModal(song)">
@@ -272,6 +279,22 @@
                             class="radio radio-sm radio-primary" />
                         <span class="text-sm">{{ opt.label }}</span>
                     </label>
+                </div>
+            </div>
+
+            <!-- Key -->
+            <div class="w-full mb-3">
+                <div class="label block mb-1 py-1"><span>Key</span></div>
+                <div class="flex items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline btn-square"
+                        :disabled="editForm.key_shift <= -12"
+                        @click="editForm.key_shift = Math.max(-12, editForm.key_shift - 1)">-</button>
+                    <span class="w-20 text-center text-sm font-mono">
+                        {{ editForm.key_shift === 0 ? '原曲キー' : editForm.key_shift === -12 ? '1oct↓' : editForm.key_shift > 0 ? `+${editForm.key_shift}` : String(editForm.key_shift) }}
+                    </span>
+                    <button type="button" class="btn btn-sm btn-outline btn-square"
+                        :disabled="editForm.key_shift >= 12"
+                        @click="editForm.key_shift = Math.min(12, editForm.key_shift + 1)">+</button>
                 </div>
             </div>
 
@@ -558,6 +581,7 @@ const editForm = reactive({
     has_sung: false,
     // true = 歌える（デフォルト）。false = 歌えない判定済み
     can_sing: true,
+    key_shift: 0,
     thumbnail: null as string | null,
 });
 
@@ -569,6 +593,7 @@ const openEditModal = (song: KaraokeSongWithDetails) => {
     editForm.proficiency = song.proficiency as "owned" | "almost" | "vague";
     editForm.has_sung = song.has_sung;
     editForm.can_sing = song.can_sing;
+    editForm.key_shift = song.key_shift;
     editForm.thumbnail = song.thumbnail;
     editTargetSituations.value = [...song.situations];
     situationInput.value = "";
@@ -592,6 +617,7 @@ const executeEdit = async () => {
             proficiency: editForm.proficiency,
             has_sung: editForm.has_sung,
             can_sing: editForm.can_sing,
+            key_shift: editForm.key_shift,
             thumbnail: editForm.thumbnail,
         });
         const idx = songs.value.findIndex((s) => s.id === editTarget.value!.id);

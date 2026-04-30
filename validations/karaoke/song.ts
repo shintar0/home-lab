@@ -19,6 +19,8 @@ export const karaokeCreateBodySchema = z.object({
 	// 歌えるか（省略時は true = 歌える）
 	// false を送信するのは、練習した結果「歌えない」と判定した場合のみ
 	can_sing: z.boolean().optional().default(true),
+	// キーシフト（-12〜+12、省略時は 0 = 原曲キー。-12は1オクターブ下げ）
+	key_shift: z.number().int().min(-12).max(12).optional().default(0),
 	// 付与するシチュエーションIDの配列（省略時は空配列）
 	situation_ids: z.array(z.number().int().positive()).optional().default([]),
 });
@@ -33,6 +35,8 @@ export const karaokeUpdateBodySchema = z.object({
 	has_sung: z.boolean().optional(),
 	// 歌えるか（false = 歌えない判定済み）
 	can_sing: z.boolean().optional(),
+	// キーシフト（-12〜+12、-12は1オクターブ下げ）
+	key_shift: z.number().int().min(-12).max(12).optional(),
 });
 
 /** 曲一覧取得のクエリパラメータスキーマ */
