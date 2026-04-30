@@ -91,9 +91,7 @@
                         画像を選択
                         <input type="file" accept="image/*" class="hidden" @change="onThumbnailFileChange" />
                     </label>
-                    <div v-if="form.thumbnail" class="mt-2 rounded-lg overflow-hidden h-28 bg-base-200">
-                        <img :src="form.thumbnail" alt="サムネイル" class="w-full h-full object-contain" />
-                    </div>
+                    <ThumbnailPreview v-model="form.thumbnail" class="mt-2" />
                 </div>
 
                 <!-- 保存ボタン -->
@@ -112,6 +110,7 @@ import { RouterLink, useRouter } from "vue-router";
 import * as karaokeApi from "../../api/karaoke";
 import type { KaraokeArtist, KaraokeSituation } from "../../../types/karaoke";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
+import ThumbnailPreview from "../../components/ThumbnailPreview.vue";
 import { compressImage } from "../../utils/image";
 
 const router = useRouter();

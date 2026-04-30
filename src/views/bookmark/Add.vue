@@ -53,10 +53,7 @@
                 </div>
 
                 <!-- サムネイルプレビュー -->
-                <div v-if="form.thumbnail_url" class="rounded-lg overflow-hidden h-28 bg-base-200">
-                    <img :src="form.thumbnail_url" alt="サムネイル" class="w-full h-full object-contain"
-                        @error="form.thumbnail_url = null" />
-                </div>
+                <ThumbnailPreview v-model="form.thumbnail_url" />
 
                 <!-- タグ（オートコンプリート+NEW形式） -->
                 <div class="w-full">
@@ -81,6 +78,7 @@ import { RouterLink, useRouter } from "vue-router";
 import * as bookmarkApi from "../../api/bookmark";
 import type { BookmarkTag } from "../../../types/bookmark";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
+import ThumbnailPreview from "../../components/ThumbnailPreview.vue";
 import { compressImage } from "../../utils/image";
 
 const router = useRouter();
