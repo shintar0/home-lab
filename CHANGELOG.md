@@ -1,3 +1,9 @@
+## [7.3.1](https://github.com/shintar0/home-lab/compare/v7.3.0...v7.3.1) (2026-04-30)
+
+### ⚡️ 改善
+
+* カラオケの編集画面で画像の登録・削除を可能にする ([71fd37f](https://github.com/shintar0/home-lab/commit/71fd37f7ac0a46f1dc261c4701ee7343f1377d02))
+
 ## [7.3.0](https://github.com/shintar0/home-lab/compare/v7.2.4...v7.3.0) (2026-04-30)
 
 ### ✨ 新機能
