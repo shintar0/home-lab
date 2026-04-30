@@ -17,8 +17,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      test-postgres:
-        condition: service_healthy
   postgres:
     container_name: home-lab-postgres-vsc
     image: postgres:17
@@ -32,20 +30,6 @@ services:
       - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-  test-postgres: # 自動テスト用
-    container_name: home-lab-test-postgres-vsc
-    image: postgres:17
-    environment:
-      POSTGRES_USER: test_user
-      POSTGRES_PASSWORD: test_password
-      POSTGRES_DB: test_db
-    ports:
-      - "5433:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U test_user -d test_db"]
       interval: 5s
       timeout: 5s
       retries: 10

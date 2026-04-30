@@ -16,7 +16,6 @@
 		"db:generate:custom": "drizzle-kit generate --custom --name",
 		"db:push": "drizzle-kit push",
 		"db:migrate:dev": "dotenv -e .env.dev -- drizzle-kit migrate",
-		"db:migrate:test": "dotenv -e .env.test -- drizzle-kit migrate",
 		"db:migrate:prod": "dotenv -e .env.prod -- drizzle-kit migrate",
 		"db:migrate:ci": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
