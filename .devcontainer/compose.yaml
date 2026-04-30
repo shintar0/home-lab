@@ -7,6 +7,7 @@ services:
     init: true
     volumes:
       - ..:/workspace:cached
+      - node_modules:/workspace/node_modules
     command: sleep infinity
     working_dir: /workspace
     environment:
@@ -67,3 +68,4 @@ services:
 volumes:
   postgres-data:
   minio-data:
+  node_modules:
