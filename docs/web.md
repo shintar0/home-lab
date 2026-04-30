@@ -4,6 +4,24 @@
 
 Vue 3のComposition APIを使用したSPA（Single Page Application）です。
 
+## TypeScript 設定（tsconfig.frontend.json）
+
+`verbatimModuleSyntax: true` を有効にしているため、型のみをインポートする場合は `import type` を使う必要があります。
+
+```typescript
+// NG: 型のみなのに通常import
+import { SomeType } from "./types.js";
+
+// OK: import type を使う
+import type { SomeType } from "./types.js";
+```
+
+値と型を混在してインポートする場合はインライン `type` 修飾子を使います。
+
+```typescript
+import { someValue, type SomeType } from "./module.js";
+```
+
 ## スタイリング
 
 ### TailwindCSS + daisyUI
