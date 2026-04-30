@@ -569,7 +569,7 @@ const openEditModal = (song: KaraokeSongWithDetails) => {
     editForm.proficiency = song.proficiency as "owned" | "almost" | "vague";
     editForm.has_sung = song.has_sung;
     editForm.can_sing = song.can_sing;
-    editForm.thumbnail = song.thumbnail ?? null;
+    editForm.thumbnail = song.thumbnail;
     editTargetSituations.value = [...song.situations];
     situationInput.value = "";
     situationDropdownOpen.value = false;
@@ -592,7 +592,7 @@ const executeEdit = async () => {
             proficiency: editForm.proficiency,
             has_sung: editForm.has_sung,
             can_sing: editForm.can_sing,
-            thumbnail: editForm.thumbnail ?? null,
+            thumbnail: editForm.thumbnail,
         });
         const idx = songs.value.findIndex((s) => s.id === editTarget.value!.id);
         if (idx !== -1) {
@@ -730,9 +730,16 @@ const removeSituationFromSong = async (situationId: number) => {
 
 // ---- サムネイル編集 ----
 async function onEditThumbnailFileChange(e: Event) {
-    const file = (e.target as HTMLInputElement).files?.[0];
+    const target = e.target as HTMLInputElement;
+    const file = target.files?.[0];
     if (!file) return;
-    editForm.thumbnail = await compressImage(file);
+    try {
+        editForm.thumbnail = await compressImage(file);
+    } catch (err) {
+        console.error("画像の圧縮に失敗しました:", err);
+    } finally {
+        target.value = "";
+    }
 }
 
 function clearEditThumbnail() {
