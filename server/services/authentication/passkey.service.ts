@@ -17,7 +17,7 @@ const getRpConfig = () => ({
 	rpID: process.env.RP_ID || "localhost",
 	expectedOrigin:
 		process.env.RP_ORIGIN ||
-		`http://localhost:${process.env.VITE_PORT || 5173}`,
+		`http://localhost:${process.env.VITE_PORT || 10110}`,
 });
 
 /**
