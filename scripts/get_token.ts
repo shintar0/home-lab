@@ -1,6 +1,6 @@
 // get_token.ts
 // Gmail APIのOAuthリフレッシュトークンを取得するスクリプト
-// 実行コマンド: `npx dotenv -e .env.prod -- node --import tsx scripts/get_token.ts`
+// 実行コマンド: `bun --env-file .env.prod scripts/get_token.ts`
 // 取得したリフレッシュトークンは下記コマンドでfly.ioのsecretsに設定してください。
 // `flyctl secrets set GMAIL_REFRESH_TOKEN=<取得したリフレッシュトークン>`
 

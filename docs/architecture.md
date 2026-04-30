@@ -75,11 +75,11 @@
 
 - Vue SPA はブラウザで動作し、`/api/*` エンドポイントに fetch でリクエストを送る
 - Express は `/api/*` を API として処理し、それ以外は `dist-frontend/index.html` を返す（SPA フォールバック）
-- 開発時は Vite Dev Server（フロント）と tsx watch（バックエンド）を concurrently で同時起動
+- 開発時は Vite Dev Server（フロント）と bun --watch（バックエンド）を concurrently で同時起動
 
 ```
 開発環境:
-  [Vite Dev Server :5173] ←(プロキシ)→ [tsx watch :3000]
+  [Vite Dev Server :5173] ←(プロキシ)→ [bun --watch :3000]
 
 本番環境:
   [Express :3000] → /api/*        → API ハンドラ
