@@ -3,7 +3,7 @@
         <img :src="modelValue" alt="サムネイル" class="w-full h-full object-contain"
             @error="handleRemove" />
         <button type="button" class="absolute top-1 right-1 btn btn-xs btn-circle btn-ghost bg-base-100/80"
-            @click="handleRemove">
+            aria-label="削除" @click="handleRemove">
             <span class="material-symbols-outlined text-sm">close</span>
         </button>
     </div>
@@ -15,7 +15,7 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-    "update:modelValue": [value: null];
+    "update:modelValue": [value: string | null];
 }>();
 
 function handleRemove() {
