@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/devcontainers/base:ubuntu
 
-# bun をシステムワイドにインストール（/usr/local/bin/bun）
-RUN curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash
+# oven/bun 公式イメージからバイナリをコピー（curl|bash より高速・安定）
+COPY --from=oven/bun:1 /usr/local/bin/bun /usr/local/bin/bun
 
 # ロケールをインストール
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -43,7 +43,6 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 # Fly.io CLI（flyctl）をインストール
 # コンテナ内から --remote-only でデプロイするため（Docker 不要）
 RUN curl -L https://fly.io/install.sh | FLYCTL_INSTALL=/usr/local sh
-ENV PATH="/usr/local/bin:$PATH"
 
 # devcontainer 内では chsh をパスワードなしで実行できるようにする
 # （VS Code の dotfiles 機能が run-user-commands フェーズで chsh を呼ぶため）
