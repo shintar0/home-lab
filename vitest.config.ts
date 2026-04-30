@@ -37,7 +37,7 @@ export default defineConfig({
 				test: {
 					name: "🧩 common",
 					include: ["server/**/common/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -45,7 +45,7 @@ export default defineConfig({
 				test: {
 					name: "💰 money",
 					include: ["server/**/money/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -53,7 +53,7 @@ export default defineConfig({
 				test: {
 					name: "🍳 recipe",
 					include: ["server/**/recipe/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -61,7 +61,7 @@ export default defineConfig({
 				test: {
 					name: "⛳ golf",
 					include: ["server/**/golf/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -69,7 +69,7 @@ export default defineConfig({
 				test: {
 					name: "🌱 growth",
 					include: ["server/**/growth/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -77,7 +77,7 @@ export default defineConfig({
 				test: {
 					name: "🔐 password",
 					include: ["server/**/password/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -85,7 +85,7 @@ export default defineConfig({
 				test: {
 					name: "🔑 authentication",
 					include: ["server/**/authentication/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -93,7 +93,7 @@ export default defineConfig({
 				test: {
 					name: "🎉 anniversary",
 					include: ["server/**/anniversary/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -101,7 +101,7 @@ export default defineConfig({
 				test: {
 					name: "🔔 notify",
 					include: ["server/**/notify/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -109,7 +109,7 @@ export default defineConfig({
 				test: {
 					name: "📍 spot",
 					include: ["server/**/spot/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -117,7 +117,7 @@ export default defineConfig({
 				test: {
 					name: "🔖 bookmark",
 					include: ["server/**/bookmark/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -125,7 +125,7 @@ export default defineConfig({
 				test: {
 					name: "⛓️ chain",
 					include: ["server/**/chain/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -133,7 +133,7 @@ export default defineConfig({
 				test: {
 					name: "📚 manga",
 					include: ["server/**/manga/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -141,7 +141,7 @@ export default defineConfig({
 				test: {
 					name: "🎬 movie",
 					include: ["server/**/movie/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -149,7 +149,7 @@ export default defineConfig({
 				test: {
 					name: "🀄 mahjong",
 					include: ["server/**/mahjong/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -157,7 +157,7 @@ export default defineConfig({
 				test: {
 					name: "🏠 home",
 					include: ["server/**/home/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -165,7 +165,7 @@ export default defineConfig({
 				test: {
 					name: "📧 mail",
 					include: ["server/**/mail/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
@@ -173,7 +173,7 @@ export default defineConfig({
 				test: {
 					name: "🎤 karaoke",
 					include: ["server/**/karaoke/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 			{
