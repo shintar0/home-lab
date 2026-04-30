@@ -1,3 +1,13 @@
+## [7.3.2](https://github.com/shintar0/home-lab/compare/v7.3.1...v7.3.2) (2026-04-30)
+
+### ⚡️ 改善
+
+* TypeScript 6対応: verbatimModuleSyntax を有効化 ([dcf4c4b](https://github.com/shintar0/home-lab/commit/dcf4c4b7a68b0d92af737fc05c2a6f69eb80b796))
+
+### 🔥 コード削除
+
+* dotfilesを削除 ([644fae4](https://github.com/shintar0/home-lab/commit/644fae4c5c2b26d8c4b3c8d3b294cbf14b190140))
+
 ## [7.3.1](https://github.com/shintar0/home-lab/compare/v7.3.0...v7.3.1) (2026-04-30)
 
 ### ⚡️ 改善
