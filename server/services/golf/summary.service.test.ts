@@ -23,14 +23,12 @@ describe("golf.summary.service", () => {
 	});
 
 	describe("getGolfSummary", () => {
+		const TODAY = "2025-12-31";
+
 		it("ラウンドがない場合、nullを含むサマリーを返す", async () => {
 			vi.mocked(mockRepository.findRoundsBetween).mockResolvedValue([]);
 
-			const result = await getGolfSummary(
-				"1970-01-01",
-				new Date().toISOString().split("T")[0],
-				mockRepository,
-			);
+			const result = await getGolfSummary("1970-01-01", TODAY, mockRepository);
 			expect(result.best).toBeNull();
 			expect(result.latest).toBeNull();
 			expect(result.average_strokes).toBeNull();
@@ -39,15 +37,13 @@ describe("golf.summary.service", () => {
 		});
 
 		it("スコアが登録されていないラウンドのみの場合、nullを返す", async () => {
-			const mockRounds: SummaryRoundRow[] = [{ id: 1, played_at: new Date() }];
+			const mockRounds: SummaryRoundRow[] = [
+				{ id: 1, played_at: new Date("2025-01-01") },
+			];
 			vi.mocked(mockRepository.findRoundsBetween).mockResolvedValue(mockRounds);
 			vi.mocked(mockRepository.findScoreSumsByRoundIds).mockResolvedValue([]);
 
-			const result = await getGolfSummary(
-				"1970-01-01",
-				new Date().toISOString().split("T")[0],
-				mockRepository,
-			);
+			const result = await getGolfSummary("1970-01-01", TODAY, mockRepository);
 			expect(result.best).toBeNull();
 			expect(result.latest).toBeNull();
 			expect(result.round_count).toBe(0);
@@ -77,11 +73,7 @@ describe("golf.summary.service", () => {
 			vi.mocked(mockRepository.findCoursesByIds).mockResolvedValue(mockCourses);
 			vi.mocked(mockRepository.findClubsByIds).mockResolvedValue(mockClubs);
 
-			const result = await getGolfSummary(
-				"1970-01-01",
-				new Date().toISOString().split("T")[0],
-				mockRepository,
-			);
+			const result = await getGolfSummary("1970-01-01", TODAY, mockRepository);
 			expect(result.best).not.toBeNull();
 			expect(result.best?.total_strokes).toBe(45);
 			expect(result.best?.total_putters).toBe(18);
@@ -123,11 +115,7 @@ describe("golf.summary.service", () => {
 			vi.mocked(mockRepository.findCoursesByIds).mockResolvedValue(mockCourses);
 			vi.mocked(mockRepository.findClubsByIds).mockResolvedValue(mockClubs);
 
-			const result = await getGolfSummary(
-				"1970-01-01",
-				new Date().toISOString().split("T")[0],
-				mockRepository,
-			);
+			const result = await getGolfSummary("1970-01-01", TODAY, mockRepository);
 
 			expect(result.best?.total_strokes).toBe(36);
 			expect(result.best?.total_putters).toBe(18);

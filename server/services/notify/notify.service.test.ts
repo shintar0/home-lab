@@ -30,6 +30,43 @@ vi.mock("../../lib/pollen.js", () => ({
 	},
 }));
 
+// Mock作成ヘルパー関数
+const createDefaultMocks = () => {
+	const mockSettingsRepo: SettingsRepository = {
+		findAll: vi.fn(),
+		findByKey: vi.fn().mockResolvedValue(null),
+		upsert: vi.fn(),
+	};
+
+	const mockNotifiedMailRepo: NotifiedMailRepository = {
+		findAll: vi.fn().mockResolvedValue([]),
+		create: vi.fn(),
+	};
+
+	const mockBlacklistRepo: MailBlacklistRepository = {
+		findAll: vi.fn(),
+		findAllEmails: vi.fn().mockResolvedValue([]),
+		create: vi.fn(),
+		update: vi.fn(),
+		delete: vi.fn(),
+	};
+
+	const mockSubjectFilterRepo: SubjectFilterRepository = {
+		findAll: vi.fn(),
+		findAllKeywords: vi.fn().mockResolvedValue([]),
+		create: vi.fn(),
+		update: vi.fn(),
+		delete: vi.fn(),
+	};
+
+	return {
+		mockSettingsRepo,
+		mockNotifiedMailRepo,
+		mockBlacklistRepo,
+		mockSubjectFilterRepo,
+	};
+};
+
 describe("notify.service", () => {
 	let fetchMock: ReturnType<typeof vi.fn>;
 
@@ -224,29 +261,12 @@ describe("notify.service", () => {
 		it("未読メールがない場合 → Slackを呼ばずに executed:false を返す", async () => {
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn().mockResolvedValue(null),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn(),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -267,29 +287,12 @@ describe("notify.service", () => {
 				new Error("invalid_grant"),
 			);
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn().mockResolvedValue(null),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn(),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -314,34 +317,20 @@ describe("notify.service", () => {
 				new Error("invalid_grant"),
 			);
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn().mockResolvedValue({
-					key: "notify.gmail_oauth_error_notified",
-					value: "true",
-					created_at: new Date(),
-					updated_at: new Date(),
-				}),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn(),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：2回目のエラーとしてフラグが既に設定されている状態
+			vi.mocked(mockSettingsRepo.findByKey).mockResolvedValue({
+				key: "notify.gmail_oauth_error_notified",
+				value: "true",
+				created_at: new Date(),
+				updated_at: new Date(),
+			});
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -362,34 +351,20 @@ describe("notify.service", () => {
 		it("認証回復後（fetchUnreadMessages成功）→ invalid_grant フラグをリセットする", async () => {
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn().mockResolvedValue({
-					key: "notify.gmail_oauth_error_notified",
-					value: "true",
-					created_at: new Date(),
-					updated_at: new Date(),
-				}),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn(),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：フラグが既に設定されている状態
+			vi.mocked(mockSettingsRepo.findByKey).mockResolvedValue({
+				key: "notify.gmail_oauth_error_notified",
+				value: "true",
+				created_at: new Date(),
+				updated_at: new Date(),
+			});
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -415,29 +390,12 @@ describe("notify.service", () => {
 				new Error("network error"),
 			);
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn(),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn(),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn(),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn(),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
 
 			await expect(
 				executeGmailNotificationJob(
@@ -460,39 +418,25 @@ describe("notify.service", () => {
 				from: "sender@example.com",
 			});
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn().mockResolvedValue(null),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn().mockResolvedValue([
-					{
-						id: 1,
-						message_id: "test-message-id",
-						from: "sender@example.com",
-						subject: "New email",
-						notified_at: new Date(),
-						created_at: new Date(),
-						updated_at: new Date(),
-					},
-				]),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：既に通知済みのメール
+			vi.mocked(mockNotifiedMailRepo.findAll).mockResolvedValue([
+				{
+					id: 1,
+					message_id: "test-message-id",
+					from: "sender@example.com",
+					subject: "New email",
+					notified_at: new Date(),
+					created_at: new Date(),
+					updated_at: new Date(),
+				},
+			]);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -518,29 +462,12 @@ describe("notify.service", () => {
 				from: "sender@example.com",
 			});
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn().mockResolvedValue(null),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -571,29 +498,12 @@ describe("notify.service", () => {
 				from: "sender@example.com",
 			});
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn().mockResolvedValue(null),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -626,29 +536,17 @@ describe("notify.service", () => {
 				from: "blocked@example.com",
 			});
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn().mockResolvedValue(null),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn().mockResolvedValue(["blocked@example.com"]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：ブラックリストにアドレスを追加
+			vi.mocked(mockBlacklistRepo.findAllEmails).mockResolvedValue([
+				"blocked@example.com",
+			]);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -684,29 +582,17 @@ describe("notify.service", () => {
 					from: "blocked@example.com",
 				});
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn().mockResolvedValue(null),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn().mockResolvedValue(["blocked@example.com"]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：ブラックリストにアドレスを追加
+			vi.mocked(mockBlacklistRepo.findAllEmails).mockResolvedValue([
+				"blocked@example.com",
+			]);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -735,29 +621,17 @@ describe("notify.service", () => {
 				from: "noreply@github.com",
 			});
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn().mockResolvedValue(null),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn().mockResolvedValue(["SSH key"]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：件名フィルターに "SSH key" を追加
+			vi.mocked(mockSubjectFilterRepo.findAllKeywords).mockResolvedValue([
+				"SSH key",
+			]);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -785,29 +659,17 @@ describe("notify.service", () => {
 				from: "noreply@github.com",
 			});
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi.fn().mockResolvedValue(null),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn().mockResolvedValue([]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn().mockResolvedValue(["github"]),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：件名フィルターに小文字の "github" を追加
+			vi.mocked(mockSubjectFilterRepo.findAllKeywords).mockResolvedValue([
+				"github",
+			]);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -825,33 +687,17 @@ describe("notify.service", () => {
 				new Error("invalid_grant"),
 			);
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi
-					.fn()
-					.mockRejectedValue(
-						new Error("connection failure during authentication"),
-					),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn(),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn(),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn(),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：DB接続エラーを発生させる
+			vi.mocked(mockSettingsRepo.findByKey).mockRejectedValue(
+				new Error("connection failure during authentication"),
+			);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -872,33 +718,17 @@ describe("notify.service", () => {
 		it("認証回復後のDB接続エラー → Slack通知が送られず processed:false で続行", async () => {
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi
-					.fn()
-					.mockRejectedValue(
-						new Error("connection failure during authentication"),
-					),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn(),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn(),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn(),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：DB接続エラーを発生させる
+			vi.mocked(mockSettingsRepo.findByKey).mockRejectedValue(
+				new Error("connection failure during authentication"),
+			);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -921,33 +751,17 @@ describe("notify.service", () => {
 				new Error("invalid_grant"),
 			);
 
-			const mockSettingsRepo: SettingsRepository = {
-				findAll: vi.fn(),
-				findByKey: vi
-					.fn()
-					.mockRejectedValue(
-						new Error("connection failure during authentication"),
-					),
-				upsert: vi.fn(),
-			};
-			const mockNotifiedMailRepo: NotifiedMailRepository = {
-				findAll: vi.fn(),
-				create: vi.fn(),
-			};
-			const mockBlacklistRepo: MailBlacklistRepository = {
-				findAll: vi.fn(),
-				findAllEmails: vi.fn(),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
-			const mockSubjectFilterRepo: SubjectFilterRepository = {
-				findAll: vi.fn(),
-				findAllKeywords: vi.fn(),
-				create: vi.fn(),
-				update: vi.fn(),
-				delete: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：DB接続エラーを発生させる
+			vi.mocked(mockSettingsRepo.findByKey).mockRejectedValue(
+				new Error("connection failure during authentication"),
+			);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
