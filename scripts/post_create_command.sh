@@ -21,7 +21,7 @@ if ! gh auth status --hostname github.com > /dev/null 2>&1; then
 fi
 
 # node_modules ボリュームの所有者を vscode に変更（名前付きボリュームは root 所有で作成されるため）
-sudo chown -R vscode:vscode /workspace/node_modules
+sudo chown vscode:vscode /workspace/node_modules
 
 # 依存関係のインストール
 bun install
