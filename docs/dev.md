@@ -12,7 +12,7 @@
 bun run dev
 
 # 個別起動
-bun run dev:backend    # Express (tsx watch) → :3000
+bun run dev:backend    # Express (bun --watch) → :3000
 bun run dev:frontend   # Vite Dev Server → :5173
 ```
 
