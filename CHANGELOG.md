@@ -1,3 +1,13 @@
+## [7.3.0](https://github.com/shintar0/home-lab/compare/v7.2.4...v7.3.0) (2026-04-30)
+
+### ✨ 新機能
+
+* クラウド請求情報監視機能を実装 ([2264e23](https://github.com/shintar0/home-lab/commit/2264e230a3e4b34c729157e88e960be8182ad4ff))
+
+### 🐛 バグ修正
+
+* バックアップ処理でのDB接続エラー対応とエラーハンドリング改善 ([493b72d](https://github.com/shintar0/home-lab/commit/493b72de1cedd8351aecb420608faa4f7ec3116b)), closes [#181](https://github.com/shintar0/home-lab/issues/181)
+
 ## [7.2.4](https://github.com/shintar0/home-lab/compare/v7.2.3...v7.2.4) (2026-04-28)
 
 ## [7.2.3](https://github.com/shintar0/home-lab/compare/v7.2.2...v7.2.3) (2026-04-28)
