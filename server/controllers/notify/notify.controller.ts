@@ -29,25 +29,31 @@ export const sendMinutelyNotification = async (): Promise<void> => {
 };
 
 export const runDaily0900Jobs = async () => {
+	const settingsRepo = createSettingsRepository(db);
 	const results = await Promise.all([
-		executeAnniversaryJob(createDaysRepository(db)),
-		executeMoneyJob(),
-		executeGrowthJob(createChildrenRepository(db)),
+		executeAnniversaryJob(settingsRepo, createDaysRepository(db)),
+		executeMoneyJob(settingsRepo),
+		executeGrowthJob(settingsRepo, createChildrenRepository(db)),
 	]);
 	logger.info("Daily 0900 job results:", results);
 	return results;
 };
 
 export const runDaily1200Jobs = async () => {
+	const settingsRepo = createSettingsRepository(db);
 	const results = await Promise.all([
-		executeDinnerRecommendationJob(createRecommendationRepository(db)),
+		executeDinnerRecommendationJob(
+			settingsRepo,
+			createRecommendationRepository(db),
+		),
 	]);
 	logger.info("Daily 1200 job results:", results);
 	return results;
 };
 
 export const runDaily1800Jobs = async () => {
-	const results = await Promise.all([executePollenForecastJob()]);
+	const settingsRepo = createSettingsRepository(db);
+	const results = await Promise.all([executePollenForecastJob(settingsRepo)]);
 	logger.info("Daily 1800 job results:", results);
 	return results;
 };

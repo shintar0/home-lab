@@ -70,8 +70,20 @@ const postToSlack = async (text: string): Promise<void> => {
  * 記念日通知ジョブ
  */
 export const executeAnniversaryJob = async (
+	settingsRepo: SettingsRepository,
 	daysRepo: DaysRepository,
 ): Promise<NotifyJobResult> => {
+	const enabledSetting = await getSettingByKey(
+		settingsRepo,
+		"notify.anniversary.enabled",
+	);
+	if (enabledSetting?.value === "false") {
+		return {
+			job: "anniversary",
+			executed: false,
+			message: "通知が無効になっています",
+		};
+	}
 	const todayAnniversaries = await getTodayAnniversaryDays(daysRepo);
 	if (todayAnniversaries.length === 0) {
 		return {
@@ -95,7 +107,20 @@ export const executeAnniversaryJob = async (
 /**
  * 収支通知ジョブ
  */
-export const executeMoneyJob = async (): Promise<NotifyJobResult> => {
+export const executeMoneyJob = async (
+	settingsRepo: SettingsRepository,
+): Promise<NotifyJobResult> => {
+	const enabledSetting = await getSettingByKey(
+		settingsRepo,
+		"notify.money.enabled",
+	);
+	if (enabledSetting?.value === "false") {
+		return {
+			job: "money",
+			executed: false,
+			message: "通知が無効になっています",
+		};
+	}
 	const today = new Date();
 	if (!isSecondMonday(today)) {
 		return {
@@ -117,8 +142,20 @@ export const executeMoneyJob = async (): Promise<NotifyJobResult> => {
  * growth: 成長お祝いジョブ
  */
 export const executeGrowthJob = async (
+	settingsRepo: SettingsRepository,
 	childrenRepo: ChildrenRepository,
 ): Promise<NotifyJobResult> => {
+	const enabledSetting = await getSettingByKey(
+		settingsRepo,
+		"notify.growth.enabled",
+	);
+	if (enabledSetting?.value === "false") {
+		return {
+			job: "growth",
+			executed: false,
+			message: "通知が無効になっています",
+		};
+	}
 	// 祝福する日齢
 	const targetDays = [
 		50, 100, 150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 900, 1000,
@@ -188,8 +225,20 @@ export const executeGrowthJob = async (
  * 1ヶ月以上食べていないメニューからランダムに最大5件選んで通知する
  */
 export const executeDinnerRecommendationJob = async (
+	settingsRepo: SettingsRepository,
 	recommendationRepo: RecommendationRepository,
 ): Promise<NotifyJobResult> => {
+	const enabledSetting = await getSettingByKey(
+		settingsRepo,
+		"notify.dinnerRecommendation.enabled",
+	);
+	if (enabledSetting?.value === "false") {
+		return {
+			job: "dinnerRecommendation",
+			executed: false,
+			message: "通知が無効になっています",
+		};
+	}
 	const recommendations = await getRandomRecommendations(recommendationRepo, 5);
 	if (recommendations.length === 0) {
 		return {
@@ -225,6 +274,17 @@ export const executeGmailNotificationJob = async (
 	blacklistRepo: MailBlacklistRepository,
 	subjectFilterRepo: SubjectFilterRepository,
 ): Promise<NotifyJobResult> => {
+	const enabledSetting = await getSettingByKey(
+		settingsRepo,
+		"notify.gmail.enabled",
+	);
+	if (enabledSetting?.value === "false") {
+		return {
+			job: "gmailNotification",
+			executed: false,
+			message: "通知が無効になっています",
+		};
+	}
 	// 未読のメールを取得（リフレッシュトークン失効時はSlack通知して終了）
 	let unreadMessages: Awaited<ReturnType<typeof fetchUnreadMessages>>;
 	try {
@@ -377,7 +437,20 @@ export const executeGmailNotificationJob = async (
  * 花粉飛散予報通知ジョブ
  * tenki.jp から翌日の関東・甲信地方の花粉予報を取得して Slack へ通知する
  */
-export const executePollenForecastJob = async (): Promise<NotifyJobResult> => {
+export const executePollenForecastJob = async (
+	settingsRepo: SettingsRepository,
+): Promise<NotifyJobResult> => {
+	const enabledSetting = await getSettingByKey(
+		settingsRepo,
+		"notify.pollenForecast.enabled",
+	);
+	if (enabledSetting?.value === "false") {
+		return {
+			job: "pollenForecast",
+			executed: false,
+			message: "通知が無効になっています",
+		};
+	}
 	try {
 		const forecast = await fetchKantoPollenForecast();
 		if (forecast.entries.length === 0) {

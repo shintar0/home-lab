@@ -1,4 +1,4 @@
-import type { Announcement } from "../../types/common.js";
+import type { Announcement, Settings } from "../../types/common.js";
 import { request } from "./client.js";
 
 /**
@@ -43,6 +43,12 @@ export const setupSettingsPassword = (
 		method: "POST",
 		body: JSON.stringify({ password, currentPassword }),
 	});
+
+/**
+ * 全設定を取得する
+ */
+export const fetchSettings = (): Promise<Settings[]> =>
+	request<Settings[]>("/common/settings");
 
 /**
  * 設定値を更新する
