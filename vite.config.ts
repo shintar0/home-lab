@@ -7,7 +7,7 @@ import { defineConfig } from "vite";
 const devcontainerUrlPlugin = (): import("vite").Plugin => ({
 	name: "devcontainer-url",
 	configureServer(server) {
-		const port = process.env.DEVCONTAINER_FRONTEND_PORT ?? "10110";
+		const port = "10110";
 		const original = server.printUrls.bind(server);
 		server.printUrls = () => {
 			original();
