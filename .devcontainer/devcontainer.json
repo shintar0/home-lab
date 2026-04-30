@@ -38,5 +38,5 @@
 			"onAutoForward": "silent"
 		}
 	},
-	"remoteUser": "node"
+	"remoteUser": "vscode"
 }

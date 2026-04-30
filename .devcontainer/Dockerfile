@@ -1,4 +1,7 @@
-FROM oven/bun:latest
+FROM mcr.microsoft.com/devcontainers/base:ubuntu
+
+# bun をシステムワイドにインストール（/usr/local/bin/bun）
+RUN curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash
 
 # ロケールをインストール
 RUN apt-get update && \
@@ -36,22 +39,11 @@ RUN mkdir -p -m 755 /etc/apt/keyrings && \
 RUN curl -L https://fly.io/install.sh | FLYCTL_INSTALL=/usr/local sh
 ENV PATH="/usr/local/bin:$PATH"
 
-# sudo をインストール
-RUN apt-get update && apt-get install -y sudo
-
-# oven/bun イメージの bun ユーザー（UID 1000）を node にリネーム
-# useradd -u 1000 は UID 重複で失敗するため usermod でリネームする
-RUN apt-get install -y --no-install-recommends passwd && \
-    usermod -l node bun && groupmod -n node bun && usermod -d /home/node -m node
-
-# node ユーザーに sudo 権限を付与
-RUN echo "node ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
-
 # devcontainer 内では chsh をパスワードなしで実行できるようにする
 # （VS Code の dotfiles 機能が run-user-commands フェーズで chsh を呼ぶため）
 RUN echo "auth sufficient pam_permit.so" > /etc/pam.d/chsh
 
-USER node
+USER vscode
 
 # dotfiles をクローンしてインストール
 RUN git clone https://github.com/shintar0/dotfiles.git ~/dotfiles
