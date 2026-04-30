@@ -1,4 +1,4 @@
-import { HomeCounts } from "../../types/home.js";
+import type { HomeCounts } from "../../types/home.js";
 import { request } from "./client.js";
 
 /**
