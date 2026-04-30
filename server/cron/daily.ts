@@ -1,4 +1,5 @@
 import { CronJob } from "cron";
+import { executeBillingCheckJob } from "../controllers/billing/billing.controller.js";
 import {
 	runDaily0900Jobs,
 	runDaily1200Jobs,
@@ -115,5 +116,27 @@ export function registerDailyCron() {
 		threshold: THRESHOLD_MS,
 	});
 
-	logger.info("Cron jobs scheduled: Daily 00:00, 09:00, 12:00 and 18:00 JST");
+	// 毎日 JST 21:00 にクラウド請求情報チェックを実行
+	CronJob.from({
+		cronTime: "0 21 * * *",
+		onTick: async () => {
+			logger.info("Running daily 21:00 billing check cron job");
+			try {
+				const result = await executeBillingCheckJob();
+				logger.info("Daily 21:00 billing check job result:", result);
+			} catch (err) {
+				logger.error("Error in daily 21:00 billing check cron job:", {
+					error: err instanceof Error ? err.message : String(err),
+					stack: err instanceof Error ? err.stack : undefined,
+				});
+			}
+		},
+		start: true,
+		timeZone: "Asia/Tokyo",
+		threshold: THRESHOLD_MS,
+	});
+
+	logger.info(
+		"Cron jobs scheduled: Daily 00:00, 09:00, 12:00, 18:00 and 21:00 JST",
+	);
 }
