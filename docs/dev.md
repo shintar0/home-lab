@@ -36,10 +36,7 @@ bun run test:project <project名>    # 特定プロジェクトのみ実行
 bun run test:coverage               # カバレッジ付きで実行
 ```
 
-> DB スキーマを変更した場合は、テスト前に以下を実行してください：
-> ```bash
-> bun run db:migrate:test
-> ```
+> すべてのテストはMock化されており、外部のDBインスタンスには依存しません。
 
 ## 型チェック
 
@@ -77,7 +74,6 @@ bun run db:generate:custom <migration名>
 
 # マイグレーションの実行
 bun run db:migrate:dev     # 開発 DB
-bun run db:migrate:test    # テスト DB
 bun run db:migrate:prod    # 本番 DB（慎重に）
 bun run db:migrate:ci      # CI 環境（GitHub Actions）
 
@@ -90,9 +86,6 @@ bun run db:studio
 ```bash
 # 開発 DB
 PGPASSWORD=postgres psql -U postgres -d postgres -h postgres
-
-# テスト DB
-PGPASSWORD=test_password psql -U test_user -d test_db -h test-postgres
 ```
 
 詳細は [DB設計](./db.md) を参照。

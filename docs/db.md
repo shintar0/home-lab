@@ -46,8 +46,6 @@ PostgreSQLを使用したRDB設計です。第三正規化まで実施し、デ�
 ```bash
 ## DEV
 PGPASSWORD=postgres psql -U postgres -d postgres -h postgres
-## TEST
-PGPASSWORD=test_password psql -U test_user -d test_db -h test-postgres
 ```
 
 > **NOTE**: PostgreSQLのDockerイメージは `POSTGRES_PASSWORD` をデータディレクトリの**初回初期化時のみ**使用します。
@@ -129,6 +127,4 @@ DROP TABLE IF EXISTS common.hoge;
 PGPASSWORD='<your-password>' PGSSLMODE=require psql -h <session-pooler-host> -U <supabase-user> -d postgres -f db/seeds/standard_growth_data.sql
 ## dev
 PGPASSWORD=postgres psql -h postgres -U postgres -d postgres -f db/seeds/standard_growth_data.sql
-## test
-PGPASSWORD=test_password psql -h test-postgres -U test_user -d test_db -f db/seeds/standard_growth_data.sql
 ```

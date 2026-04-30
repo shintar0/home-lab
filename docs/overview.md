@@ -91,7 +91,6 @@ Express サーバーがフロントエンドのビルド成果物（`dist-fronte
 - `.dockerignore`: dockerビルド時にコピーしない
 - `.env.dev`: 検証用環境変数
 - `.env.prod`: 本番用環境変数（.git管理無し、手動でprodのDBにデプロイするときのみ利用想定）
-- `.env.test`: UT用環境変数
 - `.gitignore`: git管理対象外ファイル指定
 - `AGENTS.md`: AIエージェントへの指示書
 - `biome.json`: biome（フォーマッター）設定

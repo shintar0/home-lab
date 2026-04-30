@@ -1,19 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { settings } from "../../../db/schema/common.js";
-import {
-	mailBlacklist,
-	notifiedMails,
-	subjectFilters,
-} from "../../../db/schema/mail.js";
-import { histories, menus } from "../../../db/schema/recipe.js";
-import { db } from "../../db.js";
 import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail.js";
 import { fetchKantoPollenForecast } from "../../lib/pollen.js";
-import { createSettingsRepository } from "../../repositories/common/settings.repository.js";
-import { createMailBlacklistRepository } from "../../repositories/mail/mailBlacklist.repository.js";
-import { createNotifiedMailRepository } from "../../repositories/mail/notifiedMail.repository.js";
-import { createSubjectFilterRepository } from "../../repositories/mail/subjectFilter.repository.js";
-import { createRecommendationRepository } from "../../repositories/recipe/recommendation.repository.js";
+import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
+import type { MailBlacklistRepository } from "../../repositories/mail/mailBlacklist.repository.js";
+import type { NotifiedMailRepository } from "../../repositories/mail/notifiedMail.repository.js";
+import type { SubjectFilterRepository } from "../../repositories/mail/subjectFilter.repository.js";
+import type { RecommendationRepository } from "../../repositories/recipe/recommendation.repository.js";
 import {
 	executeDinnerRecommendationJob,
 	executeGmailNotificationJob,
@@ -37,6 +29,43 @@ vi.mock("../../lib/pollen.js", () => ({
 		極めて多い: "🆘",
 	},
 }));
+
+// Mock作成ヘルパー関数
+const createDefaultMocks = () => {
+	const mockSettingsRepo: SettingsRepository = {
+		findAll: vi.fn(),
+		findByKey: vi.fn().mockResolvedValue(null),
+		upsert: vi.fn(),
+	};
+
+	const mockNotifiedMailRepo: NotifiedMailRepository = {
+		findAll: vi.fn().mockResolvedValue([]),
+		create: vi.fn(),
+	};
+
+	const mockBlacklistRepo: MailBlacklistRepository = {
+		findAll: vi.fn(),
+		findAllEmails: vi.fn().mockResolvedValue([]),
+		create: vi.fn(),
+		update: vi.fn(),
+		delete: vi.fn(),
+	};
+
+	const mockSubjectFilterRepo: SubjectFilterRepository = {
+		findAll: vi.fn(),
+		findAllKeywords: vi.fn().mockResolvedValue([]),
+		create: vi.fn(),
+		update: vi.fn(),
+		delete: vi.fn(),
+	};
+
+	return {
+		mockSettingsRepo,
+		mockNotifiedMailRepo,
+		mockBlacklistRepo,
+		mockSubjectFilterRepo,
+	};
+};
 
 describe("notify.service", () => {
 	let fetchMock: ReturnType<typeof vi.fn>;
@@ -103,20 +132,13 @@ describe("notify.service", () => {
 	});
 
 	describe("executeDinnerRecommendationJob", () => {
-		beforeEach(async () => {
-			// レシピ関連テーブルをクリア（FK制約の順序に注意）
-			await db.delete(histories);
-			await db.delete(menus);
-		});
-
-		afterEach(async () => {
-			await db.delete(histories);
-			await db.delete(menus);
-		});
-
 		it("候補メニューがない場合 → Slackを呼ばずに executed:false を返す", async () => {
+			const mockRecommendationRepo: RecommendationRepository = {
+				findMenuLastAteDates: vi.fn().mockResolvedValue([]),
+			};
+
 			const result = await executeDinnerRecommendationJob(
-				createRecommendationRepository(db),
+				mockRecommendationRepo,
 			);
 
 			expect(result).toEqual({
@@ -128,21 +150,22 @@ describe("notify.service", () => {
 		});
 
 		it("全メニューが1ヶ月以内に食べられている場合 → executed:false を返す", async () => {
-			const menuRows = await db
-				.insert(menus)
-				.values([{ name: "最近のメニュー" }])
-				.returning();
-
 			const yesterday = new Date();
 			yesterday.setDate(yesterday.getDate() - 1);
-			await db.insert(histories).values({
-				menu_id: menuRows[0].id,
-				ate_date: yesterday.toISOString().split("T")[0],
-				meal_type: "dinner",
-			});
+			const yesterdayStr = yesterday.toISOString().split("T")[0];
+
+			const mockRecommendationRepo: RecommendationRepository = {
+				findMenuLastAteDates: vi.fn().mockResolvedValue([
+					{
+						menu_id: 1,
+						menu_name: "最近のメニュー",
+						last_ate_date: yesterdayStr,
+					},
+				]),
+			};
 
 			const result = await executeDinnerRecommendationJob(
-				createRecommendationRepository(db),
+				mockRecommendationRepo,
 			);
 
 			expect(result.executed).toBe(false);
@@ -150,10 +173,18 @@ describe("notify.service", () => {
 		});
 
 		it("1ヶ月以上食べていないメニューがある場合 → Slack通知を1回送信して executed:true を返す", async () => {
-			await db.insert(menus).values([{ name: "カレーライス" }]);
+			const mockRecommendationRepo: RecommendationRepository = {
+				findMenuLastAteDates: vi.fn().mockResolvedValue([
+					{
+						menu_id: 1,
+						menu_name: "カレーライス",
+						last_ate_date: null,
+					},
+				]),
+			};
 
 			const result = await executeDinnerRecommendationJob(
-				createRecommendationRepository(db),
+				mockRecommendationRepo,
 			);
 
 			expect(result).toEqual({
@@ -168,19 +199,19 @@ describe("notify.service", () => {
 		});
 
 		it("候補が5件以上ある場合 → 最大5件を通知する", async () => {
-			await db
-				.insert(menus)
-				.values([
-					{ name: "メニュー1" },
-					{ name: "メニュー2" },
-					{ name: "メニュー3" },
-					{ name: "メニュー4" },
-					{ name: "メニュー5" },
-					{ name: "メニュー6" },
-				]);
+			const mockRecommendationRepo: RecommendationRepository = {
+				findMenuLastAteDates: vi.fn().mockResolvedValue([
+					{ menu_id: 1, menu_name: "メニュー1", last_ate_date: null },
+					{ menu_id: 2, menu_name: "メニュー2", last_ate_date: null },
+					{ menu_id: 3, menu_name: "メニュー3", last_ate_date: null },
+					{ menu_id: 4, menu_name: "メニュー4", last_ate_date: null },
+					{ menu_id: 5, menu_name: "メニュー5", last_ate_date: null },
+					{ menu_id: 6, menu_name: "メニュー6", last_ate_date: null },
+				]),
+			};
 
 			const result = await executeDinnerRecommendationJob(
-				createRecommendationRepository(db),
+				mockRecommendationRepo,
 			);
 
 			expect(result.executed).toBe(true);
@@ -188,29 +219,38 @@ describe("notify.service", () => {
 		});
 
 		it("未食のメニューは「未食」と表示される", async () => {
-			await db.insert(menus).values([{ name: "未食メニュー" }]);
+			const mockRecommendationRepo: RecommendationRepository = {
+				findMenuLastAteDates: vi.fn().mockResolvedValue([
+					{
+						menu_id: 1,
+						menu_name: "未食メニュー",
+						last_ate_date: null,
+					},
+				]),
+			};
 
-			await executeDinnerRecommendationJob(createRecommendationRepository(db));
+			await executeDinnerRecommendationJob(mockRecommendationRepo);
 
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("未食");
 		});
 
 		it("最後に食べてから日数が経過しているメニューは日数付きで表示される", async () => {
-			const menuRows = await db
-				.insert(menus)
-				.values([{ name: "古いメニュー" }])
-				.returning();
-
 			const sixtyOneDaysAgo = new Date();
 			sixtyOneDaysAgo.setDate(sixtyOneDaysAgo.getDate() - 61);
-			await db.insert(histories).values({
-				menu_id: menuRows[0].id,
-				ate_date: sixtyOneDaysAgo.toISOString().split("T")[0],
-				meal_type: "dinner",
-			});
+			const sixtyOneDaysAgoStr = sixtyOneDaysAgo.toISOString().split("T")[0];
 
-			await executeDinnerRecommendationJob(createRecommendationRepository(db));
+			const mockRecommendationRepo: RecommendationRepository = {
+				findMenuLastAteDates: vi.fn().mockResolvedValue([
+					{
+						menu_id: 1,
+						menu_name: "古いメニュー",
+						last_ate_date: sixtyOneDaysAgoStr,
+					},
+				]),
+			};
+
+			await executeDinnerRecommendationJob(mockRecommendationRepo);
 
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("日前に食べました");
@@ -218,27 +258,21 @@ describe("notify.service", () => {
 	});
 
 	describe("executeGmailNotificationJob", () => {
-		beforeEach(async () => {
-			await db.delete(mailBlacklist);
-			await db.delete(notifiedMails);
-			await db.delete(subjectFilters);
-			await db.delete(settings);
-		});
-
-		afterEach(async () => {
-			await db.delete(notifiedMails);
-			await db.delete(mailBlacklist);
-			await db.delete(subjectFilters);
-			await db.delete(settings);
-		});
 		it("未読メールがない場合 → Slackを呼ばずに executed:false を返す", async () => {
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
 
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
 			const result = await executeGmailNotificationJob(
-				createSettingsRepository(db),
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			expect(result).toEqual({
@@ -253,11 +287,18 @@ describe("notify.service", () => {
 				new Error("invalid_grant"),
 			);
 
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
 			const result = await executeGmailNotificationJob(
-				createSettingsRepository(db),
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			expect(result).toEqual({
@@ -272,20 +313,30 @@ describe("notify.service", () => {
 		});
 
 		it("2回目の invalid_grant → Slack通知を送らずに executed:false を返す", async () => {
-			// 1回目の通知でフラグが立っている状態を作る
-			await db.insert(settings).values({
-				key: "notify.gmail_oauth_error_notified",
-				value: "true",
-			});
 			vi.mocked(fetchUnreadMessages).mockRejectedValue(
 				new Error("invalid_grant"),
 			);
 
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：2回目のエラーとしてフラグが既に設定されている状態
+			vi.mocked(mockSettingsRepo.findByKey).mockResolvedValue({
+				key: "notify.gmail_oauth_error_notified",
+				value: "true",
+				created_at: new Date(),
+				updated_at: new Date(),
+			});
+
 			const result = await executeGmailNotificationJob(
-				createSettingsRepository(db),
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			expect(result).toEqual({
@@ -298,19 +349,28 @@ describe("notify.service", () => {
 		});
 
 		it("認証回復後（fetchUnreadMessages成功）→ invalid_grant フラグをリセットする", async () => {
-			// エラー通知済みフラグが立っている状態を作る
-			await db.insert(settings).values({
-				key: "notify.gmail_oauth_error_notified",
-				value: "true",
-			});
-			// 未読メールなし（正常復帰）
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
 
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：フラグが既に設定されている状態
+			vi.mocked(mockSettingsRepo.findByKey).mockResolvedValue({
+				key: "notify.gmail_oauth_error_notified",
+				value: "true",
+				created_at: new Date(),
+				updated_at: new Date(),
+			});
+
 			const result = await executeGmailNotificationJob(
-				createSettingsRepository(db),
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			expect(result).toEqual({
@@ -318,9 +378,11 @@ describe("notify.service", () => {
 				executed: false,
 				message: "未読メールはありません",
 			});
-			// フラグが "false" にリセットされていることを確認
-			const flag = await db.select().from(settings).limit(1);
-			expect(flag[0]?.value).toBe("false");
+			// フラグがリセットされていることを確認
+			expect(vi.mocked(mockSettingsRepo.upsert)).toHaveBeenCalledWith({
+				key: "notify.gmail_oauth_error_notified",
+				value: "false",
+			});
 		});
 
 		it("invalid_grant 以外のエラーの場合 → エラーをそのままスローする", async () => {
@@ -328,19 +390,25 @@ describe("notify.service", () => {
 				new Error("network error"),
 			);
 
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
 			await expect(
 				executeGmailNotificationJob(
-					createSettingsRepository(db),
-					createNotifiedMailRepository(db),
-					createMailBlacklistRepository(db),
-					createSubjectFilterRepository(db),
+					mockSettingsRepo,
+					mockNotifiedMailRepo,
+					mockBlacklistRepo,
+					mockSubjectFilterRepo,
 				),
 			).rejects.toThrow("network error");
 			expect(fetchMock).not.toHaveBeenCalled();
 		});
 
 		it("未読メールはあるが新着メールではない場合 → Slackを呼ばずに executed:false を返す", async () => {
-			// ここではfetchUnreadMessagesをモックして未読メールがある状態を作る必要がある
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([
 				{ id: "test-message-id", snippet: "Test email" },
 			]);
@@ -349,19 +417,32 @@ describe("notify.service", () => {
 				subject: "New email",
 				from: "sender@example.com",
 			});
-			// DBにすでに通知済みのメールIDを保存しておく
-			await db.insert(notifiedMails).values({
-				message_id: "test-message-id",
-				notified_at: new Date(),
-				from: "sender@example.com",
-				subject: "New email",
-			});
+
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：既に通知済みのメール
+			vi.mocked(mockNotifiedMailRepo.findAll).mockResolvedValue([
+				{
+					id: 1,
+					message_id: "test-message-id",
+					from: "sender@example.com",
+					subject: "New email",
+					notified_at: new Date(),
+					created_at: new Date(),
+					updated_at: new Date(),
+				},
+			]);
 
 			const result = await executeGmailNotificationJob(
-				createSettingsRepository(db),
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			expect(result).toEqual({
@@ -381,11 +462,18 @@ describe("notify.service", () => {
 				from: "sender@example.com",
 			});
 
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
 			const result = await executeGmailNotificationJob(
-				createSettingsRepository(db),
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			expect(result).toEqual({
@@ -410,11 +498,18 @@ describe("notify.service", () => {
 				from: "sender@example.com",
 			});
 
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
 			const result = await executeGmailNotificationJob(
-				createSettingsRepository(db),
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			expect(result).toEqual({
@@ -432,10 +527,6 @@ describe("notify.service", () => {
 		});
 
 		it("ブラックリストのアドレスからのメールは通知をスキップしてDBに保存する", async () => {
-			await db.insert(mailBlacklist).values({
-				email: "blocked@example.com",
-				memo: null,
-			});
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([
 				{ id: "blocked-mail-id", snippet: "Blocked email" },
 			]);
@@ -445,11 +536,23 @@ describe("notify.service", () => {
 				from: "blocked@example.com",
 			});
 
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：ブラックリストにアドレスを追加
+			vi.mocked(mockBlacklistRepo.findAllEmails).mockResolvedValue([
+				"blocked@example.com",
+			]);
+
 			const result = await executeGmailNotificationJob(
-				createSettingsRepository(db),
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			// Slackへの通知は行われない
@@ -463,10 +566,6 @@ describe("notify.service", () => {
 		});
 
 		it("通常メールとブラックリストメールが混在する場合 → 通常メールのみ通知する", async () => {
-			await db.insert(mailBlacklist).values({
-				email: "blocked@example.com",
-				memo: null,
-			});
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([
 				{ id: "normal-mail-id", snippet: "Normal email" },
 				{ id: "blocked-mail-id", snippet: "Blocked email" },
@@ -483,11 +582,23 @@ describe("notify.service", () => {
 					from: "blocked@example.com",
 				});
 
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：ブラックリストにアドレスを追加
+			vi.mocked(mockBlacklistRepo.findAllEmails).mockResolvedValue([
+				"blocked@example.com",
+			]);
+
 			const result = await executeGmailNotificationJob(
-				createSettingsRepository(db),
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			// 通常メールの Slack 通知 1 回のみ
@@ -501,10 +612,6 @@ describe("notify.service", () => {
 		});
 
 		it("件名フィルターに一致するメールは通知をスキップしてDBに保存する", async () => {
-			await db.insert(subjectFilters).values({
-				keyword: "SSH key",
-				memo: null,
-			});
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([
 				{ id: "filtered-mail-id", snippet: "SSH notification" },
 			]);
@@ -514,11 +621,23 @@ describe("notify.service", () => {
 				from: "noreply@github.com",
 			});
 
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：件名フィルターに "SSH key" を追加
+			vi.mocked(mockSubjectFilterRepo.findAllKeywords).mockResolvedValue([
+				"SSH key",
+			]);
+
 			const result = await executeGmailNotificationJob(
-				createSettingsRepository(db),
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			// Slackへの通知は行われない
@@ -531,10 +650,6 @@ describe("notify.service", () => {
 		});
 
 		it("件名フィルターは大文字小文字を区別しない", async () => {
-			await db.insert(subjectFilters).values({
-				keyword: "github",
-				memo: null,
-			});
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([
 				{ id: "filtered-mail-id", snippet: "GitHub notification" },
 			]);
@@ -544,11 +659,23 @@ describe("notify.service", () => {
 				from: "noreply@github.com",
 			});
 
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：件名フィルターに小文字の "github" を追加
+			vi.mocked(mockSubjectFilterRepo.findAllKeywords).mockResolvedValue([
+				"github",
+			]);
+
 			const result = await executeGmailNotificationJob(
-				createSettingsRepository(db),
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			expect(fetchMock).not.toHaveBeenCalled();
@@ -560,22 +687,23 @@ describe("notify.service", () => {
 				new Error("invalid_grant"),
 			);
 
-			// SettingsRepositoryをモック化してDB接続エラーをシミュレート
-			const mockSettingsRepo = {
-				findAll: vi.fn(),
-				findByKey: vi
-					.fn()
-					.mockRejectedValue(
-						new Error("connection failure during authentication"),
-					),
-				upsert: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：DB接続エラーを発生させる
+			vi.mocked(mockSettingsRepo.findByKey).mockRejectedValue(
+				new Error("connection failure during authentication"),
+			);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			expect(result).toEqual({
@@ -588,30 +716,25 @@ describe("notify.service", () => {
 		});
 
 		it("認証回復後のDB接続エラー → Slack通知が送られず processed:false で続行", async () => {
-			// エラー通知済みフラグが立っている状態を作る
-			await db.insert(settings).values({
-				key: "notify.gmail_oauth_error_notified",
-				value: "true",
-			});
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
 
-			// SettingsRepositoryをモック化してDB接続エラーをシミュレート
-			// （2回目の getSettingByKey がエラーになる状況）
-			const mockSettingsRepo = {
-				findAll: vi.fn(),
-				findByKey: vi
-					.fn()
-					.mockRejectedValue(
-						new Error("connection failure during authentication"),
-					),
-				upsert: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：DB接続エラーを発生させる
+			vi.mocked(mockSettingsRepo.findByKey).mockRejectedValue(
+				new Error("connection failure during authentication"),
+			);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			expect(result).toEqual({
@@ -628,22 +751,23 @@ describe("notify.service", () => {
 				new Error("invalid_grant"),
 			);
 
-			// SettingsRepositoryをモック化してDB接続エラーをシミュレート
-			const mockSettingsRepo = {
-				findAll: vi.fn(),
-				findByKey: vi
-					.fn()
-					.mockRejectedValue(
-						new Error("connection failure during authentication"),
-					),
-				upsert: vi.fn(),
-			};
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+
+			// カスタマイズ：DB接続エラーを発生させる
+			vi.mocked(mockSettingsRepo.findByKey).mockRejectedValue(
+				new Error("connection failure during authentication"),
+			);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
-				createNotifiedMailRepository(db),
-				createMailBlacklistRepository(db),
-				createSubjectFilterRepository(db),
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
 			);
 
 			expect(result).toEqual({

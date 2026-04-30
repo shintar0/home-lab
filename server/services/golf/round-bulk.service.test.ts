@@ -1,15 +1,5 @@
-import { sql } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
-import {
-	clubs,
-	courses,
-	holes,
-	roundCourses,
-	rounds,
-	scores,
-} from "../../../db/schema/golf.js";
-import { db } from "../../db.js";
-import { createRoundBulkRepository } from "../../repositories/golf/roundBulk.repository.js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { RoundBulkRepository } from "../../repositories/golf/roundBulk.repository.js";
 import {
 	createRoundBulk,
 	deleteRoundBulk,
@@ -17,62 +7,78 @@ import {
 } from "./round-bulk.service.js";
 
 describe("golf.round-bulk.service", () => {
-	let existingClubId: number;
-	let existingCourseId: number;
-	let existingHoleIds: number[];
+	let mockRepository: RoundBulkRepository;
 
-	beforeEach(async () => {
-		// 外部キー制約の順序に注意してクリア
-		await db.delete(scores);
-		await db.delete(roundCourses);
-		await db.delete(rounds);
-		await db.delete(holes);
-		await db.delete(courses);
-		await db.delete(clubs);
-
-		// 既存のテストデータを作成
-		const clubRows = await db
-			.insert(clubs)
-			.values([{ name: "Existing Club" }])
-			.returning();
-		existingClubId = clubRows[0].id;
-
-		const courseRows = await db
-			.insert(courses)
-			.values([
-				{ club_id: existingClubId, name: "Existing Course", hole_count: 9 },
-			])
-			.returning();
-		existingCourseId = courseRows[0].id;
-
-		// 9ホール作成
-		const holeValues = Array.from({ length: 9 }, (_, i) => ({
-			course_id: existingCourseId,
-			hole_number: i + 1,
-			par: 4,
-		}));
-		const holeRows = await db.insert(holes).values(holeValues).returning();
-		existingHoleIds = holeRows.map((h) => h.id);
+	beforeEach(() => {
+		mockRepository = {
+			findClubById: vi.fn(),
+			createClub: vi.fn(),
+			findCourseById: vi.fn(),
+			createCourse: vi.fn(),
+			createHoles: vi.fn(),
+			updateHoleParByNumber: vi.fn(),
+			findRoundById: vi.fn(),
+			createRound: vi.fn(),
+			createRoundCourses: vi.fn(),
+			createScores: vi.fn(),
+			updateRound: vi.fn(),
+			deleteRoundCoursesByRoundId: vi.fn(),
+			deleteScoresByRoundId: vi.fn(),
+			deleteRound: vi.fn(),
+		};
 	});
 
 	describe("createRoundBulk", () => {
 		it("既存のゴルフ場・コースを使ってラウンドを作成できる", async () => {
+			const existingClubId = 1;
+			const existingCourseId = 10;
+			const newRoundId = 100;
+
+			vi.mocked(mockRepository.findClubById).mockResolvedValue({
+				id: existingClubId,
+			});
+			vi.mocked(mockRepository.findCourseById).mockResolvedValue({
+				id: existingCourseId,
+			});
+			vi.mocked(mockRepository.createRound).mockResolvedValue({
+				id: newRoundId,
+				played_at: new Date("2025-01-01T09:00:00Z"),
+			});
+			vi.mocked(mockRepository.createRoundCourses).mockResolvedValue(undefined);
+
 			const result = await createRoundBulk(
 				{
 					played_at: new Date("2025-01-01T09:00:00Z"),
 					club: { type: "existing", club_id: existingClubId },
 					courses: [{ type: "existing", course_id: existingCourseId }],
 				},
-				createRoundBulkRepository(db),
+				mockRepository,
 			);
 
-			expect(result.round_id).toBeDefined();
+			expect(result.round_id).toBe(newRoundId);
 			expect(result.club_id).toBe(existingClubId);
 			expect(result.course_ids).toEqual([existingCourseId]);
 			expect(result.score_ids).toEqual([]);
 		});
 
 		it("新規ゴルフ場・コースを作成してラウンドを作成できる", async () => {
+			const newClubId = 2;
+			const newCourseId = 11;
+			const newRoundId = 101;
+
+			vi.mocked(mockRepository.createClub).mockResolvedValue({
+				id: newClubId,
+			});
+			vi.mocked(mockRepository.createCourse).mockResolvedValue({
+				id: newCourseId,
+			});
+			vi.mocked(mockRepository.createHoles).mockResolvedValue(undefined);
+			vi.mocked(mockRepository.createRound).mockResolvedValue({
+				id: newRoundId,
+				played_at: new Date("2025-01-01T09:00:00Z"),
+			});
+			vi.mocked(mockRepository.createRoundCourses).mockResolvedValue(undefined);
+
 			const result = await createRoundBulk(
 				{
 					played_at: new Date("2025-01-01T09:00:00Z"),
@@ -93,30 +99,37 @@ describe("golf.round-bulk.service", () => {
 						},
 					],
 				},
-				createRoundBulkRepository(db),
+				mockRepository,
 			);
 
-			expect(result.round_id).toBeDefined();
-			expect(result.club_id).not.toBe(existingClubId);
+			expect(result.round_id).toBe(newRoundId);
+			expect(result.club_id).toBe(newClubId);
 			expect(result.course_ids.length).toBe(1);
-			expect(result.course_ids[0]).not.toBe(existingCourseId);
-
-			// 新規ゴルフ場が作成されたことを確認
-			const newClub = await db
-				.select()
-				.from(clubs)
-				.where(sql`${clubs.id} = ${result.club_id}`);
-			expect(newClub[0].name).toBe("New Club");
-
-			// 新規コースとホールが作成されたことを確認
-			const newHoles = await db
-				.select()
-				.from(holes)
-				.where(sql`${holes.course_id} = ${result.course_ids[0]}`);
-			expect(newHoles.length).toBe(9);
+			expect(result.course_ids[0]).toBe(newCourseId);
 		});
 
 		it("スコア付きでラウンドを作成できる", async () => {
+			const existingClubId = 1;
+			const existingCourseId = 10;
+			const newRoundId = 102;
+			const existingHoleIds = Array.from({ length: 9 }, (_, i) => i + 1);
+			const scoreIds = [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009];
+
+			vi.mocked(mockRepository.findClubById).mockResolvedValue({
+				id: existingClubId,
+			});
+			vi.mocked(mockRepository.findCourseById).mockResolvedValue({
+				id: existingCourseId,
+			});
+			vi.mocked(mockRepository.createRound).mockResolvedValue({
+				id: newRoundId,
+				played_at: new Date("2025-01-01T09:00:00Z"),
+			});
+			vi.mocked(mockRepository.createRoundCourses).mockResolvedValue(undefined);
+			vi.mocked(mockRepository.createScores).mockResolvedValue(
+				scoreIds.map((id) => ({ id })),
+			);
+
 			const result = await createRoundBulk(
 				{
 					played_at: new Date("2025-01-01T09:00:00Z"),
@@ -128,27 +141,30 @@ describe("golf.round-bulk.service", () => {
 						putters: 2,
 					})),
 				},
-				createRoundBulkRepository(db),
+				mockRepository,
 			);
 
 			expect(result.score_ids.length).toBe(9);
-
-			// スコアが登録されたことを確認
-			const insertedScores = await db
-				.select()
-				.from(scores)
-				.where(sql`${scores.round_id} = ${result.round_id}`);
-			expect(insertedScores.length).toBe(9);
+			expect(result.score_ids).toEqual(scoreIds);
 		});
 
 		it("2コースでラウンドを作成できる", async () => {
-			// 追加コースを作成
-			const course2 = await db
-				.insert(courses)
-				.values([
-					{ club_id: existingClubId, name: "Existing Course 2", hole_count: 9 },
-				])
-				.returning();
+			const existingClubId = 1;
+			const existingCourseId = 10;
+			const existingCourseId2 = 20;
+			const newRoundId = 103;
+
+			vi.mocked(mockRepository.findClubById).mockResolvedValue({
+				id: existingClubId,
+			});
+			vi.mocked(mockRepository.findCourseById)
+				.mockResolvedValueOnce({ id: existingCourseId })
+				.mockResolvedValueOnce({ id: existingCourseId2 });
+			vi.mocked(mockRepository.createRound).mockResolvedValue({
+				id: newRoundId,
+				played_at: new Date("2025-01-01T09:00:00Z"),
+			});
+			vi.mocked(mockRepository.createRoundCourses).mockResolvedValue(undefined);
 
 			const result = await createRoundBulk(
 				{
@@ -156,39 +172,39 @@ describe("golf.round-bulk.service", () => {
 					club: { type: "existing", club_id: existingClubId },
 					courses: [
 						{ type: "existing", course_id: existingCourseId },
-						{ type: "existing", course_id: course2[0].id },
+						{ type: "existing", course_id: existingCourseId2 },
 					],
 				},
-				createRoundBulkRepository(db),
+				mockRepository,
 			);
 
 			expect(result.course_ids.length).toBe(2);
-			expect(result.course_ids).toEqual([existingCourseId, course2[0].id]);
-
-			// roundCoursesが正しく作成されたことを確認
-			const rc = await db
-				.select()
-				.from(roundCourses)
-				.where(sql`${roundCourses.round_id} = ${result.round_id}`);
-			expect(rc.length).toBe(2);
-			expect(rc.find((r) => r.order === 1)?.course_id).toBe(existingCourseId);
-			expect(rc.find((r) => r.order === 2)?.course_id).toBe(course2[0].id);
+			expect(result.course_ids).toEqual([existingCourseId, existingCourseId2]);
 		});
 
 		it("存在しないclub_idを指定するとNotFoundErrorをスローする", async () => {
+			vi.mocked(mockRepository.findClubById).mockResolvedValue(undefined);
+
 			await expect(
 				createRoundBulk(
 					{
 						played_at: new Date("2025-01-01T09:00:00Z"),
 						club: { type: "existing", club_id: 99999 },
-						courses: [{ type: "existing", course_id: existingCourseId }],
+						courses: [{ type: "existing", course_id: 10 }],
 					},
-					createRoundBulkRepository(db),
+					mockRepository,
 				),
 			).rejects.toThrow("Club with ID 99999 not found.");
 		});
 
 		it("存在しないcourse_idを指定するとNotFoundErrorをスローする", async () => {
+			const existingClubId = 1;
+
+			vi.mocked(mockRepository.findClubById).mockResolvedValue({
+				id: existingClubId,
+			});
+			vi.mocked(mockRepository.findCourseById).mockResolvedValue(undefined);
+
 			await expect(
 				createRoundBulk(
 					{
@@ -196,7 +212,7 @@ describe("golf.round-bulk.service", () => {
 						club: { type: "existing", club_id: existingClubId },
 						courses: [{ type: "existing", course_id: 99999 }],
 					},
-					createRoundBulkRepository(db),
+					mockRepository,
 				),
 			).rejects.toThrow("Course with ID 99999 not found.");
 		});
@@ -204,68 +220,62 @@ describe("golf.round-bulk.service", () => {
 
 	describe("updateRoundBulk", () => {
 		it("既存ラウンドを別コース・スコア付きで更新できる", async () => {
-			const created = await createRoundBulk(
-				{
-					played_at: new Date("2025-01-01T09:00:00Z"),
-					club: { type: "existing", club_id: existingClubId },
-					courses: [{ type: "existing", course_id: existingCourseId }],
-				},
-				createRoundBulkRepository(db),
+			const existingClubId = 1;
+			const secondCourseId = 20;
+			const roundId = 100;
+			const existingHoleIds = Array.from({ length: 9 }, (_, i) => i + 1);
+			const scoreIds = [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009];
+
+			vi.mocked(mockRepository.findRoundById).mockResolvedValue({
+				id: roundId,
+			});
+			vi.mocked(mockRepository.findClubById).mockResolvedValue({
+				id: existingClubId,
+			});
+			vi.mocked(mockRepository.findCourseById).mockResolvedValue({
+				id: secondCourseId,
+			});
+			vi.mocked(mockRepository.updateRound).mockResolvedValue({
+				id: roundId,
+				played_at: new Date("2025-02-01T09:00:00Z"),
+			});
+			vi.mocked(mockRepository.deleteRoundCoursesByRoundId).mockResolvedValue(
+				undefined,
+			);
+			vi.mocked(mockRepository.createRoundCourses).mockResolvedValue(undefined);
+			vi.mocked(mockRepository.deleteScoresByRoundId).mockResolvedValue(
+				undefined,
+			);
+			vi.mocked(mockRepository.createScores).mockResolvedValue(
+				scoreIds.map((id) => ({ id })),
 			);
 
-			const secondCourseRows = await db
-				.insert(courses)
-				.values([
-					{ club_id: existingClubId, name: "Existing Course 2", hole_count: 9 },
-				])
-				.returning();
-			const secondCourseId = secondCourseRows[0].id;
-			const secondHoleValues = Array.from({ length: 9 }, (_, i) => ({
-				course_id: secondCourseId,
-				hole_number: i + 1,
-				par: 4,
-			}));
-			await db.insert(holes).values(secondHoleValues);
-
-			const insertedHoles = await db
-				.select()
-				.from(holes)
-				.where(sql`${holes.course_id} = ${secondCourseId}`)
-				.orderBy(holes.hole_number);
-
-			const updated = await updateRoundBulk(
-				created.round_id,
+			const result = await updateRoundBulk(
+				roundId,
 				{
 					played_at: new Date("2025-02-01T09:00:00Z"),
 					club: { type: "existing", club_id: existingClubId },
 					courses: [{ type: "existing", course_id: secondCourseId }],
-					scores: insertedHoles.map((hole) => ({
-						hole_id: hole.id,
+					scores: existingHoleIds.map((hole) => ({
+						hole_id: hole,
 						strokes: 5,
 						putters: 2,
 					})),
 				},
-				createRoundBulkRepository(db),
+				mockRepository,
 			);
 
-			const roundCourseRows = await db
-				.select()
-				.from(roundCourses)
-				.where(sql`${roundCourses.round_id} = ${created.round_id}`);
-
-			const scoreRows = await db
-				.select()
-				.from(scores)
-				.where(sql`${scores.round_id} = ${created.round_id}`);
-
-			expect(updated.round_id).toBe(created.round_id);
-			expect(updated.course_ids).toEqual([secondCourseId]);
-			expect(roundCourseRows.length).toBe(1);
-			expect(roundCourseRows[0].course_id).toBe(secondCourseId);
-			expect(scoreRows.length).toBe(9);
+			expect(result.round_id).toBe(roundId);
+			expect(result.course_ids).toEqual([secondCourseId]);
+			expect(result.score_ids.length).toBe(9);
 		});
 
 		it("存在しないラウンドIDはNotFoundErrorを返す", async () => {
+			const existingClubId = 1;
+			const existingCourseId = 10;
+
+			vi.mocked(mockRepository.findRoundById).mockResolvedValue(undefined);
+
 			await expect(
 				updateRoundBulk(
 					99999,
@@ -274,7 +284,7 @@ describe("golf.round-bulk.service", () => {
 						club: { type: "existing", club_id: existingClubId },
 						courses: [{ type: "existing", course_id: existingCourseId }],
 					},
-					createRoundBulkRepository(db),
+					mockRepository,
 				),
 			).rejects.toThrow("Round with ID 99999 not found.");
 		});
@@ -282,44 +292,41 @@ describe("golf.round-bulk.service", () => {
 
 	describe("deleteRoundBulk", () => {
 		it("ラウンドを紐付けごと削除できる", async () => {
-			const created = await createRoundBulk(
-				{
-					played_at: new Date("2025-01-01T09:00:00Z"),
-					club: { type: "existing", club_id: existingClubId },
-					courses: [{ type: "existing", course_id: existingCourseId }],
-					scores: existingHoleIds.map((holeId) => ({
-						hole_id: holeId,
-						strokes: 5,
-						putters: 2,
-					})),
-				},
-				createRoundBulkRepository(db),
+			const roundId = 100;
+
+			vi.mocked(mockRepository.findRoundById).mockResolvedValue({
+				id: roundId,
+			});
+			vi.mocked(mockRepository.deleteScoresByRoundId).mockResolvedValue(
+				undefined,
 			);
+			vi.mocked(mockRepository.deleteRoundCoursesByRoundId).mockResolvedValue(
+				undefined,
+			);
+			vi.mocked(mockRepository.deleteRound).mockResolvedValue(undefined);
 
-			await deleteRoundBulk(created.round_id, createRoundBulkRepository(db));
+			await deleteRoundBulk(roundId, mockRepository);
 
-			const roundRows = await db
-				.select()
-				.from(rounds)
-				.where(sql`${rounds.id} = ${created.round_id}`);
-			const roundCourseRows = await db
-				.select()
-				.from(roundCourses)
-				.where(sql`${roundCourses.round_id} = ${created.round_id}`);
-			const scoreRows = await db
-				.select()
-				.from(scores)
-				.where(sql`${scores.round_id} = ${created.round_id}`);
-
-			expect(roundRows.length).toBe(0);
-			expect(roundCourseRows.length).toBe(0);
-			expect(scoreRows.length).toBe(0);
+			expect(vi.mocked(mockRepository.findRoundById)).toHaveBeenCalledWith(
+				roundId,
+			);
+			expect(
+				vi.mocked(mockRepository.deleteScoresByRoundId),
+			).toHaveBeenCalledWith(roundId);
+			expect(
+				vi.mocked(mockRepository.deleteRoundCoursesByRoundId),
+			).toHaveBeenCalledWith(roundId);
+			expect(vi.mocked(mockRepository.deleteRound)).toHaveBeenCalledWith(
+				roundId,
+			);
 		});
 
 		it("存在しないラウンドIDはNotFoundErrorを返す", async () => {
-			await expect(
-				deleteRoundBulk(99999, createRoundBulkRepository(db)),
-			).rejects.toThrow("Round with ID 99999 not found.");
+			vi.mocked(mockRepository.findRoundById).mockResolvedValue(undefined);
+
+			await expect(deleteRoundBulk(99999, mockRepository)).rejects.toThrow(
+				"Round with ID 99999 not found.",
+			);
 		});
 	});
 });
