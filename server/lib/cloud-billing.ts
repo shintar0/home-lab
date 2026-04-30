@@ -2,6 +2,8 @@
  * クラウドサービスの請求情報を取得するライブラリ
  */
 
+import logger from "../logger.js";
+
 /** Fly.io のメーター情報 */
 export interface FlyMeterData {
 	machines: {
@@ -15,24 +17,23 @@ export interface FlyMeterData {
 export interface CloudflareR2Data {
 	buckets: {
 		name: string;
-		storageCost: number; // ドル
-		readCost: number; // ドル
-		writeCost: number; // ドル
-		totalCost: number;
+		storageGB: number; // GB
+		readRequests: number; // リクエスト数
+		writeRequests: number; // リクエスト数
 	}[];
-	totalReadCost: number;
-	totalWriteCost: number;
-	totalStorageCost: number;
+	totalStorageGB: number;
+	totalReadRequests: number;
+	totalWriteRequests: number;
 	totalCost: number;
 }
 
 /** Supabase の使用状況 */
 export interface SupabaseData {
 	database: {
-		cost: number; // ドル
+		usageBytes: number; // バイト
 	};
 	storage: {
-		cost: number; // ドル
+		usageBytes: number; // バイト
 	};
 	totalCost: number;
 }
@@ -53,7 +54,7 @@ export interface BillingData {
 export async function fetchFlyMeterData(): Promise<FlyMeterData | null> {
 	const apiToken = process.env.FLY_API_TOKEN;
 	if (!apiToken) {
-		console.warn("FLY_API_TOKEN が設定されていません");
+		logger.warn("FLY_API_TOKEN が設定されていません");
 		return null;
 	}
 
@@ -86,11 +87,18 @@ export async function fetchFlyMeterData(): Promise<FlyMeterData | null> {
 		});
 
 		if (!response.ok) {
-			console.error(`Fly.io API エラー: ${response.status}`);
+			logger.error("Fly.io API エラー", { status: response.status });
 			return null;
 		}
 
 		const data = (await response.json()) as Record<string, unknown>;
+
+		// APIレスポンスのバリデーション
+		if (!data.data) {
+			logger.warn("Fly.io API レスポンスが無効です");
+			return null;
+		}
+
 		const appData = (
 			(data.data as Record<string, unknown>)?.viewer as Record<string, unknown>
 		)?.apps as Record<
@@ -113,9 +121,13 @@ export async function fetchFlyMeterData(): Promise<FlyMeterData | null> {
 			0,
 		);
 
+		logger.info("Fly.io メーター情報を取得しました", {
+			machines: machines.length,
+			totalCost,
+		});
 		return { machines, totalCost };
 	} catch (error) {
-		console.error("Fly.io メーター取得エラー:", error);
+		logger.error("Fly.io メーター取得エラー:", error);
 		return null;
 	}
 }
@@ -129,7 +141,7 @@ export async function fetchCloudflareR2Data(): Promise<CloudflareR2Data | null> 
 	const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
 	if (!accountId || !apiToken) {
-		console.warn(
+		logger.warn(
 			"CLOUDFLARE_ACCOUNT_ID または CLOUDFLARE_API_TOKEN が設定されていません",
 		);
 		return null;
@@ -148,44 +160,54 @@ export async function fetchCloudflareR2Data(): Promise<CloudflareR2Data | null> 
 		);
 
 		if (!response.ok) {
-			console.error(`Cloudflare API エラー: ${response.status}`);
+			logger.error("Cloudflare API エラー", { status: response.status });
 			return null;
 		}
 
 		const data = (await response.json()) as Record<string, unknown>;
+
+		// APIレスポンスのバリデーション
+		if (!Array.isArray(data.result)) {
+			logger.warn("Cloudflare API レスポンスが無効です");
+			return null;
+		}
+
 		const bucketList = (data.result as Array<{ name: string }>) || [];
 
-		// 各バケットの詳細情報を取得（簡易版 - 実装時に詳細情報取得可能）
+		// 各バケットの詳細情報を取得（今後、Analytics API で実装予定）
 		const buckets = bucketList.map((bucket: { name: string }) => ({
 			name: bucket.name,
-			storageCost: 0, // 実装時に計算
-			readCost: 0,
-			writeCost: 0,
-			totalCost: 0,
+			storageGB: 0, // 実装時に Analytics API で取得
+			readRequests: 0, // 実装時に Analytics API で取得
+			writeRequests: 0, // 実装時に Analytics API で取得
 		}));
 
-		const totalReadCost = buckets.reduce(
-			(sum: number, b: { readCost: number }) => sum + b.readCost,
+		const totalStorageGB = buckets.reduce(
+			(sum: number, b: { storageGB: number }) => sum + b.storageGB,
 			0,
 		);
-		const totalWriteCost = buckets.reduce(
-			(sum: number, b: { writeCost: number }) => sum + b.writeCost,
+		const totalReadRequests = buckets.reduce(
+			(sum: number, b: { readRequests: number }) => sum + b.readRequests,
 			0,
 		);
-		const totalStorageCost = buckets.reduce(
-			(sum: number, b: { storageCost: number }) => sum + b.storageCost,
+		const totalWriteRequests = buckets.reduce(
+			(sum: number, b: { writeRequests: number }) => sum + b.writeRequests,
 			0,
 		);
+
+		logger.info("Cloudflare R2 バケット情報を取得しました", {
+			buckets: buckets.length,
+		});
 
 		return {
 			buckets,
-			totalReadCost,
-			totalWriteCost,
-			totalStorageCost,
-			totalCost: totalReadCost + totalWriteCost + totalStorageCost,
+			totalStorageGB,
+			totalReadRequests,
+			totalWriteRequests,
+			totalCost: 0, // 実装時に計算
 		};
 	} catch (error) {
-		console.error("Cloudflare R2 情報取得エラー:", error);
+		logger.error("Cloudflare R2 情報取得エラー:", error);
 		return null;
 	}
 }
@@ -199,7 +221,7 @@ export async function fetchSupabaseData(): Promise<SupabaseData | null> {
 	const supabaseApiKey = process.env.SUPABASE_API_KEY;
 
 	if (!projectRef || !supabaseApiKey) {
-		console.warn(
+		logger.warn(
 			"SUPABASE_PROJECT_REF または SUPABASE_API_KEY が設定されていません",
 		);
 		return null;
@@ -218,28 +240,50 @@ export async function fetchSupabaseData(): Promise<SupabaseData | null> {
 		);
 
 		if (!response.ok) {
-			console.error(`Supabase API エラー: ${response.status}`);
+			logger.error("Supabase API エラー", { status: response.status });
 			return null;
 		}
 
-		const data = (await response.json()) as Record<
-			string,
-			Record<string, number>
-		>;
+		const data = (await response.json()) as Record<string, unknown>;
+
+		// APIレスポンスのバリデーション
+		if (!Array.isArray(data.usage)) {
+			logger.warn("Supabase API レスポンスが無効です");
+			// デフォルト値を返す
+			return {
+				database: { usageBytes: 0 },
+				storage: { usageBytes: 0 },
+				totalCost: 0,
+			};
+		}
+
+		// 使用状況メトリクスから db_size と storage_size を抽出
+		const usageArray =
+			(data.usage as Array<{ metric?: string; usage?: number }>) || [];
+
+		let databaseUsageBytes = 0;
+		let storageUsageBytes = 0;
+
+		for (const item of usageArray) {
+			if (item.metric === "db_size") {
+				databaseUsageBytes = item.usage || 0;
+			} else if (item.metric === "storage_size") {
+				storageUsageBytes = item.usage || 0;
+			}
+		}
+
+		logger.info("Supabase 使用状況を取得しました", {
+			databaseUsageBytes,
+			storageUsageBytes,
+		});
 
 		return {
-			database: {
-				cost: (data.database_size as Record<string, number>)?.cost || 0,
-			},
-			storage: {
-				cost: (data.storage_size as Record<string, number>)?.cost || 0,
-			},
-			totalCost:
-				((data.database_size as Record<string, number>)?.cost || 0) +
-				((data.storage_size as Record<string, number>)?.cost || 0),
+			database: { usageBytes: databaseUsageBytes },
+			storage: { usageBytes: storageUsageBytes },
+			totalCost: 0, // 実装時に計算
 		};
 	} catch (error) {
-		console.error("Supabase 情報取得エラー:", error);
+		logger.error("Supabase 情報取得エラー:", error);
 		return null;
 	}
 }

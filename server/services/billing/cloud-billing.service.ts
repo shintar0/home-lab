@@ -32,26 +32,48 @@ function formatBillingText(billing: BillingData): string {
 	if (billing.cloudflare) {
 		text += `- Cloudflare $${billing.cloudflare.totalCost.toFixed(2)}\n`;
 		for (const bucket of billing.cloudflare.buckets) {
-			if (bucket.totalCost > 0) {
-				text += `  - バケット\`${bucket.name}\`: $${bucket.totalCost.toFixed(2)}\n`;
+			if (
+				bucket.storageGB > 0 ||
+				bucket.readRequests > 0 ||
+				bucket.writeRequests > 0
+			) {
+				text += `  - バケット\`${bucket.name}\`: `;
+				const parts = [];
+				if (bucket.storageGB > 0)
+					parts.push(`${bucket.storageGB.toFixed(2)} GB`);
+				if (bucket.readRequests > 0)
+					parts.push(`${bucket.readRequests} read ops`);
+				if (bucket.writeRequests > 0)
+					parts.push(`${bucket.writeRequests} write ops`);
+				text += `${parts.join(", ")}\n`;
 			}
 		}
-		if (billing.cloudflare.totalReadCost > 0) {
-			text += `  - 読み込み: $${billing.cloudflare.totalReadCost.toFixed(2)}\n`;
+		if (billing.cloudflare.totalStorageGB > 0) {
+			text += `  - ストレージ合計: ${billing.cloudflare.totalStorageGB.toFixed(2)} GB\n`;
 		}
-		if (billing.cloudflare.totalWriteCost > 0) {
-			text += `  - 書き込み: $${billing.cloudflare.totalWriteCost.toFixed(2)}\n`;
+		if (billing.cloudflare.totalReadRequests > 0) {
+			text += `  - 読み取り合計: ${billing.cloudflare.totalReadRequests} リクエスト\n`;
+		}
+		if (billing.cloudflare.totalWriteRequests > 0) {
+			text += `  - 書き込み合計: ${billing.cloudflare.totalWriteRequests} リクエスト\n`;
 		}
 	}
 
 	// Supabase の情報
 	if (billing.supabase) {
 		text += `- Supabase: $${billing.supabase.totalCost.toFixed(2)}\n`;
-		if (billing.supabase.database.cost > 0) {
-			text += `  - Database: $${billing.supabase.database.cost.toFixed(2)}\n`;
+		if (billing.supabase.database.usageBytes > 0) {
+			const dbGB = (billing.supabase.database.usageBytes / 1024 ** 3).toFixed(
+				2,
+			);
+			text += `  - Database: ${dbGB} GB\n`;
 		}
-		if (billing.supabase.storage.cost > 0) {
-			text += `  - Storage: $${billing.supabase.storage.cost.toFixed(2)}\n`;
+		if (billing.supabase.storage.usageBytes > 0) {
+			const storageGB = (
+				billing.supabase.storage.usageBytes /
+				1024 ** 3
+			).toFixed(2);
+			text += `  - Storage: ${storageGB} GB\n`;
 		}
 	}
 
