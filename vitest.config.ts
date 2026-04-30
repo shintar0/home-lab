@@ -181,7 +181,7 @@ export default defineConfig({
 				test: {
 					name: "📚 lib",
 					include: ["server/lib/**/*.test.ts"],
-					fileParallelism: false,
+					fileParallelism: true,
 				},
 			},
 		],
