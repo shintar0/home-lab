@@ -323,6 +323,23 @@
                 </div>
             </div>
 
+            <!-- サムネイル -->
+            <div class="w-full mb-3">
+                <div class="label block mb-1 py-1"><span>サムネイル</span></div>
+                <label class="btn btn-sm btn-outline w-full">
+                    <span class="material-symbols-outlined text-sm">upload</span>
+                    画像を選択
+                    <input type="file" accept="image/*" class="hidden" @change="onEditThumbnailFileChange" />
+                </label>
+                <div v-if="editForm.thumbnail" class="mt-2 rounded-lg overflow-hidden h-28 bg-base-200 relative">
+                    <img :src="editForm.thumbnail" alt="サムネイル" class="w-full h-full object-contain" />
+                    <button type="button" class="btn btn-xs btn-error absolute top-1 right-1" 
+                        @click="clearEditThumbnail" title="サムネイルを削除">
+                        <span class="material-symbols-outlined text-sm">close</span>
+                    </button>
+                </div>
+            </div>
+
             <div class="modal-action">
                 <button class="btn btn-ghost" @click="closeEditModal">キャンセル</button>
                 <button class="btn btn-primary" :disabled="!editForm.title.trim() || !editForm.selectedArtist || saving"
@@ -360,6 +377,7 @@ import { RouterLink } from "vue-router";
 import * as karaokeApi from "../../api/karaoke";
 import type { KaraokeArtist, KaraokeSituation, KaraokeSongWithDetails } from "../../../types/karaoke";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
+import { compressImage } from "../../utils/image";
 
 const loading = ref(true);
 const saving = ref(false);
@@ -540,6 +558,7 @@ const editForm = reactive({
     has_sung: false,
     // true = 歌える（デフォルト）。false = 歌えない判定済み
     can_sing: true,
+    thumbnail: null as string | null,
 });
 
 const openEditModal = (song: KaraokeSongWithDetails) => {
@@ -550,6 +569,7 @@ const openEditModal = (song: KaraokeSongWithDetails) => {
     editForm.proficiency = song.proficiency as "owned" | "almost" | "vague";
     editForm.has_sung = song.has_sung;
     editForm.can_sing = song.can_sing;
+    editForm.thumbnail = song.thumbnail ?? null;
     editTargetSituations.value = [...song.situations];
     situationInput.value = "";
     situationDropdownOpen.value = false;
@@ -572,6 +592,7 @@ const executeEdit = async () => {
             proficiency: editForm.proficiency,
             has_sung: editForm.has_sung,
             can_sing: editForm.can_sing,
+            thumbnail: editForm.thumbnail ?? null,
         });
         const idx = songs.value.findIndex((s) => s.id === editTarget.value!.id);
         if (idx !== -1) {
@@ -706,6 +727,17 @@ const removeSituationFromSong = async (situationId: number) => {
         /* 無視 */
     }
 };
+
+// ---- サムネイル編集 ----
+async function onEditThumbnailFileChange(e: Event) {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    editForm.thumbnail = await compressImage(file);
+}
+
+function clearEditThumbnail() {
+    editForm.thumbnail = null;
+}
 
 onMounted(async () => {
     [allArtists.value, allSituations.value] = await Promise.all([
