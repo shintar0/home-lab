@@ -57,6 +57,20 @@
                     </div>
                 </div>
 
+                <!-- Key -->
+                <div class="w-full">
+                    <div class="label block mb-1 py-1"><span>Key</span></div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-outline btn-square"
+                            :disabled="form.key_shift <= -12"
+                            @click="form.key_shift = Math.max(-12, form.key_shift - 1)">-</button>
+                        <span class="w-20 text-center text-sm font-mono">{{ formatKeyShift(form.key_shift) }}</span>
+                        <button type="button" class="btn btn-sm btn-outline btn-square"
+                            :disabled="form.key_shift >= 12"
+                            @click="form.key_shift = Math.min(12, form.key_shift + 1)">+</button>
+                    </div>
+                </div>
+
                 <!-- 歌ったことがあるか / 歌えるか -->
                 <div class="w-full space-y-1">
                     <label class="flex items-center gap-2 cursor-pointer">
@@ -112,6 +126,7 @@ import type { KaraokeArtist, KaraokeSituation } from "../../../types/karaoke";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import ThumbnailPreview from "../../components/ThumbnailPreview.vue";
 import { compressImage } from "../../utils/image";
+import { formatKeyShift } from "../../utils/karaoke";
 
 const router = useRouter();
 const saving = ref(false);
@@ -137,6 +152,7 @@ const form = reactive({
     proficiency: "vague" as "owned" | "almost" | "vague",
     has_sung: false,
     can_sing: true,
+    key_shift: 0,
     thumbnail: null as string | null,
     selectedSituations: [] as KaraokeSituation[],
 });
@@ -185,6 +201,7 @@ async function handleSave() {
             proficiency: form.proficiency,
             has_sung: form.has_sung,
             can_sing: form.can_sing,
+            key_shift: form.key_shift,
             thumbnail: form.thumbnail ?? null,
             situation_ids: situationIds,
         });

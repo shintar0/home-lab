@@ -56,6 +56,9 @@ export const karaokeSongs = karaokeSchema.table("songs", {
 	//   UIでは false のときだけ「歌えない」バッジを表示し、true は何も表示しない。
 	can_sing: boolean("can_sing").notNull().default(true),
 
+	// キーシフト（-12〜+12、0は原曲キー。-12は1オクターブ下げ）
+	key_shift: integer("key_shift").notNull().default(0),
+
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),
 });

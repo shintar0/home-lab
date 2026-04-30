@@ -21,6 +21,8 @@ export interface KaraokeCreateBody {
 	 * 通常は省略してよい（= 歌える）。
 	 */
 	can_sing?: boolean;
+	/** キーシフト（-12〜+12、0は原曲キー。-12は1オクターブ下げ） */
+	key_shift?: number;
 	/** 登録時に付与するシチュエーションIDの配列 */
 	situation_ids?: number[];
 }
@@ -38,6 +40,8 @@ export interface KaraokeUpdateBody {
 	 * 省略時は変更しない。明示的に判定を更新する場合のみ送信する。
 	 */
 	can_sing?: boolean;
+	/** キーシフト（-12〜+12、0は原曲キー。-12は1オクターブ下げ） */
+	key_shift?: number;
 }
 
 /** カラオケ曲一覧を取得（situation_id / artist_id 指定時はフィルタリング） */
