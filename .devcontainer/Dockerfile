@@ -50,7 +50,3 @@ ENV PATH="/usr/local/bin:$PATH"
 RUN echo "auth sufficient pam_permit.so" > /etc/pam.d/chsh
 
 USER vscode
-
-# dotfiles をクローンしてインストール
-RUN git clone https://github.com/shintar0/dotfiles.git ~/dotfiles
-RUN DOTFILES_DEVCONTAINER=true DOTFILES_GIT_REBASE=true DOTFILES_FISH=true DOTFILES_CLAUDE_CODE=true ~/dotfiles/install.sh
