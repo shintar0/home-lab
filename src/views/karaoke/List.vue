@@ -118,9 +118,7 @@
 
                     <!-- key_shift表示 -->
                     <div v-if="song.key_shift !== 0" class="shrink-0 flex items-start pt-0.5">
-                        <span class="badge badge-xs badge-outline font-mono">
-                            {{ song.key_shift === -12 ? '1oct↓' : song.key_shift > 0 ? `Key+${song.key_shift}` : `Key${song.key_shift}` }}
-                        </span>
+                        <span class="badge badge-xs badge-outline font-mono">{{ formatKeyShiftBadge(song.key_shift) }}</span>
                     </div>
 
                     <!-- 操作ボタン -->
@@ -289,9 +287,7 @@
                     <button type="button" class="btn btn-sm btn-outline btn-square"
                         :disabled="editForm.key_shift <= -12"
                         @click="editForm.key_shift = Math.max(-12, editForm.key_shift - 1)">-</button>
-                    <span class="w-20 text-center text-sm font-mono">
-                        {{ editForm.key_shift === 0 ? '原曲キー' : editForm.key_shift === -12 ? '1oct↓' : editForm.key_shift > 0 ? `+${editForm.key_shift}` : String(editForm.key_shift) }}
-                    </span>
+                    <span class="w-20 text-center text-sm font-mono">{{ formatKeyShift(editForm.key_shift) }}</span>
                     <button type="button" class="btn btn-sm btn-outline btn-square"
                         :disabled="editForm.key_shift >= 12"
                         @click="editForm.key_shift = Math.min(12, editForm.key_shift + 1)">+</button>
@@ -401,6 +397,7 @@ import * as karaokeApi from "../../api/karaoke";
 import type { KaraokeArtist, KaraokeSituation, KaraokeSongWithDetails } from "../../../types/karaoke";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import { compressImage } from "../../utils/image";
+import { formatKeyShift, formatKeyShiftBadge } from "../../utils/karaoke";
 
 const loading = ref(true);
 const saving = ref(false);

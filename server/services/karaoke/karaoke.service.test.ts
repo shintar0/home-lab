@@ -183,6 +183,19 @@ describe("updateKaraokeSong", () => {
 		expect(result.title).toBe("更新後");
 	});
 
+	it("key_shift を含む更新データが repository に正しく渡される", async () => {
+		const repo = mockRepo({
+			updateSong: vi.fn().mockResolvedValue(makeSong({ key_shift: 3 })),
+			findSongWithArtist: vi
+				.fn()
+				.mockResolvedValue(makeSongRow({ key_shift: 3 })),
+			findSituationsBySongId: vi.fn().mockResolvedValue([]),
+		});
+		const result = await updateKaraokeSong(1, { key_shift: 3 }, repo);
+		expect(repo.updateSong).toHaveBeenCalledWith(1, { key_shift: 3 });
+		expect(result.key_shift).toBe(3);
+	});
+
 	it("Repository が undefined を返した場合は NotFoundError をスロー", async () => {
 		const repo = mockRepo({
 			updateSong: vi.fn().mockResolvedValue(undefined),

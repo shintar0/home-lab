@@ -64,9 +64,7 @@
                         <button type="button" class="btn btn-sm btn-outline btn-square"
                             :disabled="form.key_shift <= -12"
                             @click="form.key_shift = Math.max(-12, form.key_shift - 1)">-</button>
-                        <span class="w-20 text-center text-sm font-mono">
-                            {{ form.key_shift === 0 ? '原曲キー' : form.key_shift === -12 ? '1oct↓' : form.key_shift > 0 ? `+${form.key_shift}` : String(form.key_shift) }}
-                        </span>
+                        <span class="w-20 text-center text-sm font-mono">{{ formatKeyShift(form.key_shift) }}</span>
                         <button type="button" class="btn btn-sm btn-outline btn-square"
                             :disabled="form.key_shift >= 12"
                             @click="form.key_shift = Math.min(12, form.key_shift + 1)">+</button>
@@ -129,6 +127,7 @@ import * as karaokeApi from "../../api/karaoke";
 import type { KaraokeArtist, KaraokeSituation } from "../../../types/karaoke";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import { compressImage } from "../../utils/image";
+import { formatKeyShift } from "../../utils/karaoke";
 
 const router = useRouter();
 const saving = ref(false);

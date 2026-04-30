@@ -1,1 +1,1 @@
-ALTER TABLE "karaoke"."songs" ADD COLUMN "key_shift" integer DEFAULT 0 NOT NULL;
+ALTER TABLE "karaoke"."songs" ADD COLUMN "key_shift" integer DEFAULT 0 NOT NULL CHECK (key_shift >= -12 AND key_shift <= 12);
