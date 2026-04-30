@@ -88,7 +88,8 @@ describe("notify.service", () => {
 			vi.useFakeTimers();
 			vi.setSystemTime(new Date("2026-03-09T09:00:00"));
 
-			const result = await executeMoneyJob();
+			const { mockSettingsRepo } = createDefaultMocks();
+			const result = await executeMoneyJob(mockSettingsRepo);
 
 			expect(result).toEqual({
 				job: "money",
@@ -105,7 +106,8 @@ describe("notify.service", () => {
 			vi.useFakeTimers();
 			vi.setSystemTime(new Date("2026-03-02T09:00:00"));
 
-			const result = await executeMoneyJob();
+			const { mockSettingsRepo } = createDefaultMocks();
+			const result = await executeMoneyJob(mockSettingsRepo);
 
 			expect(result).toEqual({
 				job: "money",
@@ -120,7 +122,8 @@ describe("notify.service", () => {
 			vi.useFakeTimers();
 			vi.setSystemTime(new Date("2026-03-03T09:00:00"));
 
-			const result = await executeMoneyJob();
+			const { mockSettingsRepo } = createDefaultMocks();
+			const result = await executeMoneyJob(mockSettingsRepo);
 
 			expect(result).toEqual({
 				job: "money",
@@ -129,15 +132,39 @@ describe("notify.service", () => {
 			});
 			expect(fetchMock).not.toHaveBeenCalled();
 		});
+
+		it("通知が無効の場合 → Slackを呼ばずに executed:false を返す", async () => {
+			vi.useFakeTimers();
+			vi.setSystemTime(new Date("2026-03-09T09:00:00"));
+
+			const { mockSettingsRepo } = createDefaultMocks();
+			vi.mocked(mockSettingsRepo.findByKey).mockResolvedValue({
+				key: "notify.money.enabled",
+				value: "false",
+				created_at: new Date(),
+				updated_at: new Date(),
+			});
+
+			const result = await executeMoneyJob(mockSettingsRepo);
+
+			expect(result).toEqual({
+				job: "money",
+				executed: false,
+				message: "通知が無効になっています",
+			});
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
 	});
 
 	describe("executeDinnerRecommendationJob", () => {
 		it("候補メニューがない場合 → Slackを呼ばずに executed:false を返す", async () => {
+			const { mockSettingsRepo } = createDefaultMocks();
 			const mockRecommendationRepo: RecommendationRepository = {
 				findMenuLastAteDates: vi.fn().mockResolvedValue([]),
 			};
 
 			const result = await executeDinnerRecommendationJob(
+				mockSettingsRepo,
 				mockRecommendationRepo,
 			);
 
@@ -154,6 +181,7 @@ describe("notify.service", () => {
 			yesterday.setDate(yesterday.getDate() - 1);
 			const yesterdayStr = yesterday.toISOString().split("T")[0];
 
+			const { mockSettingsRepo } = createDefaultMocks();
 			const mockRecommendationRepo: RecommendationRepository = {
 				findMenuLastAteDates: vi.fn().mockResolvedValue([
 					{
@@ -165,6 +193,7 @@ describe("notify.service", () => {
 			};
 
 			const result = await executeDinnerRecommendationJob(
+				mockSettingsRepo,
 				mockRecommendationRepo,
 			);
 
@@ -173,6 +202,7 @@ describe("notify.service", () => {
 		});
 
 		it("1ヶ月以上食べていないメニューがある場合 → Slack通知を1回送信して executed:true を返す", async () => {
+			const { mockSettingsRepo } = createDefaultMocks();
 			const mockRecommendationRepo: RecommendationRepository = {
 				findMenuLastAteDates: vi.fn().mockResolvedValue([
 					{
@@ -184,6 +214,7 @@ describe("notify.service", () => {
 			};
 
 			const result = await executeDinnerRecommendationJob(
+				mockSettingsRepo,
 				mockRecommendationRepo,
 			);
 
@@ -199,6 +230,7 @@ describe("notify.service", () => {
 		});
 
 		it("候補が5件以上ある場合 → 最大5件を通知する", async () => {
+			const { mockSettingsRepo } = createDefaultMocks();
 			const mockRecommendationRepo: RecommendationRepository = {
 				findMenuLastAteDates: vi.fn().mockResolvedValue([
 					{ menu_id: 1, menu_name: "メニュー1", last_ate_date: null },
@@ -211,6 +243,7 @@ describe("notify.service", () => {
 			};
 
 			const result = await executeDinnerRecommendationJob(
+				mockSettingsRepo,
 				mockRecommendationRepo,
 			);
 
@@ -219,6 +252,7 @@ describe("notify.service", () => {
 		});
 
 		it("未食のメニューは「未食」と表示される", async () => {
+			const { mockSettingsRepo } = createDefaultMocks();
 			const mockRecommendationRepo: RecommendationRepository = {
 				findMenuLastAteDates: vi.fn().mockResolvedValue([
 					{
@@ -229,7 +263,10 @@ describe("notify.service", () => {
 				]),
 			};
 
-			await executeDinnerRecommendationJob(mockRecommendationRepo);
+			await executeDinnerRecommendationJob(
+				mockSettingsRepo,
+				mockRecommendationRepo,
+			);
 
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("未食");
@@ -240,6 +277,7 @@ describe("notify.service", () => {
 			sixtyOneDaysAgo.setDate(sixtyOneDaysAgo.getDate() - 61);
 			const sixtyOneDaysAgoStr = sixtyOneDaysAgo.toISOString().split("T")[0];
 
+			const { mockSettingsRepo } = createDefaultMocks();
 			const mockRecommendationRepo: RecommendationRepository = {
 				findMenuLastAteDates: vi.fn().mockResolvedValue([
 					{
@@ -250,14 +288,71 @@ describe("notify.service", () => {
 				]),
 			};
 
-			await executeDinnerRecommendationJob(mockRecommendationRepo);
+			await executeDinnerRecommendationJob(
+				mockSettingsRepo,
+				mockRecommendationRepo,
+			);
 
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("日前に食べました");
 		});
+
+		it("通知が無効の場合 → Slackを呼ばずに executed:false を返す", async () => {
+			const { mockSettingsRepo } = createDefaultMocks();
+			vi.mocked(mockSettingsRepo.findByKey).mockResolvedValue({
+				key: "notify.dinnerRecommendation.enabled",
+				value: "false",
+				created_at: new Date(),
+				updated_at: new Date(),
+			});
+			const mockRecommendationRepo: RecommendationRepository = {
+				findMenuLastAteDates: vi.fn(),
+			};
+
+			const result = await executeDinnerRecommendationJob(
+				mockSettingsRepo,
+				mockRecommendationRepo,
+			);
+
+			expect(result).toEqual({
+				job: "dinnerRecommendation",
+				executed: false,
+				message: "通知が無効になっています",
+			});
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
 	});
 
 	describe("executeGmailNotificationJob", () => {
+		it("通知が無効の場合 → Slackを呼ばずに executed:false を返す", async () => {
+			const {
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			} = createDefaultMocks();
+			vi.mocked(mockSettingsRepo.findByKey).mockResolvedValue({
+				key: "notify.gmail.enabled",
+				value: "false",
+				created_at: new Date(),
+				updated_at: new Date(),
+			});
+
+			const result = await executeGmailNotificationJob(
+				mockSettingsRepo,
+				mockNotifiedMailRepo,
+				mockBlacklistRepo,
+				mockSubjectFilterRepo,
+			);
+
+			expect(result).toEqual({
+				job: "gmailNotification",
+				executed: false,
+				message: "通知が無効になっています",
+			});
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
+
 		it("未読メールがない場合 → Slackを呼ばずに executed:false を返す", async () => {
 			vi.mocked(fetchUnreadMessages).mockResolvedValue([]);
 
@@ -694,10 +789,12 @@ describe("notify.service", () => {
 				mockSubjectFilterRepo,
 			} = createDefaultMocks();
 
-			// カスタマイズ：DB接続エラーを発生させる
-			vi.mocked(mockSettingsRepo.findByKey).mockRejectedValue(
-				new Error("connection failure during authentication"),
-			);
+			// 1回目（enabled確認）は正常にnullを返し、2回目以降（フラグ確認）でDBエラーを発生させる
+			vi.mocked(mockSettingsRepo.findByKey)
+				.mockResolvedValueOnce(null)
+				.mockRejectedValue(
+					new Error("connection failure during authentication"),
+				);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -725,10 +822,12 @@ describe("notify.service", () => {
 				mockSubjectFilterRepo,
 			} = createDefaultMocks();
 
-			// カスタマイズ：DB接続エラーを発生させる
-			vi.mocked(mockSettingsRepo.findByKey).mockRejectedValue(
-				new Error("connection failure during authentication"),
-			);
+			// 1回目（enabled確認）は正常にnullを返し、2回目以降（フラグ確認）でDBエラーを発生させる
+			vi.mocked(mockSettingsRepo.findByKey)
+				.mockResolvedValueOnce(null)
+				.mockRejectedValue(
+					new Error("connection failure during authentication"),
+				);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -758,10 +857,12 @@ describe("notify.service", () => {
 				mockSubjectFilterRepo,
 			} = createDefaultMocks();
 
-			// カスタマイズ：DB接続エラーを発生させる
-			vi.mocked(mockSettingsRepo.findByKey).mockRejectedValue(
-				new Error("connection failure during authentication"),
-			);
+			// 1回目（enabled確認）は正常にnullを返し、2回目以降（フラグ確認）でDBエラーを発生させる
+			vi.mocked(mockSettingsRepo.findByKey)
+				.mockResolvedValueOnce(null)
+				.mockRejectedValue(
+					new Error("connection failure during authentication"),
+				);
 
 			const result = await executeGmailNotificationJob(
 				mockSettingsRepo,
@@ -798,7 +899,8 @@ describe("notify.service", () => {
 				],
 			});
 
-			const result = await executePollenForecastJob();
+			const { mockSettingsRepo } = createDefaultMocks();
+			const result = await executePollenForecastJob(mockSettingsRepo);
 
 			expect(result).toEqual({
 				job: "pollenForecast",
@@ -818,7 +920,8 @@ describe("notify.service", () => {
 				entries: [],
 			});
 
-			const result = await executePollenForecastJob();
+			const { mockSettingsRepo } = createDefaultMocks();
+			const result = await executePollenForecastJob(mockSettingsRepo);
 
 			expect(result).toEqual({
 				job: "pollenForecast",
@@ -833,12 +936,32 @@ describe("notify.service", () => {
 				new Error("ネットワークエラー"),
 			);
 
-			const result = await executePollenForecastJob();
+			const { mockSettingsRepo } = createDefaultMocks();
+			const result = await executePollenForecastJob(mockSettingsRepo);
 
 			expect(result).toEqual({
 				job: "pollenForecast",
 				executed: false,
 				message: "花粉予報の取得に失敗しました: ネットワークエラー",
+			});
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
+
+		it("通知が無効の場合 → Slackを呼ばずに executed:false を返す", async () => {
+			const { mockSettingsRepo } = createDefaultMocks();
+			vi.mocked(mockSettingsRepo.findByKey).mockResolvedValue({
+				key: "notify.pollenForecast.enabled",
+				value: "false",
+				created_at: new Date(),
+				updated_at: new Date(),
+			});
+
+			const result = await executePollenForecastJob(mockSettingsRepo);
+
+			expect(result).toEqual({
+				job: "pollenForecast",
+				executed: false,
+				message: "通知が無効になっています",
 			});
 			expect(fetchMock).not.toHaveBeenCalled();
 		});

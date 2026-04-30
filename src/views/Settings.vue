@@ -161,6 +161,29 @@
       </div>
     </div>
 
+    <!-- 通知設定 -->
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body space-y-3">
+        <h3 class="card-title">
+          <span class="material-symbols-outlined text-primary">notifications</span>
+          通知設定
+        </h3>
+        <p class="text-sm text-base-content/60">
+          各通知のオン・オフを切り替えられます。オフにした通知はSlackに送信されません。
+        </p>
+        <div v-for="item in NOTIFY_SETTINGS" :key="item.key"
+          class="flex items-center justify-between bg-base-200 rounded-lg px-3 py-2">
+          <div>
+            <p class="text-sm font-medium">{{ item.label }}</p>
+            <p class="text-xs text-base-content/50">{{ item.description }}</p>
+          </div>
+          <input type="checkbox" class="toggle toggle-primary"
+            :checked="notifySettings[item.key]"
+            @change="handleNotifyToggle(item.key, ($event.target as HTMLInputElement).checked)" />
+        </div>
+      </div>
+    </div>
+
     <!-- アプリ情報 -->
     <div class="card bg-base-100 shadow-xl">
       <div class="card-body">
@@ -414,6 +437,41 @@ const handleSuperSecretLongPressEnd = () => {
   }
 };
 
+// ---- 通知設定 ----
+
+const NOTIFY_SETTINGS = [
+  { key: "notify.anniversary.enabled" as const, label: "記念日通知", description: "毎日 9:00" },
+  { key: "notify.money.enabled" as const, label: "収支入力リマインダー", description: "毎月第二月曜日 9:00" },
+  { key: "notify.growth.enabled" as const, label: "成長お祝い通知", description: "毎日 9:00" },
+  { key: "notify.dinnerRecommendation.enabled" as const, label: "晩御飯おすすめ通知", description: "毎日 12:00" },
+  { key: "notify.pollenForecast.enabled" as const, label: "花粉予報通知", description: "毎日 18:00" },
+  { key: "notify.gmail.enabled" as const, label: "Gmail新着通知", description: "15分ごと" },
+];
+
+type NotifyKey = (typeof NOTIFY_SETTINGS)[number]["key"];
+
+const notifySettings = ref<Record<NotifyKey, boolean>>({
+  "notify.anniversary.enabled": true,
+  "notify.money.enabled": true,
+  "notify.growth.enabled": true,
+  "notify.dinnerRecommendation.enabled": true,
+  "notify.pollenForecast.enabled": true,
+  "notify.gmail.enabled": true,
+});
+
+const loadNotifySettings = async () => {
+  const settings = await commonApi.fetchSettings();
+  for (const item of NOTIFY_SETTINGS) {
+    const found = settings.find((s) => s.key === item.key);
+    notifySettings.value[item.key] = found?.value !== "false";
+  }
+};
+
+const handleNotifyToggle = async (key: NotifyKey, enabled: boolean) => {
+  notifySettings.value[key] = enabled;
+  await commonApi.updateSettings(key, enabled ? "true" : "false");
+};
+
 const loadSettings = async () => {
   // テーマを composable 経由でロード・適用し、選択状態にも反映する
   const applied = await loadAndApplyTheme();
@@ -434,5 +492,6 @@ const changeTheme = async () => {
 onMounted(() => {
   loadSettings();
   loadAuthSettings();
+  loadNotifySettings();
 });
 </script>
