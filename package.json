@@ -1,6 +1,6 @@
 {
 	"name": "homelab",
-	"version": "7.3.2",
+	"version": "7.4.0",
 	"description": "Homelab",
 	"type": "module",
 	"scripts": {

@@ -1,3 +1,13 @@
+## [7.4.0](https://github.com/shintar0/home-lab/compare/v7.3.2...v7.4.0) (2026-04-30)
+
+### ✨ 新機能
+
+* 通知のオンオフ機能 ([56fdb04](https://github.com/shintar0/home-lab/commit/56fdb04b2011398c36b0e190cbc2cc7a6bb6a2c9))
+
+### 🐛 バグ修正
+
+* 検証環境のデフォルトポートを10110に指定 ([9c0c8da](https://github.com/shintar0/home-lab/commit/9c0c8da600675b612aa1bcffa6c37e7bbfe727d6))
+
 ## [7.3.2](https://github.com/shintar0/home-lab/compare/v7.3.1...v7.3.2) (2026-04-30)
 
 ### ⚡️ 改善
