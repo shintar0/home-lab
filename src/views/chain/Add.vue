@@ -26,8 +26,9 @@
                         placeholder="例: www.mcdonalds.com" />
                     <!-- プレビュー -->
                     <div v-if="faviconUrl" class="mt-2 w-10 h-10 rounded-lg overflow-hidden bg-base-200 flex items-center justify-center">
-                        <img :src="faviconUrl" alt="Faviconプレビュー" class="w-full h-full object-contain"
-                            @error="onFaviconError" />
+                        <img v-if="!faviconHasError" :src="faviconUrl" alt="Faviconプレビュー" class="w-full h-full object-contain"
+                            @error="faviconHasError = true" />
+                        <span v-else class="material-symbols-outlined text-base-content/30">store</span>
                     </div>
                 </label>
 
@@ -50,10 +51,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import * as chainApi from "../../api/chain";
+import { getFaviconUrl } from "../../utils/favicon";
 import type { ChainTag } from "../../../types/chain";
 
 const router = useRouter();
@@ -61,21 +63,22 @@ const router = useRouter();
 const saving = ref(false);
 const allTags = ref<ChainTag[]>([]);
 const selectedTagObjects = ref<ChainTag[]>([]);
+const faviconHasError = ref(false);
 
 const form = reactive({
     name: "",
     domain: null as string | null,
 });
 
+// ドメインが変わったらエラー状態をリセット
+watch(() => form.domain, () => {
+    faviconHasError.value = false;
+});
+
 // Google Favicon APIのURL
 const faviconUrl = computed(() =>
-    form.domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(form.domain.trim())}&sz=128` : null
+    form.domain ? getFaviconUrl(form.domain.trim()) : null
 );
-
-// favicon読み込み失敗時は非表示にする
-function onFaviconError(e: Event) {
-    (e.target as HTMLImageElement).style.display = "none";
-}
 
 // ---- タグ新規作成コールバック ----
 async function createTag(name: string): Promise<ChainTag> {

@@ -23,7 +23,13 @@ const normalizeDomain = (input: string): string => {
 export const chainStoreBodySchema = z.object({
 	name: z.string().min(1),
 	// ドメイン（例: www.hama-sushi.co.jp）。URLが入力された場合はhostnameに正規化する
-	domain: z.string().min(1).transform(normalizeDomain).optional().nullable(),
+	domain: z
+		.string()
+		.trim()
+		.min(1)
+		.transform(normalizeDomain)
+		.optional()
+		.nullable(),
 	// 付けるタグのID一覧（タグは事前に POST /chain/tags で作成しておく）
 	tag_ids: z.array(z.number().int().positive()).optional().nullable(),
 });
