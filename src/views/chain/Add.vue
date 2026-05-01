@@ -19,25 +19,17 @@
                         placeholder="例: マクドナルド" />
                 </label>
 
-                <!-- アイコン -->
-                <div class="w-full">
-                    <div class="label block mb-1 py-1"><span>アイコン画像</span></div>
-                    <div class="flex gap-2 items-center">
-                        <label class="btn btn-sm btn-outline">
-                            <span class="material-symbols-outlined text-sm">upload</span>
-                            ファイルを選択
-                            <input type="file" accept="image/*" class="hidden" @change="onIconFileChange" />
-                        </label>
-                        <button v-if="form.icon" type="button" class="btn btn-sm btn-ghost text-error"
-                            @click="form.icon = null">
-                            <span class="material-symbols-outlined text-sm">delete</span>削除
-                        </button>
-                    </div>
+                <!-- ドメイン（Favicon取得用） -->
+                <label class="w-full">
+                    <div class="label block mb-1 py-1"><span>ドメイン（Favicon表示用）</span></div>
+                    <input v-model="form.domain" type="text" class="input input-sm w-full"
+                        placeholder="例: www.mcdonalds.com" />
                     <!-- プレビュー -->
-                    <div v-if="form.icon" class="mt-2 w-16 h-16 rounded-lg overflow-hidden bg-base-200">
-                        <img :src="form.icon" alt="アイコンプレビュー" class="w-full h-full object-contain" />
+                    <div v-if="faviconUrl" class="mt-2 w-10 h-10 rounded-lg overflow-hidden bg-base-200 flex items-center justify-center">
+                        <img :src="faviconUrl" alt="Faviconプレビュー" class="w-full h-full object-contain"
+                            @error="onFaviconError" />
                     </div>
-                </div>
+                </label>
 
                 <!-- タグ（オートコンプリート+NEW形式） -->
                 <div class="w-full">
@@ -58,11 +50,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import * as chainApi from "../../api/chain";
-import { compressImage } from "../../utils/image";
 import type { ChainTag } from "../../../types/chain";
 
 const router = useRouter();
@@ -73,21 +64,24 @@ const selectedTagObjects = ref<ChainTag[]>([]);
 
 const form = reactive({
     name: "",
-    icon: null as string | null,
+    domain: null as string | null,
 });
+
+// Google Favicon APIのURL
+const faviconUrl = computed(() =>
+    form.domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(form.domain.trim())}&sz=128` : null
+);
+
+// favicon読み込み失敗時は非表示にする
+function onFaviconError(e: Event) {
+    (e.target as HTMLImageElement).style.display = "none";
+}
 
 // ---- タグ新規作成コールバック ----
 async function createTag(name: string): Promise<ChainTag> {
     const created = await chainApi.createChainTag(name);
     allTags.value = [...allTags.value, created].sort((a, b) => a.name.localeCompare(b.name));
     return created;
-}
-
-// ---- アイコンファイル選択 ----
-async function onIconFileChange(e: Event) {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (!file) return;
-    form.icon = await compressImage(file);
 }
 
 // ---- 保存 ----
@@ -97,7 +91,7 @@ async function handleSave() {
     try {
         await chainApi.createChainStore({
             name: form.name,
-            icon: form.icon,
+            domain: form.domain || null,
             tag_ids: selectedTagObjects.value.length > 0
                 ? selectedTagObjects.value.map((t) => t.id)
                 : null,

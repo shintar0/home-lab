@@ -17,8 +17,8 @@ export const chainStores = chainSchema.table("chain_stores", {
 	// 店名（必須）
 	name: text("name").notNull(),
 
-	// アイコン画像（Base64文字列）
-	icon: text("icon"),
+	// アイコン表示用ドメイン（例: www.hama-sushi.co.jp）
+	domain: text("domain"),
 
 	created_at: timestamp("created_at").notNull().defaultNow(),
 	updated_at: timestamp("updated_at").notNull().defaultNow(),

@@ -3,7 +3,7 @@ import { request } from "./client";
 
 export interface ChainStoreBody {
 	name: string;
-	icon?: string | null;
+	domain?: string | null;
 	tag_ids?: number[] | null;
 }
 

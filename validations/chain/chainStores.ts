@@ -1,27 +1,29 @@
 import { z } from "zod";
 
-/** Base64画像またはhttps URLとして有効かチェック */
-const iconSchema = z
-	.string()
-	.refine(
-		(v) => {
-			if (v.startsWith("data:")) return true;
-			try {
-				const u = new URL(v);
-				return u.protocol === "http:" || u.protocol === "https:";
-			} catch {
-				return false;
-			}
-		},
-		{ message: "有効なURL または data: URLを指定してください" },
-	)
-	.optional()
-	.nullable();
+/**
+ * ドメイン文字列をhostnameに正規化するヘルパー
+ * - `https://www.example.com/path` → `www.example.com`
+ * - `www.example.com` → `www.example.com`
+ */
+const normalizeDomain = (input: string): string => {
+	const trimmed = input.trim();
+	try {
+		// プロトコルが含まれている場合はURLとしてパース
+		if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+			return new URL(trimmed).hostname;
+		}
+		// ドメインのみの場合は https:// を付けてパース
+		return new URL(`https://${trimmed}`).hostname;
+	} catch {
+		return trimmed;
+	}
+};
 
 /** チェーン店作成・更新のリクエストボディスキーマ */
 export const chainStoreBodySchema = z.object({
 	name: z.string().min(1),
-	icon: iconSchema,
+	// ドメイン（例: www.hama-sushi.co.jp）。URLが入力された場合はhostnameに正規化する
+	domain: z.string().min(1).transform(normalizeDomain).optional().nullable(),
 	// 付けるタグのID一覧（タグは事前に POST /chain/tags で作成しておく）
 	tag_ids: z.array(z.number().int().positive()).optional().nullable(),
 });

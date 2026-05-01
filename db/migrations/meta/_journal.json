@@ -449,6 +449,13 @@
 			"when": 1777599165066,
 			"tag": "0063_feature_investment",
 			"breakpoints": true
+		},
+		{
+			"idx": 64,
+			"version": "7",
+			"when": 1777603794697,
+			"tag": "0064_rename_chain_icon_to_domain",
+			"breakpoints": true
 		}
 	]
 }

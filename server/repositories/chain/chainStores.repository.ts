@@ -18,18 +18,18 @@ export interface ChainStoresRepository {
 	findById(id: number): Promise<ChainStore | undefined>;
 	findAllWithTags(): Promise<ChainStoreWithTags[]>;
 	findByIdWithTags(id: number): Promise<ChainStoreWithTags | undefined>;
-	create(values: { name: string; icon?: string | null }): Promise<ChainStore>;
+	create(values: { name: string; domain?: string | null }): Promise<ChainStore>;
 	createWithTags(
-		values: { name: string; icon?: string | null },
+		values: { name: string; domain?: string | null },
 		tagIds?: number[],
 	): Promise<ChainStoreWithTags>;
 	update(
 		id: number,
-		values: { name: string; icon?: string | null },
+		values: { name: string; domain?: string | null },
 	): Promise<ChainStore | undefined>;
 	updateWithTags(
 		id: number,
-		values: { name: string; icon?: string | null },
+		values: { name: string; domain?: string | null },
 		tagIds?: number[],
 	): Promise<ChainStoreWithTags | undefined>;
 	delete(id: number): Promise<boolean>;
@@ -106,7 +106,7 @@ export const createChainStoresRepository = (
 	create: async (values) => {
 		const [chainStore] = await db
 			.insert(chainStores)
-			.values({ name: values.name, icon: values.icon ?? null })
+			.values({ name: values.name, domain: values.domain ?? null })
 			.returning();
 		return chainStore;
 	},
@@ -118,7 +118,7 @@ export const createChainStoresRepository = (
 	createWithTags: async (values, tagIds) => {
 		const [chainStore] = await db
 			.insert(chainStores)
-			.values({ name: values.name, icon: values.icon ?? null })
+			.values({ name: values.name, domain: values.domain ?? null })
 			.returning();
 
 		// tag_ids があればタグを一括追加
@@ -144,7 +144,7 @@ export const createChainStoresRepository = (
 			.update(chainStores)
 			.set({
 				name: values.name,
-				icon: values.icon ?? null,
+				domain: values.domain ?? null,
 				updated_at: new Date(),
 			})
 			.where(eq(chainStores.id, id))
@@ -161,7 +161,7 @@ export const createChainStoresRepository = (
 			.update(chainStores)
 			.set({
 				name: values.name,
-				icon: values.icon ?? null,
+				domain: values.domain ?? null,
 				updated_at: new Date(),
 			})
 			.where(eq(chainStores.id, id))
