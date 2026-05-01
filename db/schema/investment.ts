@@ -8,5 +8,8 @@ export const investmentTrusts = investmentSchema.table("investment_trusts", {
 	code: text("code").notNull().unique(),
 	name: text("name").notNull(),
 	created_at: timestamp("created_at").notNull().defaultNow(),
-	updated_at: timestamp("updated_at").notNull().defaultNow(),
+	updated_at: timestamp("updated_at")
+		.notNull()
+		.defaultNow()
+		.$onUpdate(() => new Date()),
 });
