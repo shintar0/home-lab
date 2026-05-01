@@ -579,33 +579,6 @@ const countTotal = (items: HoleForm[], key: "ob" | "bunker" | "penalty") => {
   return total > 0 ? `${total}回` : "—";
 };
 
-// 未プレーラウンド: ホール定義をAPIから取得してスコア空のフォームを構築
-const initFormsUnplayed = async (data: RoundDetail) => {
-  const forms: CourseForm[] = [];
-  for (const course of data.courses) {
-    const holeData = await golfApi.getHoles(course.id);
-    holeData.sort((a, b) => a.hole_number - b.hole_number);
-    forms.push({
-      courseId: course.id,
-      courseName: course.name,
-      holes: holeData.map((hole) => ({
-        holeId: hole.id,
-        holeNumber: hole.hole_number,
-        par: hole.par,
-        yards: hole.yards ?? null,
-        strokes: null,
-        putters: 0,
-        tee_shot_club: null,
-        tee_shot_direction: null,
-        tee_shot_result: null,
-        ob: null,
-        bunker: null,
-        penalty: null,
-      })),
-    });
-  }
-  courseForms.value = forms;
-};
 
 const setFormsFromRound = (data: RoundDetail) => {
   roundDate.value = new Date(data.played_at).toISOString().split("T")[0];
@@ -648,11 +621,34 @@ const startEdit = async () => {
   if (!round.value) return;
   loadingHoles.value = true;
   try {
-    if (isUnplayed.value) {
-      await initFormsUnplayed(round.value);
-    } else {
-      setFormsFromRound(round.value);
-    }
+    // 全コースのホール定義を並列取得し、既存スコアとマージする
+    const allHoleDefs = await Promise.all(round.value.courses.map((c) => golfApi.getHoles(c.id)));
+    const forms: CourseForm[] = round.value.courses.map((course, index) => {
+      const holeDefs = allHoleDefs[index].sort((a, b) => a.hole_number - b.hole_number);
+      return {
+        courseId: course.id,
+        courseName: course.name,
+        holes: holeDefs.map((def) => {
+          const existing = course.holes.find((h) => h.id === def.id);
+          return {
+            holeId: def.id,
+            holeNumber: def.hole_number,
+            par: existing?.par ?? def.par,
+            yards: existing ? existing.yards : (def.yards ?? null),
+            strokes: existing?.strokes ?? null,
+            putters: existing?.putters ?? 0,
+            tee_shot_club: existing?.tee_shot_club ?? null,
+            tee_shot_direction: existing?.tee_shot_direction ?? null,
+            tee_shot_result: existing?.tee_shot_result ?? null,
+            ob: existing?.ob ?? null,
+            bunker: existing?.bunker ?? null,
+            penalty: existing?.penalty ?? null,
+          };
+        }),
+      };
+    });
+    courseForms.value = forms;
+    roundDate.value = new Date(round.value.played_at).toISOString().split("T")[0];
     editingCompanions.value = [...(round.value?.companions ?? [])];
     editing.value = true;
   } finally {
