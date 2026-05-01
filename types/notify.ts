@@ -38,6 +38,11 @@ export const NOTIFICATION_DEFINITIONS = [
 		pattern: NOTIFICATION_PATTERNS.DAILY_1800,
 	},
 	{
+		key: "notify.investmentTrust.enabled" as const,
+		label: "投資信託下落通知",
+		pattern: NOTIFICATION_PATTERNS.DAILY_0900,
+	},
+	{
 		key: "notify.cloudBilling.enabled" as const,
 		label: "クラウド請求通知",
 		pattern: NOTIFICATION_PATTERNS.DAILY_2100,
