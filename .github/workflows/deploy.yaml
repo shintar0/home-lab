@@ -27,10 +27,19 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # コミットメッセージに [no-deploy] が含まれる場合、または
       # マージされたPRに「🚫 NO RELEASE」ラベルがある場合はリリース・デプロイをスキップ
       - name: リリーススキップ条件を確認
         id: check-labels
         run: |
+          # コミットメッセージに [no-deploy] が含まれる場合はスキップ
+          COMMIT_MSG=$(git log -1 --pretty=%B "$GITHUB_SHA")
+          if echo "$COMMIT_MSG" | grep -qF "[no-deploy]"; then
+            echo "skip=true" >> $GITHUB_OUTPUT
+            echo "[no-deploy] をコミットメッセージに検出。リリースとデプロイをスキップします。"
+            exit 0
+          fi
+
           PR_NUMBER=$(gh api repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls --jq '.[0].number // empty')
           if [ -n "$PR_NUMBER" ]; then
             LABELS=$(gh pr view "$PR_NUMBER" --json labels --jq '.labels[].name')
