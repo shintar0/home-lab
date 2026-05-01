@@ -579,33 +579,6 @@ const countTotal = (items: HoleForm[], key: "ob" | "bunker" | "penalty") => {
   return total > 0 ? `${total}回` : "—";
 };
 
-// 未プレーラウンド: ホール定義をAPIから取得してスコア空のフォームを構築
-const initFormsUnplayed = async (data: RoundDetail) => {
-  const forms: CourseForm[] = [];
-  for (const course of data.courses) {
-    const holeData = await golfApi.getHoles(course.id);
-    holeData.sort((a, b) => a.hole_number - b.hole_number);
-    forms.push({
-      courseId: course.id,
-      courseName: course.name,
-      holes: holeData.map((hole) => ({
-        holeId: hole.id,
-        holeNumber: hole.hole_number,
-        par: hole.par,
-        yards: hole.yards ?? null,
-        strokes: null,
-        putters: 0,
-        tee_shot_club: null,
-        tee_shot_direction: null,
-        tee_shot_result: null,
-        ob: null,
-        bunker: null,
-        penalty: null,
-      })),
-    });
-  }
-  courseForms.value = forms;
-};
 
 const setFormsFromRound = (data: RoundDetail) => {
   roundDate.value = new Date(data.played_at).toISOString().split("T")[0];
@@ -648,11 +621,53 @@ const startEdit = async () => {
   if (!round.value) return;
   loadingHoles.value = true;
   try {
-    if (isUnplayed.value) {
-      await initFormsUnplayed(round.value);
-    } else {
-      setFormsFromRound(round.value);
+    const forms: CourseForm[] = [];
+    for (const course of round.value.courses) {
+      if (course.holes.length > 0) {
+        forms.push({
+          courseId: course.id,
+          courseName: course.name,
+          holes: course.holes.map((hole) => ({
+            holeId: hole.id,
+            holeNumber: hole.hole_number,
+            par: hole.par,
+            yards: hole.yards,
+            strokes: hole.strokes,
+            putters: hole.putters,
+            tee_shot_club: hole.tee_shot_club,
+            tee_shot_direction: hole.tee_shot_direction,
+            tee_shot_result: hole.tee_shot_result,
+            ob: hole.ob,
+            bunker: hole.bunker,
+            penalty: hole.penalty,
+          })),
+        });
+      } else {
+        // スコア未登録のコースはホール定義から空フォームを生成する
+        const holeData = await golfApi.getHoles(course.id);
+        holeData.sort((a, b) => a.hole_number - b.hole_number);
+        forms.push({
+          courseId: course.id,
+          courseName: course.name,
+          holes: holeData.map((hole) => ({
+            holeId: hole.id,
+            holeNumber: hole.hole_number,
+            par: hole.par,
+            yards: hole.yards ?? null,
+            strokes: null,
+            putters: 0,
+            tee_shot_club: null,
+            tee_shot_direction: null,
+            tee_shot_result: null,
+            ob: null,
+            bunker: null,
+            penalty: null,
+          })),
+        });
+      }
     }
+    courseForms.value = forms;
+    roundDate.value = new Date(round.value.played_at).toISOString().split("T")[0];
     editingCompanions.value = [...(round.value?.companions ?? [])];
     editing.value = true;
   } finally {
