@@ -1,3 +1,9 @@
+## [7.6.2](https://github.com/shintar0/home-lab/compare/v7.6.1...v7.6.2) (2026-05-01)
+
+### 🐛 バグ修正
+
+* 前半のみ登録したラウンドの編集画面でスコア未入力コースが編集できない問題を修正 ([#205](https://github.com/shintar0/home-lab/issues/205)) ([7baea99](https://github.com/shintar0/home-lab/commit/7baea9973cac48c11c3675a3994968a283579731))
+
 ## [7.6.1](https://github.com/shintar0/home-lab/compare/v7.6.0...v7.6.1) (2026-05-01)
 
 ## [7.6.0](https://github.com/shintar0/home-lab/compare/v7.5.1...v7.6.0) (2026-05-01)
