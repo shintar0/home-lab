@@ -9,7 +9,7 @@
 ![drizzle](https://img.shields.io/badge/drizzle-0.45.1-0A7EA4)
 ![Biome](https://img.shields.io/badge/Biome-2.4.9-60A5FA)
 ![Lefthook](https://img.shields.io/badge/Lefthook-2.1.4-orange)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?logo=typescript)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6?logo=typescript)
 ![Vite](https://img.shields.io/badge/Vite-8.0.2-646CFF?logo=vite)
 ![VSCode](https://img.shields.io/badge/VSCode-IDE-007ACC?logo=visualstudiocode)
 ![DevContainer](https://img.shields.io/badge/DevContainer-Node%2020-blue?logo=docker)
