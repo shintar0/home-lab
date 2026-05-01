@@ -1,6 +1,8 @@
 /** 通知パターン（cronスケジュールと表示用の説明文字列） */
 export const NOTIFICATION_PATTERNS = {
 	DAILY_0900: { cron: "0 9 * * *", description: "毎日 9:00" },
+	// cron は毎週月曜 9:00 だが、実際の通知送信は executeMoneyJob 内で isSecondMonday() により制御される。
+	// このパターンの cron は DAILY_CRON_JOBS には含めず、Settings 画面の説明表示のみに使用する。
 	SECOND_MONDAY_0900: { cron: "0 9 * * 1", description: "毎月第二月曜日 9:00" },
 	DAILY_1200: { cron: "0 12 * * *", description: "毎日 12:00" },
 	DAILY_1800: { cron: "0 18 * * *", description: "毎日 18:00" },

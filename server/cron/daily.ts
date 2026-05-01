@@ -75,8 +75,15 @@ export function registerDailyCron() {
 			cronTime: pattern.cron,
 			onTick: async () => {
 				logger.info(`Running daily ${pattern.description} cron job`);
+				const runner = DAILY_JOB_RUNNERS[pattern.cron];
+				if (!runner) {
+					logger.error(
+						`No runner found for daily cron pattern: ${pattern.cron}`,
+					);
+					return;
+				}
 				try {
-					await DAILY_JOB_RUNNERS[pattern.cron]();
+					await runner();
 				} catch (err) {
 					logger.error(`Error in daily ${pattern.description} cron job:`, {
 						error: err instanceof Error ? err.message : String(err),

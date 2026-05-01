@@ -17,8 +17,15 @@ export function registerMinutelyCron() {
 			cronTime: pattern.cron,
 			onTick: async () => {
 				logger.info(`Running ${pattern.description} cron job`);
+				const runner = MINUTELY_JOB_RUNNERS[pattern.cron];
+				if (!runner) {
+					logger.error(
+						`No runner found for minutely cron pattern: ${pattern.cron}`,
+					);
+					return;
+				}
 				try {
-					await MINUTELY_JOB_RUNNERS[pattern.cron]();
+					await runner();
 				} catch (err) {
 					logger.error(`Error in ${pattern.description} cron job:`, {
 						error: err instanceof Error ? err.message : String(err),
