@@ -54,13 +54,15 @@
                         @load="onImageLoad($event, bookmark.id)" @error="onImageError" />
                 </figure>
                 <div class="card-body p-4 gap-2">
-                    <!-- タイトル・URL -->
+                    <!-- タイトル・URL（クリックでブックマークを開く） -->
                     <div class="min-w-0">
-                        <div class="font-semibold text-sm truncate">
+                        <div class="font-semibold text-sm truncate hover:text-primary transition-colors cursor-pointer"
+                            @click.stop="openBookmark(bookmark.url)">
                             {{ bookmark.title || bookmark.url }}
                         </div>
                         <a :href="bookmark.url" target="_blank" rel="noopener noreferrer"
-                            class="text-xs text-primary hover:underline truncate block" @click.stop>
+                            class="text-xs text-primary/70 hover:underline truncate block"
+                            @click.prevent.stop="openBookmark(bookmark.url)">
                             {{ bookmark.url }}
                         </a>
                     </div>
@@ -191,14 +193,42 @@
     <!-- 隠しモード認証モーダル -->
     <HiddenPasswordModal v-if="showAuthModal" @success="handleAuthSuccess" @cancel="showAuthModal = false" />
 
+    <!-- アプリ内ブラウザモーダル -->
+    <InAppBrowser v-if="inAppBrowserUrl" :url="inAppBrowserUrl" @close="inAppBrowserUrl = null" />
+
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { RouterLink } from "vue-router";
 import * as bookmarkApi from "../../api/bookmark";
+import InAppBrowser from "../../components/InAppBrowser.vue";
 import HiddenPasswordModal from "../../components/HiddenPasswordModal.vue";
 import type { BookmarkTag, BookmarkWithTags } from "../../../types/bookmark";
+import { isPwa, useBookmarkOpenMode } from "../../utils/useBookmarkOpenMode";
+
+// ---- ブックマークを開くモード ----
+const { openMode, resolveOpenUrl } = useBookmarkOpenMode();
+const inAppBrowserUrl = ref<string | null>(null);
+
+/**
+ * ブックマークを設定に従って開く
+ * PWA 以外（通常ブラウザ）では設定に関わらず通常のタブで開く
+ */
+function openBookmark(url: string) {
+    if (!isPwa()) {
+        window.open(url, "_blank", "noopener,noreferrer");
+        return;
+    }
+    const resolved = resolveOpenUrl(url);
+    if (resolved === null) {
+        // inapp モード: アプリ内ブラウザモーダルで開く
+        inAppBrowserUrl.value = url;
+    } else {
+        // 外部ブラウザ: URL scheme で起動
+        window.location.href = resolved;
+    }
+}
 
 // ---- 状態 ----
 const loading = ref(true);
