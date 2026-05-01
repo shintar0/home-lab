@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
 import {
 	type BillingReport,
+	executeBillingCheckJob,
 	formatBillingSlackMessage,
 	generateBillingReport,
 } from "./cloud-billing.service.js";
@@ -8,6 +10,17 @@ import {
 vi.mock("../../lib/cloud-billing.js", () => ({
 	fetchAllBillingData: vi.fn(),
 }));
+
+/** 通知が有効な状態のモック settingsRepo */
+const makeSettingsRepo = (value: string | null = null): SettingsRepository => ({
+	findAll: vi.fn().mockResolvedValue([]),
+	findByKey: vi
+		.fn()
+		.mockResolvedValue(
+			value !== null ? { key: "notify.cloudBilling.enabled", value } : null,
+		),
+	upsert: vi.fn(),
+});
 
 describe("cloud-billing.service", () => {
 	let fetchMock: ReturnType<typeof vi.fn>;
@@ -123,6 +136,78 @@ describe("cloud-billing.service", () => {
 			vi.mocked(fetchAllBillingData).mockRejectedValue(new Error("API エラー"));
 
 			await expect(generateBillingReport()).rejects.toThrow("API エラー");
+		});
+	});
+
+	describe("executeBillingCheckJob", () => {
+		it("通知が無効の場合、executed:false を返す", async () => {
+			const result = await executeBillingCheckJob(makeSettingsRepo("false"));
+
+			expect(result).toEqual({
+				job: "billingCheck",
+				executed: false,
+				message: "通知が無効になっています",
+			});
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
+
+		it("請求情報チェックジョブが成功して executed:true を返す", async () => {
+			const { fetchAllBillingData } = await import(
+				"../../lib/cloud-billing.js"
+			);
+			vi.mocked(fetchAllBillingData).mockResolvedValue({
+				date: new Date("2026-04-30"),
+				flyIo: { machines: [{ name: "app", cost: 0 }], totalCost: 0 },
+				cloudflare: null,
+				supabase: null,
+				totalCost: 0,
+			});
+
+			const result = await executeBillingCheckJob(makeSettingsRepo());
+
+			expect(result).toEqual({
+				job: "billingCheck",
+				executed: true,
+				message: expect.stringContaining("請求情報チェック完了"),
+			});
+			expect(fetchMock).toHaveBeenCalledOnce();
+		});
+
+		it("請求情報チェックジョブが失敗して executed:false を返す", async () => {
+			const { fetchAllBillingData } = await import(
+				"../../lib/cloud-billing.js"
+			);
+			vi.mocked(fetchAllBillingData).mockRejectedValue(new Error("API エラー"));
+
+			const result = await executeBillingCheckJob(makeSettingsRepo());
+
+			expect(result).toEqual({
+				job: "billingCheck",
+				executed: false,
+				message: expect.stringContaining("請求情報チェック失敗"),
+			});
+			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+			expect(body.text).toContain("❌");
+		});
+
+		it("SLACK_WEBHOOK_URL が設定されていない場合、executed:false を返す", async () => {
+			delete process.env.SLACK_WEBHOOK_URL;
+
+			const { fetchAllBillingData } = await import(
+				"../../lib/cloud-billing.js"
+			);
+			vi.mocked(fetchAllBillingData).mockResolvedValue({
+				date: new Date("2026-04-30"),
+				flyIo: { machines: [], totalCost: 0 },
+				cloudflare: null,
+				supabase: null,
+				totalCost: 0,
+			});
+
+			const result = await executeBillingCheckJob(makeSettingsRepo());
+
+			expect(result.executed).toBe(false);
+			expect(result.message).toContain("請求情報チェック失敗");
 		});
 	});
 });
