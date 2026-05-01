@@ -621,51 +621,32 @@ const startEdit = async () => {
   if (!round.value) return;
   loadingHoles.value = true;
   try {
-    const forms: CourseForm[] = [];
-    for (const course of round.value.courses) {
-      if (course.holes.length > 0) {
-        forms.push({
-          courseId: course.id,
-          courseName: course.name,
-          holes: course.holes.map((hole) => ({
-            holeId: hole.id,
-            holeNumber: hole.hole_number,
-            par: hole.par,
-            yards: hole.yards,
-            strokes: hole.strokes,
-            putters: hole.putters,
-            tee_shot_club: hole.tee_shot_club,
-            tee_shot_direction: hole.tee_shot_direction,
-            tee_shot_result: hole.tee_shot_result,
-            ob: hole.ob,
-            bunker: hole.bunker,
-            penalty: hole.penalty,
-          })),
-        });
-      } else {
-        // スコア未登録のコースはホール定義から空フォームを生成する
-        const holeData = await golfApi.getHoles(course.id);
-        holeData.sort((a, b) => a.hole_number - b.hole_number);
-        forms.push({
-          courseId: course.id,
-          courseName: course.name,
-          holes: holeData.map((hole) => ({
-            holeId: hole.id,
-            holeNumber: hole.hole_number,
-            par: hole.par,
-            yards: hole.yards ?? null,
-            strokes: null,
-            putters: 0,
-            tee_shot_club: null,
-            tee_shot_direction: null,
-            tee_shot_result: null,
-            ob: null,
-            bunker: null,
-            penalty: null,
-          })),
-        });
-      }
-    }
+    // 全コースのホール定義を並列取得し、既存スコアとマージする
+    const allHoleDefs = await Promise.all(round.value.courses.map((c) => golfApi.getHoles(c.id)));
+    const forms: CourseForm[] = round.value.courses.map((course, index) => {
+      const holeDefs = allHoleDefs[index].sort((a, b) => a.hole_number - b.hole_number);
+      return {
+        courseId: course.id,
+        courseName: course.name,
+        holes: holeDefs.map((def) => {
+          const existing = course.holes.find((h) => h.id === def.id);
+          return {
+            holeId: def.id,
+            holeNumber: def.hole_number,
+            par: existing?.par ?? def.par,
+            yards: existing ? existing.yards : (def.yards ?? null),
+            strokes: existing?.strokes ?? null,
+            putters: existing?.putters ?? 0,
+            tee_shot_club: existing?.tee_shot_club ?? null,
+            tee_shot_direction: existing?.tee_shot_direction ?? null,
+            tee_shot_result: existing?.tee_shot_result ?? null,
+            ob: existing?.ob ?? null,
+            bunker: existing?.bunker ?? null,
+            penalty: existing?.penalty ?? null,
+          };
+        }),
+      };
+    });
     courseForms.value = forms;
     roundDate.value = new Date(round.value.played_at).toISOString().split("T")[0];
     editingCompanions.value = [...(round.value?.companions ?? [])];
