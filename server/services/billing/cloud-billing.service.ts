@@ -1,8 +1,11 @@
+import { InternalServerError } from "../../errors/InternalServerError.js";
 import {
 	type BillingData,
 	fetchAllBillingData,
 } from "../../lib/cloud-billing.js";
 import logger from "../../logger.js";
+import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
+import { getSettingByKey } from "../common/settings.service.js";
 
 /**
  * クラウド請求情報のレポート
@@ -111,3 +114,81 @@ export async function generateBillingReport(): Promise<BillingReport> {
 export function formatBillingSlackMessage(report: BillingReport): string {
 	return `💰 クラウド請求情報\n\n${report.text}\n\n合計: $${report.totalCost.toFixed(2)}`;
 }
+
+/** 請求情報チェックジョブの実行結果 */
+export interface BillingCheckResult {
+	job: string;
+	executed: boolean;
+	message: string;
+}
+
+const postToSlack = async (text: string): Promise<void> => {
+	const webhookUrl = process.env.SLACK_WEBHOOK_URL;
+	if (!webhookUrl) {
+		throw new InternalServerError("SLACK_WEBHOOK_URL が設定されていません");
+	}
+	const response = await fetch(webhookUrl, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ text }),
+	});
+	if (!response.ok) {
+		throw new InternalServerError(
+			`Slack 通知の送信に失敗しました: ${response.status}`,
+		);
+	}
+};
+
+/**
+ * クラウド請求情報チェックジョブを実行する
+ */
+export const executeBillingCheckJob = async (
+	settingsRepo: SettingsRepository,
+): Promise<BillingCheckResult> => {
+	const enabledSetting = await getSettingByKey(
+		settingsRepo,
+		"notify.cloudBilling.enabled",
+	);
+	if (enabledSetting?.value === "false") {
+		return {
+			job: "billingCheck",
+			executed: false,
+			message: "通知が無効になっています",
+		};
+	}
+
+	logger.info("クラウド請求情報チェックジョブを開始します");
+
+	try {
+		const report = await generateBillingReport();
+		const slackMessage = formatBillingSlackMessage(report);
+
+		await postToSlack(slackMessage);
+
+		logger.info("クラウド請求情報チェックジョブが完了しました", {
+			totalCost: report.totalCost,
+		});
+
+		return {
+			job: "billingCheck",
+			executed: true,
+			message: `請求情報チェック完了: $${report.totalCost.toFixed(2)}`,
+		};
+	} catch (err) {
+		logger.error("クラウド請求情報チェックジョブエラー:", err);
+
+		try {
+			await postToSlack(
+				`❌ クラウド請求情報チェックに失敗しました\n${String(err)}`,
+			);
+		} catch (slackErr) {
+			logger.error("Slack 通知の送信に失敗しました:", slackErr);
+		}
+
+		return {
+			job: "billingCheck",
+			executed: false,
+			message: `請求情報チェック失敗: ${String(err)}`,
+		};
+	}
+};

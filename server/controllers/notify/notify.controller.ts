@@ -7,6 +7,7 @@ import { createMailBlacklistRepository } from "../../repositories/mail/mailBlack
 import { createNotifiedMailRepository } from "../../repositories/mail/notifiedMail.repository.js";
 import { createSubjectFilterRepository } from "../../repositories/mail/subjectFilter.repository.js";
 import { createRecommendationRepository } from "../../repositories/recipe/recommendation.repository.js";
+import { executeBillingCheckJob } from "../../services/billing/cloud-billing.service.js";
 import {
 	executeAnniversaryJob,
 	executeDinnerRecommendationJob,
@@ -55,5 +56,12 @@ export const runDaily1800Jobs = async () => {
 	const settingsRepo = createSettingsRepository(db);
 	const results = await Promise.all([executePollenForecastJob(settingsRepo)]);
 	logger.info("Daily 1800 job results:", results);
+	return results;
+};
+
+export const runDaily2100Jobs = async () => {
+	const settingsRepo = createSettingsRepository(db);
+	const results = await Promise.all([executeBillingCheckJob(settingsRepo)]);
+	logger.info("Daily 2100 job results:", results);
 	return results;
 };

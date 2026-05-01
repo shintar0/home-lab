@@ -1,27 +1,40 @@
 import { CronJob } from "cron";
-import { executeBillingCheckJob } from "../controllers/billing/billing.controller.js";
+import { DAILY_CRON_JOBS, NOTIFICATION_PATTERNS } from "../../types/notify.js";
 import {
 	runDaily0900Jobs,
 	runDaily1200Jobs,
 	runDaily1800Jobs,
+	runDaily2100Jobs,
 } from "../controllers/notify/notify.controller.js";
 import logger from "../logger.js";
 import { runMoneyBackup } from "../services/backup/money.backup.service.js";
 
-// タイマーノリプによる missed execution を許容する閘度（ms）
-// fly.io 等からの起動遅延やタイマードリフトを考慮に 5 分の許容幅を設定する
+// タイマードリフトや起動遅延を考慮した 5 分の許容幅
 const THRESHOLD_MS = 5 * 60 * 1000;
 
+// バックアップジョブのcron式。
+// CRON_TYPE（notification / backup）や CRON_PATTERN を導入して通知ジョブと統一することも検討したが、
+// バックアップジョブは「常時実行・結果によるアイコン切り替え・Slack直接呼び出し」と通知ジョブとは
+// 性質が異なるため、無理に共通化するとフレームワーク側が複雑になると判断し定数のみに留めた。
+const BACKUP_CRON = "0 0 * * *";
+
+// cronパターンと実行関数のマッピング
+const DAILY_JOB_RUNNERS: Record<string, () => Promise<unknown>> = {
+	[NOTIFICATION_PATTERNS.DAILY_0900.cron]: runDaily0900Jobs,
+	[NOTIFICATION_PATTERNS.DAILY_1200.cron]: runDaily1200Jobs,
+	[NOTIFICATION_PATTERNS.DAILY_1800.cron]: runDaily1800Jobs,
+	[NOTIFICATION_PATTERNS.DAILY_2100.cron]: runDaily2100Jobs,
+};
+
 export function registerDailyCron() {
-	// 毎日 JST 0:00 にバックアップ処理を実行
+	// 毎日 JST 0:00 にバックアップ処理を実行（通知ジョブではないため個別登録）
 	CronJob.from({
-		cronTime: "0 0 * * *",
+		cronTime: BACKUP_CRON,
 		onTick: async () => {
 			logger.info("Running daily 00:00 backup cron job");
 			try {
 				const result = await runMoneyBackup();
 				logger.info(`[backup:money] 完了: ${result.message}`);
-				// スキップ・成功いずれも Slack へ通知
 				const webhookUrl = process.env.SLACK_WEBHOOK_URL;
 				if (webhookUrl) {
 					const icon = result.status === "success" ? "✅" : "⏭️";
@@ -38,7 +51,6 @@ export function registerDailyCron() {
 					error: err instanceof Error ? err.message : String(err),
 					stack: err instanceof Error ? err.stack : undefined,
 				});
-				// 失敗時も Slack へ通知
 				const webhookUrl = process.env.SLACK_WEBHOOK_URL;
 				if (webhookUrl) {
 					await fetch(webhookUrl, {
@@ -48,7 +60,6 @@ export function registerDailyCron() {
 							text: `❌ [バックアップ:money] バックアップに失敗しました: ${String(err)}`,
 						}),
 					}).catch(() => {
-						// Slack 通知自体の失敗はログのみ
 						logger.error("Slack 通知の送信に失敗しました");
 					});
 				}
@@ -59,84 +70,26 @@ export function registerDailyCron() {
 		threshold: THRESHOLD_MS,
 	});
 
-	// 毎日 JST 9:00 に実行
-	CronJob.from({
-		cronTime: "0 9 * * *",
-		onTick: async () => {
-			logger.info("Running daily 09:00 cron job");
-			try {
-				await runDaily0900Jobs();
-			} catch (err) {
-				logger.error("Error in daily 09:00 cron job:", {
-					error: err instanceof Error ? err.message : String(err),
-					stack: err instanceof Error ? err.stack : undefined,
-				});
-			}
-		},
-		start: true,
-		timeZone: "Asia/Tokyo",
-		threshold: THRESHOLD_MS,
-	});
+	for (const pattern of DAILY_CRON_JOBS) {
+		CronJob.from({
+			cronTime: pattern.cron,
+			onTick: async () => {
+				logger.info(`Running daily ${pattern.description} cron job`);
+				try {
+					await DAILY_JOB_RUNNERS[pattern.cron]();
+				} catch (err) {
+					logger.error(`Error in daily ${pattern.description} cron job:`, {
+						error: err instanceof Error ? err.message : String(err),
+						stack: err instanceof Error ? err.stack : undefined,
+					});
+				}
+			},
+			start: true,
+			timeZone: "Asia/Tokyo",
+			threshold: THRESHOLD_MS,
+		});
+	}
 
-	// 毎日 JST 12:00 に実行
-	CronJob.from({
-		cronTime: "0 12 * * *",
-		onTick: async () => {
-			logger.info("Running daily 12:00 cron job");
-			try {
-				await runDaily1200Jobs();
-			} catch (err) {
-				logger.error("Error in daily 12:00 cron job:", {
-					error: err instanceof Error ? err.message : String(err),
-					stack: err instanceof Error ? err.stack : undefined,
-				});
-			}
-		},
-		start: true,
-		timeZone: "Asia/Tokyo",
-		threshold: THRESHOLD_MS,
-	});
-
-	// 毎日 JST 18:00 に実行
-	CronJob.from({
-		cronTime: "0 18 * * *",
-		onTick: async () => {
-			logger.info("Running daily 18:00 cron job");
-			try {
-				await runDaily1800Jobs();
-			} catch (err) {
-				logger.error("Error in daily 18:00 cron job:", {
-					error: err instanceof Error ? err.message : String(err),
-					stack: err instanceof Error ? err.stack : undefined,
-				});
-			}
-		},
-		start: true,
-		timeZone: "Asia/Tokyo",
-		threshold: THRESHOLD_MS,
-	});
-
-	// 毎日 JST 21:00 にクラウド請求情報チェックを実行
-	CronJob.from({
-		cronTime: "0 21 * * *",
-		onTick: async () => {
-			logger.info("Running daily 21:00 billing check cron job");
-			try {
-				const result = await executeBillingCheckJob();
-				logger.info("Daily 21:00 billing check job result:", result);
-			} catch (err) {
-				logger.error("Error in daily 21:00 billing check cron job:", {
-					error: err instanceof Error ? err.message : String(err),
-					stack: err instanceof Error ? err.stack : undefined,
-				});
-			}
-		},
-		start: true,
-		timeZone: "Asia/Tokyo",
-		threshold: THRESHOLD_MS,
-	});
-
-	logger.info(
-		"Cron jobs scheduled: Daily 00:00, 09:00, 12:00, 18:00 and 21:00 JST",
-	);
+	const schedules = DAILY_CRON_JOBS.map((p) => p.description).join(", ");
+	logger.info(`Cron jobs scheduled: Daily 00:00, ${schedules} JST`);
 }
