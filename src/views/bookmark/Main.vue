@@ -55,13 +55,16 @@
                 </figure>
                 <div class="card-body p-4 gap-2">
                     <!-- タイトル・URL（クリックでブックマークを開く） -->
-                    <div class="min-w-0 cursor-pointer" @click.stop="openBookmark(bookmark.url)">
-                        <div class="font-semibold text-sm truncate hover:text-primary transition-colors">
+                    <div class="min-w-0">
+                        <div class="font-semibold text-sm truncate hover:text-primary transition-colors cursor-pointer"
+                            @click.stop="openBookmark(bookmark.url)">
                             {{ bookmark.title || bookmark.url }}
                         </div>
-                        <span class="text-xs text-primary/70 truncate block">
+                        <a :href="bookmark.url" target="_blank" rel="noopener noreferrer"
+                            class="text-xs text-primary/70 hover:underline truncate block"
+                            @click.prevent.stop="openBookmark(bookmark.url)">
                             {{ bookmark.url }}
-                        </span>
+                        </a>
                     </div>
                     <!-- タグ -->
                     <div v-if="bookmark.tags && bookmark.tags.length > 0" class="flex flex-wrap gap-1">

@@ -49,18 +49,11 @@ const dialogRef = ref<HTMLDialogElement | null>(null);
 const loading = ref(true);
 const blocked = ref(false);
 
+// クロスドメインの iframe ブロック（X-Frame-Options / CSP）は親ウィンドウから確実に検知できない。
+// @load はコンテンツが表示できない場合でも発火するため、ローディング解除のみに使用する。
+// @error はネットワークエラー等の実際の読み込み失敗時のみ発火する。
 function onLoad() {
     loading.value = false;
-    // iframe の contentDocument が null か空（X-Frame-Options ブロック）かをチェック
-    try {
-        const doc = dialogRef.value?.querySelector("iframe")?.contentDocument;
-        if (doc && doc.body && doc.body.innerHTML === "") {
-            blocked.value = true;
-        }
-    } catch {
-        // cross-origin アクセスエラー → ブロックされていないケースが多い（正常にロードされている）
-        blocked.value = false;
-    }
 }
 
 function onError() {

@@ -199,13 +199,13 @@
           <label class="label block mb-1">
             <span class="text-sm">URLを開く方法</span>
           </label>
-          <select v-model="bookmarkOpenMode" class="select select-sm w-full" @change="handleBookmarkOpenModeChange">
+          <select v-model="openMode" class="select select-sm w-full" @change="handleBookmarkOpenModeChange">
             <option value="inapp">アプリ内ブラウザ（推奨）</option>
             <option value="chrome">Chrome</option>
             <option value="firefox">Firefox</option>
             <option value="edge">Microsoft Edge</option>
           </select>
-          <p v-if="bookmarkOpenMode !== 'inapp'" class="text-xs text-base-content/40 mt-1">
+          <p v-if="openMode !== 'inapp'" class="text-xs text-base-content/40 mt-1">
             ※ 選択したアプリがインストールされていない場合は何も起きません
           </p>
         </div>
@@ -278,7 +278,6 @@ import { NOTIFICATION_DEFINITIONS } from "../../types/notify.js";
 import type { NotificationKey } from "../../types/notify.js";
 import { useTheme } from "../utils/useTheme.js";
 import { useBookmarkOpenMode } from "../utils/useBookmarkOpenMode.js";
-import type { BookmarkOpenMode } from "../utils/useBookmarkOpenMode.js";
 import pkg from "../../package.json";
 
 const appVersion = pkg.version;
@@ -291,10 +290,9 @@ const selectedTheme = ref("light");
 
 // ---- ブックマーク設定 ----
 const { openMode, setOpenMode } = useBookmarkOpenMode();
-const bookmarkOpenMode = ref<BookmarkOpenMode>(openMode.value);
 
 const handleBookmarkOpenModeChange = () => {
-  setOpenMode(bookmarkOpenMode.value);
+  setOpenMode(openMode.value);
 };
 
 // ---- 認証設定 ----
