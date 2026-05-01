@@ -1,3 +1,5 @@
+## [7.5.1](https://github.com/shintar0/home-lab/compare/v7.5.0...v7.5.1) (2026-05-01)
+
 ## [7.5.0](https://github.com/shintar0/home-lab/compare/v7.4.0...v7.5.0) (2026-05-01)
 
 ### ✨ 新機能
