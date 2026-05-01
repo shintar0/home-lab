@@ -55,16 +55,28 @@ export const executeInvestmentTrustJob = async (
 		};
 	}
 
-	// 各ファンドの価格を取得（失敗しても他のファンドの処理を続ける）
+	// 各ファンドの価格を並列取得（失敗しても他のファンドの処理を続ける）
 	const droppedFunds: {
 		name: string;
 		code: string;
 		changePercent: number;
 		price: number;
 	}[] = [];
-	for (const fund of funds) {
-		try {
+	const results = await Promise.allSettled(
+		funds.map(async (fund) => {
 			const fundPrice = await fetchFundPrice(fund.code);
+			return { fund, fundPrice };
+		}),
+	);
+	for (let i = 0; i < results.length; i++) {
+		const result = results[i];
+		if (result.status === "rejected") {
+			logger.error(
+				`投資信託の価格取得に失敗しました: ${funds[i].code}`,
+				result.reason,
+			);
+		} else {
+			const { fund, fundPrice } = result.value;
 			if (fundPrice.changePercent <= DROP_THRESHOLD_PERCENT) {
 				droppedFunds.push({
 					name: fund.name,
@@ -73,8 +85,6 @@ export const executeInvestmentTrustJob = async (
 					price: fundPrice.price,
 				});
 			}
-		} catch (err) {
-			logger.error(`投資信託の価格取得に失敗しました: ${fund.code}`, err);
 		}
 	}
 

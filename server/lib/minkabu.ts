@@ -15,7 +15,7 @@ export const parseFundHtml = (html: string, code: string): FundPrice => {
 	if (baseIdx === -1) {
 		throw new Error(`基準価額が見つかりません: ${code}`);
 	}
-	const section = html.slice(baseIdx, baseIdx + 500);
+	const section = html.slice(baseIdx);
 
 	// 基準価格を抽出: X,XXX 円 形式
 	const priceMatch = section.match(/([\d,]+)\s*円/);
@@ -36,7 +36,7 @@ export const parseFundHtml = (html: string, code: string): FundPrice => {
 
 /**
  * みんかぶから指定ファンドの基準価格と前日比を取得する
- * スクレイピング失敗時は null を返す（他ファンドの通知処理を止めないため）
+ * スクレイピング失敗時は Error を投げる（呼び出し側でハンドリングすることを想定）
  */
 export const fetchFundPrice = async (code: string): Promise<FundPrice> => {
 	const url = `https://itf.minkabu.jp/fund/${code}`;
