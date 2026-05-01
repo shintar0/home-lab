@@ -1,3 +1,10 @@
+## [7.5.0](https://github.com/shintar0/home-lab/compare/v7.4.0...v7.5.0) (2026-05-01)
+
+### ✨ 新機能
+
+* カラオケ曲にキーシフト（Key±）入力を追加 ([#194](https://github.com/shintar0/home-lab/issues/194)) ([cb8f4f0](https://github.com/shintar0/home-lab/commit/cb8f4f0340c444e1e7d75df515df976cb7887fa4))
+* サムネイルプレビューに×ボタンを追加・共通化 ([a19b5dc](https://github.com/shintar0/home-lab/commit/a19b5dc3d15e70e5fa2bf140ea31764b9dff922a))
+
 ## [7.5.0](https://github.com/shintar0/home-lab/compare/v7.4.0...v7.5.0) (2026-04-30)
 
 ### ✨ 新機能
