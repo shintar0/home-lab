@@ -13,7 +13,7 @@ const makeChainStoreWithTags = (
 	overrides: Partial<{
 		id: number;
 		name: string;
-		icon: string | null;
+		domain: string | null;
 		created_at: Date;
 		updated_at: Date;
 		tags: { id: number; name: string; created_at: Date; updated_at: Date }[];
@@ -21,7 +21,7 @@ const makeChainStoreWithTags = (
 ) => ({
 	id: 1,
 	name: "テストチェーン",
-	icon: null,
+	domain: null,
 	created_at: new Date("2024-01-01T00:00:00.000Z"),
 	updated_at: new Date("2024-01-01T00:00:00.000Z"),
 	tags: [],
@@ -99,7 +99,7 @@ describe("createChainStore", () => {
 		const result = await createChainStore({ name: "新規チェーン" }, repo);
 		expect(result.name).toBe("新規チェーン");
 		expect(repo.createWithTags).toHaveBeenCalledWith(
-			{ name: "新規チェーン", icon: null },
+			{ name: "新規チェーン", domain: null },
 			undefined,
 		);
 	});
@@ -111,7 +111,7 @@ describe("createChainStore", () => {
 		});
 		await createChainStore({ name: "タグ付きチェーン", tag_ids: [1, 2] }, repo);
 		expect(repo.createWithTags).toHaveBeenCalledWith(
-			{ name: "タグ付きチェーン", icon: null },
+			{ name: "タグ付きチェーン", domain: null },
 			[1, 2],
 		);
 	});
@@ -130,7 +130,7 @@ describe("updateChainStore", () => {
 		expect(result.name).toBe("更新後チェーン");
 		expect(repo.updateWithTags).toHaveBeenCalledWith(
 			1,
-			{ name: "更新後チェーン", icon: null },
+			{ name: "更新後チェーン", domain: null },
 			undefined,
 		);
 	});

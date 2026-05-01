@@ -30,7 +30,7 @@ export const createChainStore = async (
 	repo: ChainStoresRepository,
 ): Promise<ChainStoreWithTags> => {
 	return await repo.createWithTags(
-		{ name: body.name, icon: body.icon ?? null },
+		{ name: body.name, domain: body.domain ?? null },
 		body.tag_ids ?? undefined,
 	);
 };
@@ -45,7 +45,7 @@ export const updateChainStore = async (
 ): Promise<ChainStoreWithTags> => {
 	const result = await repo.updateWithTags(
 		id,
-		{ name: body.name, icon: body.icon ?? null },
+		{ name: body.name, domain: body.domain ?? null },
 		body.tag_ids ?? undefined,
 	);
 	if (!result) {

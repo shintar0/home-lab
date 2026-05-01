@@ -51,8 +51,8 @@
                     <div class="flex items-center gap-3">
                         <!-- アイコン -->
                         <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-base-200 flex items-center justify-center">
-                            <img v-if="store.icon" :src="store.icon" :alt="store.name"
-                                class="w-full h-full object-contain" />
+                            <img v-if="store.domain && !faviconErrors.has(store.id)" :src="getFaviconUrl(store.domain)" :alt="store.name"
+                                class="w-full h-full object-contain" @error="faviconErrors.add(store.id)" />
                             <span v-else class="material-symbols-outlined text-base-content/30">store</span>
                         </div>
                         <div class="min-w-0 flex-1">
@@ -76,8 +76,8 @@
             </form>
             <div class="flex items-center gap-4 mb-4">
                 <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-base-200 flex items-center justify-center">
-                    <img v-if="selectedStore.icon" :src="selectedStore.icon" :alt="selectedStore.name"
-                        class="w-full h-full object-contain" />
+                    <img v-if="selectedStore.domain && !detailFaviconError" :src="getFaviconUrl(selectedStore.domain)" :alt="selectedStore.name"
+                        class="w-full h-full object-contain" @error="detailFaviconError = true" />
                     <span v-else class="material-symbols-outlined text-3xl text-base-content/30">store</span>
                 </div>
                 <div>
@@ -118,24 +118,18 @@
                         placeholder="例: マクドナルド" />
                 </label>
 
-                <!-- アイコン -->
-                <div class="w-full">
-                    <div class="label block mb-1 py-1"><span>アイコン画像</span></div>
-                    <div class="flex gap-2 items-center">
-                        <label class="btn btn-sm btn-outline">
-                            <span class="material-symbols-outlined text-sm">upload</span>
-                            ファイルを選択
-                            <input type="file" accept="image/*" class="hidden" @change="onIconFileChange" />
-                        </label>
-                        <button v-if="form.icon" type="button" class="btn btn-sm btn-ghost text-error"
-                            @click="form.icon = null">
-                            <span class="material-symbols-outlined text-sm">delete</span>削除
-                        </button>
+                <!-- ドメイン（Favicon取得用） -->
+                <label class="w-full">
+                    <div class="label block mb-1 py-1"><span>ドメイン（Favicon表示用）</span></div>
+                    <input v-model="form.domain" type="text" class="input input-sm w-full"
+                        placeholder="例: www.mcdonalds.com" />
+                    <!-- プレビュー -->
+                    <div v-if="editFaviconUrl" class="mt-2 w-10 h-10 rounded-lg overflow-hidden bg-base-200 flex items-center justify-center">
+                        <img v-if="!editFaviconError" :src="editFaviconUrl" alt="Faviconプレビュー" class="w-full h-full object-contain"
+                            @error="editFaviconError = true" />
+                        <span v-else class="material-symbols-outlined text-base-content/30">store</span>
                     </div>
-                    <div v-if="form.icon" class="mt-2 w-16 h-16 rounded-lg overflow-hidden bg-base-200">
-                        <img :src="form.icon" alt="アイコンプレビュー" class="w-full h-full object-contain" />
-                    </div>
-                </div>
+                </label>
 
                 <!-- タグ -->
                 <div class="w-full">
@@ -159,12 +153,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import AutocompleteSelect from "../../components/AutocompleteSelect.vue";
 import * as chainApi from "../../api/chain";
+import { getFaviconUrl } from "../../utils/favicon";
 import type { ChainStoreWithTags, ChainTag } from "../../../types/chain";
-import { compressImage } from "../../utils/image";
 
 // ---- 状態 ----
 const loading = ref(true);
@@ -180,12 +174,29 @@ const editingStore = ref<ChainStoreWithTags | null>(null);
 const detailModalRef = ref<HTMLDialogElement | null>(null);
 const editModalRef = ref<HTMLDialogElement | null>(null);
 
+// ---- faviconeエラー管理 ----
+// カード一覧：ストアIDごとにエラーを管理（reactive Setで自動検知）
+const faviconErrors = reactive(new Set<number>());
+// 詳細モーダル・編集フォーム用エラーフラグ
+const detailFaviconError = ref(false);
+const editFaviconError = ref(false);
+
 // ---- フォーム ----
 const selectedTagObjects = ref<ChainTag[]>([]);
 const form = reactive({
     name: "",
-    icon: null as string | null,
+    domain: null as string | null,
 });
+
+// ドメインが変わったら編集フォームのエラー状態をリセット
+watch(() => form.domain, () => {
+    editFaviconError.value = false;
+});
+
+// 編集フォームのFavicon URLプレビュー
+const editFaviconUrl = computed(() =>
+    form.domain ? getFaviconUrl(form.domain.trim()) : null
+);
 
 // ---- フィルタリング ----
 const filteredStores = computed(() => {
@@ -228,6 +239,7 @@ async function fetchData() {
 // ---- 詳細モーダル ----
 function openDetail(store: ChainStoreWithTags) {
     selectedStore.value = store;
+    detailFaviconError.value = false;
     detailModalRef.value?.showModal();
 }
 
@@ -236,16 +248,10 @@ function openEditModal(store: ChainStoreWithTags) {
     detailModalRef.value?.close();
     editingStore.value = store;
     form.name = store.name;
-    form.icon = store.icon ?? null;
+    form.domain = store.domain ?? null;
+    editFaviconError.value = false;
     selectedTagObjects.value = [...store.tags];
     editModalRef.value?.showModal();
-}
-
-// ---- アイコンファイル選択 ----
-async function onIconFileChange(e: Event) {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (!file) return;
-    form.icon = await compressImage(file);
 }
 
 // ---- 保存 ----
@@ -255,7 +261,7 @@ async function handleSave() {
     try {
         const body: chainApi.ChainStoreBody = {
             name: form.name,
-            icon: form.icon,
+            domain: form.domain || null,
             tag_ids: selectedTagObjects.value.length > 0
                 ? selectedTagObjects.value.map((t) => t.id)
                 : [],
