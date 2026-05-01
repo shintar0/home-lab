@@ -1,3 +1,9 @@
+## [7.6.0](https://github.com/shintar0/home-lab/compare/v7.5.1...v7.6.0) (2026-05-01)
+
+### ✨ 新機能
+
+* ブックマークを指定アプリで開く機能を追加 ([#179](https://github.com/shintar0/home-lab/issues/179)) ([#201](https://github.com/shintar0/home-lab/issues/201)) ([699efa1](https://github.com/shintar0/home-lab/commit/699efa1c8c23f18c228a20cde0ff651d0587d79f))
+
 ## [7.5.1](https://github.com/shintar0/home-lab/compare/v7.5.0...v7.5.1) (2026-05-01)
 
 ## [7.5.0](https://github.com/shintar0/home-lab/compare/v7.4.0...v7.5.0) (2026-05-01)
