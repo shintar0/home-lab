@@ -3,6 +3,14 @@
 ### ✨ 新機能
 
 * カラオケ曲にキーシフト（Key±）入力を追加 ([#194](https://github.com/shintar0/home-lab/issues/194)) ([cb8f4f0](https://github.com/shintar0/home-lab/commit/cb8f4f0340c444e1e7d75df515df976cb7887fa4))
+* クラウド請求通知のON/OFF設定を追加し、通知定義をtypesに集約 ([#196](https://github.com/shintar0/home-lab/issues/196)) ([2e73fb7](https://github.com/shintar0/home-lab/commit/2e73fb7f6a48e8af8e10084d8f0127b1eb0ba341))
+* サムネイルプレビューに×ボタンを追加・共通化 ([a19b5dc](https://github.com/shintar0/home-lab/commit/a19b5dc3d15e70e5fa2bf140ea31764b9dff922a))
+
+## [7.5.0](https://github.com/shintar0/home-lab/compare/v7.4.0...v7.5.0) (2026-05-01)
+
+### ✨ 新機能
+
+* カラオケ曲にキーシフト（Key±）入力を追加 ([#194](https://github.com/shintar0/home-lab/issues/194)) ([cb8f4f0](https://github.com/shintar0/home-lab/commit/cb8f4f0340c444e1e7d75df515df976cb7887fa4))
 * サムネイルプレビューに×ボタンを追加・共通化 ([a19b5dc](https://github.com/shintar0/home-lab/commit/a19b5dc3d15e70e5fa2bf140ea31764b9dff922a))
 
 ## [7.5.0](https://github.com/shintar0/home-lab/compare/v7.4.0...v7.5.0) (2026-04-30)
