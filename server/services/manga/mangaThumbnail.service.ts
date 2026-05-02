@@ -1,4 +1,3 @@
-import sharp from "sharp";
 import type { MangaThumbnail } from "../../../types/manga.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 import { getObjectAsBuffer } from "../../lib/r2.js";
@@ -48,7 +47,8 @@ export const upsertMangaThumbnail = async (
 		process.env.R2_MEDIA_BUCKET,
 	);
 
-	// 幅320px・WebP・quality0.6 に変換してbase64化
+	// 幅320px・WebP・quality0.6 に変換してbase64化（sharpは起動時ロードで31MB消費するため遅延ロード）
+	const sharp = (await import("sharp")).default;
 	const webpBuffer = await sharp(imageBuffer)
 		.resize({ width: 320, withoutEnlargement: true })
 		.webp({ quality: 60 })

@@ -1,71 +1,78 @@
-import {
-	DeleteObjectCommand,
-	DeleteObjectsCommand,
-	GetObjectCommand,
-	ListObjectsV2Command,
-	PutObjectCommand,
-	S3Client,
-} from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import type { S3Client } from "@aws-sdk/client-s3";
 
-/**
- * R2（Cloudflare R2 / MinIO互換）クライアント（バックエンド内部通信用）
- * dev環境ではコンテナ内部から直接 MinIO に接続する
- */
-export const r2 = new S3Client({
-	region: "auto",
-	endpoint: process.env.R2_ENDPOINT,
-	credentials: {
-		accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
-		secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
-	},
-	// MinIOではpath-styleのURLが必要（例: http://minio:9000/bucket/key）
-	forcePathStyle: true,
-});
+// @aws-sdk は起動時ロードで33MB以上のRSSを消費するため、初回使用時に遅延ロードする
+type S3Mod = typeof import("@aws-sdk/client-s3");
+type PresignMod = typeof import("@aws-sdk/s3-request-presigner");
 
-/**
- * R2署名付きURL生成専用クライアント（ブラウザ公開URL用）
- * 署名のhostヘッダーをブラウザがアクセスする公開URLで計算するため、
- * R2_PUBLIC_ENDPOINT が設定されている場合はそちらを使用する
- */
-const r2Presign = new S3Client({
-	region: "auto",
-	endpoint: process.env.R2_PUBLIC_ENDPOINT ?? process.env.R2_ENDPOINT,
-	credentials: {
-		accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
-		secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
-	},
-	forcePathStyle: true,
-});
+let _s3Mod: S3Mod | null = null;
+let _presignMod: PresignMod | null = null;
+let _r2: S3Client | null = null;
+let _r2Presign: S3Client | null = null;
+
+async function getClients() {
+	if (!_r2) {
+		[_s3Mod, _presignMod] = await Promise.all([
+			import("@aws-sdk/client-s3"),
+			import("@aws-sdk/s3-request-presigner"),
+		]);
+		_r2 = new _s3Mod.S3Client({
+			region: "auto",
+			endpoint: process.env.R2_ENDPOINT,
+			credentials: {
+				accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
+				secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
+			},
+			// MinIOではpath-styleのURLが必要（例: http://minio:9000/bucket/key）
+			forcePathStyle: true,
+		});
+		_r2Presign = new _s3Mod.S3Client({
+			region: "auto",
+			endpoint: process.env.R2_PUBLIC_ENDPOINT ?? process.env.R2_ENDPOINT,
+			credentials: {
+				accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
+				secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
+			},
+			forcePathStyle: true,
+		});
+	}
+	return {
+		r2: _r2 as S3Client,
+		r2Presign: _r2Presign as S3Client,
+		s3: _s3Mod as S3Mod,
+		presign: _presignMod as PresignMod,
+	};
+}
 
 /**
  * R2から単一のオブジェクトを削除する
  * @param key 削除するオブジェクトのキー
  * @param bucket バケット名（省略時は 空文字）
  */
-export const deleteObject = (key: string, bucket = ""): Promise<unknown> =>
-	r2.send(
-		new DeleteObjectCommand({
-			Bucket: bucket,
-			Key: key,
-		}),
-	);
+export const deleteObject = async (
+	key: string,
+	bucket = "",
+): Promise<unknown> => {
+	const { r2, s3 } = await getClients();
+	return r2.send(new s3.DeleteObjectCommand({ Bucket: bucket, Key: key }));
+};
 
 /**
  * R2から複数のオブジェクトを一括削除する（最大1000件）
  * @param keys 削除するオブジェクトキーの配列
  * @param bucket バケット名（省略時は 空文字）
  */
-export const deleteObjects = (keys: string[], bucket = ""): Promise<unknown> =>
-	r2.send(
-		new DeleteObjectsCommand({
+export const deleteObjects = async (
+	keys: string[],
+	bucket = "",
+): Promise<unknown> => {
+	const { r2, s3 } = await getClients();
+	return r2.send(
+		new s3.DeleteObjectsCommand({
 			Bucket: bucket,
-			Delete: {
-				Objects: keys.map((Key) => ({ Key })),
-				Quiet: true,
-			},
+			Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true },
 		}),
 	);
+};
 
 /**
  * R2にオブジェクトをアップロードする（サーバー内部処理用）
@@ -74,20 +81,22 @@ export const deleteObjects = (keys: string[], bucket = ""): Promise<unknown> =>
  * @param contentType Content-Type
  * @param bucket バケット名（省略時は 空文字）
  */
-export const putObject = (
+export const putObject = async (
 	key: string,
 	body: Buffer | string,
 	contentType: string,
 	bucket = "",
-): Promise<unknown> =>
-	r2.send(
-		new PutObjectCommand({
+): Promise<unknown> => {
+	const { r2, s3 } = await getClients();
+	return r2.send(
+		new s3.PutObjectCommand({
 			Bucket: bucket,
 			Key: key,
 			Body: body,
 			ContentType: contentType,
 		}),
 	);
+};
 
 /**
  * 指定したR2キーの署名付きGET URLを生成する（ブラウザ再生用）
@@ -96,19 +105,18 @@ export const putObject = (
  * @param bucket バケット名（省略時は 空文字）
  * @returns 署名付きURL（ブラウザからアクセス可能）
  */
-export const getPresignedUrl = (
+export const getPresignedUrl = async (
 	key: string,
 	expiresIn = 3600,
 	bucket = "",
-): Promise<string> =>
-	getSignedUrl(
+): Promise<string> => {
+	const { r2Presign, s3, presign } = await getClients();
+	return presign.getSignedUrl(
 		r2Presign,
-		new GetObjectCommand({
-			Bucket: bucket,
-			Key: key,
-		}),
+		new s3.GetObjectCommand({ Bucket: bucket, Key: key }),
 		{ expiresIn },
 	);
+};
 
 /**
  * ブラウザから直接R2へアップロードするための署名付きPUT URLを生成する
@@ -119,21 +127,23 @@ export const getPresignedUrl = (
  * @param bucket バケット名（省略時は 空文字）
  * @returns 署名付きPUT URL（ブラウザからアクセス可能）
  */
-export const getPutPresignedUrl = (
+export const getPutPresignedUrl = async (
 	key: string,
 	contentType: string,
 	expiresIn = 3600,
 	bucket = "",
-): Promise<string> =>
-	getSignedUrl(
+): Promise<string> => {
+	const { r2Presign, s3, presign } = await getClients();
+	return presign.getSignedUrl(
 		r2Presign,
-		new PutObjectCommand({
+		new s3.PutObjectCommand({
 			Bucket: bucket,
 			Key: key,
 			ContentType: contentType,
 		}),
 		{ expiresIn },
 	);
+};
 
 /**
  * R2から指定キーのオブジェクトをBufferとして取得する（サーバー内部処理用）
@@ -145,11 +155,9 @@ export const getObjectAsBuffer = async (
 	key: string,
 	bucket = "",
 ): Promise<Buffer> => {
+	const { r2, s3 } = await getClients();
 	const response = await r2.send(
-		new GetObjectCommand({
-			Bucket: bucket,
-			Key: key,
-		}),
+		new s3.GetObjectCommand({ Bucket: bucket, Key: key }),
 	);
 	if (!response.Body) {
 		throw new Error(`R2 object not found: ${key}`);
@@ -168,11 +176,9 @@ export const getObjectAsString = async (
 	key: string,
 	bucket = "",
 ): Promise<string> => {
+	const { r2, s3 } = await getClients();
 	const response = await r2.send(
-		new GetObjectCommand({
-			Bucket: bucket,
-			Key: key,
-		}),
+		new s3.GetObjectCommand({ Bucket: bucket, Key: key }),
 	);
 	if (!response.Body) {
 		throw new Error(`R2 object not found: ${key}`);
@@ -190,11 +196,12 @@ export const listObjects = async (
 	prefix: string,
 	bucket = "",
 ): Promise<string[]> => {
+	const { r2, s3 } = await getClients();
 	const keys: string[] = [];
 	let continuationToken: string | undefined;
 	do {
 		const response = await r2.send(
-			new ListObjectsV2Command({
+			new s3.ListObjectsV2Command({
 				Bucket: bucket,
 				Prefix: prefix,
 				ContinuationToken: continuationToken,
@@ -216,16 +223,15 @@ export const listObjects = async (
  * @param bucket バケット名（省略時は 空文字）
  * @returns サーバー内部からアクセス可能な署名付きURL
  */
-export const getInternalPresignedUrl = (
+export const getInternalPresignedUrl = async (
 	key: string,
 	expiresIn = 300,
 	bucket = "",
-): Promise<string> =>
-	getSignedUrl(
+): Promise<string> => {
+	const { r2, s3, presign } = await getClients();
+	return presign.getSignedUrl(
 		r2,
-		new GetObjectCommand({
-			Bucket: bucket,
-			Key: key,
-		}),
+		new s3.GetObjectCommand({ Bucket: bucket, Key: key }),
 		{ expiresIn },
 	);
+};
