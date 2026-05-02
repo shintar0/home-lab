@@ -1,3 +1,10 @@
+## [7.6.3](https://github.com/shintar0/home-lab/compare/v7.6.2...v7.6.3) (2026-05-02)
+
+### 🐛 バグ修正
+
+* FIX: Fly OOM対策 - --smol フラグ追加とフロントエンド依存の整理 ([62535ed](https://github.com/shintar0/home-lab/commit/62535ede25f9955b400ba9b18f9ea92dbdb3711e))
+* FIX: チェーン店アイコン登録時にドメインのパスがカットされる問題を修正 ([#206](https://github.com/shintar0/home-lab/issues/206)) ([#209](https://github.com/shintar0/home-lab/issues/209)) ([17a9189](https://github.com/shintar0/home-lab/commit/17a91892e0779b8131ac82664b1db9b12cce0f6d))
+
 ## [7.6.2](https://github.com/shintar0/home-lab/compare/v7.6.1...v7.6.2) (2026-05-01)
 
 ### 🐛 バグ修正
