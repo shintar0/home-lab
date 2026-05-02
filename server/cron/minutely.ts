@@ -5,6 +5,7 @@ import {
 } from "../../types/notify.js";
 import { sendMinutelyNotification } from "../controllers/notify/notify.controller.js";
 import logger from "../logger.js";
+import { runWithGC } from "./index.js";
 
 // cronパターンと実行関数のマッピング
 const MINUTELY_JOB_RUNNERS: Record<string, () => Promise<unknown>> = {
@@ -24,14 +25,7 @@ export function registerMinutelyCron() {
 					);
 					return;
 				}
-				try {
-					await runner();
-				} catch (err) {
-					logger.error(`Error in ${pattern.description} cron job:`, {
-						error: err instanceof Error ? err.message : String(err),
-						stack: err instanceof Error ? err.stack : undefined,
-					});
-				}
+				await runWithGC(runner);
 			},
 			start: true,
 		});
