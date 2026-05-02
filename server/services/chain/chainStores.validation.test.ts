@@ -42,4 +42,16 @@ describe("normalizeDomain", () => {
 			"www.arclandservice.co.jp/katsuya",
 		);
 	});
+
+	it("大文字プロトコル（HTTPS://）も正しく処理する", () => {
+		expect(normalizeDomain("HTTPS://www.example.com/path")).toBe(
+			"www.example.com/path",
+		);
+	});
+
+	it("サブパスの末尾スラッシュを除去する", () => {
+		expect(normalizeDomain("www.arclandservice.co.jp/katsuya/")).toBe(
+			"www.arclandservice.co.jp/katsuya",
+		);
+	});
 });
