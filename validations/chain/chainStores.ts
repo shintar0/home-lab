@@ -1,28 +1,13 @@
 import { z } from "zod";
+import { normalizeDomain } from "./normalizeDomain.js";
 
-/**
- * ドメイン文字列をhostnameに正規化するヘルパー
- * - `https://www.example.com/path` → `www.example.com`
- * - `www.example.com` → `www.example.com`
- */
-const normalizeDomain = (input: string): string => {
-	const trimmed = input.trim();
-	try {
-		// プロトコルが含まれている場合はURLとしてパース
-		if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-			return new URL(trimmed).hostname;
-		}
-		// ドメインのみの場合は https:// を付けてパース
-		return new URL(`https://${trimmed}`).hostname;
-	} catch {
-		return trimmed;
-	}
-};
+export { normalizeDomain };
 
 /** チェーン店作成・更新のリクエストボディスキーマ */
 export const chainStoreBodySchema = z.object({
 	name: z.string().min(1),
-	// ドメイン（例: www.hama-sushi.co.jp）。URLが入力された場合はhostnameに正規化する
+	// ドメイン（例: www.hama-sushi.co.jp, www.arclandservice.co.jp/katsuya）。
+	// URLが入力された場合はプロトコルを除いた形式に正規化する
 	domain: z
 		.string()
 		.trim()
