@@ -65,4 +65,4 @@ ENV TZ=Asia/Tokyo
 
 EXPOSE 3000
 
-CMD ["bun", "dist-backend/server/index.js"]
+CMD ["bun", "--smol", "dist-backend/server/index.js"]
