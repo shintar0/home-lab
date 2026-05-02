@@ -31,6 +31,9 @@ export function registerMinutelyCron() {
 						error: err instanceof Error ? err.message : String(err),
 						stack: err instanceof Error ? err.stack : undefined,
 					});
+				} finally {
+					// cron 実行後に明示的にGCを呼び、256MB制限環境でのメモリ逼迫を防ぐ
+					Bun.gc(false);
 				}
 			},
 			start: true,
