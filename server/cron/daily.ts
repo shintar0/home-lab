@@ -8,6 +8,7 @@ import {
 } from "../controllers/notify/notify.controller.js";
 import logger from "../logger.js";
 import { runMoneyBackup } from "../services/backup/money.backup.service.js";
+import { runWithGC } from "./index.js";
 
 // タイマードリフトや起動遅延を考慮した 5 分の許容幅
 const THRESHOLD_MS = 5 * 60 * 1000;
@@ -30,9 +31,9 @@ export function registerDailyCron() {
 	// 毎日 JST 0:00 にバックアップ処理を実行（通知ジョブではないため個別登録）
 	CronJob.from({
 		cronTime: BACKUP_CRON,
-		onTick: async () => {
+		onTick: () => {
 			logger.info("Running daily 00:00 backup cron job");
-			try {
+			return runWithGC(async () => {
 				const result = await runMoneyBackup();
 				logger.info(`[backup:money] 完了: ${result.message}`);
 				const webhookUrl = process.env.SLACK_WEBHOOK_URL;
@@ -46,7 +47,7 @@ export function registerDailyCron() {
 						}),
 					});
 				}
-			} catch (err) {
+			}).catch(async (err) => {
 				logger.error("Error in daily 00:00 backup cron job:", {
 					error: err instanceof Error ? err.message : String(err),
 					stack: err instanceof Error ? err.stack : undefined,
@@ -63,10 +64,7 @@ export function registerDailyCron() {
 						logger.error("Slack 通知の送信に失敗しました");
 					});
 				}
-			} finally {
-				// cron 実行後に明示的にGCを呼び、256MB制限環境でのメモリ逼迫を防ぐ
-				Bun.gc(false);
-			}
+			});
 		},
 		start: true,
 		timeZone: "Asia/Tokyo",
@@ -85,17 +83,7 @@ export function registerDailyCron() {
 					);
 					return;
 				}
-				try {
-					await runner();
-				} catch (err) {
-					logger.error(`Error in daily ${pattern.description} cron job:`, {
-						error: err instanceof Error ? err.message : String(err),
-						stack: err instanceof Error ? err.stack : undefined,
-					});
-				} finally {
-					// cron 実行後に明示的にGCを呼び、256MB制限環境でのメモリ逼迫を防ぐ
-					Bun.gc(false);
-				}
+				await runWithGC(runner);
 			},
 			start: true,
 			timeZone: "Asia/Tokyo",
