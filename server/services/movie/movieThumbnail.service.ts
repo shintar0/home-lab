@@ -4,7 +4,6 @@ import { unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import sharp from "sharp";
 import type { MovieThumbnail } from "../../../types/movie.js";
 import { NotFoundError } from "../../errors/NotFoundError.js";
 import { getInternalPresignedUrl } from "../../lib/r2.js";
@@ -70,6 +69,8 @@ export const upsertMovieThumbnail = async (
 		// fit: "contain" + 黒背景で元のアスペクト比を崩さずに余白を埋める
 		// pillarbox: 動画が16:9より縦長の場合に左右に黒帯が入る
 		// letterbox: 動画が16:9より横長の場合に上下に黒帯が入る
+		// sharpは起動時ロードで31MB消費するため遅延ロード
+		const sharp = (await import("sharp")).default;
 		const webpBuffer = await sharp(tmpPath)
 			.resize({
 				width: 320,

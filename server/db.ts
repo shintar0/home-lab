@@ -12,6 +12,9 @@ const pool = new Pool({
 	password: process.env.POSTGRES_PASSWORD ?? "default",
 	database: process.env.POSTGRES_DB ?? "default",
 	ssl,
+	// 256MB 環境でのメモリ節約のため接続数を制限
+	max: 3,
+	idleTimeoutMillis: 30000,
 });
 
 export const db = drizzle(pool);
