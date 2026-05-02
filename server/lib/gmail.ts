@@ -1,23 +1,26 @@
 import type { gmail_v1 } from "@googleapis/gmail";
 
 // @googleapis/gmail は起動時ロードで27MB以上のRSSを消費するため、初回使用時に遅延ロードする
-let _gmailClient: gmail_v1.Gmail | null = null;
+// Promise自体をキャッシュすることで、並列呼び出し時でも初期化処理を1度だけ実行する
+let _gmailClientPromise: Promise<gmail_v1.Gmail> | null = null;
 
-async function getGmailClient(): Promise<gmail_v1.Gmail> {
-	if (!_gmailClient) {
-		const [{ gmail }, { OAuth2Client }] = await Promise.all([
-			import("@googleapis/gmail"),
-			import("google-auth-library"),
-		]);
-		const auth = new OAuth2Client(
-			process.env.GMAIL_CLIENT_ID,
-			process.env.GMAIL_CLIENT_SECRET,
-			"urn:ietf:wg:oauth:2.0:oob",
-		);
-		auth.setCredentials({ refresh_token: process.env.GMAIL_REFRESH_TOKEN });
-		_gmailClient = gmail({ version: "v1", auth });
+function getGmailClient(): Promise<gmail_v1.Gmail> {
+	if (!_gmailClientPromise) {
+		_gmailClientPromise = (async () => {
+			const [{ gmail }, { OAuth2Client }] = await Promise.all([
+				import("@googleapis/gmail"),
+				import("google-auth-library"),
+			]);
+			const auth = new OAuth2Client(
+				process.env.GMAIL_CLIENT_ID,
+				process.env.GMAIL_CLIENT_SECRET,
+				"urn:ietf:wg:oauth:2.0:oob",
+			);
+			auth.setCredentials({ refresh_token: process.env.GMAIL_REFRESH_TOKEN });
+			return gmail({ version: "v1", auth });
+		})();
 	}
-	return _gmailClient;
+	return _gmailClientPromise;
 }
 
 /**

@@ -1,46 +1,49 @@
 import type { S3Client } from "@aws-sdk/client-s3";
 
 // @aws-sdk は起動時ロードで33MB以上のRSSを消費するため、初回使用時に遅延ロードする
+// Promise自体をキャッシュすることで、並列呼び出し時でも初期化処理を1度だけ実行する
 type S3Mod = typeof import("@aws-sdk/client-s3");
 type PresignMod = typeof import("@aws-sdk/s3-request-presigner");
 
-let _s3Mod: S3Mod | null = null;
-let _presignMod: PresignMod | null = null;
-let _r2: S3Client | null = null;
-let _r2Presign: S3Client | null = null;
+type Clients = {
+	r2: S3Client;
+	r2Presign: S3Client;
+	s3: S3Mod;
+	presign: PresignMod;
+};
 
-async function getClients() {
-	if (!_r2) {
-		[_s3Mod, _presignMod] = await Promise.all([
-			import("@aws-sdk/client-s3"),
-			import("@aws-sdk/s3-request-presigner"),
-		]);
-		_r2 = new _s3Mod.S3Client({
-			region: "auto",
-			endpoint: process.env.R2_ENDPOINT,
-			credentials: {
-				accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
-				secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
-			},
-			// MinIOではpath-styleのURLが必要（例: http://minio:9000/bucket/key）
-			forcePathStyle: true,
-		});
-		_r2Presign = new _s3Mod.S3Client({
-			region: "auto",
-			endpoint: process.env.R2_PUBLIC_ENDPOINT ?? process.env.R2_ENDPOINT,
-			credentials: {
-				accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
-				secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
-			},
-			forcePathStyle: true,
-		});
+let _clientsPromise: Promise<Clients> | null = null;
+
+function getClients(): Promise<Clients> {
+	if (!_clientsPromise) {
+		_clientsPromise = (async () => {
+			const [s3Mod, presignMod] = await Promise.all([
+				import("@aws-sdk/client-s3"),
+				import("@aws-sdk/s3-request-presigner"),
+			]);
+			const r2 = new s3Mod.S3Client({
+				region: "auto",
+				endpoint: process.env.R2_ENDPOINT,
+				credentials: {
+					accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
+					secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
+				},
+				// MinIOではpath-styleのURLが必要（例: http://minio:9000/bucket/key）
+				forcePathStyle: true,
+			});
+			const r2Presign = new s3Mod.S3Client({
+				region: "auto",
+				endpoint: process.env.R2_PUBLIC_ENDPOINT ?? process.env.R2_ENDPOINT,
+				credentials: {
+					accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
+					secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
+				},
+				forcePathStyle: true,
+			});
+			return { r2, r2Presign, s3: s3Mod, presign: presignMod };
+		})();
 	}
-	return {
-		r2: _r2 as S3Client,
-		r2Presign: _r2Presign as S3Client,
-		s3: _s3Mod as S3Mod,
-		presign: _presignMod as PresignMod,
-	};
+	return _clientsPromise;
 }
 
 /**
