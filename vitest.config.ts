@@ -75,14 +75,6 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "🔐 password",
-					include: ["server/**/password/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
 					name: "🔑 authentication",
 					include: ["server/**/authentication/**/*.test.ts"],
 					fileParallelism: true,

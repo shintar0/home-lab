@@ -7,7 +7,6 @@ const makeHomeCounts = () => ({
 	bookmark: 10,
 	manga: 5,
 	movie: 3,
-	password: 20,
 	spot: 8,
 	mailBlacklist: 2,
 });
@@ -31,7 +30,6 @@ describe("getHomeCounts", () => {
 		expect(result.bookmark).toBe(10);
 		expect(result.manga).toBe(5);
 		expect(result.movie).toBe(3);
-		expect(result.password).toBe(20);
 		expect(result.spot).toBe(8);
 		expect(result.mailBlacklist).toBe(2);
 	});

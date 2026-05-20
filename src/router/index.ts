@@ -153,12 +153,6 @@ const router = createRouter({
 			name: "recipe-history",
 			component: () => import("../views/recipe/History.vue"),
 		},
-		// パスワード管理機能
-		{
-			path: "/password",
-			name: "password",
-			component: () => import("../views/password/Main.vue"),
-		},
 		// 記念日機能
 		{
 			path: "/anniversary",

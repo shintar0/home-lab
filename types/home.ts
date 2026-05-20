@@ -6,8 +6,6 @@ export type HomeCounts = {
 	manga: number;
 	/** 動画数（secret/top-secretを除く） */
 	movie: number;
-	/** パスワード数 */
-	password: number;
 	/** スポット数 */
 	spot: number;
 	/** メール通知ブラックリスト数 */
