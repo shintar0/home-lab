@@ -15,7 +15,6 @@ import mailRoutes from "./mail.routes.js";
 import mangaRoutes from "./manga.routes.js";
 import moneyRoutes from "./money.routes.js";
 import movieRoutes from "./movie.routes.js";
-import passwordRoutes from "./password.routes.js";
 import recipeRoutes from "./recipe.routes.js";
 import spotRoutes from "./spot.routes.js";
 
@@ -48,7 +47,6 @@ router.use("/golf", golfRoutes);
 router.use("/growth", growthRoutes);
 router.use("/mahjong", mahjongRoutes);
 router.use("/money", moneyRoutes);
-router.use("/passwords", passwordRoutes);
 router.use("/recipe", recipeRoutes);
 router.use("/anniversary", anniversaryRoutes);
 router.use("/spots", spotRoutes);
