@@ -1,6 +1,7 @@
 import { computed, ref } from "vue";
 
 const SESSION_KEY = "homelab:auth_session";
+const isAuthBypassEnabled = import.meta.env.VITE_AUTH_BYPASS === "true";
 
 /** JWT ペイロードの型（署名は検証しない・期限チェックのみ） */
 type JwtPayload = {
@@ -41,6 +42,10 @@ const _sessionToken = ref<string | null>(sessionStorage.getItem(SESSION_KEY));
 export const useAuthentication = () => {
 	/** 現在のセッションが有効かどうか */
 	const isAuthenticated = computed(() => {
+		if (isAuthBypassEnabled) {
+			return true;
+		}
+
 		const token = _sessionToken.value;
 		if (!token) return false;
 		return isTokenValid(token);
