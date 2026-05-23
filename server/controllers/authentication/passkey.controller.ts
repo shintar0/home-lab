@@ -16,6 +16,20 @@ import { createPasskeyRepository } from "../../repositories/authentication/passk
 import * as passkeyService from "../../services/authentication/passkey.service.js";
 import * as tokenService from "../../services/authentication/token.service.js";
 
+const getClientOrigin = (req: Request): string | undefined => {
+	const originFromHeader = req.get("x-client-origin")?.trim();
+	if (originFromHeader) {
+		return originFromHeader;
+	}
+
+	const origin = req.get("origin")?.trim();
+	if (origin) {
+		return origin;
+	}
+
+	return undefined;
+};
+
 /**
  * GET /api/authentication/passkey/exists
  * パスキーが1件以上存在するかどうかを返す（認証不要）
@@ -44,9 +58,11 @@ export const beginInitialRegister = async (
 
 	try {
 		const repo = createPasskeyRepository(db);
+		const rpConfig = passkeyService.resolveRpConfig(getClientOrigin(req));
 		const options = await passkeyService.beginInitialRegistration(
 			repo,
 			body.data.adminCode,
+			rpConfig,
 		);
 		res.json(options);
 	} catch (err) {
@@ -64,11 +80,15 @@ export const beginInitialRegister = async (
  * パスキー登録オプション（チャレンジ）を発行する
  */
 export const beginRegister = async (
-	_req: Request,
+	req: Request,
 	res: Response,
 ): Promise<void> => {
 	const repo = createPasskeyRepository(db);
-	const options = await passkeyService.beginRegistration(repo);
+	const rpConfig = passkeyService.resolveRpConfig(getClientOrigin(req));
+	const options = await passkeyService.beginRegistrationWithConfig(
+		repo,
+		rpConfig,
+	);
 	res.json(options);
 };
 
@@ -86,10 +106,12 @@ export const finishRegister = async (
 	}
 
 	const repo = createPasskeyRepository(db);
+	const rpConfig = passkeyService.resolveRpConfig(getClientOrigin(req));
 	await passkeyService.finishRegistration(
 		repo,
 		body.data.response as unknown as RegistrationResponseJSON,
 		body.data.name ?? "デバイス",
+		rpConfig,
 	);
 	res.status(201).json({ verified: true });
 };
@@ -99,11 +121,15 @@ export const finishRegister = async (
  * パスキー認証オプション（チャレンジ）を発行する
  */
 export const beginVerify = async (
-	_req: Request,
+	req: Request,
 	res: Response,
 ): Promise<void> => {
 	const repo = createPasskeyRepository(db);
-	const options = await passkeyService.beginAuthentication(repo);
+	const rpConfig = passkeyService.resolveRpConfig(getClientOrigin(req));
+	const options = await passkeyService.beginAuthenticationWithConfig(
+		repo,
+		rpConfig,
+	);
 	res.json(options);
 };
 
@@ -121,9 +147,11 @@ export const finishVerify = async (
 	}
 
 	const repo = createPasskeyRepository(db);
+	const rpConfig = passkeyService.resolveRpConfig(getClientOrigin(req));
 	const result = await passkeyService.finishAuthentication(
 		repo,
 		body.data.response as unknown as AuthenticationResponseJSON,
+		rpConfig,
 	);
 
 	if (!result.verified) {

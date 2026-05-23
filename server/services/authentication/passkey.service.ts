@@ -10,22 +10,44 @@ import {
 } from "@simplewebauthn/server";
 import type { PasskeyRepository } from "../../repositories/authentication/passkey.repository.js";
 
+export interface RpConfig {
+	rpName: string;
+	rpID: string;
+	expectedOrigin: string;
+}
+
 // WebAuthn の RP（Relying Party）設定
 // 本番環境では環境変数で上書きする
-const getRpConfig = () => ({
-	rpName: process.env.RP_NAME || "Homelab",
-	rpID: process.env.RP_ID || "localhost",
-	expectedOrigin:
-		process.env.RP_ORIGIN ||
-		`http://localhost:${process.env.VITE_PORT || 10110}`,
-});
+export const resolveRpConfig = (clientOrigin?: string): RpConfig => {
+	const rpName = process.env.RP_NAME || "Homelab";
+	const fallbackOrigin = `http://localhost:${process.env.VITE_PORT || 10110}`;
+	const normalizedClientOrigin = clientOrigin?.trim() || "";
+
+	const expectedOrigin =
+		process.env.RP_ORIGIN || normalizedClientOrigin || fallbackOrigin;
+
+	let derivedRpId = "localhost";
+	try {
+		derivedRpId = new URL(expectedOrigin).hostname;
+	} catch {
+		derivedRpId = "localhost";
+	}
+
+	const rpID = process.env.RP_ID || derivedRpId;
+
+	return {
+		rpName,
+		rpID,
+		expectedOrigin,
+	};
+};
 
 /**
  * パスキー登録開始: チャレンジを発行してブラウザに返す
  */
 export const beginRegistration = async (repo: PasskeyRepository) => {
 	const existingPasskeys = await repo.getAllPasskeys();
-	const { rpName, rpID } = getRpConfig();
+	const { rpName, rpID } = resolveRpConfig();
 
 	const options = await generateRegistrationOptions({
 		rpName,
@@ -38,9 +60,8 @@ export const beginRegistration = async (repo: PasskeyRepository) => {
 			id: pk.credential_id,
 		})),
 		authenticatorSelection: {
-			// プラットフォーム認証器（Face ID / Touch ID / Windows Hello 等）のみ使用
-			authenticatorAttachment: "platform",
-			requireResidentKey: false,
+			// ブラウザ内蔵認証器に限定せず、Bitwarden などの拡張提供パスキーも許可する
+			residentKey: "preferred",
 			userVerification: "required",
 		},
 	});
@@ -56,13 +77,14 @@ export const finishRegistration = async (
 	repo: PasskeyRepository,
 	response: RegistrationResponseJSON,
 	deviceName: string,
+	rpConfig: RpConfig = resolveRpConfig(),
 ) => {
 	const expectedChallenge = await repo.consumeChallenge("registration");
 	if (!expectedChallenge) {
 		throw new Error("チャレンジが見つかりません。再度登録を開始してください");
 	}
 
-	const { rpID, expectedOrigin } = getRpConfig();
+	const { rpID, expectedOrigin } = rpConfig;
 
 	const verification = await verifyRegistrationResponse({
 		response,
@@ -93,7 +115,7 @@ export const finishRegistration = async (
  */
 export const beginAuthentication = async (repo: PasskeyRepository) => {
 	const existingPasskeys = await repo.getAllPasskeys();
-	const { rpID } = getRpConfig();
+	const { rpID } = resolveRpConfig();
 
 	const options = await generateAuthenticationOptions({
 		rpID,
@@ -111,6 +133,7 @@ export const beginAuthentication = async (repo: PasskeyRepository) => {
 export const finishAuthentication = async (
 	repo: PasskeyRepository,
 	response: AuthenticationResponseJSON,
+	rpConfig: RpConfig = resolveRpConfig(),
 ) => {
 	const expectedChallenge = await repo.consumeChallenge("authentication");
 	if (!expectedChallenge) {
@@ -122,7 +145,7 @@ export const finishAuthentication = async (
 		throw new Error("登録されたパスキーが見つかりません");
 	}
 
-	const { rpID, expectedOrigin } = getRpConfig();
+	const { rpID, expectedOrigin } = rpConfig;
 
 	const verification = await verifyAuthenticationResponse({
 		response,
@@ -165,6 +188,7 @@ export const passkeyExists = async (
 export const beginInitialRegistration = async (
 	repo: PasskeyRepository,
 	adminCode: string,
+	rpConfig: RpConfig = resolveRpConfig(),
 ) => {
 	// パスキーが既に存在する場合は初回登録フローを使えない
 	const exists = await repo.passkeyExists();
@@ -179,7 +203,56 @@ export const beginInitialRegistration = async (
 		throw new Error("管理者番号が正しくありません");
 	}
 
-	return beginRegistration(repo);
+	return beginRegistrationWithConfig(repo, rpConfig);
+};
+
+/**
+ * パスキー登録開始（RP設定を明示して実行）
+ */
+export const beginRegistrationWithConfig = async (
+	repo: PasskeyRepository,
+	rpConfig: RpConfig,
+) => {
+	const existingPasskeys = await repo.getAllPasskeys();
+	const { rpName, rpID } = rpConfig;
+
+	const options = await generateRegistrationOptions({
+		rpName,
+		rpID,
+		userName: "homelab",
+		userID: new TextEncoder().encode("homelab-user"),
+		attestationType: "none",
+		excludeCredentials: existingPasskeys.map((pk) => ({
+			id: pk.credential_id,
+		})),
+		authenticatorSelection: {
+			residentKey: "preferred",
+			userVerification: "required",
+		},
+	});
+
+	await repo.saveChallenge("registration", options.challenge);
+	return options;
+};
+
+/**
+ * パスキー認証開始（RP設定を明示して実行）
+ */
+export const beginAuthenticationWithConfig = async (
+	repo: PasskeyRepository,
+	rpConfig: RpConfig,
+) => {
+	const existingPasskeys = await repo.getAllPasskeys();
+	const { rpID } = rpConfig;
+
+	const options = await generateAuthenticationOptions({
+		rpID,
+		allowCredentials: existingPasskeys.map((pk) => ({ id: pk.credential_id })),
+		userVerification: "required",
+	});
+
+	await repo.saveChallenge("authentication", options.challenge);
+	return options;
 };
 
 /**

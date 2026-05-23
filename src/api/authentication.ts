@@ -8,6 +8,26 @@ import {
 } from "@simplewebauthn/browser";
 import { request } from "./client.js";
 
+const getClientOriginHeader = (): Record<string, string> => ({
+	"X-Client-Origin": window.location.origin,
+});
+
+/**
+ * パスキー実行前にブラウザ要件を確認する
+ * WebAuthn は HTTPS か localhost のセキュアコンテキストでのみ動作する
+ */
+const assertPasskeyAvailable = () => {
+	if (!window.isSecureContext && window.location.hostname !== "localhost") {
+		throw new Error(
+			`パスキーは HTTPS または localhost でのみ利用できます。（現在: ${window.location.origin}）`,
+		);
+	}
+
+	if (typeof window.PublicKeyCredential === "undefined") {
+		throw new Error("このブラウザはパスキーに対応していません。");
+	}
+};
+
 /** セッショントークンのレスポンス型 */
 type SessionTokenResponse = {
 	sessionToken: string;
@@ -40,11 +60,14 @@ export const registerInitialPasskey = async (
 	adminCode: string,
 	deviceName: string,
 ): Promise<void> => {
+	assertPasskeyAvailable();
+
 	// 管理者コードを送信してチャレンジ（WebAuthn Options）を取得
 	const options = await request<PublicKeyCredentialCreationOptionsJSON>(
 		"/authentication/passkey/register/begin-initial",
 		{
 			method: "POST",
+			headers: getClientOriginHeader(),
 			body: JSON.stringify({ adminCode }),
 		},
 	);
@@ -57,6 +80,7 @@ export const registerInitialPasskey = async (
 	// サーバーに登録レスポンスを送信して検証
 	await request("/authentication/passkey/register/finish", {
 		method: "POST",
+		headers: getClientOriginHeader(),
 		body: JSON.stringify({ response: registrationResponse, name: deviceName }),
 	});
 };
@@ -66,9 +90,12 @@ export const registerInitialPasskey = async (
  * @param deviceName デバイスの識別名
  */
 export const registerPasskey = async (deviceName: string): Promise<void> => {
+	assertPasskeyAvailable();
+
 	// サーバーからチャレンジ（WebAuthn Options）を取得
 	const options = await request<PublicKeyCredentialCreationOptionsJSON>(
 		"/authentication/passkey/register/begin",
+		{ headers: getClientOriginHeader() },
 	);
 
 	// ブラウザの WebAuthn API を呼び出す（Face ID / Touch ID 等）
@@ -79,6 +106,7 @@ export const registerPasskey = async (deviceName: string): Promise<void> => {
 	// サーバーに登録レスポンスを送信して検証
 	await request("/authentication/passkey/register/finish", {
 		method: "POST",
+		headers: getClientOriginHeader(),
 		body: JSON.stringify({ response: registrationResponse, name: deviceName }),
 	});
 };
@@ -89,9 +117,12 @@ export const registerPasskey = async (deviceName: string): Promise<void> => {
  */
 export const authenticateWithPasskey =
 	async (): Promise<SessionTokenResponse> => {
+		assertPasskeyAvailable();
+
 		// サーバーからチャレンジ（WebAuthn Options）を取得
 		const options = await request<PublicKeyCredentialRequestOptionsJSON>(
 			"/authentication/passkey/verify/begin",
+			{ headers: getClientOriginHeader() },
 		);
 
 		// ブラウザの WebAuthn API を呼び出す（Face ID / Touch ID 等）
@@ -102,6 +133,7 @@ export const authenticateWithPasskey =
 			"/authentication/passkey/verify/finish",
 			{
 				method: "POST",
+				headers: getClientOriginHeader(),
 				body: JSON.stringify({ response: authResponse }),
 			},
 		);

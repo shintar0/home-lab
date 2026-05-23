@@ -85,7 +85,11 @@ const handleSubmit = async () => {
         }, 1500);
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        if (message.includes("管理者番号") || message.includes("Unauthorized") || message.includes("401")) {
+        if (message.includes("HTTPS または localhost")) {
+            errorMessage.value = "このURLではパスキー登録できません。HTTPSのURLで開くか、localhostからアクセスしてください。";
+        } else if (message.includes("対応していません")) {
+            errorMessage.value = "このブラウザはパスキーに対応していません。別ブラウザでお試しください。";
+        } else if (message.includes("管理者番号") || message.includes("Unauthorized") || message.includes("401")) {
             errorMessage.value = "管理者番号が正しくありません。";
         } else if (message.includes("cancelled") || message.includes("NotAllowedError")) {
             errorMessage.value = "パスキー登録がキャンセルされました。もう一度お試しください。";
