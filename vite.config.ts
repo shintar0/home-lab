@@ -50,7 +50,7 @@ const devcontainerUrlPlugin = (): import("vite").Plugin => ({
 			const mobileIp = pickMobileIp();
 			if (!mobileIp) {
 				server.config.logger.info(
-					"  ➜  Mobile URL: \\x1b[33mローカルIPを検出できませんでした（DEV_LOCAL_IPで指定可能）\\x1b[0m",
+					"  ➜  Mobile URL: \x1b[33mローカルIPを検出できませんでした（DEV_LOCAL_IPで指定可能）\x1b[0m",
 				);
 				return;
 			}

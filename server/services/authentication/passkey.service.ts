@@ -20,7 +20,7 @@ export interface RpConfig {
 // 本番環境では環境変数で上書きする
 export const resolveRpConfig = (clientOrigin?: string): RpConfig => {
 	const rpName = process.env.RP_NAME || "Homelab";
-	const fallbackOrigin = `http://localhost:${process.env.VITE_PORT || 10110}`;
+	const fallbackOrigin = `http://localhost:${process.env.VITE_PORT || 5173}`;
 	const normalizedClientOrigin = clientOrigin?.trim() || "";
 
 	const expectedOrigin =
