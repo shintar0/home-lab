@@ -2,6 +2,8 @@ import type { NextFunction, Request, Response } from "express";
 import { UnauthorizedError } from "../errors/UnauthorizedError.js";
 import * as tokenService from "../services/authentication/token.service.js";
 
+const isAuthBypassEnabled = process.env.AUTH_BYPASS === "true";
+
 /**
  * セッション認証ミドルウェア（CUD操作用）
  * 顔認証で発行した JWT を Bearer トークンとして検証する
@@ -12,6 +14,11 @@ export const sessionAuth = async (
 	next: NextFunction,
 ): Promise<void> => {
 	try {
+		// 検証環境向け: 明示的に AUTH_BYPASS=true の場合はセッション認証をスキップする
+		if (isAuthBypassEnabled) {
+			return next();
+		}
+
 		const authHeader = req.headers.authorization;
 		const token = authHeader?.startsWith("Bearer ")
 			? authHeader.slice(7)

@@ -19,6 +19,23 @@ bun run dev:frontend   # Vite Dev Server → :5173
 > フロントエンドの Vite は `/api/*` を `:3000` にプロキシします。  
 > ブラウザは `:5173` でアクセスします。
 
+### 検証用の認証スキップ
+
+パスキー登録が難しい検証環境では、`.env.dev` の下記フラグで認証をスキップできます。
+
+```env
+AUTH_BYPASS=true
+VITE_AUTH_BYPASS=true
+```
+
+- `AUTH_BYPASS`: バックエンドの CUD セッション認証をスキップ
+- `VITE_AUTH_BYPASS`: フロントの画面遷移ガードをスキップ
+
+注意:
+
+- 検証専用の一時設定として使用し、不要になったら `false` に戻してください
+- どちらか片方だけ `true` にすると挙動が不整合になります
+
 ## ビルド
 
 ```bash
@@ -101,6 +118,75 @@ bun run release
 詳細は [デプロイ手順](./deploy.md) を参照。
 
 ## デバッグ・トラブルシューティング
+
+## Cloudflare Tunnel（スマホ向けHTTPSアクセス）
+
+パスキー登録・認証は `https://` か `localhost` でのみ動作するため、
+スマホ実機で確認する場合は Cloudflare Tunnel の利用を推奨します。
+
+### どのURLをトンネルするか
+
+- DevContainer を使っている場合: ホストで開ける `http://localhost:10110`
+- DevContainer を使っていない場合: Vite の `http://localhost:5173`
+
+### 1. まずは一時URL（最速）で試す
+
+ホストOS側のターミナルで実行:
+
+```bash
+cloudflared tunnel --url http://localhost:10110
+```
+
+実行後に `https://xxxx.trycloudflare.com` が表示されるので、
+そのURLをスマホで開いてパスキー登録を実施します。
+
+### 2. 固定URLに近づける（Named Tunnel + 独自ドメイン）
+
+`trycloudflare.com` は起動ごとにURLが変わるため、
+実運用に近づける場合は Named Tunnel を使います。
+
+前提:
+
+- Cloudflare 管理下の独自ドメインがあること
+- `cloudflared` がホストOSにインストール済みであること
+- Cloudflare にログイン済みであること
+
+```bash
+# 初回ログイン（ブラウザが開く）
+cloudflared tunnel login
+
+# トンネル作成
+cloudflared tunnel create homelab-dev
+
+# DNS ルーティング作成（例: dev.example.com）
+cloudflared tunnel route dns homelab-dev dev.example.com
+```
+
+設定ファイル `~/.cloudflared/config.yml` を作成:
+
+```yaml
+tunnel: homelab-dev
+credentials-file: /Users/<you>/.cloudflared/<tunnel-uuid>.json
+
+ingress:
+	- hostname: dev.example.com
+		service: http://localhost:10110
+	- service: http_status:404
+```
+
+起動:
+
+```bash
+cloudflared tunnel run homelab-dev
+```
+
+これで `https://dev.example.com` を固定URLとして利用できます。
+
+### 3. よくあるハマりどころ
+
+- `http://192.168.x.x` のままではパスキーは失敗する
+- `ERR_NGROK_...` / `tunnel not found` は認証や設定ファイルパス不整合の可能性
+- RP ID 不一致を避けるため、登録時と認証時は同じドメインを使う
 
 ### ZombieProcess の確認
 
