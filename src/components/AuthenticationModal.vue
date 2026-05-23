@@ -59,16 +59,15 @@ const handleBiometricAuth = async () => {
             errorMessage.value = "このURLではパスキー認証できません。HTTPSのURLで開くか、localhostからアクセスしてください。";
         } else if (message.includes("対応していません")) {
             errorMessage.value = "このブラウザはパスキーに対応していません。別ブラウザでお試しください。";
-        } else
-            if (
-                message.includes("cancelled") ||
-                message.includes("NotAllowedError") ||
-                message.includes("The operation either timed out")
-            ) {
-                errorMessage.value = "認証がキャンセルされました。もう一度お試しください。";
-            } else {
-                errorMessage.value = "顔認証に失敗しました。もう一度お試しください。";
-            }
+        } else if (
+            message.includes("cancelled") ||
+            message.includes("NotAllowedError") ||
+            message.includes("The operation either timed out")
+        ) {
+            errorMessage.value = "認証がキャンセルされました。もう一度お試しください。";
+        } else {
+            errorMessage.value = "顔認証に失敗しました。もう一度お試しください。";
+        }
     } finally {
         isLoading.value = false;
     }
