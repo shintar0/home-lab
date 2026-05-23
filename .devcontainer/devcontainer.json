@@ -19,17 +19,17 @@
 		}
 	},
 	"postCreateCommand": "scripts/post_create_command.sh",
-	"forwardPorts": [10111, 10110, 9100, 9101],
+	"forwardPorts": [3000, 5173, 9000, 9101],
 	"portsAttributes": {
-		"10111": {
+		"3000": {
 			"label": "Backend API",
 			"onAutoForward": "notify"
 		},
-		"10110": {
+		"5173": {
 			"label": "Frontend Dev Server",
 			"onAutoForward": "notify"
 		},
-		"9100": {
+		"9000": {
 			"label": "MinIO S3 API",
 			"onAutoForward": "silent"
 		},
