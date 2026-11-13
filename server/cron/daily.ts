@@ -4,7 +4,6 @@ import {
 	runDaily0900Jobs,
 	runDaily1200Jobs,
 	runDaily1800Jobs,
-	runDaily2100Jobs,
 } from "../controllers/notify/notify.controller.js";
 import logger from "../logger.js";
 import { runMoneyBackup } from "../services/backup/money.backup.service.js";
@@ -15,7 +14,7 @@ const THRESHOLD_MS = 5 * 60 * 1000;
 
 // バックアップジョブのcron式。
 // CRON_TYPE（notification / backup）や CRON_PATTERN を導入して通知ジョブと統一することも検討したが、
-// バックアップジョブは「常時実行・結果によるアイコン切り替え・Slack直接呼び出し」と通知ジョブとは
+// バックアップジョブは「常時実行・実行結果をログに出力する」と通知ジョブとは
 // 性質が異なるため、無理に共通化するとフレームワーク側が複雑になると判断し定数のみに留めた。
 const BACKUP_CRON = "0 0 * * *";
 
@@ -24,7 +23,6 @@ const DAILY_JOB_RUNNERS: Record<string, () => Promise<unknown>> = {
 	[NOTIFICATION_PATTERNS.DAILY_0900.cron]: runDaily0900Jobs,
 	[NOTIFICATION_PATTERNS.DAILY_1200.cron]: runDaily1200Jobs,
 	[NOTIFICATION_PATTERNS.DAILY_1800.cron]: runDaily1800Jobs,
-	[NOTIFICATION_PATTERNS.DAILY_2100.cron]: runDaily2100Jobs,
 };
 
 export function registerDailyCron() {
@@ -36,34 +34,11 @@ export function registerDailyCron() {
 			return runWithGC(async () => {
 				const result = await runMoneyBackup();
 				logger.info(`[backup:money] 完了: ${result.message}`);
-				const webhookUrl = process.env.SLACK_WEBHOOK_URL;
-				if (webhookUrl) {
-					const icon = result.status === "success" ? "✅" : "⏭️";
-					await fetch(webhookUrl, {
-						method: "POST",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify({
-							text: `${icon} [バックアップ:money] ${result.message}`,
-						}),
-					});
-				}
-			}).catch(async (err) => {
+			}).catch((err) => {
 				logger.error("Error in daily 00:00 backup cron job:", {
 					error: err instanceof Error ? err.message : String(err),
 					stack: err instanceof Error ? err.stack : undefined,
 				});
-				const webhookUrl = process.env.SLACK_WEBHOOK_URL;
-				if (webhookUrl) {
-					await fetch(webhookUrl, {
-						method: "POST",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify({
-							text: `❌ [バックアップ:money] バックアップに失敗しました: ${String(err)}`,
-						}),
-					}).catch(() => {
-						logger.error("Slack 通知の送信に失敗しました");
-					});
-				}
 			});
 		},
 		start: true,
