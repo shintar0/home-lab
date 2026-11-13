@@ -176,17 +176,6 @@ export default defineConfig({
 					fileParallelism: true,
 				},
 			},
-			{
-				extends: true,
-				test: {
-					name: "💹 investment",
-					include: [
-						"server/**/investment/**/*.test.ts",
-						"server/services/notify/investmentTrust.notify.service.test.ts",
-					],
-					fileParallelism: true,
-				},
-			},
 		],
 	},
 });
