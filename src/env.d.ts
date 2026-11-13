@@ -19,3 +19,6 @@ declare module "*.md" {
 	const component: DefineComponent;
 	export default component;
 }
+
+// swiper は CSS をサブパスで公開しているが型宣言を含まないため、side-effect import 用に宣言する
+declare module "swiper/css";
