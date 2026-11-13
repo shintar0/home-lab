@@ -1,3 +1,21 @@
+## [7.7.0](https://github.com/shintar0/home-lab/compare/v7.6.3...v7.7.0) (2026-11-13)
+
+### ✨ 新機能
+
+* FEAT: dev起動時にモバイルURLとQRコードを表示 ([1586e0e](https://github.com/shintar0/home-lab/commit/1586e0e5a0f115d4ce28c849ae20a0e487124792))
+
+### 🐛 バグ修正
+
+* FIX: DevContainerのポート転送設定を修正 ([93d82fc](https://github.com/shintar0/home-lab/commit/93d82fca7325ad9e57711aa85670b48802e66830))
+* FIX: PR220レビュー指摘を反映 ([d93232b](https://github.com/shintar0/home-lab/commit/d93232b9f144e134b7f140d5d385c28c90dfc3e4))
+* FIX: パスキー認証の失敗要因を解消 ([4d3608f](https://github.com/shintar0/home-lab/commit/4d3608faf97d80306d10bb61549233e1972ca0c8))
+* FIX: 未使用のopenModeを削除しtypecheckエラーを解消 ([8cbb0f5](https://github.com/shintar0/home-lab/commit/8cbb0f53d05b864abd051cb1d659274610b7c9bd))
+
+### 🔥 コード削除
+
+* password機能の削除 ([b7db09c](https://github.com/shintar0/home-lab/commit/b7db09cc99db08d6a7371a89aff61f7c851923fb))
+* 通知の停止: 投資信託下落・クラウド請求・バックアップ通知の廃止 ([52dcaaa](https://github.com/shintar0/home-lab/commit/52dcaaa77c5f525e4bcadfe96fdca1427699a473))
+
 ## [7.6.3](https://github.com/shintar0/home-lab/compare/v7.6.2...v7.6.3) (2026-05-02)
 
 ### 🐛 バグ修正
