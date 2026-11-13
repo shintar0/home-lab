@@ -1,5 +1,4 @@
 import { InternalServerError } from "../../errors/InternalServerError.js";
-import { fetchMessageDetail, fetchUnreadMessages } from "../../lib/gmail.js";
 import {
 	fetchKantoPollenForecast,
 	POLLEN_LEVEL_EMOJI,
@@ -8,9 +7,6 @@ import logger from "../../logger.js";
 import type { DaysRepository } from "../../repositories/anniversary/days.repository.js";
 import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
 import type { ChildrenRepository } from "../../repositories/growth/children.repository.js";
-import type { MailBlacklistRepository } from "../../repositories/mail/mailBlacklist.repository.js";
-import type { NotifiedMailRepository } from "../../repositories/mail/notifiedMail.repository.js";
-import type { SubjectFilterRepository } from "../../repositories/mail/subjectFilter.repository.js";
 import type { RecommendationRepository } from "../../repositories/recipe/recommendation.repository.js";
 import { getTodayAnniversaryDays } from "../../services/anniversary/days.service.js";
 import { getChildren } from "../../services/growth/children.service.js";
@@ -23,20 +19,7 @@ import {
 	isMonthlyAnniversary,
 	isSecondMonday,
 } from "../../utils/date.js";
-import { getSettingByKey, upsertSettings } from "../common/settings.service.js";
-import { getBlacklistedEmails } from "../mail/mailBlacklist.service.js";
-import {
-	getNotifiedMails,
-	insertNotifiedMail,
-} from "../mail/notifiedMail.service.js";
-import { getSubjectFilterKeywords } from "../mail/subjectFilter.service.js";
-
-/** OAuthエラー通知済みフラグのキー */
-const GMAIL_OAUTH_ERROR_NOTIFIED_KEY = "notify.gmail_oauth_error_notified";
-
-/** Gmail OAuth エラー時のSlack通知メッセージ */
-const GMAIL_OAUTH_ERROR_MESSAGE =
-	"⚠️ Gmail の OAuth リフレッシュトークンが失効しました。再認証が必要です。\n`scripts/get_token.ts` を実行して新しいトークンを取得してください。";
+import { getSettingByKey } from "../common/settings.service.js";
 
 /** 各ジョブの実行結果を表す型 */
 export type NotifyJobResult = {
@@ -262,174 +245,6 @@ export const executeDinnerRecommendationJob = async (
 		job: "dinnerRecommendation",
 		executed: true,
 		message: `${recommendations.length}件の晩御飯おすすめを通知しました`,
-	};
-};
-
-/**
- * Gmail通知ジョブ-新着メールがある場合に通知する
- */
-export const executeGmailNotificationJob = async (
-	settingsRepo: SettingsRepository,
-	notifiedMailRepo: NotifiedMailRepository,
-	blacklistRepo: MailBlacklistRepository,
-	subjectFilterRepo: SubjectFilterRepository,
-): Promise<NotifyJobResult> => {
-	const enabledSetting = await getSettingByKey(
-		settingsRepo,
-		"notify.gmail.enabled",
-	);
-	if (enabledSetting?.value === "false") {
-		return {
-			job: "gmailNotification",
-			executed: false,
-			message: "通知が無効になっています",
-		};
-	}
-	// 未読のメールを取得（リフレッシュトークン失効時はSlack通知して終了）
-	let unreadMessages: Awaited<ReturnType<typeof fetchUnreadMessages>>;
-	try {
-		unreadMessages = await fetchUnreadMessages();
-	} catch (err) {
-		if (err instanceof Error && err.message === "invalid_grant") {
-			// 既通知フラグを確認して、未通知の場合のみSlack送信する（重複通知防止）
-			let hasNotificationFlag = false;
-			try {
-				const notified = await getSettingByKey(
-					settingsRepo,
-					GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-				);
-				hasNotificationFlag = notified?.value === "true";
-				if (!hasNotificationFlag) {
-					await postToSlack(GMAIL_OAUTH_ERROR_MESSAGE);
-					await upsertSettings(settingsRepo, {
-						key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-						value: "true",
-					});
-				}
-			} catch (dbErr) {
-				// DB接続エラーの場合はログに記録
-				logger.error("Settings repository error in Gmail job:", dbErr);
-				// DB取得に失敗した場合、Slack通知は試みない（重複通知を防ぐため）
-				// フラグの状態が不確実なため、通知スキップが安全
-			}
-			return {
-				job: "gmailNotification",
-				executed: false,
-				message: "リフレッシュトークンが失効しています",
-			};
-		}
-		throw err;
-	}
-	// 認証回復後（fetchUnreadMessages成功）はフラグが立っている場合のみリセット（不要なDB書き込みを防ぐ）
-	try {
-		const notifiedFlag = await getSettingByKey(
-			settingsRepo,
-			GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-		);
-		if (notifiedFlag?.value === "true") {
-			await upsertSettings(settingsRepo, {
-				key: GMAIL_OAUTH_ERROR_NOTIFIED_KEY,
-				value: "false",
-			});
-		}
-	} catch (dbErr) {
-		// DB接続エラーの場合はログに記録して続行する（通知処理は中断しない）
-		logger.error("Settings repository error in Gmail job (recovery):", dbErr);
-	}
-	if (unreadMessages.length === 0) {
-		return {
-			job: "gmailNotification",
-			executed: false,
-			message: "未読メールはありません",
-		};
-	}
-	// DBに保存しているメールのIDとGmail APIから取得したメールのIDを比較して
-	const results = await Promise.all(
-		unreadMessages.map(async (msg) => {
-			// null を除外して undefined に統一する
-			const rows = await getNotifiedMails(
-				notifiedMailRepo,
-				msg.id ?? undefined,
-			);
-			return { msg, isNew: rows.length === 0 };
-		}),
-	);
-	// DBに存在しないメールがあれば新着メールとみなす
-	const newMails = results.filter((r) => r.isNew).map((r) => r.msg);
-	if (newMails.length === 0) {
-		return {
-			job: "gmailNotification",
-			executed: false,
-			message: "新着メールはありません",
-		};
-	}
-
-	// ブラックリストのメールアドレス一覧と件名フィルターキーワード一覧を取得して除外する
-	const [blacklistedEmails, rawSubjectKeywords] = await Promise.all([
-		getBlacklistedEmails(blacklistRepo),
-		getSubjectFilterKeywords(subjectFilterRepo),
-	]);
-	// キーワードをあらかじめ小文字化しておく（ループ内での繰り返し変換を避けるため）
-	const subjectKeywords = rawSubjectKeywords.map((kw) => kw.toLowerCase());
-
-	// 新着メールがあれば詳細を取得し、Slackに通知する
-	let notifiedCount = 0;
-	let blacklistedCount = 0;
-	for (const mail of newMails) {
-		// id が存在しないメールはスキップする（型上は null | undefined の可能性がある）
-		if (!mail.id) continue;
-		const detail = await fetchMessageDetail(mail.id);
-		// ブラックリストに登録されているメールアドレスからのメールはスキップする
-		if (blacklistedEmails.some((bl) => detail.from.includes(bl))) {
-			blacklistedCount++;
-			// 通知済みとしてDBに保存（次回実行時に再度ブラックリスト判定しないようにするため）
-			await insertNotifiedMail(notifiedMailRepo, {
-				message_id: mail.id,
-				from: detail.from,
-				subject: detail.subject,
-			});
-			continue;
-		}
-		// 件名フィルターに登録されているキーワードが件名に含まれるメールはスキップする（大文字小文字区別なし）
-		const subjectLower = detail.subject.toLowerCase();
-		if (subjectKeywords.some((kw) => subjectLower.includes(kw))) {
-			blacklistedCount++;
-			// 通知済みとしてDBに保存（次回実行時に再度フィルター判定しないようにするため）
-			await insertNotifiedMail(notifiedMailRepo, {
-				message_id: mail.id,
-				from: detail.from,
-				subject: detail.subject,
-			});
-			continue;
-		}
-		const text = `📧 新着メールがあります！\n件名: ${detail.subject}\n送信者: ${detail.from}\n<https://home-lab.fly.dev/mail|アプリを開く>`;
-		await postToSlack(text);
-		// 通知済みとしてDBに保存（次回実行時に重複通知しないようにするため）
-		await insertNotifiedMail(notifiedMailRepo, {
-			message_id: mail.id,
-			from: detail.from,
-			subject: detail.subject,
-		});
-		notifiedCount++;
-	}
-
-	if (blacklistedCount > 0) {
-		logger.info(
-			`Gmail通知ジョブ: ブラックリストにより ${blacklistedCount} 件の通知をスキップしました`,
-		);
-	}
-
-	if (notifiedCount === 0) {
-		return {
-			job: "gmailNotification",
-			executed: false,
-			message: `新着メールはありません（ブラックリストによりスキップ: ${blacklistedCount}件）`,
-		};
-	}
-	return {
-		job: "gmailNotification",
-		executed: true,
-		message: `${notifiedCount}件の新着メールを通知しました（ブラックリストによりスキップ: ${blacklistedCount}件）`,
 	};
 };
 

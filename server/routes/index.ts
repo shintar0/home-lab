@@ -11,7 +11,6 @@ import healthRoutes from "./health.routes.js";
 import homeRoutes from "./home.routes.js";
 import karaokeRoutes from "./karaoke.routes.js";
 import mahjongRoutes from "./mahjong.routes.js";
-import mailRoutes from "./mail.routes.js";
 import mangaRoutes from "./manga.routes.js";
 import moneyRoutes from "./money.routes.js";
 import movieRoutes from "./movie.routes.js";
@@ -53,7 +52,6 @@ router.use("/spots", spotRoutes);
 router.use("/bookmarks", bookmarkRoutes);
 router.use("/manga", mangaRoutes);
 router.use("/movie", movieRoutes);
-router.use("/mail", mailRoutes);
 router.use("/chain", chainRoutes);
 router.use("/karaoke", karaokeRoutes);
 

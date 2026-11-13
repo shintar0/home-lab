@@ -308,22 +308,6 @@ const router = createRouter({
 			name: "settings",
 			component: () => import("../views/Settings.vue"),
 		},
-		// メール通知設定
-		{
-			path: "/mail",
-			name: "mail",
-			component: () => import("../views/mail/Hub.vue"),
-		},
-		{
-			path: "/mail/blacklist",
-			name: "mail-blacklist",
-			component: () => import("../views/mail/Blacklist.vue"),
-		},
-		{
-			path: "/mail/subject-filter",
-			name: "mail-subject-filter",
-			component: () => import("../views/mail/SubjectFilter.vue"),
-		},
 	],
 });
 
