@@ -208,7 +208,7 @@ import type { BookmarkTag, BookmarkWithTags } from "../../../types/bookmark";
 import { isPwa, useBookmarkOpenMode } from "../../utils/useBookmarkOpenMode";
 
 // ---- ブックマークを開くモード ----
-const { openMode, resolveOpenUrl } = useBookmarkOpenMode();
+const { resolveOpenUrl } = useBookmarkOpenMode();
 const inAppBrowserUrl = ref<string | null>(null);
 
 /**
