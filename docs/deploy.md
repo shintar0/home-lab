@@ -132,5 +132,5 @@ docker compose pull
 docker compose up -d
 ```
 
-初回セットアップ、Cloudflare Tunnel、WebAuthn の注意点などは
+初回セットアップ、WebAuthn の注意点などは
 [自宅サーバでの運用](./self-hosting.md) を参照してください。

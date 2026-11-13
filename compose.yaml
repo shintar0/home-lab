@@ -6,7 +6,7 @@ services:
     init: true
     env_file:
       - .env.prod
-    # ホスト上の cloudflared から接続できるようにループバックにのみ公開する
+    # 自宅サーバ内のリバースプロキシ等から接続できるようにループバックにのみ公開する
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
@@ -19,18 +19,3 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
-
-  # Compose 内で Cloudflare Tunnel を動かす場合に使用する
-  # ホスト側で cloudflared を動かす場合はこのサービスは不要
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    container_name: home-lab-cloudflared
-    restart: unless-stopped
-    profiles:
-      - tunnel
-    command: tunnel --no-autoupdate run
-    env_file:
-      - .env.prod
-    depends_on:
-      app:
-        condition: service_healthy

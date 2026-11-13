@@ -75,7 +75,7 @@ Express サーバーがフロントエンドのビルド成果物（`dist-fronte
     - `architecture.md`: システムアーキテクチャ詳細
     - `dev.md`: 開発ガイド（起動・テスト・DB操作など）
     - `deploy.md`: デプロイ手順
-    - `self-hosting.md`: 自宅サーバでの運用（GHCR / Cloudflare Tunnel）
+    - `self-hosting.md`: 自宅サーバでの運用（GHCR / Compose）
     - `security.md`: セキュリティ・Secrets管理
     - `api.md`: API設計
     - `db.md`: DB設計

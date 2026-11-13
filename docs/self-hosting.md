@@ -7,25 +7,22 @@ Fly.io から自宅サーバへ段階的に移行するための手順です。
 
 - アプリのコンテナイメージを GitHub Container Registry (GHCR) に公開する
 - 自宅サーバでは `docker compose pull` / `docker compose up -d` で手動更新する
-- インターネット公開は Cloudflare Tunnel を使う（ポート開放不要）
+- 自動デプロイは行わない
+- インターネットへの公開方法は別issueで対応する
 - DB (Supabase) とストレージ (Cloudflare R2) は引き続き外部サービスを利用する
 - cron（通知・バックアップ）はアプリ内で実行するため、コンテナは1台のみ動かす
 
 ## 構成
 
 ```
-[ブラウザ]
-    │ HTTPS
-    ▼
-[Cloudflare]
-    │ Cloudflare Tunnel
-    ▼
 [自宅サーバ]
-  ├─ cloudflared
   └─ home-lab コンテナ (Express + Vue SPA)
         ├─ Supabase (PostgreSQL)
         └─ Cloudflare R2
 ```
+
+外部公開時は、自宅サーバ内のリバースプロキシ等から
+`http://127.0.0.1:3000` へ転送する想定です。
 
 ## コンテナイメージ
 
@@ -71,8 +68,7 @@ chmod 600 .env.prod
 - `APP_BASE_URL`: 通知に記載する公開URL
 - `RP_ID` / `RP_ORIGIN`: WebAuthn の公開ドメイン（HTTPS必須）
 - `POSTGRES_*`: Supabase の接続情報
-- `GMAIL_*`, `R2_*`, `SLACK_WEBHOOK_URL`: 各機能の認証情報
-- `TUNNEL_TOKEN`: Compose 内で cloudflared を動かす場合のみ
+- `R2_*`, `SLACK_WEBHOOK_URL`: 各機能の認証情報
 
 ### 5. コンテナを起動する
 
@@ -89,29 +85,10 @@ curl http://127.0.0.1:3000/api/health
 # => {"status":"ok"}
 ```
 
-## Cloudflare Tunnel
+## 外部公開
 
-### ホスト側で cloudflared を動かす場合
-
-Cloudflare のダッシュボードでトンネルを作成し、公開ホスト名の転送先を以下に設定します。
-
-```
-http://localhost:3000
-```
-
-### Compose 内で cloudflared を動かす場合
-
-`.env.prod` に `TUNNEL_TOKEN` を設定し、`tunnel` プロファイルを有効にします。
-
-```bash
-docker compose --profile tunnel up -d
-```
-
-Cloudflare 側の転送先は以下に設定します。
-
-```
-http://app:3000
-```
+外部公開の方法（Cloudflare Tunnel 等）は別issueで対応します。  
+公開時は `127.0.0.1:3000` へ転送するように設定してください。
 
 ## 更新手順
 
@@ -141,5 +118,4 @@ IMAGE_TAG=7.7.0 docker compose up -d
 - アプリの cron はコンテナ内で動作するため、複数台で起動しないこと
 - `3000` 番ポートは `127.0.0.1` にのみ公開し、直接インターネットへ出さないこと
 - `.env.prod` は Git にコミットしないこと
-- 自宅サーバのIPが変動しても Cloudflare Tunnel なら影響を受けない
 - 自宅サーバの停止・再起動に備えて `restart: unless-stopped` を設定済み
