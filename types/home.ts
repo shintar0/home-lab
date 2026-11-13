@@ -8,6 +8,4 @@ export type HomeCounts = {
 	movie: number;
 	/** スポット数 */
 	spot: number;
-	/** メール通知ブラックリスト数 */
-	mailBlacklist: number;
 };

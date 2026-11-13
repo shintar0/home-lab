@@ -155,14 +155,6 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "📧 mail",
-					include: ["server/**/mail/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
 					name: "🎤 karaoke",
 					include: ["server/**/karaoke/**/*.test.ts"],
 					fileParallelism: true,

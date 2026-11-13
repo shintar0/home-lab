@@ -3,30 +3,14 @@ import logger from "../../logger.js";
 import { createDaysRepository } from "../../repositories/anniversary/days.repository.js";
 import { createSettingsRepository } from "../../repositories/common/settings.repository.js";
 import { createChildrenRepository } from "../../repositories/growth/children.repository.js";
-import { createMailBlacklistRepository } from "../../repositories/mail/mailBlacklist.repository.js";
-import { createNotifiedMailRepository } from "../../repositories/mail/notifiedMail.repository.js";
-import { createSubjectFilterRepository } from "../../repositories/mail/subjectFilter.repository.js";
 import { createRecommendationRepository } from "../../repositories/recipe/recommendation.repository.js";
 import {
 	executeAnniversaryJob,
 	executeDinnerRecommendationJob,
-	executeGmailNotificationJob,
 	executeGrowthJob,
 	executeMoneyJob,
 	executePollenForecastJob,
 } from "../../services/notify/notify.service.js";
-
-export const sendMinutelyNotification = async (): Promise<void> => {
-	const result = await Promise.all([
-		executeGmailNotificationJob(
-			createSettingsRepository(db),
-			createNotifiedMailRepository(db),
-			createMailBlacklistRepository(db),
-			createSubjectFilterRepository(db),
-		),
-	]);
-	logger.info("Minutely notification job result:", result);
-};
 
 export const runDaily0900Jobs = async () => {
 	const settingsRepo = createSettingsRepository(db);

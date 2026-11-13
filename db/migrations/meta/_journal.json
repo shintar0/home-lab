@@ -463,6 +463,13 @@
 			"when": 1779240705792,
 			"tag": "0065_remove_password",
 			"breakpoints": true
+		},
+		{
+			"idx": 66,
+			"version": "7",
+			"when": 1794582832670,
+			"tag": "0066_remove_mail",
+			"breakpoints": true
 		}
 	]
 }

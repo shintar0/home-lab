@@ -16,7 +16,6 @@ home-lab は家庭内で利用する複数の管理機能を一つのアプリ�
 | Growth | 子どもの成長曲線（身長・体重） |
 | Karaoke | カラオケ持ち曲管理 |
 | Mahjong | 麻雀スコア管理 |
-| Mail | メール送受信 |
 | Manga | 漫画管理 |
 | Money | 家計簿管理 |
 | Movie | 動画管理 |
@@ -81,8 +80,7 @@ Express サーバーがフロントエンドのビルド成果物（`dist-fronte
     - `web.md`: Web（フロントエンド）設計
 - `node_modules/`: 依存パッケージ（bun管理）
 - `public/`: ファビコン・Web App Manifestなどのフロント静的ファイル
-- `scripts/`
-    - `get_token.ts`: GoogleAPIのリフレッシュトークン取得スクリプト
+- `scripts/`: 開発用スクリプト
 - `server/`: Expressのコード
 - `src/`: Vue3のコード
 - `types/`: DB/APIのインターフェースの型定義

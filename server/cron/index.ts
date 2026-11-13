@@ -1,5 +1,4 @@
 import { registerDailyCron } from "./daily.js";
-import { registerMinutelyCron } from "./minutely.js";
 
 /**
  * cronジョブを実行し、完了後に同期GCでメモリを解放するラッパー
@@ -14,6 +13,5 @@ export async function runWithGC(fn: () => Promise<unknown>): Promise<void> {
 }
 
 export function registerCrons() {
-	registerMinutelyCron();
 	registerDailyCron();
 }
