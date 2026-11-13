@@ -31,6 +31,10 @@ RUN bun run build
 # ========================================
 FROM oven/bun:1 AS production
 
+# GHCR のパッケージとリポジトリを紐付けるためのラベル
+LABEL org.opencontainers.image.source="https://github.com/shintar0/home-lab"
+LABEL org.opencontainers.image.description="Home lab web application"
+
 # BuildKitキャッシュマウントでaptキャッシュを永続化（ffmpegのフルインストールを回避）
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \

@@ -33,6 +33,25 @@ fly secrets list --app home-lab
 > `NODE_ENV=production` と `PORT=3000` は `fly.toml` の `[env]` セクションに記載済みのため、  
 > secrets 登録は不要です。
 
+## 自宅サーバの Secrets 管理
+
+自宅サーバでは `.env.prod` に環境変数をまとめて管理し、Docker Compose の `env_file` で読み込みます。
+
+```bash
+cp .env.prod.example .env.prod
+chmod 600 .env.prod
+```
+
+- `.env.prod` は **Git にコミットしないこと**
+- `APP_BASE_URL`、`RP_ID`、`RP_ORIGIN` は公開ドメインに合わせて設定する
+- コンテナイメージ取得のため、`read:packages` 権限の Personal Access Token で GHCR にログインする
+
+```bash
+echo "<GitHub PAT>" | docker login ghcr.io -u <GitHubユーザー名> --password-stdin
+```
+
+詳細は [自宅サーバでの運用](./self-hosting.md) を参照してください。
+
 ## CI/CD の Secrets 管理（GitHub Actions）
 
 GitHub Actions ワークフロー（`.github/workflows/deploy.yaml`）で使用する Secrets は  

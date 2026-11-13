@@ -35,6 +35,10 @@
 - 環境変数（Secrets）は `flyctl secrets set` で登録
 - 無料枠（256MB RAM）で動作
 
+> 自宅サーバへの段階移行を進めています。コンテナイメージは GHCR にも公開しており、
+> 将来的に Cloudflare Tunnel 経由で自宅サーバのコンテナへ切り替える予定です。
+> 詳細は [自宅サーバでの運用](./self-hosting.md) を参照してください。
+
 ### Supabase
 
 - **PostgreSQL**: アプリのメインデータベース
@@ -100,10 +104,12 @@
 ## デプロイフロー
 
 ```
-git tag v* → GitHub Actions
+main ブランチへの push → GitHub Actions
     ↓
-1. bun run db:migrate:ci    # Supabase へのマイグレーション
-2. fly deploy            # Fly.io へのコンテナデプロイ
+1. semantic-release       # バージョン・CHANGELOG・Release の自動生成
+2. bun run db:migrate:ci  # Supabase へのマイグレーション
+3. GHCR へイメージを push  # ghcr.io/shintar0/home-lab
+4. fly deploy             # Fly.io へのコンテナデプロイ（移行完了まで）
 ```
 
 詳細は [デプロイ手順](./deploy.md) を参照。

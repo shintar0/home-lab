@@ -10,8 +10,11 @@
 | ---- | ---- | ---- |
 | DB | Supabase (PostgreSQL) | 無料枠 |
 | API + WEB | Fly.io (コンテナ 1 台) | 無料枠 / 256MB RAM |
+| コンテナイメージ | GitHub Container Registry (GHCR) | 自宅サーバ移行用 |
 
 バックエンド (Express) がフロントエンド (Vue) の静的ファイルも配信する構成。
+
+> 自宅サーバへの移行を段階的に進めています。詳細は [自宅サーバでの運用](./self-hosting.md) を参照してください。
 
 ---
 
@@ -21,7 +24,11 @@
 
 1. **Semantic Release**（コミットメッセージを解析してバージョン管理・CHANGELOG・GitHub Release を自動生成）
 2. DB マイグレーション（`bun run db:migrate:ci`）
-3. Fly.io へのデプロイ（`flyctl deploy --ha=false --remote-only`）
+3. GHCR へのコンテナイメージ push（`ghcr.io/shintar0/home-lab`）
+4. Fly.io へのデプロイ（`flyctl deploy --ha=false --remote-only`）
+
+GHCR には `latest`、リリースバージョン、`sha-<commit>` のタグが push されます。
+自宅サーバではこのイメージを `docker compose pull` で取得して更新します。
 
 ### 手順
 
@@ -113,3 +120,17 @@ curl https://home-lab.fly.dev/api/health
 # ログの確認
 fly logs
 ```
+
+---
+
+## 自宅サーバへのデプロイ（準備中）
+
+自宅サーバでは GHCR のイメージを手動で取得して更新します。
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+初回セットアップ、Cloudflare Tunnel、WebAuthn の注意点などは
+[自宅サーバでの運用](./self-hosting.md) を参照してください。
