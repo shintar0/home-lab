@@ -1,3 +1,14 @@
+## [7.7.1](https://github.com/shintar0/home-lab/compare/v7.7.0...v7.7.1) (2026-11-14)
+
+### 🐛 バグ修正
+
+* FIX: swiper/cssのside-effect importの型エラーを解消 ([6116c78](https://github.com/shintar0/home-lab/commit/6116c7824a21b9459a006654544730ed63aa982b))
+
+### 🔥 コード削除
+
+* Check bun package updatesの停止 [no-deploy] ([a517298](https://github.com/shintar0/home-lab/commit/a5172980f46f0eb99914d6acd02f1f90a966b72b))
+* Gmail連携とMail機能の削除 ([d351ca5](https://github.com/shintar0/home-lab/commit/d351ca547a6db3ef7caaf9ba0dd5c664553c1e08))
+
 ## [7.7.0](https://github.com/shintar0/home-lab/compare/v7.6.3...v7.7.0) (2026-11-13)
 
 ### ✨ 新機能
