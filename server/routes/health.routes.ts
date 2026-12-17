@@ -2,8 +2,8 @@ import { type Request, type Response, Router } from "express";
 
 const router: Router = Router();
 
-// Fly.io のヘルスチェック用エンドポイント
-router.get("/health", (_: Request, res: Response) => {
+// ヘルスチェック用エンドポイント（/api/health で公開する）
+router.get("/", (_: Request, res: Response) => {
 	res.json({ status: "ok" });
 });
 
