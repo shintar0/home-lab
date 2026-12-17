@@ -23,6 +23,11 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 # ソースコードをコピー
 COPY . .
 
+# 自宅サーバ向けに認証を無効化したフロントエンドをビルドする場合は true を渡す
+# 例: docker build --build-arg VITE_AUTH_BYPASS=true .
+ARG VITE_AUTH_BYPASS=""
+ENV VITE_AUTH_BYPASS=$VITE_AUTH_BYPASS
+
 # フロントエンド（→ dist-frontend/）とバックエンド（→ dist-backend/）をビルド
 RUN bun run build
 

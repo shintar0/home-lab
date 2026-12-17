@@ -107,6 +107,19 @@ IMAGE_TAG=7.7.0 docker compose up -d
 
 ロールバックする場合は、`IMAGE_TAG` に `sha-<commit>` を指定して同じ手順を実行します。
 
+## 認証を無効にする（LAN 内専用）
+
+自宅サーバを LAN 内だけで使う場合は、認証を無効にしてビルドできる。
+
+```bash
+docker build --build-arg VITE_AUTH_BYPASS=true -t ghcr.io/shintar0/home-lab:local .
+```
+
+`.env.prod` に `AUTH_BYPASS=true` を設定する。起動時に警告ログが出る。
+
+- 認証を無効にすると、URL を知っていれば誰でも操作できる。**外部公開する構成では使わないこと**
+- GHCR に公開するイメージは従来どおり認証ありでビルドされる（Fly.io 用）
+
 ## WebAuthn（パスキー）の注意
 
 パスキーは `RP_ID` に紐づきます。Fly.io の `home-lab.fly.dev` から別ドメインへ移行すると、既存のパスキーは利用できません。
