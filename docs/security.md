@@ -7,31 +7,18 @@
 | `.env.dev` | ローカル開発用 | ✅ 管理あり（機密情報なし） |
 | `.env.prod` | 本番用（ローカルから直接デプロイ時のみ使用） | ❌ `.gitignore` 対象 |
 
-## 本番環境の Secrets 管理（Fly.io）
+## 本番環境の Secrets 管理（自宅サーバ）
 
-本番環境の機密情報は `flyctl secrets` で Fly.io に登録します。  
-`.env.prod` ファイルはローカルの手動デプロイ時にのみ使用し、**git には絶対にコミットしないこと**。
+本番の機密情報は自宅サーバの `~/Documents/home-lab-runtime/.env.prod`（600）で管理します。
+**git には絶対にコミットしないこと**。
 
-### Secrets の登録
+DB とストレージのローカル資格情報は同ディレクトリの `.env` にあります。
 
-```bash
-flyctl secrets set \
-  POSTGRES_HOST="<session-pooler-host>" \
-  POSTGRES_PORT="5432" \
-  POSTGRES_USER="<supabase-user>" \
-  POSTGRES_PASSWORD="<your-password>" \
-  POSTGRES_DB="postgres" \
-  POSTGRES_SSL="true"
-```
-
-### 登録済み Secrets の確認
+### 確認
 
 ```bash
-fly secrets list --app home-lab
+ls -l ~/Documents/home-lab-runtime/.env.prod
 ```
-
-> `NODE_ENV=production` と `PORT=3000` は `fly.toml` の `[env]` セクションに記載済みのため、  
-> secrets 登録は不要です。
 
 ## 自宅サーバの Secrets 管理
 

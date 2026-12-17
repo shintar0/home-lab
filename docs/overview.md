@@ -96,7 +96,6 @@ Express サーバーがフロントエンドのビルド成果物（`dist-fronte
 - `CLAUDE.md`: Claudeへの指示書（`AGENTS.md`へのシンボリックリンク）
 - `Dockerfile`: 本番デプロイ用Dockerfile
 - `drizzle.config.ts`: Drizzle（ORM）設定
-- `fly.toml`: fly（本番用コンテナ実行環境）設定
 - `index.html`: エントリポイント
 - `lefthook.yaml`: lefthook（githook）用設定
 - `package.json`: 依存パッケージ・スクリプト定義
