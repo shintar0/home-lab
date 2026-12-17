@@ -20,20 +20,22 @@
             │
             ▼
 ┌───────────────────┐     ┌───────────────────────┐
-│  Supabase         │     │  Cloudflare           │
-│  - PostgreSQL DB  │     │  - R2 (ストレージ)    │
-│  - 認証 (Auth)    │     │  - DNS / CDN          │
+│  Postgres         │     │  SeaweedFS            │
+│  - ローカル DB    │     │  - S3 互換ストレージ  │
 └───────────────────┘     └───────────────────────┘
 ```
 
 ## 各コンポーネントの役割
 
-### Fly.io（コンテナ実行環境）
+### 自宅サーバ（コンテナ実行環境）
 
 - Express + Vue SPA をひとつのコンテナで実行
-- `fly.toml` で設定管理
-- 環境変数（Secrets）は `flyctl secrets set` で登録
-- 無料枠（256MB RAM）で動作
+- Docker Compose で管理（`home-lab-runtime/compose.yaml`）
+- 環境変数は `.env.prod` で管理
+- LAN 内専用のため認証は無効（`AUTH_BYPASS=true`）
+
+> Fly.io からの移行は 2026-12-17 に完了し、Fly のアプリは削除済み。
+> 詳細は [自宅サーバでの運用](./self-hosting.md) を参照してください。
 
 ### Supabase
 
@@ -100,10 +102,10 @@
 ## デプロイフロー
 
 ```
-git tag v* → GitHub Actions
+main ブランチへの push → GitHub Actions
     ↓
-1. bun run db:migrate:ci    # Supabase へのマイグレーション
-2. fly deploy            # Fly.io へのコンテナデプロイ
+1. semantic-release       # バージョン・CHANGELOG・Release の自動生成
+2. GHCR へイメージを push  # ghcr.io/shintar0/home-lab
 ```
 
 詳細は [デプロイ手順](./deploy.md) を参照。

@@ -11,7 +11,6 @@
 		"build:frontend": "vite build",
 		"build:backend": "tsc -p tsconfig.backend.json",
 		"start": "bun --smol --env-file .env.prod dist-backend/server/index.js",
-		"deploy:prod": "fly deploy --ha=false --remote-only",
 		"db:generate": "drizzle-kit generate --name",
 		"db:generate:custom": "drizzle-kit generate --custom --name",
 		"db:push": "drizzle-kit push",

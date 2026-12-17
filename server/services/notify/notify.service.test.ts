@@ -44,6 +44,7 @@ describe("notify.service", () => {
 		vi.unstubAllGlobals();
 		vi.useRealTimers();
 		delete process.env.SLACK_WEBHOOK_URL;
+		delete process.env.APP_BASE_URL;
 	});
 
 	describe("executeMoneyJob", () => {
@@ -63,6 +64,18 @@ describe("notify.service", () => {
 			expect(fetchMock).toHaveBeenCalledOnce();
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("第二月曜日");
+		});
+
+		it("APP_BASE_URL が設定されている場合 → 通知リンクにそのURLを使用する", async () => {
+			process.env.APP_BASE_URL = "https://example.com/";
+			vi.useFakeTimers();
+			vi.setSystemTime(new Date("2026-03-09T09:00:00"));
+
+			const { mockSettingsRepo } = createDefaultMocks();
+			await executeMoneyJob(mockSettingsRepo);
+
+			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+			expect(body.text).toContain("https://example.com/money/edit");
 		});
 
 		it("第二月曜日でない場合（通常の月曜日）→ Slackを呼ばずに executed:false を返す", async () => {

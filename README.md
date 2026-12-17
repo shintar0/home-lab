@@ -1,4 +1,4 @@
-# [home-lab](https://home-lab.fly.dev/)
+# [home-lab](http://192.168.11.33:3100/)
 
 ![bun](https://img.shields.io/badge/bun-1.3.13-FBF0DF?logo=bun)
 ![Vue](https://img.shields.io/badge/Vue-3.5.31-42b883?logo=vue.js)
@@ -13,8 +13,7 @@
 ![Vite](https://img.shields.io/badge/Vite-8.0.2-646CFF?logo=vite)
 ![VSCode](https://img.shields.io/badge/VSCode-IDE-007ACC?logo=visualstudiocode)
 ![DevContainer](https://img.shields.io/badge/DevContainer-Node%2020-blue?logo=docker)
-![Fly.io](https://img.shields.io/badge/Fly.io-0.4.27-240579?logo=flydotio)
-![Supabase](https://img.shields.io/badge/Supabase-Database-3ECF8E?logo=supabase)
-![Cloudflare](https://img.shields.io/badge/Cloudflare-Storage-F6821F?logo=cloudflare)
+![Postgres](https://img.shields.io/badge/Postgres-17-336791?logo=postgresql)
+![SeaweedFS](https://img.shields.io/badge/SeaweedFS-S3-2E7D32)
 
 ![top-image](public/sample/image.png)

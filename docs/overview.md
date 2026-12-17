@@ -37,7 +37,8 @@ home-lab は家庭内で利用する複数の管理機能を一つのアプリ�
 | DB | PostgreSQL（Supabase） | 17 |
 | Linter / Formatter | Biome | 2.x |
 | Git フック | Lefthook | 2.x |
-| コンテナ実行環境 | Fly.io | - |
+| コンテナ実行環境 | Fly.io / 自宅サーバ（移行準備中） | - |
+| コンテナレジストリ | GitHub Container Registry (GHCR) | - |
 | ストレージ | Cloudflare R2 など | - |
 
 ## モノリシック構成
@@ -74,6 +75,7 @@ Express サーバーがフロントエンドのビルド成果物（`dist-fronte
     - `architecture.md`: システムアーキテクチャ詳細
     - `dev.md`: 開発ガイド（起動・テスト・DB操作など）
     - `deploy.md`: デプロイ手順
+    - `self-hosting.md`: 自宅サーバでの運用（GHCR / Compose）
     - `security.md`: セキュリティ・Secrets管理
     - `api.md`: API設計
     - `db.md`: DB設計
@@ -94,7 +96,6 @@ Express サーバーがフロントエンドのビルド成果物（`dist-fronte
 - `CLAUDE.md`: Claudeへの指示書（`AGENTS.md`へのシンボリックリンク）
 - `Dockerfile`: 本番デプロイ用Dockerfile
 - `drizzle.config.ts`: Drizzle（ORM）設定
-- `fly.toml`: fly（本番用コンテナ実行環境）設定
 - `index.html`: エントリポイント
 - `lefthook.yaml`: lefthook（githook）用設定
 - `package.json`: 依存パッケージ・スクリプト定義

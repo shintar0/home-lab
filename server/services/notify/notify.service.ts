@@ -21,6 +21,13 @@ import {
 } from "../../utils/date.js";
 import { getSettingByKey } from "../common/settings.service.js";
 
+/**
+ * 通知メッセージに記載するアプリの公開URL
+ * 自宅サーバでは APP_BASE_URL で切り替える
+ */
+const getAppBaseUrl = (): string =>
+	(process.env.APP_BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+
 /** 各ジョブの実行結果を表す型 */
 export type NotifyJobResult = {
 	job: string;
@@ -78,7 +85,7 @@ export const executeAnniversaryJob = async (
 	const nameList = todayAnniversaries
 		.map((item) => `・${item.day.name}`)
 		.join("\n");
-	const text = `🎉 今日は記念日です！\n${nameList}\n<https://home-lab.fly.dev/anniversary|アプリを開く>`;
+	const text = `🎉 今日は記念日です！\n${nameList}\n<${getAppBaseUrl()}/anniversary|アプリを開く>`;
 	await postToSlack(text);
 	return {
 		job: "anniversary",
@@ -112,7 +119,7 @@ export const executeMoneyJob = async (
 			message: "今日は毎月第二月曜日ではありません",
 		};
 	}
-	const text = `💰 今日は毎月第二月曜日です。先月分の収支を入力してください。\n<https://home-lab.fly.dev/money/edit|アプリを開く>`;
+	const text = `💰 今日は毎月第二月曜日です。先月分の収支を入力してください。\n<${getAppBaseUrl()}/money/edit|アプリを開く>`;
 	await postToSlack(text);
 	return {
 		job: "money",
@@ -160,7 +167,7 @@ export const executeGrowthJob = async (
 		const isBirthDay = isBirthday(child.birth_date);
 		if (isBirthDay) {
 			const age = getAge(child.birth_date);
-			const text = `🎉 ${child.name}${honorificTitle}は${age}歳の誕生日です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
+			const text = `🎉 ${child.name}${honorificTitle}は${age}歳の誕生日です！\n<${getAppBaseUrl()}/growth/${child.id}|アプリを開く>`;
 			await postToSlack(text);
 			return {
 				job: "growth",
@@ -174,7 +181,7 @@ export const executeGrowthJob = async (
 			const monthlyAge = getMonthlyAge(child.birth_date);
 			// 祝福対象の月齢か判定
 			if (targetMonths.includes(monthlyAge)) {
-				const text = `🎉 ${child.name}${honorificTitle}は生後${monthlyAge}ヶ月です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
+				const text = `🎉 ${child.name}${honorificTitle}は生後${monthlyAge}ヶ月です！\n<${getAppBaseUrl()}/growth/${child.id}|アプリを開く>`;
 				await postToSlack(text);
 				return {
 					job: "growth",
@@ -187,7 +194,7 @@ export const executeGrowthJob = async (
 		const daysSinceBirth = getElapsedDays(child.birth_date);
 		// 祝福対象の日齢か判定
 		if (targetDays.includes(daysSinceBirth)) {
-			const text = `🎉 ${child.name}${honorificTitle}は生後${daysSinceBirth}日です！\n<https://home-lab.fly.dev/growth/${child.id}|アプリを開く>`;
+			const text = `🎉 ${child.name}${honorificTitle}は生後${daysSinceBirth}日です！\n<${getAppBaseUrl()}/growth/${child.id}|アプリを開く>`;
 			await postToSlack(text);
 			return {
 				job: "growth",
@@ -239,7 +246,7 @@ export const executeDinnerRecommendationJob = async (
 			return `${i + 1}. ${r.menu_name}（${days}）`;
 		})
 		.join("\n");
-	const text = `🍽️ 今夜のおすすめ晩御飯はこちら！\n${menuList}\n<https://home-lab.fly.dev/recipe|アプリを開く>`;
+	const text = `🍽️ 今夜のおすすめ晩御飯はこちら！\n${menuList}\n<${getAppBaseUrl()}/recipe|アプリを開く>`;
 	await postToSlack(text);
 	return {
 		job: "dinnerRecommendation",

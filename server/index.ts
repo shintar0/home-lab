@@ -63,6 +63,11 @@ app.listen(PORT, () => {
 	logger.info(`Backend server running on http://localhost:${PORT}`);
 	logger.info(`Environment: ${isProduction ? "production" : "development"}`);
 	logger.info(`Version: ${version}`);
+	if (process.env.AUTH_BYPASS === "true") {
+		logger.warn(
+			"AUTH_BYPASS=true: セッション認証を無効化しています。LAN 内専用の構成でのみ使用してください。",
+		);
+	}
 });
 
 // cron

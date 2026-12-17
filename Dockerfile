@@ -23,6 +23,11 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 # ソースコードをコピー
 COPY . .
 
+# 自宅サーバ向けに認証を無効化したフロントエンドをビルドする場合は true を渡す
+# 例: docker build --build-arg VITE_AUTH_BYPASS=true .
+ARG VITE_AUTH_BYPASS=""
+ENV VITE_AUTH_BYPASS=$VITE_AUTH_BYPASS
+
 # フロントエンド（→ dist-frontend/）とバックエンド（→ dist-backend/）をビルド
 RUN bun run build
 
@@ -30,6 +35,10 @@ RUN bun run build
 # 本番ステージ: 最小限のファイルのみ含む軽量イメージ
 # ========================================
 FROM oven/bun:1 AS production
+
+# GHCR のパッケージとリポジトリを紐付けるためのラベル
+LABEL org.opencontainers.image.source="https://github.com/shintar0/home-lab"
+LABEL org.opencontainers.image.description="Home lab web application"
 
 # BuildKitキャッシュマウントでaptキャッシュを永続化（ffmpegのフルインストールを回避）
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \

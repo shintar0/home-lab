@@ -7,31 +7,37 @@
 | `.env.dev` | ローカル開発用 | ✅ 管理あり（機密情報なし） |
 | `.env.prod` | 本番用（ローカルから直接デプロイ時のみ使用） | ❌ `.gitignore` 対象 |
 
-## 本番環境の Secrets 管理（Fly.io）
+## 本番環境の Secrets 管理（自宅サーバ）
 
-本番環境の機密情報は `flyctl secrets` で Fly.io に登録します。  
-`.env.prod` ファイルはローカルの手動デプロイ時にのみ使用し、**git には絶対にコミットしないこと**。
+本番の機密情報は自宅サーバの `~/Documents/home-lab-runtime/.env.prod`（600）で管理します。
+**git には絶対にコミットしないこと**。
 
-### Secrets の登録
+DB とストレージのローカル資格情報は同ディレクトリの `.env` にあります。
 
-```bash
-flyctl secrets set \
-  POSTGRES_HOST="<session-pooler-host>" \
-  POSTGRES_PORT="5432" \
-  POSTGRES_USER="<supabase-user>" \
-  POSTGRES_PASSWORD="<your-password>" \
-  POSTGRES_DB="postgres" \
-  POSTGRES_SSL="true"
-```
-
-### 登録済み Secrets の確認
+### 確認
 
 ```bash
-fly secrets list --app home-lab
+ls -l ~/Documents/home-lab-runtime/.env.prod
 ```
 
-> `NODE_ENV=production` と `PORT=3000` は `fly.toml` の `[env]` セクションに記載済みのため、  
-> secrets 登録は不要です。
+## 自宅サーバの Secrets 管理
+
+自宅サーバでは `.env.prod` に環境変数をまとめて管理し、Docker Compose の `env_file` で読み込みます。
+
+```bash
+cp .env.prod.example .env.prod
+chmod 600 .env.prod
+```
+
+- `.env.prod` は **Git にコミットしないこと**
+- `APP_BASE_URL`、`RP_ID`、`RP_ORIGIN` は公開ドメインに合わせて設定する
+- コンテナイメージ取得のため、`read:packages` 権限の Personal Access Token で GHCR にログインする
+
+```bash
+echo "<GitHub PAT>" | docker login ghcr.io -u <GitHubユーザー名> --password-stdin
+```
+
+詳細は [自宅サーバでの運用](./self-hosting.md) を参照してください。
 
 ## CI/CD の Secrets 管理（GitHub Actions）
 

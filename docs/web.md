@@ -200,7 +200,7 @@ URL クエリ（`?url=...&title=...`）があれば即 OGP 取得、なければ
 | URL | 下記の JavaScript をそのまま入力 |
 
 ```
-javascript:window.open('https://home-lab.fly.dev/share-handler?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title))
+javascript:window.open('http://192.168.11.33:3100/share-handler?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title))
 ```
 
 4. 登録したいページでそのブックマークをクリックすると `/share-handler` が開く

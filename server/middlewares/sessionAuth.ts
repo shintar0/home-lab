@@ -3,7 +3,6 @@ import { UnauthorizedError } from "../errors/UnauthorizedError.js";
 import * as tokenService from "../services/authentication/token.service.js";
 
 const isAuthBypassEnabled = process.env.AUTH_BYPASS === "true";
-const isProduction = process.env.NODE_ENV === "production";
 
 /**
  * セッション認証ミドルウェア（CUD操作用）
@@ -15,8 +14,9 @@ export const sessionAuth = async (
 	next: NextFunction,
 ): Promise<void> => {
 	try {
-		// 検証環境向け: 明示的に AUTH_BYPASS=true の場合はセッション認証をスキップする
-		if (isAuthBypassEnabled && !isProduction) {
+		// AUTH_BYPASS=true の場合はセッション認証をスキップする
+		// 自宅サーバ（LAN 内専用）のように、外部公開しない構成でのみ使用する
+		if (isAuthBypassEnabled) {
 			return next();
 		}
 
