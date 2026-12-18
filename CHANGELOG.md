@@ -1,3 +1,9 @@
+## [7.7.2](https://github.com/shintar0/home-lab/compare/v7.7.1...v7.7.2) (2026-12-18)
+
+### 🔥 コード削除
+
+* 自宅サーバ移行に伴いSupabase依存を削除 ([effb3c6](https://github.com/shintar0/home-lab/commit/effb3c6aaa18edd270346a69bf25123b4963c1f9))
+
 ## [7.7.1](https://github.com/shintar0/home-lab/compare/v7.7.0...v7.7.1) (2026-11-14)
 
 ### 🐛 バグ修正
