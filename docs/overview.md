@@ -34,12 +34,12 @@ home-lab は家庭内で利用する複数の管理機能を一つのアプリ�
 | CSS フレームワーク | TailwindCSS + daisyUI | 4.x / 5.x |
 | ビルドツール | Vite | 8.x |
 | ORM | Drizzle | 0.x |
-| DB | PostgreSQL（Supabase） | 17 |
+| DB | PostgreSQL（自宅サーバのコンテナ） | 17 |
 | Linter / Formatter | Biome | 2.x |
 | Git フック | Lefthook | 2.x |
-| コンテナ実行環境 | Fly.io / 自宅サーバ（移行準備中） | - |
+| コンテナ実行環境 | 自宅サーバ（Docker Compose） | - |
 | コンテナレジストリ | GitHub Container Registry (GHCR) | - |
-| ストレージ | Cloudflare R2 など | - |
+| ストレージ | SeaweedFS（S3 互換、自宅サーバ） | - |
 
 ## モノリシック構成
 
@@ -47,9 +47,9 @@ home-lab は家庭内で利用する複数の管理機能を一つのアプリ�
 Express サーバーがフロントエンドのビルド成果物（`dist-frontend/`）を静的ファイルとして配信します。
 
 ```
-[ブラウザ] ←→ [Express + Vue SPA] ←→ [Supabase (PostgreSQL)]
+[ブラウザ] ←→ [Express + Vue SPA] ←→ [PostgreSQL（自宅サーバ）]
                     ↕
-             [Cloudflare / 外部サービス]
+             [SeaweedFS（自宅サーバ）]
 ```
 
 ## Directories & Files

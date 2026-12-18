@@ -1,7 +1,7 @@
 import { defineConfig } from "drizzle-kit";
 
-// Supabase への接続は SSL 必須のため POSTGRES_SSL 環境変数で制御する
-// ssl を単なる boolean ではなく、検証スキップの設定にする
+// ローカル Postgres は SSL を使わない
+// 将来リモートの DB へ接続する場合のみ POSTGRES_SSL=true にする
 const ssl =
 	process.env.POSTGRES_SSL === "true" ? { rejectUnauthorized: false } : false;
 

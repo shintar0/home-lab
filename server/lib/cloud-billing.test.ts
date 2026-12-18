@@ -3,7 +3,6 @@ import {
 	fetchAllBillingData,
 	fetchCloudflareR2Data,
 	fetchFlyMeterData,
-	fetchSupabaseData,
 } from "./cloud-billing.js";
 
 vi.mock("./logger.js", () => ({
@@ -27,8 +26,6 @@ describe("cloud-billing.lib", () => {
 		delete process.env.FLY_API_TOKEN;
 		delete process.env.CLOUDFLARE_ACCOUNT_ID;
 		delete process.env.CLOUDFLARE_API_TOKEN;
-		delete process.env.SUPABASE_PROJECT_REF;
-		delete process.env.SUPABASE_API_KEY;
 	});
 
 	describe("fetchFlyMeterData", () => {
@@ -177,91 +174,11 @@ describe("cloud-billing.lib", () => {
 		});
 	});
 
-	describe("fetchSupabaseData", () => {
-		it("環境変数が設定されていない場合、null を返す", async () => {
-			const result = await fetchSupabaseData();
-			expect(result).toBeNull();
-		});
-
-		it("Supabase Management API から使用状況を取得できる", async () => {
-			process.env.SUPABASE_PROJECT_REF = "test-project";
-			process.env.SUPABASE_API_KEY = "test-key";
-			fetchMock.mockResolvedValue({
-				ok: true,
-				json: async () => ({
-					usage: [
-						{ metric: "db_size", usage: 1024 * 1024 * 100 },
-						{ metric: "storage_size", usage: 1024 * 1024 * 500 },
-					],
-				}),
-			});
-
-			const result = await fetchSupabaseData();
-
-			expect(result).toEqual({
-				database: { usageBytes: 1024 * 1024 * 100 },
-				storage: { usageBytes: 1024 * 1024 * 500 },
-				totalCost: 0,
-			});
-		});
-
-		it("API がエラーを返す場合、null を返す", async () => {
-			process.env.SUPABASE_PROJECT_REF = "test-project";
-			process.env.SUPABASE_API_KEY = "test-key";
-			fetchMock.mockResolvedValue({
-				ok: false,
-				status: 403,
-			});
-
-			const result = await fetchSupabaseData();
-
-			expect(result).toBeNull();
-		});
-
-		it("APIレスポンスが無効な場合、デフォルト値を返す", async () => {
-			process.env.SUPABASE_PROJECT_REF = "test-project";
-			process.env.SUPABASE_API_KEY = "test-key";
-			fetchMock.mockResolvedValue({
-				ok: true,
-				json: async () => ({}),
-			});
-
-			const result = await fetchSupabaseData();
-
-			expect(result).toEqual({
-				database: { usageBytes: 0 },
-				storage: { usageBytes: 0 },
-				totalCost: 0,
-			});
-		});
-
-		it("usage 配列が存在しない場合、デフォルト値を返す", async () => {
-			process.env.SUPABASE_PROJECT_REF = "test-project";
-			process.env.SUPABASE_API_KEY = "test-key";
-			fetchMock.mockResolvedValue({
-				ok: true,
-				json: async () => ({
-					usage: [{ metric: "other_metric", usage: 1000 }],
-				}),
-			});
-
-			const result = await fetchSupabaseData();
-
-			expect(result).toEqual({
-				database: { usageBytes: 0 },
-				storage: { usageBytes: 0 },
-				totalCost: 0,
-			});
-		});
-	});
-
 	describe("fetchAllBillingData", () => {
 		it("すべてのクラウドサービスからデータを取得できる", async () => {
 			process.env.FLY_API_TOKEN = "fly-token";
 			process.env.CLOUDFLARE_ACCOUNT_ID = "cf-account";
 			process.env.CLOUDFLARE_API_TOKEN = "cf-token";
-			process.env.SUPABASE_PROJECT_REF = "sb-project";
-			process.env.SUPABASE_API_KEY = "sb-key";
 
 			let callCount = 0;
 			fetchMock.mockImplementation(async () => {
@@ -288,20 +205,11 @@ describe("cloud-billing.lib", () => {
 						}),
 					};
 				}
-				if (callCount === 2) {
-					// Cloudflare
-					return {
-						ok: true,
-						json: async () => ({
-							result: [{ name: "bucket" }],
-						}),
-					};
-				}
-				// Supabase
+				// Cloudflare
 				return {
 					ok: true,
 					json: async () => ({
-						usage: [{ metric: "db_size", usage: 1000 }],
+						result: [{ name: "bucket" }],
 					}),
 				};
 			});
@@ -313,7 +221,6 @@ describe("cloud-billing.lib", () => {
 				totalCost: 10,
 			});
 			expect(result.cloudflare).not.toBeNull();
-			expect(result.supabase).not.toBeNull();
 			expect(result.totalCost).toBe(10);
 		});
 	});
