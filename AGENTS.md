@@ -62,7 +62,7 @@
 - drizzleを利用している。
 - そのためテーブル定義に追加・変更を行う場合はスキーマファイルを編集してください。
 - migrationはdrizzle-kitを利用して自動生成するので、copilot側では直接編集しないでください。`bun run db:generate <migration_name>`コマンドで生成できます。
-- supabaseを利用している都合上、スキーマ名は予約語（すでにsupabaseが利用しているschema名）と被らないようにしてください。
+- スキーマ名は PostgreSQL の予約スキーマ（`pg_catalog` など）や既存スキーマと被らないようにしてください。
 - created_at（作成日時）とupdated_at（更新日時）は原則すべてのテーブルに入れてください。
 - updated_atは自動で更新するようにはなっていないので、PUT（更新）時に明示的に設定する必要があります。
 - テーブルの作り直しやデータ移行を伴うマイグレーションが必要な場合は、ORMの自動生成だけでは対応できないため、カスタムマイグレーションファイルを作成すること。（参考: [custom-migrations](https://orm.drizzle.team/docs/drizzle-kit-generate#custom-migrations)）

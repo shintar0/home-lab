@@ -1,8 +1,8 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
-// Supabase などの外部 DB は SSL 必須のため POSTGRES_SSL で切り替える
-// 自宅サーバのローカル Postgres では false にする
+// 自宅サーバのローカル Postgres は SSL を使わない
+// 将来リモートの DB へ接続する場合のみ POSTGRES_SSL=true にする
 const ssl =
 	process.env.POSTGRES_SSL === "true" ? { rejectUnauthorized: false } : false;
 

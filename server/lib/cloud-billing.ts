@@ -27,23 +27,11 @@ export interface CloudflareR2Data {
 	totalCost: number;
 }
 
-/** Supabase の使用状況 */
-export interface SupabaseData {
-	database: {
-		usageBytes: number; // バイト
-	};
-	storage: {
-		usageBytes: number; // バイト
-	};
-	totalCost: number;
-}
-
 /** 統合された請求情報 */
 export interface BillingData {
 	date: Date;
 	flyIo: FlyMeterData | null;
 	cloudflare: CloudflareR2Data | null;
-	supabase: SupabaseData | null;
 	totalCost: number;
 }
 
@@ -213,102 +201,21 @@ export async function fetchCloudflareR2Data(): Promise<CloudflareR2Data | null> 
 }
 
 /**
- * Supabase の使用状況を取得する
- * @returns Supabase の使用データ
- */
-export async function fetchSupabaseData(): Promise<SupabaseData | null> {
-	const projectRef = process.env.SUPABASE_PROJECT_REF;
-	const supabaseApiKey = process.env.SUPABASE_API_KEY;
-
-	if (!projectRef || !supabaseApiKey) {
-		logger.warn(
-			"SUPABASE_PROJECT_REF または SUPABASE_API_KEY が設定されていません",
-		);
-		return null;
-	}
-
-	try {
-		// Supabase Management API を使用して使用状況を取得
-		const response = await fetch(
-			`https://api.supabase.com/v1/projects/${projectRef}/usage`,
-			{
-				headers: {
-					Authorization: `Bearer ${supabaseApiKey}`,
-					"Content-Type": "application/json",
-				},
-			},
-		);
-
-		if (!response.ok) {
-			logger.error("Supabase API エラー", { status: response.status });
-			return null;
-		}
-
-		const data = (await response.json()) as Record<string, unknown>;
-
-		// APIレスポンスのバリデーション
-		if (!Array.isArray(data.usage)) {
-			logger.warn("Supabase API レスポンスが無効です");
-			// デフォルト値を返す
-			return {
-				database: { usageBytes: 0 },
-				storage: { usageBytes: 0 },
-				totalCost: 0,
-			};
-		}
-
-		// 使用状況メトリクスから db_size と storage_size を抽出
-		const usageArray =
-			(data.usage as Array<{ metric?: string; usage?: number }>) || [];
-
-		let databaseUsageBytes = 0;
-		let storageUsageBytes = 0;
-
-		for (const item of usageArray) {
-			if (item.metric === "db_size") {
-				databaseUsageBytes = item.usage || 0;
-			} else if (item.metric === "storage_size") {
-				storageUsageBytes = item.usage || 0;
-			}
-		}
-
-		logger.info("Supabase 使用状況を取得しました", {
-			databaseUsageBytes,
-			storageUsageBytes,
-		});
-
-		return {
-			database: { usageBytes: databaseUsageBytes },
-			storage: { usageBytes: storageUsageBytes },
-			totalCost: 0, // 実装時に計算
-		};
-	} catch (error) {
-		logger.error("Supabase 情報取得エラー:", error);
-		return null;
-	}
-}
-
-/**
  * すべてのクラウドサービスの請求情報を集約する
  * @returns 統合された請求情報
  */
 export async function fetchAllBillingData(): Promise<BillingData> {
-	const [flyIo, cloudflare, supabase] = await Promise.all([
+	const [flyIo, cloudflare] = await Promise.all([
 		fetchFlyMeterData(),
 		fetchCloudflareR2Data(),
-		fetchSupabaseData(),
 	]);
 
-	const totalCost =
-		(flyIo?.totalCost || 0) +
-		(cloudflare?.totalCost || 0) +
-		(supabase?.totalCost || 0);
+	const totalCost = (flyIo?.totalCost || 0) + (cloudflare?.totalCost || 0);
 
 	return {
 		date: new Date(),
 		flyIo,
 		cloudflare,
-		supabase,
 		totalCost,
 	};
 }

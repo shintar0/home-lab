@@ -123,8 +123,8 @@ DROP TABLE IF EXISTS common.hoge;
 ## seedファイルの実行
 
 ```bash
-## prod
-PGPASSWORD='<your-password>' PGSSLMODE=require psql -h <session-pooler-host> -U <supabase-user> -d postgres -f db/seeds/standard_growth_data.sql
+## prod（自宅サーバ）
+docker exec -i home-lab-postgres psql -U homelab -d homelab < db/seeds/standard_growth_data.sql
 ## dev
 PGPASSWORD=postgres psql -h postgres -U postgres -d postgres -f db/seeds/standard_growth_data.sql
 ```

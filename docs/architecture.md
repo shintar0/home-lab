@@ -37,17 +37,16 @@
 > Fly.io からの移行は 2026-12-17 に完了し、Fly のアプリは削除済み。
 > 詳細は [自宅サーバでの運用](./self-hosting.md) を参照してください。
 
-### Supabase
+### PostgreSQL（自宅サーバ）
 
-- **PostgreSQL**: アプリのメインデータベース
-- **Auth**: 将来的な認証機能の拡張用（現状は顔認証を自前実装）
-- スキーマはアプリ側（Drizzle）で管理し、Supabase の予約スキーマ名（`auth`, `storage` など）とは被らないようにする
+- **PostgreSQL**: アプリのメインデータベース（`home-lab-postgres` コンテナ）
+- 認証はアプリ内で実装しており（顔認証・パスキー）、外部の認証サービスは使わない
+- スキーマはアプリ側（Drizzle）で管理する
 
-### Cloudflare
+### SeaweedFS（自宅サーバ）
 
-- **R2**: 画像・ファイルのオブジェクトストレージ
-- **DNS**: ドメイン管理
-- 各機能で必要に応じて利用
+- **S3 互換ストレージ**: 画像・ファイルのオブジェクトストレージ（`home-lab-storage` コンテナ）
+- メディアとバックアップを保存する
 
 ## ディレクトリ構成
 
@@ -93,7 +92,7 @@
 ```
 1. ブラウザ: GET /api/recipes
 2. Express router → controller → service
-3. Drizzle ORM → Supabase PostgreSQL
+3. Drizzle ORM → PostgreSQL（自宅サーバ）
 4. PostgreSQL → Drizzle → service → controller
 5. Express: JSON レスポンス返却
 6. Vue: データを受け取りコンポーネントを更新
