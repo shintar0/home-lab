@@ -1,3 +1,9 @@
+## [7.8.0](https://github.com/shintar0/home-lab/compare/v7.7.2...v7.8.0) (2026-12-19)
+
+### ✨ 新機能
+
+* FEAT: cronジョブの実行結果をDozzleで追いやすくする ([868fcda](https://github.com/shintar0/home-lab/commit/868fcda082f9d87ffc5fa7c5f46f4730d87b904f))
+
 ## [7.7.2](https://github.com/shintar0/home-lab/compare/v7.7.1...v7.7.2) (2026-12-18)
 
 ### 🔥 コード削除
