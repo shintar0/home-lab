@@ -168,6 +168,14 @@ export default defineConfig({
 					fileParallelism: true,
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: "⏰ cron",
+					include: ["server/cron/**/*.test.ts"],
+					fileParallelism: true,
+				},
+			},
 		],
 	},
 });

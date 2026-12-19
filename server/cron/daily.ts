@@ -25,22 +25,33 @@ const DAILY_JOB_RUNNERS: Record<string, () => Promise<unknown>> = {
 	[NOTIFICATION_PATTERNS.DAILY_1800.cron]: runDaily1800Jobs,
 };
 
+/**
+ * cronジョブの開始・終了・失敗を同じ形式でログに出す。
+ * Dozzle で `[cron]` を検索すると実行結果を1画面で確認できる。
+ */
+export async function runLoggedJob(name: string, fn: () => Promise<unknown>) {
+	const startedAt = Date.now();
+	logger.info(`[cron] start ${name}`);
+	try {
+		await runWithGC(fn);
+		logger.info(`[cron] done ${name} (${Date.now() - startedAt}ms)`);
+	} catch (err) {
+		logger.error(`[cron] failed ${name} (${Date.now() - startedAt}ms)`, {
+			error: err instanceof Error ? err.message : String(err),
+			stack: err instanceof Error ? err.stack : undefined,
+		});
+	}
+}
+
 export function registerDailyCron() {
 	// 毎日 JST 0:00 にバックアップ処理を実行（通知ジョブではないため個別登録）
 	CronJob.from({
 		cronTime: BACKUP_CRON,
-		onTick: () => {
-			logger.info("Running daily 00:00 backup cron job");
-			return runWithGC(async () => {
+		onTick: () =>
+			runLoggedJob("backup:money", async () => {
 				const result = await runMoneyBackup();
-				logger.info(`[backup:money] 完了: ${result.message}`);
-			}).catch((err) => {
-				logger.error("Error in daily 00:00 backup cron job:", {
-					error: err instanceof Error ? err.message : String(err),
-					stack: err instanceof Error ? err.stack : undefined,
-				});
-			});
-		},
+				logger.info(`[cron] backup:money result: ${result.message}`);
+			}),
 		start: true,
 		timeZone: "Asia/Tokyo",
 		threshold: THRESHOLD_MS,
@@ -49,16 +60,15 @@ export function registerDailyCron() {
 	for (const pattern of DAILY_CRON_JOBS) {
 		CronJob.from({
 			cronTime: pattern.cron,
-			onTick: async () => {
-				logger.info(`Running daily ${pattern.description} cron job`);
+			onTick: () => {
 				const runner = DAILY_JOB_RUNNERS[pattern.cron];
 				if (!runner) {
 					logger.error(
-						`No runner found for daily cron pattern: ${pattern.cron}`,
+						`[cron] no runner for daily cron pattern: ${pattern.cron}`,
 					);
-					return;
+					return Promise.resolve();
 				}
-				await runWithGC(runner);
+				return runLoggedJob(`notification:${pattern.description}`, runner);
 			},
 			start: true,
 			timeZone: "Asia/Tokyo",
@@ -67,5 +77,5 @@ export function registerDailyCron() {
 	}
 
 	const schedules = DAILY_CRON_JOBS.map((p) => p.description).join(", ");
-	logger.info(`Cron jobs scheduled: Daily 00:00, ${schedules} JST`);
+	logger.info(`[cron] jobs scheduled: Daily 00:00, ${schedules} JST`);
 }
