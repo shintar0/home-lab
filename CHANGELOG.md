@@ -1,3 +1,9 @@
+## [7.8.1](https://github.com/shintar0/home-lab/compare/v7.8.0...v7.8.1) (2026-12-20)
+
+### 🔥 コード削除
+
+* home-lab の golf 機能を削除（standalone golf に一本化） ([#230](https://github.com/shintar0/home-lab/issues/230)) ([2da475d](https://github.com/shintar0/home-lab/commit/2da475d435d98d2216deb96e4dc7d4bf3ac9cdaf))
+
 ## [7.8.0](https://github.com/shintar0/home-lab/compare/v7.7.2...v7.8.0) (2026-12-19)
 
 ### ✨ 新機能
