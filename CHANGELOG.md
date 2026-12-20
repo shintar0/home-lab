@@ -1,3 +1,9 @@
+## [7.8.2](https://github.com/shintar0/home-lab/compare/v7.8.1...v7.8.2) (2026-12-20)
+
+### ⚡️ 改善
+
+* 本番イメージを alpine ベースにして 1.26GB → 575MB に削減 ([#231](https://github.com/shintar0/home-lab/issues/231)) ([d899268](https://github.com/shintar0/home-lab/commit/d89926823a1225e657ff2f0d53b26b745116c08e))
+
 ## [7.8.1](https://github.com/shintar0/home-lab/compare/v7.8.0...v7.8.1) (2026-12-20)
 
 ### 🔥 コード削除
