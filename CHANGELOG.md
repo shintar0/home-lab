@@ -1,3 +1,9 @@
+## [7.8.3](https://github.com/shintar0/home-lab/compare/v7.8.2...v7.8.3) (2026-12-20)
+
+### 🔥 コード削除
+
+* money を単独アプリ（shintar0/money）に切り出して削除 ([#232](https://github.com/shintar0/home-lab/issues/232)) ([fef6ade](https://github.com/shintar0/home-lab/commit/fef6aded0380d288de3a54eb586dc5629ec39b81))
+
 ## [7.8.2](https://github.com/shintar0/home-lab/compare/v7.8.1...v7.8.2) (2026-12-20)
 
 ### ⚡️ 改善
