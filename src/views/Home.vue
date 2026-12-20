@@ -4,8 +4,6 @@
 
             <HomeAnniversaryCard :loading="anniversaryLoading" :data="anniversaryData" />
 
-            <HomeGolfCard :loading="golfLoading" :data="golfData" />
-
             <HomeGrowthCard :loading="growthLoading" :data="growthData" />
 
             <HomeMahjongCard :loading="mahjongLoading" :data="mahjongData" />
@@ -24,21 +22,18 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
 import * as moneyApi from "../api/money";
-import * as golfApi from "../api/golf";
 import * as growthApi from "../api/growth";
 import * as recipeApi from "../api/recipe";
 import * as chainApi from "../api/chain";
 import * as anniversaryApi from "../api/anniversary";
 import * as mahjongApi from "../api/mahjong";
 import { toJSTDateString } from "../utils/date";
-import type { GolfSummary } from "../../types/golf";
 import type { Histories, Menus, RandomRecommendation } from "../../types/recipe";
 import type { ChainStoreWithTags } from "../../types/chain";
 import type { Children } from "../../types/growth";
 import type { NextAnniversary } from "../../types/anniversary";
 import type { MatchWithPlayers } from "../../types/mahjong";
 import HomeAnniversaryCard from "../components/home/HomeAnniversaryCard.vue";
-import HomeGolfCard from "../components/home/HomeGolfCard.vue";
 import HomeGrowthCard from "../components/home/HomeGrowthCard.vue";
 import HomeMahjongCard from "../components/home/HomeMahjongCard.vue";
 import HomeMoneyCard from "../components/home/HomeMoneyCard.vue";
@@ -68,12 +63,6 @@ const currentMonthStr = computed(() => {
     const lastMonth = month === 0 ? 12 : month;
     return `${year}/${lastMonth}`;
 });
-
-/**
- * ゴルフデータ
- */
-const golfLoading = ref(true);
-const golfData = ref<GolfSummary | null>(null);
 
 /**
  * 成長記録データ
@@ -196,19 +185,6 @@ onMounted(async () => {
         }
     };
 
-    // ゴルフデータの取得
-    const fetchGolf = async () => {
-        try {
-            golfLoading.value = true;
-            const summary = await golfApi.getSummary();
-            golfData.value = summary;
-        } catch (e) {
-            console.error("Failed to fetch golf data", e);
-        } finally {
-            golfLoading.value = false;
-        }
-    };
-
     // 成長記録データの取得
     const fetchGrowth = async () => {
         try {
@@ -305,7 +281,6 @@ onMounted(async () => {
 
     await Promise.all([
         fetchMoney(),
-        fetchGolf(),
         fetchGrowth(),
         fetchRecipe(),
         fetchAnniversary(),

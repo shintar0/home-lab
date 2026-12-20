@@ -40,7 +40,6 @@
         <li><router-link to="/anniversary" active-class="active">Anniversary</router-link></li>
         <li><router-link to="/bookmark" active-class="active">Bookmark</router-link></li>
         <li><router-link to="/chain" active-class="active">Chain</router-link></li>
-        <li><router-link to="/golf" active-class="active">Golf</router-link></li>
         <li><router-link to="/growth" active-class="active">Growth</router-link></li>
         <li><router-link to="/karaoke" active-class="active">Karaoke</router-link></li>
         <li><router-link to="/mahjong" active-class="active">Mahjong</router-link></li>

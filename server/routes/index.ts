@@ -5,7 +5,6 @@ import authenticationRoutes from "./authentication.routes.js";
 import bookmarkRoutes from "./bookmark.routes.js";
 import chainRoutes from "./chain.routes.js";
 import commonRoutes from "./common.routes.js";
-import golfRoutes from "./golf.routes.js";
 import growthRoutes from "./growth.routes.js";
 import healthRoutes from "./health.routes.js";
 import homeRoutes from "./home.routes.js";
@@ -42,7 +41,6 @@ router.use((req, res, next) => {
 // 閲覧は認証不要・CUD は上のミドルウェアで保護される
 router.use("/home", homeRoutes);
 router.use("/common", commonRoutes);
-router.use("/golf", golfRoutes);
 router.use("/growth", growthRoutes);
 router.use("/mahjong", mahjongRoutes);
 router.use("/money", moneyRoutes);

@@ -68,6 +68,9 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 COPY --from=builder /app/dist-backend ./dist-backend
 COPY --from=builder /app/dist-frontend ./dist-frontend
 
+# tsc のインクリメンタルビルド情報は実行に不要（古いファイル一覧が残るため除外する）
+RUN rm -f dist-backend/tsconfig.backend.tsbuildinfo
+
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV TZ=Asia/Tokyo
