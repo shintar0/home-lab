@@ -33,17 +33,16 @@ RUN bun run build
 
 # ========================================
 # 本番ステージ: 最小限のファイルのみ含む軽量イメージ
+# alpine にすることで ffmpeg の取得サイズを抑える（debian の apt 版は約 480MB）
 # ========================================
-FROM oven/bun:1 AS production
+FROM oven/bun:1-alpine AS production
 
 # GHCR のパッケージとリポジトリを紐付けるためのラベル
 LABEL org.opencontainers.image.source="https://github.com/shintar0/home-lab"
 LABEL org.opencontainers.image.description="Home lab web application"
 
-# BuildKitキャッシュマウントでaptキャッシュを永続化（ffmpegのフルインストールを回避）
-RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
-    --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    apt-get update && apt-get install -y --no-install-recommends ffmpeg
+# ffmpeg は動画サムネイル生成に使う。tzdata は TZ=Asia/Tokyo のため
+RUN apk add --no-cache ffmpeg tzdata
 
 WORKDIR /app
 
