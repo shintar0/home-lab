@@ -74,52 +74,6 @@ const router = createRouter({
 			name: "mahjong-detail",
 			component: () => import("../views/mahjong/Detail.vue"),
 		},
-		// ゴルフスコア管理機能
-		{
-			path: "/golf",
-			name: "golf",
-			component: () => import("../views/golf/Hub.vue"),
-		},
-		{
-			path: "/golf/input",
-			name: "golf-input",
-			component: () => import("../views/golf/Input.vue"),
-		},
-		{
-			path: "/golf/map",
-			name: "golf-map",
-			component: () => import("../views/golf/Map.vue"),
-		},
-		{
-			path: "/golf/scores",
-			name: "golf-scores",
-			component: () => import("../views/golf/Scores.vue"),
-		},
-		{
-			path: "/golf/scores/:id",
-			name: "golf-score-detail",
-			component: () => import("../views/golf/ScoreDetail.vue"),
-		},
-		{
-			path: "/golf/my-clubs",
-			name: "golf-my-clubs",
-			component: () => import("../views/golf/MyClubs.vue"),
-		},
-		{
-			path: "/golf/companions",
-			name: "golf-companions",
-			component: () => import("../views/golf/Companions.vue"),
-		},
-		{
-			path: "/golf/analytics",
-			name: "golf-analytics",
-			component: () => import("../views/golf/Analytics.vue"),
-		},
-		{
-			path: "/golf/achievements",
-			name: "golf-achievements",
-			component: () => import("../views/golf/Achievements.vue"),
-		},
 		// 子供の成長記録機能
 		{
 			path: "/growth",
