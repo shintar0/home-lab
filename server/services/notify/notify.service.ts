@@ -119,7 +119,8 @@ export const executeMoneyJob = async (
 			message: "今日は毎月第二月曜日ではありません",
 		};
 	}
-	const text = `💰 今日は毎月第二月曜日です。先月分の収支を入力してください。\n<${getAppBaseUrl()}/money/edit|アプリを開く>`;
+	const moneyUrl = process.env.MONEY_APP_URL ?? "http://192.168.11.33:3500";
+	const text = `💰 今日は毎月第二月曜日です。先月分の収支を入力してください。\n<${moneyUrl}/records|家計簿を開く>`;
 	await postToSlack(text);
 	return {
 		job: "money",

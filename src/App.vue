@@ -44,7 +44,6 @@
         <li><router-link to="/karaoke" active-class="active">Karaoke</router-link></li>
         <li><router-link to="/mahjong" active-class="active">Mahjong</router-link></li>
         <li><router-link to="/manga" active-class="active">Manga</router-link></li>
-        <li><router-link to="/money" active-class="active">Money</router-link></li>
         <li><router-link to="/movie" active-class="active">Movie</router-link></li>
         <li><router-link to="/password" active-class="active">Password</router-link></li>
         <li><router-link to="/recipe" active-class="active">Recipe</router-link></li>
