@@ -22,32 +22,6 @@ const router = createRouter({
 			name: "home",
 			component: () => import("../views/Home.vue"),
 		},
-		// 家計簿機能
-		{
-			path: "/money",
-			name: "money",
-			component: () => import("../views/money/Hub.vue"),
-		},
-		{
-			path: "/money/edit",
-			name: "money-edit",
-			component: () => import("../views/money/Records.vue"),
-		},
-		{
-			path: "/money/assets",
-			name: "money-assets",
-			component: () => import("../views/money/Assets.vue"),
-		},
-		{
-			path: "/money/analysis",
-			name: "money-analysis",
-			component: () => import("../views/money/Analysis.vue"),
-		},
-		{
-			path: "/money/categories",
-			name: "money-categories",
-			component: () => import("../views/money/Categories.vue"),
-		},
 		// 麻雀スコア管理機能
 		{
 			path: "/mahjong",

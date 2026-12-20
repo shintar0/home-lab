@@ -8,8 +8,6 @@
 
             <HomeMahjongCard :loading="mahjongLoading" :data="mahjongData" />
 
-            <HomeMoneyCard :loading="moneyLoading" :data="moneyData" :current-month-str="currentMonthStr" />
-
             <HomeRecipeCard :loading="recipeLoading" :data="recipeData" @reload="fetchRecipe" />
 
             <HomeRecipeYesterdayCard :loading="yesterdayRecipeLoading" :yesterday-date-label="yesterdayDateLabel"
@@ -20,8 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from "vue";
-import * as moneyApi from "../api/money";
+import { ref, onMounted } from "vue";
 import * as growthApi from "../api/growth";
 import * as recipeApi from "../api/recipe";
 import * as chainApi from "../api/chain";
@@ -36,33 +33,8 @@ import type { MatchWithPlayers } from "../../types/mahjong";
 import HomeAnniversaryCard from "../components/home/HomeAnniversaryCard.vue";
 import HomeGrowthCard from "../components/home/HomeGrowthCard.vue";
 import HomeMahjongCard from "../components/home/HomeMahjongCard.vue";
-import HomeMoneyCard from "../components/home/HomeMoneyCard.vue";
 import HomeRecipeCard from "../components/home/HomeRecipeCard.vue";
 import HomeRecipeYesterdayCard from "../components/home/HomeRecipeYesterdayCard.vue";
-
-/**
- * 家計簿データ
- */
-const moneyLoading = ref(true);
-const moneyData = ref<{
-    total: number;
-    cash: number;
-    investment: number;
-    points: number;
-    cashRate: string;
-    investmentRate: string;
-    pointsRate: string;
-    lastMonthIncome: number;
-    lastMonthExpense: number;
-} | null>(null);
-const currentMonthStr = computed(() => {
-    const d = new Date();
-    // 先月の年月を算出
-    const month = d.getMonth(); // getMonth()は0始まりなので、そのまま使うと先月になる
-    const year = month === 0 ? d.getFullYear() - 1 : d.getFullYear();
-    const lastMonth = month === 0 ? 12 : month;
-    return `${year}/${lastMonth}`;
-});
 
 /**
  * 成長記録データ
@@ -120,71 +92,6 @@ const yesterdayDateLabel = yesterdayDate.toLocaleDateString("ja-JP");
 const yesterdayDateParam = toJSTDateString(yesterdayDate);
 
 onMounted(async () => {
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth() + 1;
-    // 先月の年月を算出
-    const lastMonth = currentMonth === 1 ? 12 : currentMonth - 1;
-    const lastMonthYear = currentMonth === 1 ? currentYear - 1 : currentYear;
-
-    // 家計簿データの取得（先月分）
-    const fetchMoney = async () => {
-        try {
-            moneyLoading.value = true;
-            const [assets, recordsRes, catsRes, groupsRes] = await Promise.all([
-                moneyApi.getAssets({
-                    start_year: lastMonthYear,
-                    start_month: lastMonth,
-                    end_year: lastMonthYear,
-                    end_month: lastMonth,
-                }),
-                moneyApi.getRecords({
-                    start_year: lastMonthYear,
-                    start_month: lastMonth,
-                    end_year: lastMonthYear,
-                    end_month: lastMonth,
-                }),
-                moneyApi.getCategories(),
-                moneyApi.getCategoryGroups(),
-            ]);
-
-            // 先月の収入・支出を集計
-            let lastMonthIncome = 0;
-            let lastMonthExpense = 0;
-            for (const r of recordsRes) {
-                const cat = catsRes.find((c) => c.id === r.category_id);
-                const grp = cat ? groupsRes.find((g) => g.id === cat.group_id) : null;
-                if (grp?.type === "income") lastMonthIncome += r.amount;
-                else if (grp?.type === "expense") lastMonthExpense += r.amount;
-            }
-
-            if (assets && assets.length > 0) {
-                const asset = assets[0];
-                // 数値型に変換
-                const cash = Number(asset.cash || 0);
-                const investment = Number(asset.investment || 0);
-                const points = Number(asset.points || 0);
-                const total = cash + investment + points;
-
-                moneyData.value = {
-                    total,
-                    cash,
-                    investment,
-                    points,
-                    cashRate: total ? ((cash / total) * 100).toFixed(1) : "0",
-                    investmentRate: total ? ((investment / total) * 100).toFixed(1) : "0",
-                    pointsRate: total ? ((points / total) * 100).toFixed(1) : "0",
-                    lastMonthIncome,
-                    lastMonthExpense,
-                };
-            }
-        } catch (e) {
-            console.error("Failed to fetch money data", e);
-        } finally {
-            moneyLoading.value = false;
-        }
-    };
-
     // 成長記録データの取得
     const fetchGrowth = async () => {
         try {
@@ -280,7 +187,6 @@ onMounted(async () => {
     };
 
     await Promise.all([
-        fetchMoney(),
         fetchGrowth(),
         fetchRecipe(),
         fetchAnniversary(),

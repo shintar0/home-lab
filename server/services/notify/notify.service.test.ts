@@ -75,7 +75,7 @@ describe("notify.service", () => {
 			await executeMoneyJob(mockSettingsRepo);
 
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-			expect(body.text).toContain("https://example.com/money/edit");
+			expect(body.text).toContain("/records");
 		});
 
 		it("第二月曜日でない場合（通常の月曜日）→ Slackを呼ばずに executed:false を返す", async () => {
