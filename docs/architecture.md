@@ -87,10 +87,10 @@
                  → それ以外       → dist-frontend/index.html
 ```
 
-## データフロー（例: ブックマーク一覧取得）
+## データフロー（例: 動画一覧取得）
 
 ```
-1. ブラウザ: GET /api/bookmarks
+1. ブラウザ: GET /api/movie
 2. Express router → controller → service
 3. Drizzle ORM → PostgreSQL（自宅サーバ）
 4. PostgreSQL → Drizzle → service → controller

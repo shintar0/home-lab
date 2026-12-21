@@ -1,0 +1,33 @@
+DROP TABLE "anniversary"."day_genre" CASCADE;--> statement-breakpoint
+DROP TABLE "anniversary"."day" CASCADE;--> statement-breakpoint
+DROP TABLE "anniversary"."genre" CASCADE;--> statement-breakpoint
+DROP TABLE "bookmark"."bookmark_bookmark_tags" CASCADE;--> statement-breakpoint
+DROP TABLE "bookmark"."bookmark_tags" CASCADE;--> statement-breakpoint
+DROP TABLE "bookmark"."bookmarks" CASCADE;--> statement-breakpoint
+DROP TABLE "growth"."children" CASCADE;--> statement-breakpoint
+DROP TABLE "growth"."records" CASCADE;--> statement-breakpoint
+DROP TABLE "growth"."standard_growth_data" CASCADE;--> statement-breakpoint
+DROP TABLE "karaoke"."artists" CASCADE;--> statement-breakpoint
+DROP TABLE "karaoke"."situations" CASCADE;--> statement-breakpoint
+DROP TABLE "karaoke"."song_situations" CASCADE;--> statement-breakpoint
+DROP TABLE "karaoke"."songs" CASCADE;--> statement-breakpoint
+DROP TABLE "mahjong"."game_scores" CASCADE;--> statement-breakpoint
+DROP TABLE "mahjong"."games" CASCADE;--> statement-breakpoint
+DROP TABLE "mahjong"."match_players" CASCADE;--> statement-breakpoint
+DROP TABLE "mahjong"."matches" CASCADE;--> statement-breakpoint
+DROP TABLE "mahjong"."players" CASCADE;--> statement-breakpoint
+DROP TABLE "manga"."authors" CASCADE;--> statement-breakpoint
+DROP TABLE "manga"."book_thumbnails" CASCADE;--> statement-breakpoint
+DROP TABLE "manga"."books" CASCADE;--> statement-breakpoint
+DROP TABLE "manga"."circles" CASCADE;--> statement-breakpoint
+DROP TABLE "manga"."manga_tags" CASCADE;--> statement-breakpoint
+DROP TABLE "manga"."tags" CASCADE;--> statement-breakpoint
+DROP TABLE "manga"."manga_thumbnails" CASCADE;--> statement-breakpoint
+DROP TABLE "manga"."mangas" CASCADE;--> statement-breakpoint
+-- set_updated_at() トリガー関数は drizzle の snapshot 管理外なので CASCADE で schema ごと削除する
+DROP SCHEMA "anniversary" CASCADE;--> statement-breakpoint
+DROP SCHEMA "bookmark" CASCADE;--> statement-breakpoint
+DROP SCHEMA "growth" CASCADE;--> statement-breakpoint
+DROP SCHEMA "karaoke" CASCADE;--> statement-breakpoint
+DROP SCHEMA "mahjong" CASCADE;--> statement-breakpoint
+DROP SCHEMA "manga" CASCADE;

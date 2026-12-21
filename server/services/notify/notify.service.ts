@@ -4,19 +4,8 @@ import {
 	POLLEN_LEVEL_EMOJI,
 } from "../../lib/pollen.js";
 import logger from "../../logger.js";
-import type { DaysRepository } from "../../repositories/anniversary/days.repository.js";
 import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
-import type { ChildrenRepository } from "../../repositories/growth/children.repository.js";
-import { getTodayAnniversaryDays } from "../../services/anniversary/days.service.js";
-import { getChildren } from "../../services/growth/children.service.js";
-import {
-	getAge,
-	getElapsedDays,
-	getMonthlyAge,
-	isBirthday,
-	isMonthlyAnniversary,
-	isSecondMonday,
-} from "../../utils/date.js";
+import { isSecondMonday } from "../../utils/date.js";
 import { getSettingByKey } from "../common/settings.service.js";
 
 /**
@@ -55,44 +44,6 @@ const postToSlack = async (text: string): Promise<void> => {
 };
 
 /**
- * 記念日通知ジョブ
- */
-export const executeAnniversaryJob = async (
-	settingsRepo: SettingsRepository,
-	daysRepo: DaysRepository,
-): Promise<NotifyJobResult> => {
-	const enabledSetting = await getSettingByKey(
-		settingsRepo,
-		"notify.anniversary.enabled",
-	);
-	if (enabledSetting?.value === "false") {
-		return {
-			job: "anniversary",
-			executed: false,
-			message: "通知が無効になっています",
-		};
-	}
-	const todayAnniversaries = await getTodayAnniversaryDays(daysRepo);
-	if (todayAnniversaries.length === 0) {
-		return {
-			job: "anniversary",
-			executed: false,
-			message: "今日の記念日はありません",
-		};
-	}
-	const nameList = todayAnniversaries
-		.map((item) => `・${item.day.name}`)
-		.join("\n");
-	const text = `🎉 今日は記念日です！\n${nameList}\n<${getAppBaseUrl()}/anniversary|アプリを開く>`;
-	await postToSlack(text);
-	return {
-		job: "anniversary",
-		executed: true,
-		message: `${todayAnniversaries.length}件の記念日を通知しました`,
-	};
-};
-
-/**
  * 収支通知ジョブ
  */
 export const executeMoneyJob = async (
@@ -124,88 +75,6 @@ export const executeMoneyJob = async (
 		job: "money",
 		executed: true,
 		message: "先月分の収支入力を通知しました",
-	};
-};
-
-/**
- * growth: 成長お祝いジョブ
- */
-export const executeGrowthJob = async (
-	settingsRepo: SettingsRepository,
-	childrenRepo: ChildrenRepository,
-): Promise<NotifyJobResult> => {
-	const enabledSetting = await getSettingByKey(
-		settingsRepo,
-		"notify.growth.enabled",
-	);
-	if (enabledSetting?.value === "false") {
-		return {
-			job: "growth",
-			executed: false,
-			message: "通知が無効になっています",
-		};
-	}
-	// 祝福する日齢
-	const targetDays = [
-		50, 100, 150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 900, 1000,
-	];
-	// 祝福する月齢（1~36ヶ月）
-	const targetMonths = Array.from({ length: 36 }, (_, i) => i + 1);
-
-	const children = await getChildren(childrenRepo);
-	if (children.length === 0) {
-		return {
-			job: "growth",
-			executed: false,
-			message: "子供のデータがありません",
-		};
-	}
-	for (const child of children) {
-		const honorificTitle = child.sex === "male" ? "くん" : "ちゃん";
-		// 年齢: 誕生日通知
-		const isBirthDay = isBirthday(child.birth_date);
-		if (isBirthDay) {
-			const age = getAge(child.birth_date);
-			const text = `🎉 ${child.name}${honorificTitle}は${age}歳の誕生日です！\n<${getAppBaseUrl()}/growth/${child.id}|アプリを開く>`;
-			await postToSlack(text);
-			return {
-				job: "growth",
-				executed: true,
-				message: `${child.name}の${age}歳の誕生日を通知しました`,
-			};
-		}
-		// 月齢: 生後何ヶ月かを計算して祝福対象か判定
-		const isMonthlyAnniversaryDay = isMonthlyAnniversary(child.birth_date);
-		if (isMonthlyAnniversaryDay) {
-			const monthlyAge = getMonthlyAge(child.birth_date);
-			// 祝福対象の月齢か判定
-			if (targetMonths.includes(monthlyAge)) {
-				const text = `🎉 ${child.name}${honorificTitle}は生後${monthlyAge}ヶ月です！\n<${getAppBaseUrl()}/growth/${child.id}|アプリを開く>`;
-				await postToSlack(text);
-				return {
-					job: "growth",
-					executed: true,
-					message: `${child.name}の生後${monthlyAge}ヶ月を通知しました`,
-				};
-			}
-		}
-		// 日齢: 生後何日かを計算して祝福対象か判定
-		const daysSinceBirth = getElapsedDays(child.birth_date);
-		// 祝福対象の日齢か判定
-		if (targetDays.includes(daysSinceBirth)) {
-			const text = `🎉 ${child.name}${honorificTitle}は生後${daysSinceBirth}日です！\n<${getAppBaseUrl()}/growth/${child.id}|アプリを開く>`;
-			await postToSlack(text);
-			return {
-				job: "growth",
-				executed: true,
-				message: `${child.name}の生後${daysSinceBirth}日を通知しました`,
-			};
-		}
-	}
-	return {
-		job: "growth",
-		executed: false,
-		message: "今日のお祝い対象はありません",
 	};
 };
 

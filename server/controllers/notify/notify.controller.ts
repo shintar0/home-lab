@@ -1,22 +1,14 @@
 import { db } from "../../db.js";
 import logger from "../../logger.js";
-import { createDaysRepository } from "../../repositories/anniversary/days.repository.js";
 import { createSettingsRepository } from "../../repositories/common/settings.repository.js";
-import { createChildrenRepository } from "../../repositories/growth/children.repository.js";
 import {
-	executeAnniversaryJob,
-	executeGrowthJob,
 	executeMoneyJob,
 	executePollenForecastJob,
 } from "../../services/notify/notify.service.js";
 
 export const runDaily0900Jobs = async () => {
 	const settingsRepo = createSettingsRepository(db);
-	const results = await Promise.all([
-		executeAnniversaryJob(settingsRepo, createDaysRepository(db)),
-		executeMoneyJob(settingsRepo),
-		executeGrowthJob(settingsRepo, createChildrenRepository(db)),
-	]);
+	const results = await Promise.all([executeMoneyJob(settingsRepo)]);
 	logger.info("[cron] Daily 0900 job results:", results);
 	return results;
 };

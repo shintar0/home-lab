@@ -484,6 +484,13 @@
 			"when": 1797824331630,
 			"tag": "0068_drop_recipe_chain_spot",
 			"breakpoints": true
+		},
+		{
+			"idx": 69,
+			"version": "7",
+			"when": 1797825658684,
+			"tag": "0069_drop_growth_anniversary_bookmark_karaoke_mahjong_manga",
+			"breakpoints": true
 		}
 	]
 }

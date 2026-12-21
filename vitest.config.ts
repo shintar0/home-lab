@@ -59,24 +59,8 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "🌱 growth",
-					include: ["server/**/growth/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
 					name: "🔑 authentication",
 					include: ["server/**/authentication/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
-					name: "🎉 anniversary",
-					include: ["server/**/anniversary/**/*.test.ts"],
 					fileParallelism: true,
 				},
 			},
@@ -91,48 +75,8 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "🔖 bookmark",
-					include: ["server/**/bookmark/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
-					name: "📚 manga",
-					include: ["server/**/manga/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
 					name: "🎬 movie",
 					include: ["server/**/movie/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
-					name: "🀄 mahjong",
-					include: ["server/**/mahjong/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
-					name: "🏠 home",
-					include: ["server/**/home/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
-					name: "🎤 karaoke",
-					include: ["server/**/karaoke/**/*.test.ts"],
 					fileParallelism: true,
 				},
 			},

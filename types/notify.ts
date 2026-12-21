@@ -10,19 +10,9 @@ export const NOTIFICATION_PATTERNS = {
 /** 通知設定定義 */
 export const NOTIFICATION_DEFINITIONS = [
 	{
-		key: "notify.anniversary.enabled" as const,
-		label: "記念日通知",
-		pattern: NOTIFICATION_PATTERNS.DAILY_0900,
-	},
-	{
 		key: "notify.money.enabled" as const,
 		label: "収支入力リマインダー",
 		pattern: NOTIFICATION_PATTERNS.SECOND_MONDAY_0900,
-	},
-	{
-		key: "notify.growth.enabled" as const,
-		label: "成長お祝い通知",
-		pattern: NOTIFICATION_PATTERNS.DAILY_0900,
 	},
 	{
 		key: "notify.pollenForecast.enabled" as const,

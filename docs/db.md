@@ -16,27 +16,6 @@ PostgreSQLを使用したRDB設計です。第三正規化まで実施し、デ�
 
 ## テーブル一覧
 
-### `karaoke` スキーマ
-
-カラオケ持ち曲管理機能のテーブル群です。
-
-| テーブル名 | 説明 |
-|---|---|
-| `karaoke.artists` | アーティストマスタ。`name` はスキーマ内でユニーク |
-| `karaoke.songs` | カラオケ曲。難易度 (`difficulty`) と習熟度 (`proficiency`) を管理 |
-| `karaoke.situations` | シチュエーションマスタ（例: 合コン・飲み会など）。`name` はスキーマ内でユニーク |
-| `karaoke.song_situations` | 曲とシチュエーションの中間テーブル。`(song_id, situation_id)` でユニーク制約あり |
-
-**`karaoke.songs` の主なカラム**
-
-| カラム名 | 型 | 説明 |
-|---|---|---|
-| `difficulty` | varchar | `easy` / `normal` / `hard` |
-| `proficiency` | varchar | `owned`（持ち歌） / `almost`（あとちょっと） / `vague`（あやふや） |
-| `has_sung` | boolean | カラオケで歌ったことがあるか（既定: `false`） |
-| `can_sing` | boolean | 歌えるか（既定: `true`）。`false` は「音域・リズム等の理由で歌えない」と明示的に判定した場合のみ。UIでは `false` のときだけ「歌えない」バッジを表示し、`true` は何も表示しない |
-| `thumbnail` | text | base64形式のサムネイル画像（任意） |
-
 ---
 
 ## PSQLコマンドによるコマンドラインからの操作

@@ -1,15 +1,8 @@
 import { Router } from "express";
 import { sessionAuth } from "../middlewares/sessionAuth.js";
-import anniversaryRoutes from "./anniversary.routes.js";
 import authenticationRoutes from "./authentication.routes.js";
-import bookmarkRoutes from "./bookmark.routes.js";
 import commonRoutes from "./common.routes.js";
-import growthRoutes from "./growth.routes.js";
 import healthRoutes from "./health.routes.js";
-import homeRoutes from "./home.routes.js";
-import karaokeRoutes from "./karaoke.routes.js";
-import mahjongRoutes from "./mahjong.routes.js";
-import mangaRoutes from "./manga.routes.js";
 import movieRoutes from "./movie.routes.js";
 
 const router: Router = Router();
@@ -35,14 +28,7 @@ router.use((req, res, next) => {
 });
 
 // 閲覧は認証不要・CUD は上のミドルウェアで保護される
-router.use("/home", homeRoutes);
 router.use("/common", commonRoutes);
-router.use("/growth", growthRoutes);
-router.use("/mahjong", mahjongRoutes);
-router.use("/anniversary", anniversaryRoutes);
-router.use("/bookmarks", bookmarkRoutes);
-router.use("/manga", mangaRoutes);
 router.use("/movie", movieRoutes);
-router.use("/karaoke", karaokeRoutes);
 
 export default router;

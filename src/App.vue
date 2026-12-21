@@ -36,15 +36,7 @@
           <router-link to="/">Homelab</router-link>
         </li>
 
-        <li><router-link to="/" active-class="active">Home</router-link></li>
-        <li><router-link to="/anniversary" active-class="active">Anniversary</router-link></li>
-        <li><router-link to="/bookmark" active-class="active">Bookmark</router-link></li>
-        <li><router-link to="/growth" active-class="active">Growth</router-link></li>
-        <li><router-link to="/karaoke" active-class="active">Karaoke</router-link></li>
-        <li><router-link to="/mahjong" active-class="active">Mahjong</router-link></li>
-        <li><router-link to="/manga" active-class="active">Manga</router-link></li>
         <li><router-link to="/movie" active-class="active">Movie</router-link></li>
-        <li><router-link to="/password" active-class="active">Password</router-link></li>
 
         <div class="divider"></div>
 

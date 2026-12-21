@@ -16,123 +16,10 @@ const router = createRouter({
 			name: "setup",
 			component: () => import("../views/SetupPasskey.vue"),
 		},
-		// ホーム
+		// トップは動画一覧へ
 		{
 			path: "/",
-			name: "home",
-			component: () => import("../views/Home.vue"),
-		},
-		// 麻雀スコア管理機能
-		{
-			path: "/mahjong",
-			name: "mahjong",
-			component: () => import("../views/mahjong/Hub.vue"),
-		},
-		{
-			path: "/mahjong/players",
-			name: "mahjong-players",
-			component: () => import("../views/mahjong/Players.vue"),
-		},
-		{
-			path: "/mahjong/input",
-			name: "mahjong-input",
-			component: () => import("../views/mahjong/Input.vue"),
-		},
-		{
-			path: "/mahjong/input/:id",
-			name: "mahjong-input-edit",
-			component: () => import("../views/mahjong/Input.vue"),
-		},
-		{
-			path: "/mahjong/:id",
-			name: "mahjong-detail",
-			component: () => import("../views/mahjong/Detail.vue"),
-		},
-		// 子供の成長記録機能
-		{
-			path: "/growth",
-			name: "growth",
-			component: () => import("../views/growth/Hub.vue"),
-		},
-		{
-			path: "/growth/children",
-			name: "growth-children",
-			component: () => import("../views/growth/Children.vue"),
-		},
-		{
-			// 動的ルートは静的ルートより後に置く
-			path: "/growth/:id",
-			name: "growth-detail",
-			component: () => import("../views/growth/Detail.vue"),
-		},
-		// 記念日機能
-		{
-			path: "/anniversary",
-			name: "anniversary",
-			component: () => import("../views/anniversary/Top.vue"),
-		},
-		{
-			path: "/anniversary/input",
-			name: "anniversary-input",
-			component: () => import("../views/anniversary/Input.vue"),
-		},
-		// ブックマーク機能
-		{
-			path: "/bookmark",
-			name: "bookmark",
-			component: () => import("../views/bookmark/Hub.vue"),
-		},
-		{
-			path: "/bookmark/list",
-			name: "bookmark-list",
-			component: () => import("../views/bookmark/Main.vue"),
-		},
-		{
-			path: "/bookmark/add",
-			name: "bookmark-add",
-			component: () => import("../views/bookmark/Add.vue"),
-		},
-		{
-			path: "/bookmark/tags",
-			name: "bookmark-tags",
-			component: () => import("../views/bookmark/Tags.vue"),
-		},
-		// Web Share Target（SafariなどのOS共有シートから起動するハンドラー）
-		{
-			path: "/share-handler",
-			name: "share-handler",
-			component: () => import("../views/bookmark/ShareHandler.vue"),
-		},
-		// 漫画ビューワー機能
-		{
-			path: "/manga",
-			name: "manga",
-			component: () => import("../views/manga/Hub.vue"),
-		},
-		{
-			path: "/manga/list",
-			name: "manga-list",
-			component: () => import("../views/manga/List.vue"),
-		},
-		{
-			path: "/manga/upload",
-			name: "manga-upload",
-			component: () => import("../views/manga/Upload.vue"),
-		},
-		{
-			path: "/manga/tags",
-			name: "manga-tags",
-			component: () => import("../views/manga/Tags.vue"),
-		},
-		{
-			path: "/manga/books",
-			name: "manga-books",
-			component: () => import("../views/manga/Books.vue"),
-		},
-		{
-			path: "/manga/:id",
-			name: "manga-viewer",
-			component: () => import("../views/manga/Viewer.vue"),
+			redirect: "/movie/list",
 		},
 		// 動画プレイヤー機能
 		{
@@ -159,27 +46,6 @@ const router = createRouter({
 			path: "/movie/:id",
 			name: "movie-player",
 			component: () => import("../views/movie/Player.vue"),
-		},
-		// カラオケ曲管理機能
-		{
-			path: "/karaoke",
-			name: "karaoke",
-			component: () => import("../views/karaoke/Hub.vue"),
-		},
-		{
-			path: "/karaoke/list",
-			name: "karaoke-list",
-			component: () => import("../views/karaoke/List.vue"),
-		},
-		{
-			path: "/karaoke/add",
-			name: "karaoke-add",
-			component: () => import("../views/karaoke/Add.vue"),
-		},
-		{
-			path: "/karaoke/situations",
-			name: "karaoke-situations",
-			component: () => import("../views/karaoke/Situations.vue"),
 		},
 		// ドキュメント
 		{
