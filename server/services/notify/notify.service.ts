@@ -4,16 +4,7 @@ import {
 	POLLEN_LEVEL_EMOJI,
 } from "../../lib/pollen.js";
 import logger from "../../logger.js";
-import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
 import { isSecondMonday } from "../../utils/date.js";
-import { getSettingByKey } from "../common/settings.service.js";
-
-/**
- * 通知メッセージに記載するアプリの公開URL
- * 自宅サーバでは APP_BASE_URL で切り替える
- */
-const getAppBaseUrl = (): string =>
-	(process.env.APP_BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
 /** 各ジョブの実行結果を表す型 */
 export type NotifyJobResult = {
@@ -46,20 +37,7 @@ const postToSlack = async (text: string): Promise<void> => {
 /**
  * 収支通知ジョブ
  */
-export const executeMoneyJob = async (
-	settingsRepo: SettingsRepository,
-): Promise<NotifyJobResult> => {
-	const enabledSetting = await getSettingByKey(
-		settingsRepo,
-		"notify.money.enabled",
-	);
-	if (enabledSetting?.value === "false") {
-		return {
-			job: "money",
-			executed: false,
-			message: "通知が無効になっています",
-		};
-	}
+export const executeMoneyJob = async (): Promise<NotifyJobResult> => {
 	const today = new Date();
 	if (!isSecondMonday(today)) {
 		return {
@@ -82,20 +60,7 @@ export const executeMoneyJob = async (
  * 花粉飛散予報通知ジョブ
  * tenki.jp から翌日の関東・甲信地方の花粉予報を取得して Slack へ通知する
  */
-export const executePollenForecastJob = async (
-	settingsRepo: SettingsRepository,
-): Promise<NotifyJobResult> => {
-	const enabledSetting = await getSettingByKey(
-		settingsRepo,
-		"notify.pollenForecast.enabled",
-	);
-	if (enabledSetting?.value === "false") {
-		return {
-			job: "pollenForecast",
-			executed: false,
-			message: "通知が無効になっています",
-		};
-	}
+export const executePollenForecastJob = async (): Promise<NotifyJobResult> => {
 	try {
 		const forecast = await fetchKantoPollenForecast();
 		if (forecast.entries.length === 0) {

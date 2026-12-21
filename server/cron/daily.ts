@@ -61,5 +61,5 @@ export function registerDailyCron() {
 	}
 
 	const schedules = DAILY_CRON_JOBS.map((p) => p.description).join(", ");
-	logger.info(`[cron] jobs scheduled: Daily 00:00, ${schedules} JST`);
+	logger.info(`[cron] jobs scheduled: ${schedules} JST`);
 }

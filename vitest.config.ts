@@ -35,48 +35,8 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "🧩 common",
-					include: ["server/**/common/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
-					name: "💰 money",
-					include: ["server/**/money/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
-					name: "⛳ golf",
-					include: ["server/**/golf/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
-					name: "🔑 authentication",
-					include: ["server/**/authentication/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
 					name: "🔔 notify",
 					include: ["server/**/notify/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
-					name: "🎬 movie",
-					include: ["server/**/movie/**/*.test.ts"],
 					fileParallelism: true,
 				},
 			},

@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchKantoPollenForecast } from "../../lib/pollen.js";
-import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
 import { executeMoneyJob, executePollenForecastJob } from "./notify.service.js";
 
 vi.mock("../../lib/pollen.js", () => ({
@@ -15,17 +14,6 @@ vi.mock("../../lib/pollen.js", () => ({
 	},
 }));
 
-// Mock作成ヘルパー関数
-const createDefaultMocks = () => {
-	const mockSettingsRepo: SettingsRepository = {
-		findAll: vi.fn(),
-		findByKey: vi.fn().mockResolvedValue(null),
-		upsert: vi.fn(),
-	};
-
-	return { mockSettingsRepo };
-};
-
 describe("notify.service", () => {
 	let fetchMock: ReturnType<typeof vi.fn>;
 
@@ -39,7 +27,7 @@ describe("notify.service", () => {
 		vi.unstubAllGlobals();
 		vi.useRealTimers();
 		delete process.env.SLACK_WEBHOOK_URL;
-		delete process.env.APP_BASE_URL;
+		delete process.env.MONEY_APP_URL;
 	});
 
 	describe("executeMoneyJob", () => {
@@ -48,8 +36,7 @@ describe("notify.service", () => {
 			vi.useFakeTimers();
 			vi.setSystemTime(new Date("2026-03-09T09:00:00"));
 
-			const { mockSettingsRepo } = createDefaultMocks();
-			const result = await executeMoneyJob(mockSettingsRepo);
+			const result = await executeMoneyJob();
 
 			expect(result).toEqual({
 				job: "money",
@@ -59,18 +46,18 @@ describe("notify.service", () => {
 			expect(fetchMock).toHaveBeenCalledOnce();
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 			expect(body.text).toContain("第二月曜日");
+			expect(body.text).toContain("/records");
 		});
 
-		it("APP_BASE_URL が設定されている場合 → 通知リンクにそのURLを使用する", async () => {
-			process.env.APP_BASE_URL = "https://example.com/";
+		it("MONEY_APP_URL が設定されている場合 → 通知リンクにそのURLを使用する", async () => {
+			process.env.MONEY_APP_URL = "https://money.example.com";
 			vi.useFakeTimers();
 			vi.setSystemTime(new Date("2026-03-09T09:00:00"));
 
-			const { mockSettingsRepo } = createDefaultMocks();
-			await executeMoneyJob(mockSettingsRepo);
+			await executeMoneyJob();
 
 			const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-			expect(body.text).toContain("/records");
+			expect(body.text).toContain("https://money.example.com/records");
 		});
 
 		it("第二月曜日でない場合（通常の月曜日）→ Slackを呼ばずに executed:false を返す", async () => {
@@ -78,8 +65,7 @@ describe("notify.service", () => {
 			vi.useFakeTimers();
 			vi.setSystemTime(new Date("2026-03-02T09:00:00"));
 
-			const { mockSettingsRepo } = createDefaultMocks();
-			const result = await executeMoneyJob(mockSettingsRepo);
+			const result = await executeMoneyJob();
 
 			expect(result).toEqual({
 				job: "money",
@@ -94,35 +80,12 @@ describe("notify.service", () => {
 			vi.useFakeTimers();
 			vi.setSystemTime(new Date("2026-03-03T09:00:00"));
 
-			const { mockSettingsRepo } = createDefaultMocks();
-			const result = await executeMoneyJob(mockSettingsRepo);
+			const result = await executeMoneyJob();
 
 			expect(result).toEqual({
 				job: "money",
 				executed: false,
 				message: "今日は毎月第二月曜日ではありません",
-			});
-			expect(fetchMock).not.toHaveBeenCalled();
-		});
-
-		it("通知が無効の場合 → Slackを呼ばずに executed:false を返す", async () => {
-			vi.useFakeTimers();
-			vi.setSystemTime(new Date("2026-03-09T09:00:00"));
-
-			const { mockSettingsRepo } = createDefaultMocks();
-			vi.mocked(mockSettingsRepo.findByKey).mockResolvedValue({
-				key: "notify.money.enabled",
-				value: "false",
-				created_at: new Date(),
-				updated_at: new Date(),
-			});
-
-			const result = await executeMoneyJob(mockSettingsRepo);
-
-			expect(result).toEqual({
-				job: "money",
-				executed: false,
-				message: "通知が無効になっています",
 			});
 			expect(fetchMock).not.toHaveBeenCalled();
 		});
@@ -146,8 +109,7 @@ describe("notify.service", () => {
 				],
 			});
 
-			const { mockSettingsRepo } = createDefaultMocks();
-			const result = await executePollenForecastJob(mockSettingsRepo);
+			const result = await executePollenForecastJob();
 
 			expect(result).toEqual({
 				job: "pollenForecast",
@@ -167,8 +129,7 @@ describe("notify.service", () => {
 				entries: [],
 			});
 
-			const { mockSettingsRepo } = createDefaultMocks();
-			const result = await executePollenForecastJob(mockSettingsRepo);
+			const result = await executePollenForecastJob();
 
 			expect(result).toEqual({
 				job: "pollenForecast",
@@ -183,32 +144,12 @@ describe("notify.service", () => {
 				new Error("ネットワークエラー"),
 			);
 
-			const { mockSettingsRepo } = createDefaultMocks();
-			const result = await executePollenForecastJob(mockSettingsRepo);
+			const result = await executePollenForecastJob();
 
 			expect(result).toEqual({
 				job: "pollenForecast",
 				executed: false,
 				message: "花粉予報の取得に失敗しました: ネットワークエラー",
-			});
-			expect(fetchMock).not.toHaveBeenCalled();
-		});
-
-		it("通知が無効の場合 → Slackを呼ばずに executed:false を返す", async () => {
-			const { mockSettingsRepo } = createDefaultMocks();
-			vi.mocked(mockSettingsRepo.findByKey).mockResolvedValue({
-				key: "notify.pollenForecast.enabled",
-				value: "false",
-				created_at: new Date(),
-				updated_at: new Date(),
-			});
-
-			const result = await executePollenForecastJob(mockSettingsRepo);
-
-			expect(result).toEqual({
-				job: "pollenForecast",
-				executed: false,
-				message: "通知が無効になっています",
 			});
 			expect(fetchMock).not.toHaveBeenCalled();
 		});
