@@ -8,11 +8,6 @@
 
             <HomeMahjongCard :loading="mahjongLoading" :data="mahjongData" />
 
-            <HomeRecipeCard :loading="recipeLoading" :data="recipeData" @reload="fetchRecipe" />
-
-            <HomeRecipeYesterdayCard :loading="yesterdayRecipeLoading" :yesterday-date-label="yesterdayDateLabel"
-                :histories="yesterdayHistories" :menus="recipeMenus" :chain-stores="recipeChainStores" />
-
         </div>
     </div>
 </template>
@@ -20,21 +15,14 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import * as growthApi from "../api/growth";
-import * as recipeApi from "../api/recipe";
-import * as chainApi from "../api/chain";
 import * as anniversaryApi from "../api/anniversary";
 import * as mahjongApi from "../api/mahjong";
-import { toJSTDateString } from "../utils/date";
-import type { Histories, Menus, RandomRecommendation } from "../../types/recipe";
-import type { ChainStoreWithTags } from "../../types/chain";
 import type { Children } from "../../types/growth";
 import type { NextAnniversary } from "../../types/anniversary";
 import type { MatchWithPlayers } from "../../types/mahjong";
 import HomeAnniversaryCard from "../components/home/HomeAnniversaryCard.vue";
 import HomeGrowthCard from "../components/home/HomeGrowthCard.vue";
 import HomeMahjongCard from "../components/home/HomeMahjongCard.vue";
-import HomeRecipeCard from "../components/home/HomeRecipeCard.vue";
-import HomeRecipeYesterdayCard from "../components/home/HomeRecipeYesterdayCard.vue";
 
 /**
  * 成長記録データ
@@ -50,25 +38,6 @@ const growthData = ref<{
 } | null>(null);
 
 /**
- * レシピデータ
- */
-const recipeLoading = ref(true);
-const recipeData = ref<RandomRecommendation | null>(null);
-
-// レシピおすすめデータの取得（リロードボタンからも呼び出せるよう外部に定義）
-const fetchRecipe = async () => {
-    try {
-        recipeLoading.value = true;
-        const rec = await recipeApi.getRecommendation();
-        recipeData.value = rec;
-    } catch (e) {
-        console.error("Failed to fetch recipe data", e);
-    } finally {
-        recipeLoading.value = false;
-    }
-};
-
-/**
  * 記念日データ
  */
 const anniversaryLoading = ref(true);
@@ -79,17 +48,6 @@ const anniversaryData = ref<NextAnniversary>([]);
  */
 const mahjongLoading = ref(true);
 const mahjongData = ref<MatchWithPlayers | null>(null);
-
-/**
- * 昨日の食事履歴データ
- */
-const yesterdayRecipeLoading = ref(true);
-const yesterdayHistories = ref<Histories[]>([]);
-const recipeMenus = ref<Menus[]>([]);
-const recipeChainStores = ref<ChainStoreWithTags[]>([]);
-const yesterdayDate = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return d; })();
-const yesterdayDateLabel = yesterdayDate.toLocaleDateString("ja-JP");
-const yesterdayDateParam = toJSTDateString(yesterdayDate);
 
 onMounted(async () => {
     // 成長記録データの取得
@@ -167,31 +125,10 @@ onMounted(async () => {
         }
     };
 
-    // 昨日の食事履歴データの取得
-    const fetchYesterdayRecipe = async () => {
-        try {
-            yesterdayRecipeLoading.value = true;
-            const [histories, menus, chainStores] = await Promise.all([
-                recipeApi.getHistories({ start_date: yesterdayDateParam, end_date: yesterdayDateParam }),
-                recipeApi.getMenus(),
-                chainApi.getChainStores(),
-            ]);
-            yesterdayHistories.value = histories;
-            recipeMenus.value = menus;
-            recipeChainStores.value = chainStores;
-        } catch (e) {
-            console.error("Failed to fetch yesterday recipe data", e);
-        } finally {
-            yesterdayRecipeLoading.value = false;
-        }
-    };
-
     await Promise.all([
         fetchGrowth(),
-        fetchRecipe(),
         fetchAnniversary(),
         fetchMahjong(),
-        fetchYesterdayRecipe(),
     ]);
 });
 </script>

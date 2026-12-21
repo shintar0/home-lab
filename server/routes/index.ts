@@ -3,7 +3,6 @@ import { sessionAuth } from "../middlewares/sessionAuth.js";
 import anniversaryRoutes from "./anniversary.routes.js";
 import authenticationRoutes from "./authentication.routes.js";
 import bookmarkRoutes from "./bookmark.routes.js";
-import chainRoutes from "./chain.routes.js";
 import commonRoutes from "./common.routes.js";
 import growthRoutes from "./growth.routes.js";
 import healthRoutes from "./health.routes.js";
@@ -12,8 +11,6 @@ import karaokeRoutes from "./karaoke.routes.js";
 import mahjongRoutes from "./mahjong.routes.js";
 import mangaRoutes from "./manga.routes.js";
 import movieRoutes from "./movie.routes.js";
-import recipeRoutes from "./recipe.routes.js";
-import spotRoutes from "./spot.routes.js";
 
 const router: Router = Router();
 
@@ -42,13 +39,10 @@ router.use("/home", homeRoutes);
 router.use("/common", commonRoutes);
 router.use("/growth", growthRoutes);
 router.use("/mahjong", mahjongRoutes);
-router.use("/recipe", recipeRoutes);
 router.use("/anniversary", anniversaryRoutes);
-router.use("/spots", spotRoutes);
 router.use("/bookmarks", bookmarkRoutes);
 router.use("/manga", mangaRoutes);
 router.use("/movie", movieRoutes);
-router.use("/chain", chainRoutes);
 router.use("/karaoke", karaokeRoutes);
 
 export default router;

@@ -51,14 +51,6 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "🍳 recipe",
-					include: ["server/**/recipe/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
 					name: "⛳ golf",
 					include: ["server/**/golf/**/*.test.ts"],
 					fileParallelism: true,
@@ -99,24 +91,8 @@ export default defineConfig({
 			{
 				extends: true,
 				test: {
-					name: "📍 spot",
-					include: ["server/**/spot/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
 					name: "🔖 bookmark",
 					include: ["server/**/bookmark/**/*.test.ts"],
-					fileParallelism: true,
-				},
-			},
-			{
-				extends: true,
-				test: {
-					name: "⛓️ chain",
-					include: ["server/**/chain/**/*.test.ts"],
 					fileParallelism: true,
 				},
 			},

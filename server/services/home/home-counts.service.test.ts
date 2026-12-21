@@ -7,7 +7,6 @@ const makeHomeCounts = () => ({
 	bookmark: 10,
 	manga: 5,
 	movie: 3,
-	spot: 8,
 });
 
 /** モックの Repository を生成するヘルパー */
@@ -29,7 +28,6 @@ describe("getHomeCounts", () => {
 		expect(result.bookmark).toBe(10);
 		expect(result.manga).toBe(5);
 		expect(result.movie).toBe(3);
-		expect(result.spot).toBe(8);
 	});
 
 	it("getCounts が Repository に委譲される", async () => {

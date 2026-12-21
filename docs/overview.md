@@ -10,18 +10,14 @@ home-lab は家庭内で利用する複数の管理機能を一つのアプリ�
 | 機能 | 概要 |
 |------|------|
 | Anniversary | 記念日の登録・管理 |
-| Authentication | 顔認証によるログイン |
+| Authentication | 顔認証・パスキーによるログイン |
 | Bookmark | ブックマーク管理（ブックマークレット連携） |
-| Golf | ゴルフスコア管理 |
 | Growth | 子どもの成長曲線（身長・体重） |
 | Karaoke | カラオケ持ち曲管理 |
 | Mahjong | 麻雀スコア管理 |
 | Manga | 漫画管理 |
-| Money | 家計簿管理 |
 | Movie | 動画管理 |
 | Notify | プッシュ通知 |
-| Recipe | レシピ管理 |
-| Spot | スポット（場所）管理 |
 
 ## 技術スタック
 

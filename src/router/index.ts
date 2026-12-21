@@ -65,22 +65,6 @@ const router = createRouter({
 			name: "growth-detail",
 			component: () => import("../views/growth/Detail.vue"),
 		},
-		// レシピ・献立管理機能
-		{
-			path: "/recipe",
-			name: "recipe",
-			component: () => import("../views/recipe/Hub.vue"),
-		},
-		{
-			path: "/recipe/input",
-			name: "recipe-input",
-			component: () => import("../views/recipe/Input.vue"),
-		},
-		{
-			path: "/recipe/history",
-			name: "recipe-history",
-			component: () => import("../views/recipe/History.vue"),
-		},
 		// 記念日機能
 		{
 			path: "/anniversary",
@@ -91,33 +75,6 @@ const router = createRouter({
 			path: "/anniversary/input",
 			name: "anniversary-input",
 			component: () => import("../views/anniversary/Input.vue"),
-		},
-		// スポット管理機能
-		{
-			path: "/spot",
-			name: "spot",
-			component: () => import("../views/spot/Main.vue"),
-		},
-		{
-			path: "/spot/coloring",
-			name: "spot-coloring",
-			component: () => import("../views/spot/Coloring.vue"),
-		},
-		// チェーン店管理機能
-		{
-			path: "/chain",
-			name: "chain",
-			component: () => import("../views/chain/Hub.vue"),
-		},
-		{
-			path: "/chain/list",
-			name: "chain-list",
-			component: () => import("../views/chain/List.vue"),
-		},
-		{
-			path: "/chain/add",
-			name: "chain-add",
-			component: () => import("../views/chain/Add.vue"),
 		},
 		// ブックマーク機能
 		{

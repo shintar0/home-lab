@@ -6,6 +6,4 @@ export type HomeCounts = {
 	manga: number;
 	/** 動画数（secret/top-secretを除く） */
 	movie: number;
-	/** スポット数 */
-	spot: number;
 };

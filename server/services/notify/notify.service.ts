@@ -7,10 +7,8 @@ import logger from "../../logger.js";
 import type { DaysRepository } from "../../repositories/anniversary/days.repository.js";
 import type { SettingsRepository } from "../../repositories/common/settings.repository.js";
 import type { ChildrenRepository } from "../../repositories/growth/children.repository.js";
-import type { RecommendationRepository } from "../../repositories/recipe/recommendation.repository.js";
 import { getTodayAnniversaryDays } from "../../services/anniversary/days.service.js";
 import { getChildren } from "../../services/growth/children.service.js";
-import { getRandomRecommendations } from "../../services/recipe/recommendation.service.js";
 import {
 	getAge,
 	getElapsedDays,
@@ -208,51 +206,6 @@ export const executeGrowthJob = async (
 		job: "growth",
 		executed: false,
 		message: "今日のお祝い対象はありません",
-	};
-};
-
-/**
- * 晩御飯おすすめ通知ジョブ
- * 1ヶ月以上食べていないメニューからランダムに最大5件選んで通知する
- */
-export const executeDinnerRecommendationJob = async (
-	settingsRepo: SettingsRepository,
-	recommendationRepo: RecommendationRepository,
-): Promise<NotifyJobResult> => {
-	const enabledSetting = await getSettingByKey(
-		settingsRepo,
-		"notify.dinnerRecommendation.enabled",
-	);
-	if (enabledSetting?.value === "false") {
-		return {
-			job: "dinnerRecommendation",
-			executed: false,
-			message: "通知が無効になっています",
-		};
-	}
-	const recommendations = await getRandomRecommendations(recommendationRepo, 5);
-	if (recommendations.length === 0) {
-		return {
-			job: "dinnerRecommendation",
-			executed: false,
-			message: "おすすめできるメニューがありません",
-		};
-	}
-	const menuList = recommendations
-		.map((r, i) => {
-			const days =
-				r.days_since_last_ate !== null
-					? `${r.days_since_last_ate}日前に食べました`
-					: "未食";
-			return `${i + 1}. ${r.menu_name}（${days}）`;
-		})
-		.join("\n");
-	const text = `🍽️ 今夜のおすすめ晩御飯はこちら！\n${menuList}\n<${getAppBaseUrl()}/recipe|アプリを開く>`;
-	await postToSlack(text);
-	return {
-		job: "dinnerRecommendation",
-		executed: true,
-		message: `${recommendations.length}件の晩御飯おすすめを通知しました`,
 	};
 };
 

@@ -2,7 +2,6 @@ import { CronJob } from "cron";
 import { DAILY_CRON_JOBS, NOTIFICATION_PATTERNS } from "../../types/notify.js";
 import {
 	runDaily0900Jobs,
-	runDaily1200Jobs,
 	runDaily1800Jobs,
 } from "../controllers/notify/notify.controller.js";
 import logger from "../logger.js";
@@ -19,7 +18,6 @@ const THRESHOLD_MS = 5 * 60 * 1000;
 // cronパターンと実行関数のマッピング
 const DAILY_JOB_RUNNERS: Record<string, () => Promise<unknown>> = {
 	[NOTIFICATION_PATTERNS.DAILY_0900.cron]: runDaily0900Jobs,
-	[NOTIFICATION_PATTERNS.DAILY_1200.cron]: runDaily1200Jobs,
 	[NOTIFICATION_PATTERNS.DAILY_1800.cron]: runDaily1800Jobs,
 };
 
