@@ -124,7 +124,7 @@ DROP TABLE IF EXISTS common.hoge;
 
 ```bash
 ## prod（自宅サーバ）
-docker exec -i home-lab-postgres psql -U homelab -d homelab < db/seeds/standard_growth_data.sql
+docker exec -i postgres psql -U homelab -d homelab < db/seeds/standard_growth_data.sql
 ## dev
 PGPASSWORD=postgres psql -h postgres -U postgres -d postgres -f db/seeds/standard_growth_data.sql
 ```

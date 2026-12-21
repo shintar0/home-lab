@@ -8,7 +8,7 @@
 
 | レイヤー | サービス | 備考 |
 | ---- | ---- | ---- |
-| DB | Postgres 17（ローカル） | `home-lab-postgres` |
+| DB | Postgres 17（ローカル） | `postgres` |
 | ストレージ | SeaweedFS（S3 互換、ローカル） | `home-lab-storage` |
 | API + WEB | 自宅サーバのコンテナ | `home-lab-app` |
 | コンテナイメージ | GitHub Container Registry (GHCR) | CI が push |
